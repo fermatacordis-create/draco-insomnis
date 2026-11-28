@@ -11,7 +11,7 @@ What it does, with the same engines as the CMS plugins:
 - **Security headers** (off by default). It never sends a header the application already sends.
 - **Review requests:** the block page lets a person explain what they were doing. You decide with `draco reviews`.
 
-It does not judge sign-up forms: each application has its own. The CMS plugins do that, and they can run on the same server.
+It does not judge sign-up forms: each application has its own. The CMS plugins do that, and they can run on the same server, also in another version: the server edition keeps its engines in a namespace of its own (since 0.1.46).
 
 ## Install (Debian 11+, Ubuntu 22.04+)
 

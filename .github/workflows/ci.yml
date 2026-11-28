@@ -691,6 +691,14 @@ jobs:
           sleep 2
       - name: End-to-end tests
         run: BASE=http://127.0.0.1 DRACO="sudo draco" bash tests/e2e/server.sh
+      - name: Lives with a Draco plugin of another version
+        run: |
+          # A plugin or Laravel package brings its own DracoInsomnis\Core, of its own version. The guard has
+          # already run (its Host is loaded) when the page declares its own: both must work.
+          printf '%s\n' '<?php namespace DracoInsomnis\Core; interface Host { public function another(): void; }' \
+            'echo interface_exists("DracoInsomnis\\Server\\Core\\Host", false) ? "both" : "page only";' | sudo tee /var/www/html/coexist.php >/dev/null
+          out=$(curl -s http://127.0.0.1/coexist.php); echo "coexist.php: $out"
+          [ "$out" = "both" ] || { echo "The guard and a Draco plugin of another version cannot run together"; exit 1; }
       - name: Remove and purge
         run: |
           sudo apt-get remove -y draco-insomnis-server >/dev/null
