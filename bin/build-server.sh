@@ -18,6 +18,8 @@ cp src/Core/*.php "$share/core/"
 cp server/bin/draco "$share/bin/draco"; chmod 755 "$share/bin/draco"
 cp LICENSE "$share/LICENSE"
 mkdir -p "$share/crowdsec" && cp server/crowdsec/*.yaml "$share/crowdsec/"
+# Engines in a namespace of their own, so a Draco plugin of another version on the same server still runs.
+php bin/server-namespace.php "$share" >&2
 for f in "$share"/*.php "$share"/src/*.php "$share"/core/*.php "$share/bin/draco"; do php -l "$f" >/dev/null; done
 
 # .tar.gz

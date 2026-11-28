@@ -12,6 +12,8 @@ cp src/Core/*.php "$ctx/share/core/"
 cp server/bin/draco "$ctx/share/bin/draco"
 cp LICENSE "$ctx/share/LICENSE"
 mkdir -p "$ctx/share/crowdsec" && cp server/crowdsec/*.yaml "$ctx/share/crowdsec/"
+# Engines in a namespace of their own, so a Draco plugin of another version in the image still runs.
+php bin/server-namespace.php "$ctx/share" >&2
 cp server/etc/draco.ini "$ctx/draco.ini"
 cp server/docker/install-docker.sh server/docker/fill-volume.sh "$ctx/"
 echo "$v" > "$ctx/VERSION"
