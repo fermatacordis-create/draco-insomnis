@@ -238,6 +238,9 @@ Service: the mail provider the administrator has an account with, under the term
 
 == Changelog ==
 
+= 0.1.46 =
+* Server edition — its engines now have a namespace of their own, so a Draco plugin, Laravel package or CMS module of another version on the same server keeps working next to it (before, that site could stop answering).
+
 = 0.1.45 =
 * Integrity — a PHP file in the root, wp-admin or wp-includes that holds no real code (static HTML such as a hosting's default page, an emptied leftover, Wordfence's firewall loader) is listed as a note, not an alarm. Anything with real code stays high.
 * Integrity — a scheduled task that no code handles cannot run anything: a note, never an e-mail.
