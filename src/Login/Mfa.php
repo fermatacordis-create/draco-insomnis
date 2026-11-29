@@ -204,6 +204,12 @@ final class Mfa
             $title = __('Code to delete a file for good', 'draco-insomnis');
             $use = __('Type this code in Integrity to delete the quarantined file for good:', 'draco-insomnis');
             $after = __('It expires in 15 minutes. If you did not ask for this, someone is using your administrator session: log out everywhere and change your password.', 'draco-insomnis');
+        } elseif ($purpose === 'guardia_autoblock') {
+            /* translators: %s: site name */
+            $subject = sprintf(__('[%s] Code to switch on automatic block', 'draco-insomnis'), $site);
+            $title = __('Code to switch on automatic block', 'draco-insomnis');
+            $use = __('Type this code in Integrity to let Guardia block known web shells by itself:', 'draco-insomnis');
+            $after = __('It expires in 15 minutes. If you did not ask for this, someone is using your administrator session: log out everywhere and change your password.', 'draco-insomnis');
         } elseif ($purpose === 'recovery') {
             /* translators: %s: site name */
             $subject = sprintf(__('[%s] Confirm your recovery e-mail', 'draco-insomnis'), $site);
