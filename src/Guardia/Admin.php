@@ -97,6 +97,28 @@ final class Admin
             Store::ensure();
             $name = (string) preg_replace('/[^0-9a-f-]/', '', (string) wp_unslash($_POST['entry'] ?? '')); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- reduced to digits, hex and dashes
             $result = 'r_' . Quarantine::restore($name, get_current_user_id());
+        } elseif ($do === 'autoblock') {
+            $user = wp_get_current_user();
+            $code = (string) preg_replace('/\D/', '', (string) wp_unslash($_POST['code'] ?? '')); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- digits only
+            $on = !empty($_POST['autoblock']);
+            if (!$on) {
+                update_option(AutoBlock::OPTION, 'no', false);
+                $result = 'a_off';
+            } elseif (AutoBlock::enabled()) {
+                $result = 'ok';
+            } elseif (Confirm::needed($user) && $code === '') {
+                $result = 'a_' . Confirm::send($user, 'guardia_autoblock');
+            } else {
+                $checked = Confirm::needed($user) ? Confirm::check($user, 'guardia_autoblock', '', $code) : Confirm::OK;
+                if ($checked === Confirm::OK) {
+                    update_option(AutoBlock::OPTION, 'yes', false);
+                }
+                $result = $checked === Confirm::OK ? 'a_on' : 'a_' . $checked;
+            }
+            if ($result === 'a_on' || $result === 'a_off') {
+                \DracoInsomnis\Shield\Store::ensureTables();
+                \DracoInsomnis\Shield\Store::log('0.0.0.0', '0.0.0.0', 'guardia:autoblock', ['score' => 0, 'verdict' => 'human', 'reasons' => ['guardia']], '', ['on' => $result === 'a_on', 'user' => (int) $user->ID]);
+            }
         } elseif ($do === Remediation::DELETE) {
             Store::ensure();
             $name = (string) preg_replace('/[^0-9a-f-]/', '', (string) wp_unslash($_POST['entry'] ?? '')); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- reduced to digits, hex and dashes
@@ -106,7 +128,7 @@ final class Admin
             $result = 'd_' . (Package::needsCode($user) && $code === '' ? Package::sendCode($name, $user) : Package::delete($name, $user, $code));
             $entry = in_array(substr($result, 2), [Package::CODE_SENT, Package::CODE_WRONG], true) ? $name : '';
         }
-        $anchor = $result === 'advisories' ? '#draco-advisories' : (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') || str_starts_with($result, 'c_') || str_starts_with($result, 'd_') ? '#draco-quarantine' : (str_starts_with($result, 'b_') || str_starts_with($result, 'u_') ? '#draco-findings' : ''));
+        $anchor = $result === 'advisories' ? '#draco-advisories' : (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') || str_starts_with($result, 'c_') || str_starts_with($result, 'd_') ? '#draco-quarantine' : (str_starts_with($result, 'b_') || str_starts_with($result, 'u_') ? '#draco-findings' : (str_starts_with($result, 'a_') ? '#draco-autoblock' : '')));
         wp_safe_redirect(admin_url('admin.php?page=' . self::SLUG . '&result=' . $result . (($entry ?? '') !== '' ? '&entry=' . $entry : '')) . $anchor);
         exit;
     }
@@ -120,6 +142,11 @@ final class Admin
             Brand::notice('warning', __('A scan is already running. Try again in a few minutes.', 'draco-insomnis'));
         } elseif ($result === 'scanned' && $last !== null) {
             $mailed = (int) ($last['mailed'] ?? 0);
+            $auto = (array) ($last['autoblocked'] ?? []);
+            if ($auto !== []) {
+                /* translators: %s: files */
+                Brand::notice('warning', sprintf(__('Blocked by itself (looks like a known web shell): %s. Look at it in Findings: move it to quarantine, or lift the block.', 'draco-insomnis'), implode(', ', array_map(static fn ($id): string => Diff::keyOf((string) $id), $auto))));
+            }
             /* translators: %d: number of addresses */
             Brand::notice($last['worst'] === Diff::HIGH || $last['worst'] === Diff::CRITICAL_LEVEL ? 'error' : 'success', self::summary($last) . ($mailed > 0 ? ' ' . sprintf(__('An e-mail went to %d addresses.', 'draco-insomnis'), $mailed) : ''));
         } elseif ($result === 'ok') {
@@ -136,6 +163,17 @@ final class Admin
             self::blockNotice($result);
         } elseif (str_starts_with($result, 'd_')) {
             self::deleteNotice($result);
+        } elseif (str_starts_with($result, 'a_')) {
+            $texts = [
+                'a_on' => ['success', __('Automatic block is on: after each scan, a new PHP file in uploads that looks like a known web shell is blocked by itself.', 'draco-insomnis')],
+                'a_off' => ['success', __('Automatic block is off.', 'draco-insomnis')],
+                'a_' . Confirm::SENT => ['warning', __('A code was sent to your e-mail. Type it under the switch to turn automatic block on.', 'draco-insomnis')],
+                'a_' . Confirm::WRONG => ['error', __('That code is not right. Try again.', 'draco-insomnis')],
+                'a_' . Confirm::EXPIRED => ['error', __('The code expired or was tried too many times. Switch it on again for a new one.', 'draco-insomnis')],
+                'a_' . Confirm::NOT_SENT => ['error', __('The code could not be sent. Check Site mail (SMTP).', 'draco-insomnis')],
+            ];
+            [$type, $text] = $texts[$result] ?? ['error', __('Nothing changed.', 'draco-insomnis')];
+            Brand::notice($type, $text);
         }
         if ($last !== null && isset($last['partial'][Diff::CORE])) {
             /* translators: %s: reason, such as «wordpress.org answered HTTP 503.» */
@@ -172,6 +210,7 @@ final class Admin
         Brand::toggle('alerts', Alerts::enabled(), __('E-mail me when a scan finds something medium or worse', 'draco-insomnis'), $to !== [] ? sprintf(__('To %s: the site address and the administrators\' recovery e-mails. At most 6 a day.', 'draco-insomnis'), implode(', ', $to)) : '');
         submit_button(__('Save', 'draco-insomnis'), 'secondary', 'submit', false);
         echo '</form>';
+        self::autoBlockForm($result);
         Brand::cardEnd();
 
         self::advisoriesCard();
@@ -329,6 +368,21 @@ final class Admin
             : __('The file leaves its folder and can no longer run. You can put it back from Quarantine. Move it?', 'draco-insomnis');
 
         return $out . self::button(Remediation::QUARANTINE, $id, __('Move to quarantine', 'draco-insomnis'), $warn);
+    }
+
+    /** Automatic block (docs/adr/0002): off by default; switching it on asks for the e-mail code when Draco's MFA applies. */
+    private static function autoBlockForm(string $result): void
+    {
+        $waiting = in_array($result, ['a_' . Confirm::SENT, 'a_' . Confirm::WRONG], true);
+        echo '<form id="draco-autoblock" method="post" action="' . esc_url(admin_url('admin-post.php')) . '" style="margin-top:14px">';
+        wp_nonce_field(self::ACTION);
+        echo '<input type="hidden" name="action" value="' . esc_attr(self::ACTION) . '"><input type="hidden" name="do" value="autoblock">';
+        Brand::toggle('autoblock', AutoBlock::enabled() || $waiting, __('Block known web shells by themselves', 'draco-insomnis'), __('After each scan, a new PHP file in uploads with the name or the marks of a known web shell AND dangerous calls is blocked, checked by a request, as you would do it. Nothing is moved or deleted by itself. Off unless you switch it on.', 'draco-insomnis'));
+        if ($waiting) {
+            echo '<p><input type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" size="7" required autocomplete="one-time-code" placeholder="' . esc_attr__('Code', 'draco-insomnis') . '"> ' . esc_html__('the code sent to your e-mail', 'draco-insomnis') . '</p>';
+        }
+        submit_button(__('Save', 'draco-insomnis'), 'secondary', 'submit', false);
+        echo '</form>';
     }
 
     /** A small form with one confirmed button acting on one item. */

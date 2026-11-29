@@ -219,6 +219,14 @@ final class Store
         return true;
     }
 
+    public static function idOf(string $id): int
+    {
+        global $wpdb;
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Guardia's own table
+        return (int) $wpdb->get_var($wpdb->prepare('SELECT id FROM %i WHERE item_hash = %s', self::items(), sha1($id)));
+    }
+
     /** @return list<string> the paths, relative to the .htaccess folder, of what is blocked now */
     public static function blockedPaths(): array
     {

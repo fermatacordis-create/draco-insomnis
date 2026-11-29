@@ -174,6 +174,7 @@ final class Scanner
         $events = $coreFirst ? self::withCoreBaseline($known, $seen) : Diff::compare($known, $seen, $baseline);
         $restore = !$baseline && Diff::looksLikeRestore($events);
         Store::apply($events, $seen, $labels, $restore);
+        $blocked = $baseline || $restore ? [] : AutoBlock::run($events);
         $mailed = Alerts::send($events, $labels, $restore);
         $summary = [
             'at' => time(),
@@ -186,6 +187,7 @@ final class Scanner
             'worst' => $restore ? Diff::MEDIUM : self::worst(array_column($events, 'severity')),
             'partial' => $partial,
             'mailed' => $mailed,
+            'autoblocked' => $blocked,
         ];
         if ($baseline || ($coreFirst && in_array(Diff::BASELINE, array_column($events, 'event'), true))) {
             delete_option(Store::OPTION_REVIEWED);

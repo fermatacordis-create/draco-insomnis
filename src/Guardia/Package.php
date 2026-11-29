@@ -20,9 +20,6 @@ final class Package
 {
     public const ACTION = 'draco_guardia_package';
     private const DOWNLOADED = 'draco_guardia_pkg_';
-    private const CODE = 'draco_guardia_del_';
-    private const CODE_TTL = 900;
-    private const CODE_TRIES = 5;
 
     public const OK = 'ok';
     public const NOT_DOWNLOADED = 'not_downloaded';
@@ -113,7 +110,7 @@ final class Package
     /** True when deleting needs an e-mail code for this administrator (Draco's login MFA applies to them). */
     public static function needsCode(\WP_User $user): bool
     {
-        return \DracoInsomnis\Login\Mfa::active() && \DracoInsomnis\Login\Mfa::requiredFor($user);
+        return Confirm::needed($user);
     }
 
     /** Sends the code that confirms deleting $name. */
@@ -122,10 +119,8 @@ final class Package
         if (!self::downloaded($name, (int) $user->ID)) {
             return self::NOT_DOWNLOADED;
         }
-        $code = \DracoInsomnis\Login\Challenge::newCode();
-        set_transient(self::CODE . $user->ID, ['entry' => $name, 'hash' => \DracoInsomnis\Login\Challenge::hash($code), 'tries' => 0], self::CODE_TTL);
 
-        return \DracoInsomnis\Login\Mfa::send($user, $code, (string) $user->user_email, 'guardia_delete') ? self::CODE_SENT : Quarantine::MOVE_FAILED;
+        return Confirm::send($user, 'guardia_delete', $name) === Confirm::SENT ? self::CODE_SENT : Quarantine::MOVE_FAILED;
     }
 
     /** Deletes a quarantined file for good, after the download and, when it applies, the code. */
@@ -135,21 +130,10 @@ final class Package
             return self::NOT_DOWNLOADED;
         }
         if (self::needsCode($user)) {
-            $row = get_transient(self::CODE . $user->ID);
-            if (!is_array($row) || ($row['entry'] ?? '') !== $name) {
-                return self::CODE_EXPIRED;
+            $checked = Confirm::check($user, 'guardia_delete', $name, $code);
+            if ($checked !== Confirm::OK) {
+                return $checked;
             }
-            $row['tries'] = (int) $row['tries'] + 1;
-            if ($row['tries'] > self::CODE_TRIES) {
-                delete_transient(self::CODE . $user->ID);
-
-                return self::CODE_EXPIRED;
-            }
-            set_transient(self::CODE . $user->ID, $row, self::CODE_TTL);
-            if (preg_match('/^\d{6}$/', $code) !== 1 || !hash_equals((string) $row['hash'], \DracoInsomnis\Login\Challenge::hash($code))) {
-                return self::CODE_WRONG;
-            }
-            delete_transient(self::CODE . $user->ID);
         }
         $done = Quarantine::delete($name, (int) $user->ID);
         if ($done === Quarantine::OK) {
