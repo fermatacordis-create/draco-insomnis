@@ -110,6 +110,8 @@ final class Alerts
             $lines[] = sprintf(__('… and %d more.', 'draco-insomnis'), count($worth) - self::LINES);
         }
         $tail = __('Guardia only looks: nothing was changed or deleted. If you made these changes yourself, there is nothing to do. Something that comes back after you removed it is the sign of an intrusion that rebuilds itself.', 'draco-insomnis');
+        /* translators: %s: the first characters of a SHA-256 */
+        $tail .= ' ' . sprintf(__('Seal of Guardia\'s record after this scan: %s. Integrity checks that the record still leads to it.', 'draco-insomnis'), Seal::short(Store::seal()));
         $url = admin_url('admin.php?page=' . Admin::SLUG);
         $plain = $intro . "\n\n" . implode("\n", $lines) . "\n\n" . $tail . "\n\n" . $url;
         $sent = 0;
