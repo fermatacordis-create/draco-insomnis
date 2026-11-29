@@ -597,9 +597,9 @@ final class Admin
             return;
         }
         $kinds = self::kinds();
-        $states = [Remediation::REVOKED => __('Rights removed', 'draco-insomnis'), Remediation::DEACTIVATED => __('Deactivated', 'draco-insomnis'), Remediation::UNSCHEDULED => __('Unscheduled', 'draco-insomnis')];
+        $states = [Remediation::REVOKED => __('Rights removed', 'draco-insomnis'), Remediation::DEACTIVATED => __('Deactivated', 'draco-insomnis'), Remediation::UNSCHEDULED => __('Unscheduled', 'draco-insomnis'), Remediation::FIXED => __('Fixed', 'draco-insomnis'), Remediation::BLOCKED => __('Blocked', 'draco-insomnis')];
         echo '<div id="draco-switched"></div>';
-        Brand::card('controls-pause', __('Switched off by Guardia', 'draco-insomnis'), __('Administrators without their rights, plugins deactivated and tasks taken off the schedule from this screen. Nothing was deleted: each one can be switched on again.', 'draco-insomnis'));
+        Brand::card('controls-pause', __('Switched off by Guardia', 'draco-insomnis'), __('Administrators without their rights, plugins deactivated and tasks taken off the schedule from this screen. Nothing was deleted: each one can be switched on again.', 'draco-insomnis') . ' ' . __('What the site showed to the web and was blocked or fixed is listed here too, with its undo.', 'draco-insomnis'));
         echo '<div class="draco-table-wrap"><table class="widefat striped draco-table"><thead><tr><th>' . esc_html__('Date (UTC)', 'draco-insomnis') . '</th><th>' . esc_html__('Type', 'draco-insomnis') . '</th><th>' . esc_html__('Item', 'draco-insomnis') . '</th><th>' . esc_html__('Action', 'draco-insomnis') . '</th></tr></thead><tbody>';
         foreach ($rows as $r) {
             echo '<tr><td>' . esc_html(substr((string) $r['remediated_at'], 0, 16)) . '</td><td>' . esc_html($kinds[(string) $r['kind']] ?? (string) $r['kind']) . '</td><td><code>' . esc_html((string) ($r['label'] !== '' ? $r['label'] : $r['item_key'])) . '</code></td><td>'

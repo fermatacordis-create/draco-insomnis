@@ -338,14 +338,19 @@ final class Store
         return (array) $wpdb->get_results($wpdb->prepare('SELECT event, severity, back_count, observed_at, details FROM %i WHERE item_id = %d ORDER BY id', self::observations(), $itemId), ARRAY_A);
     }
 
-    /** @return list<array<string, mixed>> what Guardia switched off and can switch on again (docs/adr/0004), newest first */
+    /**
+     * What Guardia switched off and can switch on again (docs/adr/0004), and the exposures it blocked or
+     * fixed (docs/adr/0005): once fixed they are no longer seen, so their undo lives here. Newest first.
+     *
+     * @return list<array<string, mixed>>
+     */
     public static function switchedOff(): array
     {
         global $wpdb;
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Guardia's own table
         return (array) $wpdb->get_results($wpdb->prepare(
-            "SELECT id item_id, kind, item_key, label, state, fingerprint, remediation, remediated_at, remediated_by FROM %i WHERE remediation IN ('revoked', 'deactivated', 'unscheduled') ORDER BY remediated_at DESC, id DESC",
+            "SELECT id item_id, kind, item_key, label, state, fingerprint, remediation, remediated_at, remediated_by FROM %i WHERE remediation IN ('revoked', 'deactivated', 'unscheduled', 'fixed') OR (kind = 'exposure' AND remediation = 'blocked') ORDER BY remediated_at DESC, id DESC",
             self::items()
         ), ARRAY_A);
     }
