@@ -365,6 +365,12 @@ final class Admin
             Diff::NEW => __('New', 'draco-insomnis'),
             Diff::CHANGED => __('Changed', 'draco-insomnis'),
             Diff::RESTORE => __('Back with a restored backup', 'draco-insomnis'),
+            Remediation::BLOCK => __('Access blocked', 'draco-insomnis'),
+            Remediation::UNBLOCK => __('Block lifted', 'draco-insomnis'),
+            Remediation::QUARANTINE => __('Moved to quarantine', 'draco-insomnis'),
+            Remediation::RESTORE => __('Restored from quarantine', 'draco-insomnis'),
+            Remediation::REPLACE_CORE => __('Replaced with the official copy', 'draco-insomnis'),
+            Remediation::DELETE => __('Deleted for good', 'draco-insomnis'),
         ];
 
         return $labels[$event] ?? $event;

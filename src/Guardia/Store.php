@@ -10,11 +10,12 @@ defined('ABSPATH') || exit;
  * Guardia's two tables (docs/adr/0001), created with dbDelta: no foreign keys, ENUM or JSON columns.
  *
  * items:        one row per watched item («kind|key»), its last fingerprint and state, how often it came back.
- * observations: what each scan found for an item (new, changed, gone, back), the history behind a finding.
+ * observations: what each scan found for an item (new, changed, gone, back), the history behind a finding,
+ *               and what an administrator did with it (docs/adr/0002: block, quarantine, restore…).
  */
 final class Store
 {
-    private const SCHEMA = 2;
+    private const SCHEMA = 3;
     private const SCHEMA_OPTION = 'draco_guardia_schema';
     public const OPTION_LAST = 'draco_guardia_last_scan';
     public const OPTION_REVIEWED = 'draco_guardia_reviewed';
@@ -56,6 +57,9 @@ final class Store
   first_seen datetime NOT NULL,
   last_seen datetime NOT NULL,
   missing_since datetime DEFAULT NULL,
+  remediation varchar(12) NOT NULL DEFAULT 'none',
+  remediated_at datetime DEFAULT NULL,
+  remediated_by bigint(20) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY  (id),
   UNIQUE KEY item_hash (item_hash),
   KEY state (state)
@@ -115,6 +119,10 @@ final class Store
                 $itemId = (int) $wpdb->insert_id;
             } else {
                 $row = ['state' => $e['state'], 'back_count' => $e['back'], 'fingerprint' => $e['fp'], 'label' => $label];
+                if ($e['event'] === Diff::BACK) {
+                    $was = (string) $wpdb->get_var($wpdb->prepare('SELECT remediation FROM %i WHERE id = %d', self::items(), $itemId));
+                    $row['remediation'] = Remediation::afterScan($was, Diff::BACK);
+                }
                 if ($e['event'] === Diff::GONE) {
                     $row['missing_since'] = $now;
                 } else {
@@ -139,8 +147,83 @@ final class Store
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Guardia's own tables
         return (array) $wpdb->get_results($wpdb->prepare(
-            "SELECT o.id, o.event, o.severity, o.observed_at, o.details, o.back_count, i.kind, i.item_key, i.state FROM %i o JOIN %i i ON i.id = o.item_id
-             WHERE o.event NOT IN ('baseline', 'gone') ORDER BY o.id DESC LIMIT %d",
+            "SELECT o.id, o.event, o.severity, o.observed_at, o.details, o.back_count, i.id item_id, i.kind, i.item_key, i.state, i.fingerprint, i.remediation FROM %i o JOIN %i i ON i.id = o.item_id
+             WHERE o.event NOT IN ('baseline', 'gone', 'block', 'unblock', 'quarantine', 'restore_file', 'replace_core', 'delete') ORDER BY o.id DESC LIMIT %d",
+            self::observations(),
+            self::items(),
+            $limit
+        ), ARRAY_A);
+    }
+
+    /** @return array<string, mixed>|null one item */
+    public static function item(int $id): ?array
+    {
+        global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Guardia's own table
+        $row = $wpdb->get_row($wpdb->prepare('SELECT * FROM %i WHERE id = %d', self::items(), $id), ARRAY_A);
+
+        return is_array($row) ? $row : null;
+    }
+
+    /**
+     * Records what an administrator did with an item (docs/adr/0002): its remediation, its detection
+     * state, one observation and one entry in Draco's log. Refuses an action the item does not offer
+     * now, so a stale form or a second administrator acting at the same time cannot apply it twice.
+     *
+     * @param array<string, scalar> $fields extra details for the log
+     * @return bool false when the action is not allowed for the item as it is now
+     */
+    public static function remediate(int $itemId, string $action, int $userId, string $result = 'ok', array $fields = []): bool
+    {
+        $item = self::item($itemId);
+        if ($item === null) {
+            return false;
+        }
+        $from = Remediation::normalise((string) $item['remediation']);
+        $to = Remediation::after($from, $action);
+        if ($to === null || !in_array($action, Remediation::allowed((string) $item['kind'], (string) $item['fingerprint'], (string) $item['state'], $from), true)) {
+            return false;
+        }
+        global $wpdb;
+        $now = current_time('mysql', true);
+        $state = Remediation::stateAfter((string) $item['state'], $action);
+        $row = ['remediation' => $to, 'remediated_at' => $now, 'remediated_by' => $userId, 'state' => $state];
+        if ($state === Diff::MISSING && (string) $item['state'] !== Diff::MISSING) {
+            $row['missing_since'] = $now;
+        } elseif ($state === Diff::PRESENT) {
+            $row['missing_since'] = null;
+            $row['last_seen'] = $now;
+        }
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery -- Guardia's own tables
+        // Only if nobody changed it in between: the row still has the remediation this action starts from.
+        $done = $wpdb->update(self::items(), $row, ['id' => $itemId, 'remediation' => (string) $item['remediation']]);
+        if ($done !== 1) {
+            return false;
+        }
+        $wpdb->insert(self::observations(), ['item_id' => $itemId, 'event' => $action, 'severity' => Diff::INFO, 'back_count' => (int) $item['back_count'], 'observed_at' => $now, 'details' => substr((string) $item['label'], 0, 255)]);
+        // phpcs:enable
+        \DracoInsomnis\Shield\Store::ensureTables();
+        $ip = '0.0.0.0';
+        \DracoInsomnis\Shield\Store::log($ip, $ip, Remediation::logEvent($action), ['score' => 0, 'verdict' => 'human', 'reasons' => ['guardia']], '', array_merge([
+            'item' => (string) $item['kind'] . '|' . (string) $item['item_key'],
+            'user' => $userId,
+            'from' => $from,
+            'to' => $to,
+            'result' => $result,
+        ], $fields));
+
+        return true;
+    }
+
+    /** @return list<array<string, mixed>> what administrators did, newest first */
+    public static function actions(int $limit = 50): array
+    {
+        global $wpdb;
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Guardia's own tables
+        return (array) $wpdb->get_results($wpdb->prepare(
+            "SELECT o.event, o.observed_at, o.details, i.kind, i.item_key, i.remediation, i.remediated_by FROM %i o JOIN %i i ON i.id = o.item_id
+             WHERE o.event IN ('block', 'unblock', 'quarantine', 'restore_file', 'replace_core', 'delete') ORDER BY o.id DESC LIMIT %d",
             self::observations(),
             self::items(),
             $limit
