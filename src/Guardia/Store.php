@@ -15,7 +15,7 @@ defined('ABSPATH') || exit;
  */
 final class Store
 {
-    private const SCHEMA = 3;
+    private const SCHEMA = 4;
     private const SCHEMA_OPTION = 'draco_guardia_schema';
     public const OPTION_LAST = 'draco_guardia_last_scan';
     public const OPTION_REVIEWED = 'draco_guardia_reviewed';
@@ -60,6 +60,7 @@ final class Store
   remediation varchar(12) NOT NULL DEFAULT 'none',
   remediated_at datetime DEFAULT NULL,
   remediated_by bigint(20) unsigned NOT NULL DEFAULT 0,
+  block_path varchar(400) NOT NULL DEFAULT '',
   PRIMARY KEY  (id),
   UNIQUE KEY item_hash (item_hash),
   KEY state (state)
@@ -173,7 +174,7 @@ final class Store
      * @param array<string, scalar> $fields extra details for the log
      * @return bool false when the action is not allowed for the item as it is now
      */
-    public static function remediate(int $itemId, string $action, int $userId, string $result = 'ok', array $fields = []): bool
+    public static function remediate(int $itemId, string $action, int $userId, string $result = 'ok', array $fields = [], string $blockPath = ''): bool
     {
         $item = self::item($itemId);
         if ($item === null) {
@@ -188,6 +189,9 @@ final class Store
         $now = current_time('mysql', true);
         $state = Remediation::stateAfter((string) $item['state'], $action);
         $row = ['remediation' => $to, 'remediated_at' => $now, 'remediated_by' => $userId, 'state' => $state];
+        if ($action === Remediation::BLOCK) {
+            $row['block_path'] = substr($blockPath, 0, 400);
+        }
         if ($state === Diff::MISSING && (string) $item['state'] !== Diff::MISSING) {
             $row['missing_since'] = $now;
         } elseif ($state === Diff::PRESENT) {
@@ -213,6 +217,15 @@ final class Store
         ], $fields));
 
         return true;
+    }
+
+    /** @return list<string> the paths, relative to the .htaccess folder, of what is blocked now */
+    public static function blockedPaths(): array
+    {
+        global $wpdb;
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Guardia's own table
+        return array_map('strval', (array) $wpdb->get_col($wpdb->prepare("SELECT block_path FROM %i WHERE remediation = 'blocked' AND block_path <> '' ORDER BY id", self::items())));
     }
 
     /** @return list<array<string, mixed>> what administrators did, newest first */

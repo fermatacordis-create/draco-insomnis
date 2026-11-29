@@ -17,8 +17,6 @@ defined('ABSPATH') || exit;
 final class Quarantine
 {
     public const OPTION_DIR = 'draco_guardia_quarantine_dir';
-    private const LOCK = 'draco_guardia_lock_';
-    private const LOCK_SECONDS = 60;
 
     /** Results. */
     public const OK = 'ok';
@@ -191,7 +189,7 @@ final class Quarantine
         if ($item === null || !in_array(Remediation::QUARANTINE, Remediation::allowed((string) $item['kind'], (string) $item['fingerprint'], (string) $item['state'], (string) $item['remediation']), true)) {
             return self::NOT_ALLOWED;
         }
-        if (!self::lock($itemId)) {
+        if (!Lock::take($itemId)) {
             return self::BUSY;
         }
         try {
@@ -232,10 +230,13 @@ final class Quarantine
                 return self::BUSY;
             }
             // phpcs:enable
+            if (Remediation::normalise((string) $item['remediation']) === Remediation::BLOCKED) {
+                Block::sync(); // the file is gone: its line leaves the .htaccess
+            }
 
             return self::OK;
         } finally {
-            self::unlock($itemId);
+            Lock::release($itemId);
         }
     }
 
@@ -252,7 +253,7 @@ final class Quarantine
         if ($rec === null || $rec['item'] !== $parsed['item'] || $rec['sha256'] !== $parsed['sha256']) {
             return self::MISSING;
         }
-        if (!self::lock($rec['item'])) {
+        if (!Lock::take($rec['item'])) {
             return self::BUSY;
         }
         try {
@@ -289,7 +290,7 @@ final class Quarantine
 
             return self::OK;
         } finally {
-            self::unlock($rec['item']);
+            Lock::release($rec['item']);
         }
     }
 
@@ -311,26 +312,5 @@ final class Quarantine
         // phpcs:enable
 
         return true;
-    }
-
-    /** One administrator at a time per item: an option that only one request can add. */
-    private static function lock(int $itemId): bool
-    {
-        $key = self::LOCK . $itemId;
-        if (add_option($key, (string) (time() + self::LOCK_SECONDS), '', false)) {
-            return true;
-        }
-        if ((int) get_option($key, 0) < time()) {
-            delete_option($key);
-
-            return add_option($key, (string) (time() + self::LOCK_SECONDS), '', false);
-        }
-
-        return false;
-    }
-
-    private static function unlock(int $itemId): void
-    {
-        delete_option(self::LOCK . $itemId);
     }
 }

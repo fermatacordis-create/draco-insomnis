@@ -85,12 +85,16 @@ final class Admin
         } elseif ($do === Remediation::QUARANTINE) {
             Store::ensure();
             $result = 'q_' . Quarantine::put(absint($_POST['item'] ?? 0), get_current_user_id());
+        } elseif ($do === Remediation::BLOCK || $do === Remediation::UNBLOCK) {
+            Store::ensure();
+            $item = absint($_POST['item'] ?? 0);
+            $result = ($do === Remediation::BLOCK ? 'b_' : 'u_') . ($do === Remediation::BLOCK ? Block::add($item, get_current_user_id()) : Block::remove($item, get_current_user_id()));
         } elseif ($do === Remediation::RESTORE) {
             Store::ensure();
             $name = (string) preg_replace('/[^0-9a-f-]/', '', (string) wp_unslash($_POST['entry'] ?? '')); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- reduced to digits, hex and dashes
             $result = 'r_' . Quarantine::restore($name, get_current_user_id());
         }
-        $anchor = $result === 'advisories' ? '#draco-advisories' : (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') ? '#draco-quarantine' : '');
+        $anchor = $result === 'advisories' ? '#draco-advisories' : (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') ? '#draco-quarantine' : (str_starts_with($result, 'b_') || str_starts_with($result, 'u_') ? '#draco-findings' : ''));
         wp_safe_redirect(admin_url('admin.php?page=' . self::SLUG . '&result=' . $result) . $anchor);
         exit;
     }
@@ -116,6 +120,8 @@ final class Admin
             Brand::notice('success', __('Guardia was emptied. The next scan takes a new baseline.', 'draco-insomnis'));
         } elseif (str_starts_with($result, 'q_') || str_starts_with($result, 'r_')) {
             self::remediationNotice($result);
+        } elseif (str_starts_with($result, 'b_') || str_starts_with($result, 'u_')) {
+            self::blockNotice($result);
         }
         if ($last !== null && isset($last['partial'][Diff::CORE])) {
             /* translators: %s: reason, such as «wordpress.org answered HTTP 503.» */
@@ -251,6 +257,7 @@ final class Admin
     private static function findingsCard(): void
     {
         $rows = Store::findings();
+        echo '<div id="draco-findings"></div>';
         Brand::card('warning', __('Findings', 'draco-insomnis'), __('What appeared, changed or came back after the baseline, newest first. Something that comes back after being removed rebuilds itself: each return raises the level.', 'draco-insomnis'));
         echo '<div class="draco-table-wrap"><table class="widefat striped draco-table"><thead><tr><th>' . esc_html__('Date (UTC)', 'draco-insomnis') . '</th><th>' . esc_html__('What', 'draco-insomnis') . '</th><th>' . esc_html__('Type', 'draco-insomnis') . '</th><th>' . esc_html__('Item', 'draco-insomnis') . '</th><th>' . esc_html__('Level', 'draco-insomnis') . '</th><th>' . esc_html__('Action', 'draco-insomnis') . '</th></tr></thead><tbody>';
         $kinds = self::kinds();
@@ -286,15 +293,49 @@ final class Admin
             return Brand::pill(__('Deleted', 'draco-insomnis'), 'off');
         }
         $allowed = Remediation::allowed($kind, (string) ($r['fingerprint'] ?? ''), (string) ($r['state'] ?? ''), $rem);
-        if (!in_array(Remediation::QUARANTINE, $allowed, true) || (int) ($r['item_id'] ?? 0) === 0) {
+        $id = (int) ($r['item_id'] ?? 0);
+        if ($id === 0 || $allowed === []) {
             return '';
+        }
+        $out = $rem === Remediation::BLOCKED ? Brand::pill(__('Blocked', 'draco-insomnis'), 'warn') . ' ' : '';
+        if (in_array(Remediation::BLOCK, $allowed, true)) {
+            $out .= self::button(Remediation::BLOCK, $id, __('Block access', 'draco-insomnis'), __('Nobody will be able to open this file from the web; it stays where it is, so nothing that includes it breaks. Draco checks that the server obeys. Block it?', 'draco-insomnis')) . ' ';
+        }
+        if (in_array(Remediation::UNBLOCK, $allowed, true)) {
+            $out .= self::button(Remediation::UNBLOCK, $id, __('Lift the block', 'draco-insomnis'), __('The file can be opened from the web again. Lift the block?', 'draco-insomnis')) . ' ';
+        }
+        if (!in_array(Remediation::QUARANTINE, $allowed, true)) {
+            return $out;
         }
         $warn = in_array($kind, [Diff::MU_PLUGIN, Diff::DROPIN], true)
             ? __('This file runs on every page. Moving it stops it: if it belongs to your hosting or a plugin, that feature stops too. You can put it back from Quarantine. Move it?', 'draco-insomnis')
             : __('The file leaves its folder and can no longer run. You can put it back from Quarantine. Move it?', 'draco-insomnis');
 
-        return self::form(Remediation::QUARANTINE) . '<input type="hidden" name="item" value="' . (int) $r['item_id'] . '">'
-            . '<button type="submit" class="button button-small" onclick="return confirm(\'' . esc_js($warn) . '\')">' . esc_html__('Move to quarantine', 'draco-insomnis') . '</button></form>';
+        return $out . self::button(Remediation::QUARANTINE, $id, __('Move to quarantine', 'draco-insomnis'), $warn);
+    }
+
+    /** A small form with one confirmed button acting on one item. */
+    private static function button(string $do, int $itemId, string $label, string $question): string
+    {
+        return self::form($do) . '<input type="hidden" name="item" value="' . $itemId . '">'
+            . '<button type="submit" class="button button-small" onclick="return confirm(\'' . esc_js($question) . '\')">' . esc_html($label) . '</button></form>';
+    }
+
+    private static function blockNotice(string $result): void
+    {
+        $code = substr($result, 2);
+        $lift = str_starts_with($result, 'u_');
+        $texts = [
+            Block::OK => $lift ? __('The block was lifted. The server may take a few seconds to notice.', 'draco-insomnis') : __('Access to the file is blocked: the server answered 403 to the check.', 'draco-insomnis'),
+            Block::NOT_ALLOWED => __('This finding cannot be blocked (or it already is).', 'draco-insomnis'),
+            Block::BUSY => __('Another administrator is acting on this file right now. Look at the list again.', 'draco-insomnis'),
+            Block::MISSING => __('The file is no longer there.', 'draco-insomnis'),
+            Block::UNSUPPORTED => __('Draco does not write a block for this path (outside the WordPress folder, or an unusual name). Use quarantine.', 'draco-insomnis'),
+            Block::NO_HTACCESS => __('Draco cannot write the .htaccess file next to wp-config.php. Use quarantine.', 'draco-insomnis'),
+            Block::NOT_EFFECTIVE => __('The block does not work on this server (it does not read .htaccess, or that folder has rules of its own): it was undone. Use quarantine.', 'draco-insomnis'),
+            Block::SITE_DOWN => __('After writing the .htaccess the home page stopped answering, so the previous one was put back at once. Nothing is blocked.', 'draco-insomnis'),
+        ];
+        Brand::notice($code === Block::OK ? 'success' : 'error', $texts[$code] ?? __('Nothing changed.', 'draco-insomnis'));
     }
 
     /** What is in quarantine, and the button to put each file back. */
