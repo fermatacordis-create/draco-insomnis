@@ -346,28 +346,36 @@ final class Quarantine
             if (!hash_equals($rec['sha256'], (string) hash_file('sha256', $base . QuarantineEntry::SUFFIX))) {
                 return self::CHANGED;
             }
-            $to = self::target($rec['kind'], $rec['key']);
-            if ($to === '') {
-                return self::UNSAFE;
-            }
-            // A core or plugin file put back over the official copy that replaced it: the official one can
-            // always be downloaded again. Anything else at that path is not overwritten.
-            $official = ($rec['kind'] === Diff::CORE && CoreReplace::isOfficial($rec['key'], $to))
-                || ($rec['kind'] === Diff::PLUGIN_FILE && PluginReplace::isOfficial($rec['key'], $to));
-            if (file_exists($to) && !$official) {
-                return self::TAKEN;
-            }
-            // The item it came from, if Guardia still knows it as this same file in quarantine.
+            // The item it came from, if Guardia still knows it as this same entry in quarantine.
             $item = Store::item($rec['item']);
             $tracked = $item !== null && hash_equals((string) $item['item_hash'], $rec['item_hash'])
                 && in_array(Remediation::RESTORE, Remediation::allowed((string) $item['kind'], (string) $item['fingerprint'], (string) $item['state'], (string) $item['remediation']), true);
-            if (!self::move($base . QuarantineEntry::SUFFIX, $to, $rec['sha256'])) {
-                return self::MOVE_FAILED;
+            if ($rec['kind'] === Diff::DB) {
+                // A database value (docs/adr/0004): written back while nobody edited the cleaned one.
+                $done = DbClean::putBack($rec, $base);
+                if ($done !== self::OK) {
+                    return $done;
+                }
+            } else {
+                $to = self::target($rec['kind'], $rec['key']);
+                if ($to === '') {
+                    return self::UNSAFE;
+                }
+                // A core or plugin file put back over the official copy that replaced it: the official one
+                // can always be downloaded again. Anything else at that path is not overwritten.
+                $official = ($rec['kind'] === Diff::CORE && CoreReplace::isOfficial($rec['key'], $to))
+                    || ($rec['kind'] === Diff::PLUGIN_FILE && PluginReplace::isOfficial($rec['key'], $to));
+                if (file_exists($to) && !$official) {
+                    return self::TAKEN;
+                }
+                if (!self::move($base . QuarantineEntry::SUFFIX, $to, $rec['sha256'])) {
+                    return self::MOVE_FAILED;
+                }
+                // phpcs:disable WordPress.WP.AlternativeFunctions -- see prepare()
+                @chmod($to, QuarantineEntry::restorePerms($rec['perms']));
+                @unlink($base . '.json');
+                // phpcs:enable
             }
-            // phpcs:disable WordPress.WP.AlternativeFunctions -- see prepare()
-            @chmod($to, QuarantineEntry::restorePerms($rec['perms']));
-            @unlink($base . '.json');
-            // phpcs:enable
             if ($tracked) {
                 Store::remediate($rec['item'], Remediation::RESTORE, $userId, 'ok', ['sha256' => $rec['sha256']]);
             } else {

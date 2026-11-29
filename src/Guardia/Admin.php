@@ -89,6 +89,9 @@ final class Admin
         } elseif ($do === Remediation::REPLACE_CORE) {
             Store::ensure();
             $result = 'c_' . CoreReplace::run(absint($_POST['item'] ?? 0), get_current_user_id());
+        } elseif ($do === Remediation::CLEAN_DB) {
+            Store::ensure();
+            $result = 'x_' . DbClean::run(absint($_POST['item'] ?? 0), get_current_user_id());
         } elseif ($do === Remediation::REPLACE_PLUGIN) {
             Store::ensure();
             $result = 'p_' . PluginReplace::run(absint($_POST['item'] ?? 0), get_current_user_id());
@@ -131,7 +134,7 @@ final class Admin
             $result = 'd_' . (Package::needsCode($user) && $code === '' ? Package::sendCode($name, $user) : Package::delete($name, $user, $code));
             $entry = in_array(substr($result, 2), [Package::CODE_SENT, Package::CODE_WRONG], true) ? $name : '';
         }
-        $anchor = $result === 'advisories' ? '#draco-advisories' : (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') || str_starts_with($result, 'c_') || str_starts_with($result, 'p_') || str_starts_with($result, 'd_') ? '#draco-quarantine' : (str_starts_with($result, 'b_') || str_starts_with($result, 'u_') ? '#draco-findings' : (str_starts_with($result, 'a_') ? '#draco-autoblock' : '')));
+        $anchor = $result === 'advisories' ? '#draco-advisories' : (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') || str_starts_with($result, 'c_') || str_starts_with($result, 'p_') || str_starts_with($result, 'x_') || str_starts_with($result, 'd_') ? '#draco-quarantine' : (str_starts_with($result, 'b_') || str_starts_with($result, 'u_') ? '#draco-findings' : (str_starts_with($result, 'a_') ? '#draco-autoblock' : '')));
         wp_safe_redirect(admin_url('admin.php?page=' . self::SLUG . '&result=' . $result . (($entry ?? '') !== '' ? '&entry=' . $entry : '')) . $anchor);
         exit;
     }
@@ -162,6 +165,8 @@ final class Admin
             Brand::notice('success', __('Guardia was emptied. The next scan takes a new baseline.', 'draco-insomnis'));
         } elseif (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') || str_starts_with($result, 'c_') || str_starts_with($result, 'p_')) {
             self::remediationNotice($result);
+        } elseif (str_starts_with($result, 'x_')) {
+            self::cleanNotice($result);
         } elseif (str_starts_with($result, 'b_') || str_starts_with($result, 'u_')) {
             self::blockNotice($result);
         } elseif (str_starts_with($result, 'd_')) {
@@ -369,6 +374,9 @@ final class Admin
         if (in_array(Remediation::UNBLOCK, $allowed, true)) {
             $out .= self::button(Remediation::UNBLOCK, $id, __('Lift the block', 'draco-insomnis'), __('The file can be opened from the web again. Lift the block?', 'draco-insomnis')) . ' ';
         }
+        if (in_array(Remediation::CLEAN_DB, $allowed, true)) {
+            $out .= self::cleanButton($id, (string) ($r['item_key'] ?? ''));
+        }
         if (in_array(Remediation::REPLACE_PLUGIN, $allowed, true)) {
             $out .= self::button(Remediation::REPLACE_PLUGIN, $id, __('Replace with the official copy', 'draco-insomnis'), __('Draco downloads this file from wordpress.org for the installed version of the plugin, checks it against the official checksum and puts it in place. The modified file is kept in Quarantine, so it can be put back. Replace it?', 'draco-insomnis')) . ' ';
         }
@@ -398,6 +406,43 @@ final class Admin
         }
         submit_button(__('Save', 'draco-insomnis'), 'secondary', 'submit', false);
         echo '</form>';
+    }
+
+    /** «Remove the injected code», with the fragments it takes out shown first (docs/adr/0004). */
+    private static function cleanButton(int $itemId, string $key): string
+    {
+        $hits = DbClean::preview($key);
+        if ($hits === []) {
+            return '<small>' . esc_html__('No injected code there now: scan again.', 'draco-insomnis') . '</small> ';
+        }
+        $list = '';
+        foreach ($hits as $h) {
+            $text = strlen($h['fragment']) > 400 ? substr($h['fragment'], 0, 400) . '…' : $h['fragment'];
+            $list .= '<li><code style="white-space:pre-wrap;word-break:break-all">' . esc_html($text) . '</code></li>';
+        }
+
+        return '<details class="draco-details"><summary>' . esc_html(sprintf(
+            /* translators: %d: number of fragments */
+            _n('%d fragment will be removed', '%d fragments will be removed', count($hits), 'draco-insomnis'),
+            count($hits)
+        )) . '</summary><ul>' . $list . '</ul></details>'
+            . self::button(Remediation::CLEAN_DB, $itemId, __('Remove the injected code', 'draco-insomnis'), __('Only the fragments listed are removed; the rest of the text stays as it is. The whole previous text is kept in Quarantine, so it can be put back. Remove them?', 'draco-insomnis')) . ' ';
+    }
+
+    private static function cleanNotice(string $result): void
+    {
+        $code = substr($result, 2);
+        $texts = [
+            Quarantine::OK => __('The injected code was removed. The previous text is in Quarantine, so it can be put back.', 'draco-insomnis'),
+            DbClean::CHANGED => __('The code there is not the one the scan found (someone changed it since). Nothing changed: scan again and look at it first.', 'draco-insomnis'),
+            DbClean::WRITE_FAILED => __('The cleaned text could not be saved. Nothing changed.', 'draco-insomnis'),
+            Quarantine::NOT_ALLOWED => __('This finding cannot be cleaned (or it already was).', 'draco-insomnis'),
+            Quarantine::BUSY => __('Another administrator is acting on this right now. Look at the list again.', 'draco-insomnis'),
+            Quarantine::MISSING => __('That post or setting is no longer there.', 'draco-insomnis'),
+            Quarantine::NO_FOLDER => __('Draco cannot write a quarantine folder on this server, so it cannot keep the previous text. Nothing changed.', 'draco-insomnis'),
+            Quarantine::MOVE_FAILED => __('The previous text could not be kept in Quarantine. Nothing changed.', 'draco-insomnis'),
+        ];
+        Brand::notice($code === Quarantine::OK ? 'success' : 'error', $texts[$code] ?? __('Nothing changed.', 'draco-insomnis'));
     }
 
     /** A small form with one confirmed button acting on one item. */
@@ -441,6 +486,7 @@ final class Admin
         $kinds = self::kinds();
         echo '<div class="draco-table-wrap"><table class="widefat striped draco-table"><thead><tr><th>' . esc_html__('Date (UTC)', 'draco-insomnis') . '</th><th>' . esc_html__('Type', 'draco-insomnis') . '</th><th>' . esc_html__('Item', 'draco-insomnis') . '</th><th>' . esc_html__('Size', 'draco-insomnis') . '</th><th>SHA-256</th><th>' . esc_html__('Action', 'draco-insomnis') . '</th></tr></thead><tbody>';
         $warn = __('The file goes back where it was and can run again. Put it back?', 'draco-insomnis');
+        $warnDb = __('The previous text goes back, with the code that was removed from it. Put it back?', 'draco-insomnis');
         $user = wp_get_current_user();
         $askCode = Package::needsCode($user);
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- display only: which entry waits for its code
@@ -462,7 +508,7 @@ final class Admin
             // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- every part escaped here; form() escapes its own
             echo '<tr><td>' . esc_html(substr((string) $r['at'], 0, 16)) . '</td><td>' . esc_html($kinds[(string) $r['kind']] ?? (string) $r['kind']) . '</td><td><code>' . esc_html((string) $r['key']) . '</code></td><td>' . esc_html(size_format((int) $r['size'])) . '</td><td><code title="' . esc_attr((string) $r['sha256']) . '">' . esc_html(substr((string) $r['sha256'], 0, 12)) . '…</code></td><td>'
                 . self::form(Remediation::RESTORE) . '<input type="hidden" name="entry" value="' . esc_attr($name) . '">'
-                . '<button type="submit" class="button button-small" onclick="return confirm(\'' . esc_js($warn) . '\')">' . esc_html__('Put back', 'draco-insomnis') . '</button></form> '
+                . '<button type="submit" class="button button-small" onclick="return confirm(\'' . esc_js((string) $r['kind'] === Diff::DB ? $warnDb : $warn) . '\')">' . esc_html__('Put back', 'draco-insomnis') . '</button></form> '
                 . '<a class="button button-small" href="' . esc_url(Package::url($name)) . '">' . esc_html__('Download a copy', 'draco-insomnis') . '</a> '
                 . $delete . '</td></tr>';
             // phpcs:enable
@@ -513,7 +559,7 @@ final class Admin
             Quarantine::NO_FOLDER => __('Draco cannot write a quarantine folder on this server, neither outside the web folder nor in uploads.', 'draco-insomnis'),
             Quarantine::MOVE_FAILED => __('The file could not be moved. Nothing changed.', 'draco-insomnis'),
             Quarantine::CHANGED => __('The quarantined file is not the one that was moved (its SHA-256 differs): it is not put back.', 'draco-insomnis'),
-            Quarantine::TAKEN => __('Another file is already at that path: it is not overwritten. Look at it first.', 'draco-insomnis'),
+            Quarantine::TAKEN => __('Something else is there now (another file at that path, or the text was edited after the cleaning): it is not overwritten. Look at it first.', 'draco-insomnis'),
         ];
         Brand::notice($code === Quarantine::OK ? 'success' : 'error', $texts[$code] ?? __('Nothing changed.', 'draco-insomnis'));
     }
