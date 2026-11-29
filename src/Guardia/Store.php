@@ -21,6 +21,8 @@ final class Store
     public const OPTION_REVIEWED = 'draco_guardia_reviewed';
     /** The WordPress version whose core files were last checked (empty: never). */
     public const OPTION_CORE = 'draco_guardia_core_checked';
+    /** When plugin files were last checked against wordpress.org (empty: never; docs/adr/0004). */
+    public const OPTION_PLUGINS = 'draco_guardia_plugins_checked';
 
     public static function items(): string
     {
@@ -268,7 +270,7 @@ final class Store
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Guardia's own tables
         return (array) $wpdb->get_results($wpdb->prepare(
             "SELECT i.id item_id, i.kind, i.item_key, i.label, i.state, i.fingerprint, i.remediation, o.severity FROM %i i LEFT JOIN %i o ON o.item_id = i.id AND o.event = 'baseline'
-             WHERE i.origin = 'baseline' ORDER BY FIELD(i.kind, 'core', 'admin', 'mu_plugin', 'dropin', 'upload_php', 'cron', 'critical', 'plugin'), i.item_key",
+             WHERE i.origin = 'baseline' ORDER BY FIELD(i.kind, 'core', 'db', 'admin', 'mu_plugin', 'dropin', 'upload_php', 'plugin_file', 'cron', 'critical', 'plugin'), i.item_key",
             self::items(),
             self::observations()
         ), ARRAY_A);
@@ -297,6 +299,7 @@ final class Store
         // phpcs:enable
         delete_option(self::OPTION_LAST);
         delete_option(self::OPTION_CORE);
+        delete_option(self::OPTION_PLUGINS);
         delete_option(self::OPTION_REVIEWED);
     }
 }

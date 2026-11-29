@@ -86,7 +86,7 @@ final class PluginFiles
      * @param array<string, string>       $actual  path => SHA-256 on disk, for the checked files of $files that exist
      * @param list<string>                $php     every PHP file in the plugin's folder, relative to it
      * @param array<string, bool>         $danger  path => dangerous calls found, for the extra PHP files
-     * @return array<string, array{fp: string, danger: bool}> «plugin_file|<slug>/<path>» => «modified:<sha256>» or «extra»
+     * @return array<string, array{fp: string, danger: bool}> «plugin_file|<slug>/<path>» => «modified:<48 hex of sha256>» or «extra»
      */
     public static function deviations(string $slug, array $files, array $actual, array $php, array $danger = []): array
     {
@@ -95,7 +95,7 @@ final class PluginFiles
             if (!self::checked($path) || !isset($actual[$path]) || in_array(strtolower($actual[$path]), $sha, true)) {
                 continue;
             }
-            $items[Diff::PLUGIN_FILE . '|' . $slug . '/' . $path] = ['fp' => 'modified:' . strtolower($actual[$path]), 'danger' => true];
+            $items[Diff::PLUGIN_FILE . '|' . $slug . '/' . $path] = ['fp' => self::modified($actual[$path]), 'danger' => true];
         }
         foreach ($php as $path) {
             if (isset($files[$path]) || !self::isPhp($path)) {
@@ -105,6 +105,12 @@ final class PluginFiles
         }
 
         return $items;
+    }
+
+    /** The fingerprint of a modified file: it has to fit Guardia's 64-character column, so 48 hex digits of its SHA-256. */
+    public static function modified(string $sha256): string
+    {
+        return 'modified:' . substr(strtolower($sha256), 0, 48);
     }
 
     /** Where the official copy of one file is, or '' when the path could lead anywhere else. */
