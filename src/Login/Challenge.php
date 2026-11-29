@@ -28,18 +28,23 @@ final class Challenge
         return hash_hmac('sha256', $code, wp_salt('auth'));
     }
 
-    /** @return array{id: string, user_id: int, hash: string, expires_at: int, attempts: int, auth_id: string} */
-    public static function create(int $userId, string $code, string $authId = ''): array
+    /**
+     * $factor 'email' (a code sent by mail) or 'app' (a code from the login app or a backup code,
+     * docs/adr/0003: then $code is never sent and only stands in for one).
+     *
+     * @return array{id: string, user_id: int, hash: string, expires_at: int, attempts: int, auth_id: string, factor: string}
+     */
+    public static function create(int $userId, string $code, string $authId = '', string $factor = 'email'): array
     {
         self::forgetUser($userId);
-        $row = ['id' => bin2hex(random_bytes(16)), 'user_id' => $userId, 'hash' => self::hash($code), 'expires_at' => time() + self::TTL, 'attempts' => 0, 'auth_id' => $authId];
+        $row = ['id' => bin2hex(random_bytes(16)), 'user_id' => $userId, 'hash' => self::hash($code), 'expires_at' => time() + self::TTL, 'attempts' => 0, 'auth_id' => $authId, 'factor' => $factor === 'app' ? 'app' : 'email'];
         set_transient(self::KEY . $row['id'], $row, self::TTL);
         set_transient(self::USER . $userId, $row['id'], self::TTL);
 
         return $row;
     }
 
-    /** @return array{id: string, user_id: int, hash: string, expires_at: int, attempts: int, auth_id: string}|null */
+    /** @return array{id: string, user_id: int, hash: string, expires_at: int, attempts: int, auth_id: string, factor: string}|null */
     public static function get(string $id): ?array
     {
         if (preg_match('/^[a-f0-9]{32}$/', $id) !== 1) {
@@ -50,7 +55,7 @@ final class Challenge
             return null;
         }
 
-        return ['id' => $id, 'user_id' => (int) $row['user_id'], 'hash' => (string) $row['hash'], 'expires_at' => (int) $row['expires_at'], 'attempts' => (int) $row['attempts'], 'auth_id' => (string) ($row['auth_id'] ?? '')];
+        return ['id' => $id, 'user_id' => (int) $row['user_id'], 'hash' => (string) $row['hash'], 'expires_at' => (int) $row['expires_at'], 'attempts' => (int) $row['attempts'], 'auth_id' => (string) ($row['auth_id'] ?? ''), 'factor' => (string) ($row['factor'] ?? 'email')];
     }
 
     /** Counts a try and says whether this code is right. Past MAX_ATTEMPTS the code is gone. */
@@ -60,10 +65,7 @@ final class Challenge
         if ($row === null) {
             return 'expired';
         }
-        // Counted in one atomic step: codes sent at the same moment cannot all see the same count.
-        if (Store::bump(self::TRIES . $id, self::TTL) > self::MAX_ATTEMPTS) {
-            self::delete($id);
-
+        if (!self::countTry($id)) {
             return 'locked';
         }
         if (preg_match('/^\d{6}$/', $code) !== 1 || !hash_equals($row['hash'], self::hash($code))) {
@@ -72,6 +74,21 @@ final class Challenge
         self::delete($id);
 
         return 'ok';
+    }
+
+    /**
+     * Counts a try at this challenge; false, and the challenge is gone, past MAX_ATTEMPTS. Counted in one
+     * atomic step: codes sent at the same moment cannot all see the same count.
+     */
+    public static function countTry(string $id): bool
+    {
+        if (Store::bump(self::TRIES . $id, self::TTL) > self::MAX_ATTEMPTS) {
+            self::delete($id);
+
+            return false;
+        }
+
+        return true;
     }
 
     public static function delete(string $id): void

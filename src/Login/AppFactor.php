@@ -30,6 +30,7 @@ final class AppFactor
     /** The backup codes just made, shown once on the next screen. */
     private const SHOW = 'draco_app_show_';
     private const TRIES = 'draco_app_try_';
+    private const FAILS = 'draco_app_fail_';
     private const STEP_USED = 'draco_app_step_';
     private const CODE_USED = 'draco_app_bk_';
 
@@ -137,6 +138,20 @@ final class AppFactor
         $codes = self::newCodes($userId);
 
         return 'on';
+    }
+
+    /**
+     * Wrong app or backup codes at login, per person and whatever the login attempt: past MAX_TRIES in
+     * PENDING_TTL the app path closes and the e-mail code is the only way on.
+     */
+    public static function loginBlocked(int $userId): bool
+    {
+        return (int) get_transient(self::FAILS . $userId) >= self::MAX_TRIES;
+    }
+
+    public static function loginFailed(int $userId): void
+    {
+        set_transient(self::FAILS . $userId, (int) get_transient(self::FAILS . $userId) + 1, self::PENDING_TTL);
     }
 
     /** A code from the app, for now. Each step works once, even for two requests at the same moment. */
