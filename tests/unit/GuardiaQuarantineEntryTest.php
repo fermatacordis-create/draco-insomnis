@@ -65,6 +65,23 @@ final class GuardiaQuarantineEntryTest extends TestCase
         $this->assertSame(0644, Q::restorePerms(0111), 'not left unreadable by its owner');
     }
 
+    public function test_the_package_manifest_lists_and_checks_everything_in_the_zip(): void
+    {
+        $file = "<?php echo 'x';\n";
+        $rec = self::rec(['sha256' => hash('sha256', $file)]);
+        $contents = ['files/2026/11/x.php' => $file, 'observations.json' => '[]'];
+        $m = Q::manifest($rec, $contents, ['draco' => '0.1.49', 'wordpress' => '7.1.5'], '2026-11-29 13:00:00');
+        $this->assertSame(['files/2026/11/x.php', 'observations.json'], array_keys($m['files']));
+        $this->assertSame('0644', $m['item']['perms']);
+        $this->assertTrue(Q::intact($m, $contents));
+
+        $this->assertFalse(Q::intact($m, ['files/2026/11/x.php' => $file . ' ', 'observations.json' => '[]']), 'a changed file');
+        $this->assertFalse(Q::intact($m, $contents + ['extra.php' => '']), 'something added');
+        $this->assertFalse(Q::intact($m, ['observations.json' => '[]']), 'the file missing');
+        $m['item']['sha256'] = str_repeat('0', 64);
+        $this->assertFalse(Q::intact($m, $contents), 'not the file that was quarantined');
+    }
+
     public function test_folders_in_mu_plugins_are_not_moved(): void
     {
         $this->assertSame([], R::allowed(Diff::MU_PLUGIN, 'folder', Diff::PRESENT, R::NONE), 'only the loader file is acted on');

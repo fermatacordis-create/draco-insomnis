@@ -21,6 +21,7 @@ final class Admin
         add_action('admin_menu', [self::class, 'menu'], 11);
         add_action('admin_post_' . self::ACTION, [self::class, 'save']);
         Scanner::register();
+        Package::register();
         Advisories\Advisories::register();
     }
 
@@ -96,9 +97,17 @@ final class Admin
             Store::ensure();
             $name = (string) preg_replace('/[^0-9a-f-]/', '', (string) wp_unslash($_POST['entry'] ?? '')); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- reduced to digits, hex and dashes
             $result = 'r_' . Quarantine::restore($name, get_current_user_id());
+        } elseif ($do === Remediation::DELETE) {
+            Store::ensure();
+            $name = (string) preg_replace('/[^0-9a-f-]/', '', (string) wp_unslash($_POST['entry'] ?? '')); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- reduced to digits, hex and dashes
+            $code = (string) preg_replace('/\D/', '', (string) wp_unslash($_POST['code'] ?? '')); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- digits only
+            $user = wp_get_current_user();
+            // With Draco's login MFA, the first press sends the code and the second one, with it, deletes.
+            $result = 'd_' . (Package::needsCode($user) && $code === '' ? Package::sendCode($name, $user) : Package::delete($name, $user, $code));
+            $entry = in_array(substr($result, 2), [Package::CODE_SENT, Package::CODE_WRONG], true) ? $name : '';
         }
-        $anchor = $result === 'advisories' ? '#draco-advisories' : (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') || str_starts_with($result, 'c_') ? '#draco-quarantine' : (str_starts_with($result, 'b_') || str_starts_with($result, 'u_') ? '#draco-findings' : ''));
-        wp_safe_redirect(admin_url('admin.php?page=' . self::SLUG . '&result=' . $result) . $anchor);
+        $anchor = $result === 'advisories' ? '#draco-advisories' : (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') || str_starts_with($result, 'c_') || str_starts_with($result, 'd_') ? '#draco-quarantine' : (str_starts_with($result, 'b_') || str_starts_with($result, 'u_') ? '#draco-findings' : ''));
+        wp_safe_redirect(admin_url('admin.php?page=' . self::SLUG . '&result=' . $result . (($entry ?? '') !== '' ? '&entry=' . $entry : '')) . $anchor);
         exit;
     }
 
@@ -125,6 +134,8 @@ final class Admin
             self::remediationNotice($result);
         } elseif (str_starts_with($result, 'b_') || str_starts_with($result, 'u_')) {
             self::blockNotice($result);
+        } elseif (str_starts_with($result, 'd_')) {
+            self::deleteNotice($result);
         }
         if ($last !== null && isset($last['partial'][Diff::CORE])) {
             /* translators: %s: reason, such as «wordpress.org answered HTTP 503.» */
@@ -361,15 +372,53 @@ final class Admin
         $kinds = self::kinds();
         echo '<div class="draco-table-wrap"><table class="widefat striped draco-table"><thead><tr><th>' . esc_html__('Date (UTC)', 'draco-insomnis') . '</th><th>' . esc_html__('Type', 'draco-insomnis') . '</th><th>' . esc_html__('Item', 'draco-insomnis') . '</th><th>' . esc_html__('Size', 'draco-insomnis') . '</th><th>SHA-256</th><th>' . esc_html__('Action', 'draco-insomnis') . '</th></tr></thead><tbody>';
         $warn = __('The file goes back where it was and can run again. Put it back?', 'draco-insomnis');
+        $user = wp_get_current_user();
+        $askCode = Package::needsCode($user);
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- display only: which entry waits for its code
+        $waiting = in_array(sanitize_key((string) ($_GET['result'] ?? '')), ['d_' . Package::CODE_SENT, 'd_' . Package::CODE_WRONG], true) ? (string) preg_replace('/[^0-9a-f-]/', '', (string) wp_unslash($_GET['entry'] ?? '')) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- reduced to digits, hex and dashes
+        // phpcs:enable
         foreach ($rows as $r) {
+            $name = (string) $r['name'];
+            $got = Package::downloaded($name, (int) $user->ID);
+            $delete = self::form(Remediation::DELETE) . '<input type="hidden" name="entry" value="' . esc_attr($name) . '">';
+            if ($waiting === $name) {
+                $delete .= '<input type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" size="7" required autocomplete="one-time-code" placeholder="' . esc_attr__('Code', 'draco-insomnis') . '" style="margin-right:4px"> '
+                    . '<button type="submit" class="button button-small button-link-delete">' . esc_html__('Confirm the deletion', 'draco-insomnis') . '</button></form>';
+            } else {
+                $question = $askCode
+                    ? __('Draco will send a code to your e-mail; type it here to delete the file for good. Go on?', 'draco-insomnis')
+                    : __('The file is deleted for good: only the copy you downloaded will be left. Delete it?', 'draco-insomnis');
+                $delete .= '<button type="submit" class="button button-small button-link-delete"' . ($got ? ' onclick="return confirm(\'' . esc_js($question) . '\')"' : ' disabled title="' . esc_attr__('Download the copy first.', 'draco-insomnis') . '"') . '>' . esc_html__('Delete for good', 'draco-insomnis') . '</button></form>';
+            }
             // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- every part escaped here; form() escapes its own
             echo '<tr><td>' . esc_html(substr((string) $r['at'], 0, 16)) . '</td><td>' . esc_html($kinds[(string) $r['kind']] ?? (string) $r['kind']) . '</td><td><code>' . esc_html((string) $r['key']) . '</code></td><td>' . esc_html(size_format((int) $r['size'])) . '</td><td><code title="' . esc_attr((string) $r['sha256']) . '">' . esc_html(substr((string) $r['sha256'], 0, 12)) . '…</code></td><td>'
-                . self::form(Remediation::RESTORE) . '<input type="hidden" name="entry" value="' . esc_attr((string) $r['name']) . '">'
-                . '<button type="submit" class="button button-small" onclick="return confirm(\'' . esc_js($warn) . '\')">' . esc_html__('Put back', 'draco-insomnis') . '</button></form></td></tr>';
+                . self::form(Remediation::RESTORE) . '<input type="hidden" name="entry" value="' . esc_attr($name) . '">'
+                . '<button type="submit" class="button button-small" onclick="return confirm(\'' . esc_js($warn) . '\')">' . esc_html__('Put back', 'draco-insomnis') . '</button></form> '
+                . '<a class="button button-small" href="' . esc_url(Package::url($name)) . '">' . esc_html__('Download a copy', 'draco-insomnis') . '</a> '
+                . $delete . '</td></tr>';
             // phpcs:enable
         }
         echo '</tbody></table></div>';
+        echo '<p class="description">' . esc_html__('To delete a file for good, download its copy first (a ZIP with the file, its history and the SHA-256 of everything in it). Draco keeps a note of what was deleted, when and by whom.', 'draco-insomnis') . '</p>';
         Brand::cardEnd();
+    }
+
+    private static function deleteNotice(string $result): void
+    {
+        $code = substr($result, 2);
+        $texts = [
+            Quarantine::OK => [__('The file was deleted for good. Keep the copy you downloaded.', 'draco-insomnis'), 'success'],
+            Package::CODE_SENT => [__('A code was sent to your e-mail. Type it next to the file to delete it for good.', 'draco-insomnis'), 'warning'],
+            Package::CODE_WRONG => [__('That code is not right. Try again.', 'draco-insomnis'), 'error'],
+            Package::CODE_EXPIRED => [__('The code expired or was tried too many times. Press «Delete for good» again for a new one.', 'draco-insomnis'), 'error'],
+            Package::NOT_DOWNLOADED => [__('Download the copy first: a file is only deleted after you have it.', 'draco-insomnis'), 'error'],
+            Quarantine::MISSING => [__('That file is no longer in quarantine.', 'draco-insomnis'), 'error'],
+            Quarantine::BUSY => [__('Another administrator is acting on this file right now. Look at the list again.', 'draco-insomnis'), 'error'],
+            Quarantine::CHANGED => [__('The quarantined file is not the one that was moved (its SHA-256 differs): it is not deleted.', 'draco-insomnis'), 'error'],
+            Quarantine::MOVE_FAILED => [__('The file could not be deleted (or the code could not be sent). Nothing changed.', 'draco-insomnis'), 'error'],
+        ];
+        [$text, $type] = $texts[$code] ?? [__('Nothing changed.', 'draco-insomnis'), 'error'];
+        Brand::notice($type, $text);
     }
 
     private static function remediationNotice(string $result): void

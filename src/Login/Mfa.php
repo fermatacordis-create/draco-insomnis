@@ -198,7 +198,13 @@ final class Mfa
         $name = wp_specialchars_decode($user->display_name !== '' ? $user->display_name : $user->user_login, ENT_QUOTES);
         /* translators: %s: person's name */
         $hello = sprintf(__('Hello %s,', 'draco-insomnis'), $name);
-        if ($purpose === 'recovery') {
+        if ($purpose === 'guardia_delete') {
+            /* translators: %s: site name */
+            $subject = sprintf(__('[%s] Code to delete a file for good', 'draco-insomnis'), $site);
+            $title = __('Code to delete a file for good', 'draco-insomnis');
+            $use = __('Type this code in Integrity to delete the quarantined file for good:', 'draco-insomnis');
+            $after = __('It expires in 15 minutes. If you did not ask for this, someone is using your administrator session: log out everywhere and change your password.', 'draco-insomnis');
+        } elseif ($purpose === 'recovery') {
             /* translators: %s: site name */
             $subject = sprintf(__('[%s] Confirm your recovery e-mail', 'draco-insomnis'), $site);
             $title = __('Confirm your recovery e-mail', 'draco-insomnis');
