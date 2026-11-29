@@ -6,6 +6,7 @@ return array (
   'project-id-version' => 'Draco Insomnis 0.1.36',
   'messages' => 
   array (
+    'No longer on the site, so not listed: %d' => '已不在网站上，因此不列出：%d',
     'Both' => '两者',
     'The Wordfence list is searched here and WPVulnerability is asked too (it receives the names of the plugins and themes and the WordPress version). Findings are joined: the same vulnerability is shown once.' => '在此处搜索 Wordfence 列表，同时也查询 WPVulnerability（它会收到插件和主题的名称以及 WordPress 版本）。结果会合并：同一漏洞只显示一次。',
     'Compares the installed plugins, themes and WordPress with a database of known WordPress vulnerabilities, twice a day. The installed versions are always compared on this server.' => '每天两次将已安装的插件、主题和 WordPress 与已知 WordPress 漏洞数据库进行比对。已安装的版本始终在本服务器上比较。',

@@ -190,6 +190,25 @@ final class Admin
         echo '<div class="draco-table-wrap"><table class="widefat striped draco-table"><thead><tr><th>' . esc_html__('Type', 'draco-insomnis') . '</th><th>' . esc_html__('Item', 'draco-insomnis') . '</th><th>' . esc_html__('Level', 'draco-insomnis') . '</th></tr></thead><tbody>';
         $kinds = self::kinds();
         $shown = 0;
+        $gone = 0;
+        $live = [];
+        foreach ($rows as $r) {
+            // What is no longer there needs no review (it was removed after the baseline).
+            $file = (string) $r['kind'] === Diff::CORE ? ABSPATH . ltrim((string) $r['item_key'], '/') : '';
+            if ((string) $r['state'] !== Diff::PRESENT || ($file !== '' && !is_file($file))) {
+                $gone++;
+                continue;
+            }
+            // The level the baseline stored may come from older rules: what cannot run anything is a note now.
+            if ($file !== '' && (string) ($r['severity'] ?? '') !== Diff::INFO) {
+                $head = @file_get_contents($file, false, null, 0, 4096);
+                if (is_string($head) && CoreFiles::harmless(basename($file), $head)) {
+                    $r['severity'] = Diff::INFO;
+                }
+            }
+            $live[] = $r;
+        }
+        $rows = $live;
         foreach ($rows as $r) {
             if (++$shown > self::BASELINE_ROWS) {
                 break;
@@ -204,6 +223,10 @@ final class Admin
         if (count($rows) > self::BASELINE_ROWS) {
             /* translators: %d: number of rows shown */
             echo '<p class="description">' . esc_html(sprintf(__('Only the first %d are shown.', 'draco-insomnis'), self::BASELINE_ROWS)) . '</p>';
+        }
+        if ($gone > 0) {
+            /* translators: %d: number of items removed since the baseline */
+            echo '<p class="description">' . esc_html(sprintf(__('No longer on the site, so not listed: %d', 'draco-insomnis'), $gone)) . '</p>';
         }
         echo '<p style="margin-top:12px">' . self::form('reviewed'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
         submit_button(__('I have reviewed this list', 'draco-insomnis'), 'secondary', 'submit', false);

@@ -6,6 +6,7 @@ return array (
   'project-id-version' => 'Draco Insomnis 0.1.36',
   'messages' => 
   array (
+    'No longer on the site, so not listed: %d' => '사이트에 더 이상 없어 표시하지 않음: %d',
     'Both' => '둘 다',
     'The Wordfence list is searched here and WPVulnerability is asked too (it receives the names of the plugins and themes and the WordPress version). Findings are joined: the same vulnerability is shown once.' => 'Wordfence 목록을 여기서 검색하고 WPVulnerability에도 묻습니다(플러그인과 테마 이름, WordPress 버전을 받습니다). 결과는 합쳐지며 같은 취약점은 한 번만 표시됩니다.',
     'Compares the installed plugins, themes and WordPress with a database of known WordPress vulnerabilities, twice a day. The installed versions are always compared on this server.' => '설치된 플러그인, 테마, 워드프레스를 하루 두 번 알려진 워드프레스 취약점 데이터베이스와 비교합니다. 설치된 버전은 항상 이 서버에서 비교합니다.',
