@@ -82,8 +82,16 @@ final class Admin
             Store::ensure();
             Store::reset();
             $result = 'reset';
+        } elseif ($do === Remediation::QUARANTINE) {
+            Store::ensure();
+            $result = 'q_' . Quarantine::put(absint($_POST['item'] ?? 0), get_current_user_id());
+        } elseif ($do === Remediation::RESTORE) {
+            Store::ensure();
+            $name = (string) preg_replace('/[^0-9a-f-]/', '', (string) wp_unslash($_POST['entry'] ?? '')); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- reduced to digits, hex and dashes
+            $result = 'r_' . Quarantine::restore($name, get_current_user_id());
         }
-        wp_safe_redirect(admin_url('admin.php?page=' . self::SLUG . '&result=' . $result) . ($result === 'advisories' ? '#draco-advisories' : ''));
+        $anchor = $result === 'advisories' ? '#draco-advisories' : (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') ? '#draco-quarantine' : '');
+        wp_safe_redirect(admin_url('admin.php?page=' . self::SLUG . '&result=' . $result) . $anchor);
         exit;
     }
 
@@ -91,7 +99,7 @@ final class Admin
     {
         $result = sanitize_key((string) ($_GET['result'] ?? '')); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only
         $last = Scanner::last();
-        Brand::open(__('Integrity', 'draco-insomnis'), __('Watches administrators, plugins, configuration files, PHP files in uploads and scheduled tasks. The first scan is the baseline, which you review once; after that only what is new, changes or comes back after being removed is shown. Guardia only looks: it never changes or deletes anything.', 'draco-insomnis') . ' ' . __('WordPress core files are compared with the official checksums from wordpress.org.', 'draco-insomnis'));
+        Brand::open(__('Integrity', 'draco-insomnis'), __('Watches administrators, plugins, configuration files, PHP files in uploads and scheduled tasks. The first scan is the baseline, which you review once; after that only what is new, changes or comes back after being removed is shown. Guardia never changes anything by itself: you can move a suspicious file to quarantine from the lists below, where it cannot run, and put it back.', 'draco-insomnis') . ' ' . __('WordPress core files are compared with the official checksums from wordpress.org.', 'draco-insomnis'));
         if ($result === 'busy') {
             Brand::notice('warning', __('A scan is already running. Try again in a few minutes.', 'draco-insomnis'));
         } elseif ($result === 'scanned' && $last !== null) {
@@ -106,6 +114,8 @@ final class Admin
             Brand::notice('success', __('Baseline marked as reviewed.', 'draco-insomnis'));
         } elseif ($result === 'reset') {
             Brand::notice('success', __('Guardia was emptied. The next scan takes a new baseline.', 'draco-insomnis'));
+        } elseif (str_starts_with($result, 'q_') || str_starts_with($result, 'r_')) {
+            self::remediationNotice($result);
         }
         if ($last !== null && isset($last['partial'][Diff::CORE])) {
             /* translators: %s: reason, such as «wordpress.org answered HTTP 503.» */
@@ -150,6 +160,9 @@ final class Admin
         }
         if ($last !== null) {
             self::findingsCard();
+        }
+        self::quarantineCard();
+        if ($last !== null) {
             self::resetCard();
         }
         Brand::close();
@@ -187,7 +200,7 @@ final class Admin
     {
         $rows = Store::baseline();
         Brand::card('list-view', __('Review the baseline', 'draco-insomnis'), __('What was already on the site at the first scan. Check that you know every administrator, must-use plugin and PHP file in uploads: one you do not recognise may be left over from an old intrusion.', 'draco-insomnis'), '', 'warn');
-        echo '<div class="draco-table-wrap"><table class="widefat striped draco-table"><thead><tr><th>' . esc_html__('Type', 'draco-insomnis') . '</th><th>' . esc_html__('Item', 'draco-insomnis') . '</th><th>' . esc_html__('Level', 'draco-insomnis') . '</th></tr></thead><tbody>';
+        echo '<div class="draco-table-wrap"><table class="widefat striped draco-table"><thead><tr><th>' . esc_html__('Type', 'draco-insomnis') . '</th><th>' . esc_html__('Item', 'draco-insomnis') . '</th><th>' . esc_html__('Level', 'draco-insomnis') . '</th><th>' . esc_html__('Action', 'draco-insomnis') . '</th></tr></thead><tbody>';
         $kinds = self::kinds();
         $shown = 0;
         $gone = 0;
@@ -195,12 +208,13 @@ final class Admin
         foreach ($rows as $r) {
             // What is no longer there needs no review (it was removed after the baseline).
             $file = (string) $r['kind'] === Diff::CORE ? ABSPATH . ltrim((string) $r['item_key'], '/') : '';
-            if ((string) $r['state'] !== Diff::PRESENT || ($file !== '' && !is_file($file))) {
+            $held = (string) ($r['remediation'] ?? '') === Remediation::QUARANTINED;
+            if (!$held && ((string) $r['state'] !== Diff::PRESENT || ($file !== '' && !is_file($file)))) {
                 $gone++;
                 continue;
             }
             // The level the baseline stored may come from older rules: what cannot run anything is a note now.
-            if ($file !== '' && (string) ($r['severity'] ?? '') !== Diff::INFO) {
+            if (!$held && $file !== '' && (string) ($r['severity'] ?? '') !== Diff::INFO) {
                 $head = @file_get_contents($file, false, null, 0, 4096);
                 if (is_string($head) && CoreFiles::harmless(basename($file), $head)) {
                     $r['severity'] = Diff::INFO;
@@ -214,10 +228,10 @@ final class Admin
                 break;
             }
             $sev = (string) ($r['severity'] ?? Diff::INFO);
-            echo '<tr><td>' . esc_html($kinds[(string) $r['kind']] ?? (string) $r['kind']) . '</td><td><code>' . esc_html((string) ($r['label'] !== '' ? $r['label'] : $r['item_key'])) . '</code></td><td>' . ($sev === Diff::INFO ? '' : self::severityPill($sev)) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pill escapes
+            echo '<tr><td>' . esc_html($kinds[(string) $r['kind']] ?? (string) $r['kind']) . '</td><td><code>' . esc_html((string) ($r['label'] !== '' ? $r['label'] : $r['item_key'])) . '</code></td><td>' . ($sev === Diff::INFO ? '' : self::severityPill($sev)) . '</td><td>' . self::actionCell($r) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pill and actionCell escape
         }
         if ($rows === []) {
-            Brand::emptyRow(3, __('Nothing in the baseline.', 'draco-insomnis'));
+            Brand::emptyRow(4, __('Nothing in the baseline.', 'draco-insomnis'));
         }
         echo '</tbody></table></div>';
         if (count($rows) > self::BASELINE_ROWS) {
@@ -238,17 +252,95 @@ final class Admin
     {
         $rows = Store::findings();
         Brand::card('warning', __('Findings', 'draco-insomnis'), __('What appeared, changed or came back after the baseline, newest first. Something that comes back after being removed rebuilds itself: each return raises the level.', 'draco-insomnis'));
-        echo '<div class="draco-table-wrap"><table class="widefat striped draco-table"><thead><tr><th>' . esc_html__('Date (UTC)', 'draco-insomnis') . '</th><th>' . esc_html__('What', 'draco-insomnis') . '</th><th>' . esc_html__('Type', 'draco-insomnis') . '</th><th>' . esc_html__('Item', 'draco-insomnis') . '</th><th>' . esc_html__('Level', 'draco-insomnis') . '</th></tr></thead><tbody>';
+        echo '<div class="draco-table-wrap"><table class="widefat striped draco-table"><thead><tr><th>' . esc_html__('Date (UTC)', 'draco-insomnis') . '</th><th>' . esc_html__('What', 'draco-insomnis') . '</th><th>' . esc_html__('Type', 'draco-insomnis') . '</th><th>' . esc_html__('Item', 'draco-insomnis') . '</th><th>' . esc_html__('Level', 'draco-insomnis') . '</th><th>' . esc_html__('Action', 'draco-insomnis') . '</th></tr></thead><tbody>';
         $kinds = self::kinds();
+        $acted = [];
         foreach ($rows as $r) {
+            // The buttons go on the newest row of each item: older rows are its history.
+            $item = (int) ($r['item_id'] ?? 0);
+            $cell = isset($acted[$item]) ? '' : self::actionCell($r);
+            $acted[$item] = true;
             echo '<tr><td>' . esc_html(substr((string) $r['observed_at'], 0, 16)) . '</td><td>' . esc_html(self::eventLabel((string) $r['event'], (int) $r['back_count'])) . '</td><td>' . esc_html($kinds[(string) $r['kind']] ?? (string) $r['kind'])
-                . '</td><td><code>' . esc_html((string) ($r['details'] !== '' ? $r['details'] : $r['item_key'])) . '</code></td><td>' . self::severityPill((string) $r['severity']) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pill escapes
+                . '</td><td><code>' . esc_html((string) ($r['details'] !== '' ? $r['details'] : $r['item_key'])) . '</code></td><td>' . self::severityPill((string) $r['severity']) . '</td><td>' . $cell . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pill and actionCell escape
         }
         if ($rows === []) {
-            Brand::emptyRow(5, __('Nothing new since the baseline.', 'draco-insomnis'));
+            Brand::emptyRow(6, __('Nothing new since the baseline.', 'draco-insomnis'));
         }
         echo '</tbody></table></div>';
         Brand::cardEnd();
+    }
+
+    /**
+     * The buttons of one finding (docs/adr/0002): what it offers now, or where it is.
+     *
+     * @param array<string, mixed> $r
+     */
+    private static function actionCell(array $r): string
+    {
+        $kind = (string) ($r['kind'] ?? '');
+        $rem = Remediation::normalise((string) ($r['remediation'] ?? ''));
+        if ($rem === Remediation::QUARANTINED) {
+            return Brand::pill(__('In quarantine', 'draco-insomnis'), 'warn');
+        }
+        if ($rem === Remediation::DELETED) {
+            return Brand::pill(__('Deleted', 'draco-insomnis'), 'off');
+        }
+        $allowed = Remediation::allowed($kind, (string) ($r['fingerprint'] ?? ''), (string) ($r['state'] ?? ''), $rem);
+        if (!in_array(Remediation::QUARANTINE, $allowed, true) || (int) ($r['item_id'] ?? 0) === 0) {
+            return '';
+        }
+        $warn = in_array($kind, [Diff::MU_PLUGIN, Diff::DROPIN], true)
+            ? __('This file runs on every page. Moving it stops it: if it belongs to your hosting or a plugin, that feature stops too. You can put it back from Quarantine. Move it?', 'draco-insomnis')
+            : __('The file leaves its folder and can no longer run. You can put it back from Quarantine. Move it?', 'draco-insomnis');
+
+        return self::form(Remediation::QUARANTINE) . '<input type="hidden" name="item" value="' . (int) $r['item_id'] . '">'
+            . '<button type="submit" class="button button-small" onclick="return confirm(\'' . esc_js($warn) . '\')">' . esc_html__('Move to quarantine', 'draco-insomnis') . '</button></form>';
+    }
+
+    /** What is in quarantine, and the button to put each file back. */
+    private static function quarantineCard(): void
+    {
+        $rows = Quarantine::entries();
+        if ($rows === []) {
+            return;
+        }
+        $dir = Quarantine::dir(false);
+        echo '<div id="draco-quarantine"></div>';
+        Brand::card('lock', __('Quarantine', 'draco-insomnis'), (string) ($rows[0]['where'] ?? '') === 'outside'
+            /* translators: %s: folder */
+            ? sprintf(__('Files moved here cannot run: they are kept outside the web folder, in %s, with a name no server runs as PHP. Nothing is deleted by itself.', 'draco-insomnis'), $dir)
+            /* translators: %s: folder */
+            : sprintf(__('Files moved here cannot run: they are kept in %s, a folder closed to the web, with a name no server runs as PHP. Nothing is deleted by itself.', 'draco-insomnis'), $dir));
+        $kinds = self::kinds();
+        echo '<div class="draco-table-wrap"><table class="widefat striped draco-table"><thead><tr><th>' . esc_html__('Date (UTC)', 'draco-insomnis') . '</th><th>' . esc_html__('Type', 'draco-insomnis') . '</th><th>' . esc_html__('Item', 'draco-insomnis') . '</th><th>' . esc_html__('Size', 'draco-insomnis') . '</th><th>SHA-256</th><th>' . esc_html__('Action', 'draco-insomnis') . '</th></tr></thead><tbody>';
+        $warn = __('The file goes back where it was and can run again. Put it back?', 'draco-insomnis');
+        foreach ($rows as $r) {
+            // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- every part escaped here; form() escapes its own
+            echo '<tr><td>' . esc_html(substr((string) $r['at'], 0, 16)) . '</td><td>' . esc_html($kinds[(string) $r['kind']] ?? (string) $r['kind']) . '</td><td><code>' . esc_html((string) $r['key']) . '</code></td><td>' . esc_html(size_format((int) $r['size'])) . '</td><td><code title="' . esc_attr((string) $r['sha256']) . '">' . esc_html(substr((string) $r['sha256'], 0, 12)) . '…</code></td><td>'
+                . self::form(Remediation::RESTORE) . '<input type="hidden" name="entry" value="' . esc_attr((string) $r['name']) . '">'
+                . '<button type="submit" class="button button-small" onclick="return confirm(\'' . esc_js($warn) . '\')">' . esc_html__('Put back', 'draco-insomnis') . '</button></form></td></tr>';
+            // phpcs:enable
+        }
+        echo '</tbody></table></div>';
+        Brand::cardEnd();
+    }
+
+    private static function remediationNotice(string $result): void
+    {
+        $code = substr($result, 2);
+        $restore = str_starts_with($result, 'r_');
+        $texts = [
+            Quarantine::OK => $restore ? __('The file is back where it was.', 'draco-insomnis') : __('The file is in quarantine: it can no longer run.', 'draco-insomnis'),
+            Quarantine::NOT_ALLOWED => __('This finding cannot be moved to quarantine (or it already is).', 'draco-insomnis'),
+            Quarantine::BUSY => __('Another administrator is acting on this file right now. Look at the list again.', 'draco-insomnis'),
+            Quarantine::MISSING => $restore ? __('That file is no longer in quarantine.', 'draco-insomnis') : __('The file is no longer there.', 'draco-insomnis'),
+            Quarantine::UNSAFE => __('The path of this file leads outside its folder (a link, or an odd name): Draco does not move it.', 'draco-insomnis'),
+            Quarantine::NO_FOLDER => __('Draco cannot write a quarantine folder on this server, neither outside the web folder nor in uploads.', 'draco-insomnis'),
+            Quarantine::MOVE_FAILED => __('The file could not be moved. Nothing changed.', 'draco-insomnis'),
+            Quarantine::CHANGED => __('The quarantined file is not the one that was moved (its SHA-256 differs): it is not put back.', 'draco-insomnis'),
+            Quarantine::TAKEN => __('Another file is already at that path: it is not overwritten. Look at it first.', 'draco-insomnis'),
+        ];
+        Brand::notice($code === Quarantine::OK ? 'success' : 'error', $texts[$code] ?? __('Nothing changed.', 'draco-insomnis'));
     }
 
     /** Known vulnerabilities of what is installed: switch, what is sent, and the findings. */

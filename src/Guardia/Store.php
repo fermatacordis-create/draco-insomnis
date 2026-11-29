@@ -237,7 +237,7 @@ final class Store
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Guardia's own tables
         return (array) $wpdb->get_results($wpdb->prepare(
-            "SELECT i.kind, i.item_key, i.label, i.state, o.severity FROM %i i LEFT JOIN %i o ON o.item_id = i.id AND o.event = 'baseline'
+            "SELECT i.id item_id, i.kind, i.item_key, i.label, i.state, i.fingerprint, i.remediation, o.severity FROM %i i LEFT JOIN %i o ON o.item_id = i.id AND o.event = 'baseline'
              WHERE i.origin = 'baseline' ORDER BY FIELD(i.kind, 'core', 'admin', 'mu_plugin', 'dropin', 'upload_php', 'cron', 'critical', 'plugin'), i.item_key",
             self::items(),
             self::observations()
