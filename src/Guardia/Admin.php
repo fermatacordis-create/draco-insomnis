@@ -627,11 +627,8 @@ final class Admin
             $list .= '<li><code style="white-space:pre-wrap;word-break:break-all">' . esc_html($text) . '</code></li>';
         }
 
-        return '<details class="draco-details"><summary>' . esc_html(sprintf(
-            /* translators: %d: number of fragments */
-            _n('%d fragment will be removed', '%d fragments will be removed', count($hits), 'draco-insomnis'),
-            count($hits)
-        )) . '</summary><ul>' . $list . '</ul></details>'
+        /* translators: %d: number of fragments */
+        return '<details class="draco-details"><summary>' . esc_html(sprintf(__('Fragments that will be removed: %d', 'draco-insomnis'), count($hits))) . '</summary><ul>' . $list . '</ul></details>'
             . self::button(Remediation::CLEAN_DB, $itemId, __('Remove the injected code', 'draco-insomnis'), __('Only the fragments listed are removed; the rest of the text stays as it is. The whole previous text is kept in Quarantine, so it can be put back. Remove them?', 'draco-insomnis')) . ' ';
     }
 

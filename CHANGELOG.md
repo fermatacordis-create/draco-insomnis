@@ -2,6 +2,14 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## 0.2.2
+
+* Integrity — plugin files against WordPress.org (ADR 0004): a modified file of a plugin from WordPress.org, or a PHP file its release does not have, is reported; «Replace with the official copy» downloads that file and checks its SHA-256, keeping the modified one in quarantine.
+* Integrity — code injected into posts and text or HTML widgets (eval, atob, char codes, obfuscated names, scripts from a bare IP, hidden iframes) is found and removed fragment by fragment, with the previous text kept to put back. Changes of the site address are reported.
+* Integrity — remove an administrator's rights and give them back, deactivate a plugin without its deactivation code and activate it again, unschedule a task and schedule it again; listed under «Switched off by Guardia».
+* Integrity — sealed record: every entry chained by SHA-256 and checked on the screen; the last seal goes to the log and the alert e-mails. Optional: deleting for good, removing rights and switching this off wait for another administrator.
+* Translations of the new texts in all 27 languages.
+
 ## 0.2.1
 
 * Two-step login — login app (ADR 0003): each person can get the login code from an authenticator app instead of e-mail, set up in Users → Login app with a QR code drawn in the browser (nothing is sent anywhere) and confirmed with a code. The app's secret is stored encrypted; each code works once.

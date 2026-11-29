@@ -1,6 +1,6 @@
 # ADR 0004 — Guardia P3: clean up after an intrusion (plugin files, database, accounts, tasks, a sealed record, a second administrator)
 
-- **Status:** accepted by the owner, 2026-11-29 («haz la ADR de limpieza de malware y no pares hasta terminar todas las tareas»)
+- **Status:** implemented in 0.2.2, 2026-11-29 (#137 core, #143 plugin files, #139 database, #140 switches, #141 sealed record, #142 second administrator, translations in the release); accepted by the owner the same day
 - **Scope:** Draco Insomnis for WordPress (standalone and bundled in OPNV WP). Other CMS editions and the server edition come later.
 - **Inputs:** a «policy engine» plan from another assistant (Finding → Policy → Approval → Workflow → Executor, YAML policies, MySQL 8 tables `draco_*`, a worker with retries, idempotency keys, a hash-chained audit log, simulation mode), checked against Draco 0.2.1: `Guardia\Diff`, `Inventory`, `Remediation`, `Quarantine`, `CoreReplace`, `Package`, `Confirm`, `Lock`, `Store` and ADR 0001/0002.
 
@@ -125,3 +125,13 @@ New remediation values: `revoked`, `deactivated`, `unscheduled` (varchar(12), no
 5. Sealed record.
 6. Second administrator.
 7. Release (texts in every language, readme, privacy page) and OPNV WP.
+
+## 7. Implementation notes (0.2.2)
+
+Where the code differs from the text above:
+
+1. Action names fit the observations' 12-character event column: `replace_file` (plugin file), `restore_role`, `deactivate`, `activate`, `unschedule`, `reschedule`.
+2. A «modified» fingerprint keeps 48 hex digits of the SHA-256: the fingerprint column holds 64 characters.
+3. Database keys are `post-<ID>` and `option-<name>` (no colon), so the downloadable copy opens on Windows too.
+4. The checksums answer may give `source` as a list (a release that shares its files with the next one, as hello-dolly 1.7.2): the folder of the installed version is tried first. An answer Draco cannot read is not cached as «not on WordPress.org».
+5. «Switched off by Guardia» lists what was switched off with its undo button, so the undo is not lost once the baseline is reviewed. Uninstalling keeps `_draco_revoked_roles`: it is the only record of the roles an account had.
