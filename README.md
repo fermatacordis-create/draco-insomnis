@@ -63,7 +63,9 @@ On WordPress it installs from [WordPress.org](https://wordpress.org/plugins/drac
 - **Two-step login** — a 6-digit code by e-mail after the right password (can be sent again after 30 s),
   optional administrator co-sign (another administrator's password, or a one-time link to recovery
   e-mails 2 and 3; session always of A), trusted devices (code only — never co-sign), and up to three
-  recovery e-mails. Identity stays on WordPress; see `docs/identity/`.
+  recovery e-mails. Each person can also use an authenticator app (TOTP, QR drawn in the browser, secret
+  encrypted) with ten one-time backup codes; the e-mail code stays as the way back (docs/adr/0003).
+  Identity stays on WordPress; see `docs/identity/`.
 - **Anti-copy** — closes the bulk JSON door (/wp-json/wp/v2/) to anonymous visitors with an allow
   list, and limits pages per minute per address and network; verified search engines are never limited.
   Its log says the kind of route asked for (content, search, user accounts), the answer the visitor
@@ -130,7 +132,8 @@ build.
 - `src/Gate/` — confirmation by e-mail: `MailHold` (form mail), `CommentHold`, `RegistrationHold`,
   `Verify` (the confirm page), `Store`, `Mailer` and `Admin`. HTML mail lives in `src/Mail/Template.php`.
 - `src/Login/` — two-step login: `Mfa` (the flow and the code page), `Challenge`, `TrustedDevice`,
-  `Recovery` (the second mailbox) and `Admin`.
+  `Recovery` (the second mailbox), `Totp` and `BackupCodes` (pure), `AppFactor` and `AppScreen` (the
+  login app) and `Admin`. The QR library is in `assets/lib/qrcode-generator/` (MIT, pinned by a test).
 - `src/Admin/Brand.php` — the menu and the header shown on the plugin's own screens.
 
 ## Building the ZIP

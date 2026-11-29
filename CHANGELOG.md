@@ -2,6 +2,13 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## 0.2.1
+
+* Two-step login — login app (ADR 0003): each person can get the login code from an authenticator app instead of e-mail, set up in Users → Login app with a QR code drawn in the browser (nothing is sent anywhere) and confirmed with a code. The app's secret is stored encrypted; each code works once.
+* Two-step login — ten one-time backup codes, shown once and downloadable; new codes or switching the app off need an app or backup code. At login: app code first, «Use a backup code», «Send the code by e-mail instead». Every change is e-mailed to the person.
+* Two-step login — an administrator can switch off someone's login app from their profile (lost phone); the person is told by e-mail.
+* Translations of the new texts in all 27 languages.
+
 ## 0.1.49
 
 * Integrity — contain what Guardia finds (ADR 0002): block access to a file in .htaccess, checked by a request to a harmless probe, never to the file; move it to a quarantine outside the web folder, and put it back; replace a modified core file with the official copy from WordPress.org; delete for good only after downloading a ZIP copy, with the e-mail code when two-step login applies.

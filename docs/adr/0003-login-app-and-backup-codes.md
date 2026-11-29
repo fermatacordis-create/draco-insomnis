@@ -1,6 +1,6 @@
 # ADR 0003 — Two-step login: authenticator app (TOTP) and backup codes
 
-- **Status:** proposed, 2026-11-29 (the pure parts are in this PR; nothing reaches the login yet)
+- **Status:** implemented in 0.2.1, 2026-11-29 (#133 core, #134 screen, #135 login, translations in the release)
 - **Scope:** Draco Insomnis for WordPress (standalone and bundled in OPNV WP)
 - **Inputs:** proposals from other assistants (MFA framework, TOTP, recovery codes, passkeys, policies), checked against Draco 0.1.49 (`Login\Mfa`, `Challenge`, `Recovery`, `TrustedDevice`, `CoSign`).
 
@@ -46,3 +46,12 @@ Passkeys (WebAuthn: a bigger piece, next on the plan), SMS (never: SIM swap), re
 2. Storage (encrypted secret, last step, hashed codes) and the **Users → Login app** screen: set-up with QR, confirm, backup codes, switch off; administrator reset.
 3. The login screen: app code first, backup code, e-mail as fallback.
 4. Texts and translations in the release.
+
+## 5. Notes from the implementation
+
+- Wrong app or backup codes at login also count per person (5 in 15 minutes, whatever the login attempt); past that only the e-mail code is offered. Tries per login stay at 5.
+- Each step and each backup code is also counted once in the counters table, so two requests at the same moment cannot both use one code.
+- The backup codes just made are kept 10 minutes, encrypted, only to show them once after the redirect.
+- If the salts change, the secret can no longer be read: the app counts as off (e-mail takes over) and the screen asks to set it up again.
+- The QR library is loaded only while a set-up is under way, from `assets/lib/` (the ZIP check refuses any `vendor/` path).
+- A recovery e-mail is still required before the dashboard, as before: the app does not replace it.
