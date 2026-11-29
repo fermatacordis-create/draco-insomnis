@@ -85,6 +85,9 @@ final class Admin
         } elseif ($do === Remediation::QUARANTINE) {
             Store::ensure();
             $result = 'q_' . Quarantine::put(absint($_POST['item'] ?? 0), get_current_user_id());
+        } elseif ($do === Remediation::REPLACE_CORE) {
+            Store::ensure();
+            $result = 'c_' . CoreReplace::run(absint($_POST['item'] ?? 0), get_current_user_id());
         } elseif ($do === Remediation::BLOCK || $do === Remediation::UNBLOCK) {
             Store::ensure();
             $item = absint($_POST['item'] ?? 0);
@@ -94,7 +97,7 @@ final class Admin
             $name = (string) preg_replace('/[^0-9a-f-]/', '', (string) wp_unslash($_POST['entry'] ?? '')); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- reduced to digits, hex and dashes
             $result = 'r_' . Quarantine::restore($name, get_current_user_id());
         }
-        $anchor = $result === 'advisories' ? '#draco-advisories' : (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') ? '#draco-quarantine' : (str_starts_with($result, 'b_') || str_starts_with($result, 'u_') ? '#draco-findings' : ''));
+        $anchor = $result === 'advisories' ? '#draco-advisories' : (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') || str_starts_with($result, 'c_') ? '#draco-quarantine' : (str_starts_with($result, 'b_') || str_starts_with($result, 'u_') ? '#draco-findings' : ''));
         wp_safe_redirect(admin_url('admin.php?page=' . self::SLUG . '&result=' . $result) . $anchor);
         exit;
     }
@@ -118,7 +121,7 @@ final class Admin
             Brand::notice('success', __('Baseline marked as reviewed.', 'draco-insomnis'));
         } elseif ($result === 'reset') {
             Brand::notice('success', __('Guardia was emptied. The next scan takes a new baseline.', 'draco-insomnis'));
-        } elseif (str_starts_with($result, 'q_') || str_starts_with($result, 'r_')) {
+        } elseif (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') || str_starts_with($result, 'c_')) {
             self::remediationNotice($result);
         } elseif (str_starts_with($result, 'b_') || str_starts_with($result, 'u_')) {
             self::blockNotice($result);
@@ -304,6 +307,9 @@ final class Admin
         if (in_array(Remediation::UNBLOCK, $allowed, true)) {
             $out .= self::button(Remediation::UNBLOCK, $id, __('Lift the block', 'draco-insomnis'), __('The file can be opened from the web again. Lift the block?', 'draco-insomnis')) . ' ';
         }
+        if (in_array(Remediation::REPLACE_CORE, $allowed, true)) {
+            $out .= self::button(Remediation::REPLACE_CORE, $id, __('Replace with the official copy', 'draco-insomnis'), __('Draco downloads this file from wordpress.org for your WordPress version, checks it against the official checksum and puts it in place. The modified file is kept in Quarantine, so it can be put back. Replace it?', 'draco-insomnis')) . ' ';
+        }
         if (!in_array(Remediation::QUARANTINE, $allowed, true)) {
             return $out;
         }
@@ -370,8 +376,13 @@ final class Admin
     {
         $code = substr($result, 2);
         $restore = str_starts_with($result, 'r_');
+        $core = str_starts_with($result, 'c_');
         $texts = [
-            Quarantine::OK => $restore ? __('The file is back where it was.', 'draco-insomnis') : __('The file is in quarantine: it can no longer run.', 'draco-insomnis'),
+            Quarantine::OK => $restore ? __('The file is back where it was.', 'draco-insomnis') : ($core ? __('The official copy is in place, checked against wordpress.org. The modified file is in Quarantine.', 'draco-insomnis') : __('The file is in quarantine: it can no longer run.', 'draco-insomnis')),
+            CoreReplace::NO_SUMS => __('There are no official checksums for this WordPress version and language, so Draco cannot tell which copy is the right one. Nothing changed.', 'draco-insomnis'),
+            CoreReplace::NOT_OFFICIAL => __('What wordpress.org sent does not match the official checksum for this file, so it was not used. Nothing changed.', 'draco-insomnis'),
+            CoreReplace::DOWNLOAD_FAILED => __('The official copy could not be downloaded from wordpress.org. Nothing changed; try again later.', 'draco-insomnis'),
+            CoreReplace::WRITE_FAILED => __('The official copy could not be written, so the modified file was put back. Nothing changed.', 'draco-insomnis'),
             Quarantine::NOT_ALLOWED => __('This finding cannot be moved to quarantine (or it already is).', 'draco-insomnis'),
             Quarantine::BUSY => __('Another administrator is acting on this file right now. Look at the list again.', 'draco-insomnis'),
             Quarantine::MISSING => $restore ? __('That file is no longer in quarantine.', 'draco-insomnis') : __('The file is no longer there.', 'draco-insomnis'),

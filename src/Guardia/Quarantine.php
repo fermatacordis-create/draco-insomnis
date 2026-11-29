@@ -182,11 +182,17 @@ final class Quarantine
         return $out;
     }
 
-    /** Moves an item's file into quarantine. */
-    public static function put(int $itemId, int $userId): string
+    /**
+     * Moves an item's file into quarantine. With $then (docs/adr/0002, «replace with the official
+     * copy»), $then(path, permissions) runs once the file is held and puts something else in its place;
+     * if it returns a result other than OK, the held file goes back and that result is returned.
+     *
+     * @param (callable(string, int): string)|null $then
+     */
+    public static function put(int $itemId, int $userId, string $action = Remediation::QUARANTINE, ?callable $then = null): string
     {
         $item = Store::item($itemId);
-        if ($item === null || !in_array(Remediation::QUARANTINE, Remediation::allowed((string) $item['kind'], (string) $item['fingerprint'], (string) $item['state'], (string) $item['remediation']), true)) {
+        if ($item === null || !in_array($action, Remediation::allowed((string) $item['kind'], (string) $item['fingerprint'], (string) $item['state'], (string) $item['remediation']), true)) {
             return self::NOT_ALLOWED;
         }
         if (!Lock::take($itemId)) {
@@ -221,8 +227,18 @@ final class Quarantine
             }
             @chmod($base . QuarantineEntry::SUFFIX, 0600);
             @chmod($base . '.json', 0600);
-            if (!Store::remediate($itemId, Remediation::QUARANTINE, $userId, 'ok', ['sha256' => $sha, 'where' => $rec['where']])) {
+            $done = $then !== null ? $then($src, $rec['perms']) : self::OK;
+            if ($done !== self::OK) {
+                @unlink($src);
+                self::move($base . QuarantineEntry::SUFFIX, $src, $sha);
+                @chmod($src, QuarantineEntry::restorePerms($rec['perms']));
+                @unlink($base . '.json');
+
+                return $done;
+            }
+            if (!Store::remediate($itemId, $action, $userId, 'ok', ['sha256' => $sha, 'where' => $rec['where']])) {
                 // Someone else acted on it in between: put it back as it was.
+                @unlink($src);
                 self::move($base . QuarantineEntry::SUFFIX, $src, $sha);
                 @chmod($src, QuarantineEntry::restorePerms($rec['perms']));
                 @unlink($base . '.json');
@@ -264,7 +280,9 @@ final class Quarantine
             if ($to === '') {
                 return self::UNSAFE;
             }
-            if (file_exists($to)) {
+            // A core file put back over the official copy that replaced it: the official one can always be
+            // downloaded again. Anything else at that path is not overwritten.
+            if (file_exists($to) && !($rec['kind'] === Diff::CORE && CoreReplace::isOfficial($rec['key'], $to))) {
                 return self::TAKEN;
             }
             // The item it came from, if Guardia still knows it as this same file in quarantine.

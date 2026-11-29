@@ -74,6 +74,19 @@ final class CoreFiles
         return preg_match('/^(<\?php|<\?)?((http_response_code\(\d*\)|exit(\(\d*\))?|die(\(\d*\))?|return);?)*(\?>)?$/i', $code) === 1;
     }
 
+    /**
+     * Where wordpress.org keeps the official copy of one core file of one release, or '' for anything
+     * that is not a plain release number and a plain path (docs/adr/0002: «replace with the official copy»).
+     */
+    public static function officialUrl(string $version, string $path): string
+    {
+        if (preg_match('/^\d+\.\d+(\.\d+)?$/', $version) !== 1 || !QuarantineEntry::safeKey($path) || preg_match('#^[A-Za-z0-9._/-]+$#', $path) !== 1) {
+            return '';
+        }
+
+        return 'https://core.svn.wordpress.org/tags/' . $version . '/' . $path;
+    }
+
     /** wp-admin/…, wp-includes/… or a file in the root. */
     public static function watched(string $path): bool
     {
