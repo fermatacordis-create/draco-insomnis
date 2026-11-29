@@ -19,7 +19,8 @@ one too, so you can see what they would stop before they stop anything.
 - **Anti-copy**: makes it harder to copy the whole site in one go, without getting in the way of
   visitors or search engines.
 - **Integrity**: checks core files against WordPress.org, warns when something comes back after you
-  removed it and, if you want, which installed plugins have known vulnerabilities.
+  removed it, blocks or quarantines what it finds and, if you want, which installed plugins have known
+  vulnerabilities.
 
 Free software (GPLv2 or later), made by [Notorius Vision](https://notoriusvision.com): the open-source
 security core of [OPNV Systems](https://opnv.systems) and OPNV SOLΞ. Install it from
@@ -81,8 +82,12 @@ On WordPress it installs from [WordPress.org](https://wordpress.org/plugins/drac
   scheduled tasks without code. A baseline first, reviewed once; then only what is new, changes or comes
   back after being removed (each return raises the level). Twice a day by itself, in slices of a few
   seconds, with an optional e-mail. Optional known-vulnerability check of installed plugins, themes and
-  WordPress (Wordfence Intelligence through OPNV, matched on the site, WPVulnerability, or both). Read only. See
-  `docs/adr/0001-guardia-p1-and-link-feeds.md`.
+  WordPress (Wordfence Intelligence through OPNV, matched on the site, WPVulnerability, or both). What it
+  finds can be contained: block access in `.htaccess` (checked by a request to a probe, never to the file),
+  quarantine outside the web root, put back, replace a modified core file with the official copy, or delete
+  for good after downloading a ZIP copy (with the e-mail code when Draco's MFA applies). Optional automatic
+  block of known web shells, off by default. See `docs/adr/0001-guardia-p1-and-link-feeds.md` and
+  `docs/adr/0002-guardia-p2-containment.md`.
 - **Overview** — every module at a glance, a checklist, and whether the site's PHP version still gets
   security updates.
 

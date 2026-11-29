@@ -4,7 +4,7 @@ Tags: security, firewall, anti-spam, login, smtp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.1.48
+Stable tag: 0.1.49
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,7 +20,7 @@ Draco Insomnis brings together, in one plugin, the protections a WordPress site 
 * **Two-step login**: a stolen password alone is no longer enough.
 * **Site mail (SMTP)**: login codes, forms and orders actually arrive.
 * **Anti-copy**: makes it harder to copy the whole site in one go, without getting in the way of visitors or search engines.
-* **Integrity**: checks core files against WordPress.org and warns when something comes back after you removed it.
+* **Integrity**: checks core files against WordPress.org, warns when something comes back after you removed it, and blocks or quarantines what it finds.
 
 Free software, made by Notorius Vision: the open-source security core of OPNV. *Ab insomni custodita dracone.*
 
@@ -73,7 +73,7 @@ After the right password, WordPress asks for a 6-digit code sent by e-mail. A st
 * **Code did not arrive?** Send it again after 30 seconds, and check the spam folder.
 * **Administrator co-sign** (optional): a second approval, by another administrator's password or a one-time link to recovery e-mails 2 and 3. Emergency exit: `define('DRACO_COSIGN_OFF', true);`.
 * **No lock-outs from missing mail.** It only switches on with SMTP working and switches itself off if that connection is forgotten.
-* **Recovery e-mails, like the PUK of a phone.** Everyone who needs a code keeps up to three other mailboxes, added one at a time and each confirmed with a code; the screen shows the three slots in order, with their state. The last one cannot be removed while the code is required. The code screen can send the code there instead; "Lost your password?" accepts it too; after a password reset the next code goes only there. Changing it needs a code from the new address and one from the current one, and every change is told to the other mailbox. Administrators set it up before using the dashboard.
+* **Recovery e-mails, like the PUK of a phone.** Up to three other mailboxes, each confirmed with a code and shown in order with its state; the last one cannot be removed while the code is required. The code can be sent there instead, "Lost your password?" accepts them, and after a password reset the next code goes only there. Changing one needs codes from the new and the current address, and every change is told to the other mailbox. Administrators set it up before using the dashboard.
 * **Emergency exit for the owner:** `define('DRACO_MFA_OFF', true);` in wp-config.php. Only someone with access to the server can use it, unlike a "skip" button a thief could press.
 
 = Firewall =
@@ -105,13 +105,13 @@ Makes it harder to copy the whole site in one go, without getting in the way of 
 
 = Integrity (Guardia) =
 
-Shows what an intruder changed to stay, and what comes back after you removed it. It only looks: it never changes or deletes anything.
+Shows what an intruder changed to stay, and what comes back after you removed it. Nothing changes by itself unless you switch on automatic block.
 
 * **Core files against the WordPress.org checksums**: a modified core file, or PHP in wp-admin, wp-includes or the root that WordPress does not ship, is high from the first scan.
 * **Also watched**: administrators, plugins, must-use plugins, drop-ins, wp-config.php, .htaccess, PHP in uploads and scheduled tasks without code.
-* **Known vulnerabilities** (optional): installed plugins, themes and WordPress checked against Wordfence Intelligence (through OPNV), WPVulnerability or both.
-* **Baseline first**, reviewed once; then only what is new, changes or comes back. Each return raises the level.
-* **By itself twice a day**, a few seconds at a time so the site does not slow down, and an **e-mail** when it finds something medium or worse (both optional).
+* **Known vulnerabilities** (optional): Wordfence Intelligence (through OPNV), WPVulnerability or both.
+* **Baseline first**, reviewed once; then only what is new, changes or comes back, each return raising the level. Scans twice a day and e-mails what is medium or worse (optional).
+* **Contain what it finds**: block access (checked by a request), quarantine outside the web folder, put back, replace a modified core file with the official copy, or delete for good after downloading a copy. Optional automatic block of known web shells.
 
 == Installation ==
 
@@ -208,11 +208,11 @@ Service: PhishTank, by Cisco Talos. FAQ: https://phishtank.org/faq.php · Terms:
 
 = WordPress core checksums (WordPress.org) =
 
-What and why: Integrity compares core files with the official checksums of the installed version.
+What and why: Integrity compares core files with the official checksums of the installed version, and «Replace with the official copy» downloads one core file.
 
 When: at the first scan after each WordPress update, once per version and language (then kept in uploads).
 
-Data sent: the WordPress version and language, to https://api.wordpress.org/core/checksums/1.0/. Nothing about the site's files or users.
+Data sent: the WordPress version and language, to https://api.wordpress.org/core/checksums/1.0/; for a replacement, the version and that file's path, to https://core.svn.wordpress.org/. Nothing about the site's files or users.
 
 Service: WordPress.org. Privacy policy: https://wordpress.org/about/privacy/
 
@@ -237,6 +237,11 @@ The list of common providers on that screen only fills in the form: nothing is d
 Service: the mail provider the administrator has an account with, under the terms and privacy policy the administrator accepted with that provider. Draco has no agreement with any of them.
 
 == Changelog ==
+
+= 0.1.49 =
+* Integrity — contain what Guardia finds (ADR 0002): block access to a file in .htaccess, checked by a request to a harmless probe, never to the file; move it to a quarantine outside the web folder, and put it back; replace a modified core file with the official copy from WordPress.org; delete for good only after downloading a ZIP copy, with the e-mail code when two-step login applies.
+* Integrity — optional automatic block of known web shells in uploads (their name or marks and dangerous calls), off by default.
+* Translations of the new texts in all 27 languages.
 
 = 0.1.48 =
 * Integrity — «Review the baseline» lists only what is still on the site, with the levels of today's rules: what was removed after the first scan (a line says how many) and harmless files no longer show as high.
@@ -265,12 +270,6 @@ Service: the mail provider the administrator has an account with, under the term
 * Anti-bot shield — detects whether Cloudflare or another proxy sits in front of the site and offers the right "Visitor address" setting with one button.
 * Firewall — fixed: the security.txt contact and policy were not saved on the first try when other settings changed too; a wrong value is now kept and explained.
 * Screens — "Changes saved" is a floating notice, and the lists of recent attacks read without a horizontal scroll bar (cards on narrow screens).
-* Translations — the new texts in all 39 languages.
-
-= 0.1.42 =
-* Firewall — the list of recent attacks says what each one was after (configuration and keys, backup copies, logs, server information pages, database tools, installers, known exploits, back doors) and names well-known attacks such as PHPUnit CVE-2017-9841, PHP-CGI or SPIP. It also shows the answer the visitor got and the whole browser string.
-* Firewall — rows from an administrator's address, such as your own tests, are marked, cannot be reported and do not count in the 7-day summary.
-* Evidence — the CSV for abuse reports has two new columns: what the attack was after and the known attack's name.
 * Translations — the new texts in all 39 languages.
 
 Full history: [CHANGELOG.md](https://github.com/fermatacordis-create/draco-insomnis/blob/main/CHANGELOG.md).
