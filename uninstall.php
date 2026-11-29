@@ -38,7 +38,7 @@ if (is_file($draco_htaccess) && is_writable($draco_htaccess)) { // phpcs:ignore 
     $draco_rules = (string) file_get_contents($draco_htaccess);
     $draco_clean = (string) preg_replace('/^# BEGIN Draco Guardia\R.*?^# END Draco Guardia\R?/ms', '', $draco_rules);
     if ($draco_clean !== $draco_rules) {
-        file_put_contents($draco_htaccess, ltrim($draco_clean, "\r\n"), LOCK_EX); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+        file_put_contents($draco_htaccess, ltrim($draco_clean, "\r\n"), LOCK_EX); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents, PluginCheck.CodeAnalysis.WriteFile.ABSPATHDetected -- removes Draco's own section from the site's .htaccess
     }
 }
 wp_clear_scheduled_hook('draco_urlhaus_update');

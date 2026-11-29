@@ -208,7 +208,7 @@ final class Block
         $name = 'draco-probe-' . wp_generate_password(12, false, false) . '.txt';
         $dirRel = dirname($rel) === '.' ? '' : dirname($rel) . '/';
         $file = wp_normalize_path(ABSPATH) . $dirRel . $name;
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- a probe Draco removes at once
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents, PluginCheck.CodeAnalysis.WriteFile.ABSPATHDetected -- a probe next to the blocked file, removed at once: it must be in that folder to test the block there
         if (@file_put_contents($file, "Draco Insomnis: block check. This file is removed at once.\n") === false) {
             return null;
         }
