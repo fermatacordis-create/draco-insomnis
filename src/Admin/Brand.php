@@ -149,7 +149,7 @@ final class Brand
     public static function enqueue(): void
     {
         $page = self::currentPage();
-        if (isset(self::modules()[$page]) || $page === \DracoInsomnis\Login\Recovery::SLUG) {
+        if (isset(self::modules()[$page]) || in_array($page, [\DracoInsomnis\Login\Recovery::SLUG, \DracoInsomnis\Login\AppScreen::SLUG], true)) {
             wp_enqueue_style('draco-insomnis-admin', plugins_url('assets/admin.css', DRACO_INSOMNIS_FILE), [], DRACO_INSOMNIS_VERSION);
         }
     }
@@ -222,6 +222,12 @@ final class Brand
             echo '<a href="' . esc_url(admin_url('users.php?page=' . \DracoInsomnis\Login\Recovery::SLUG)) . '"' . ($page === \DracoInsomnis\Login\Recovery::SLUG ? ' class="is-current" aria-current="page"' : '') . '>'
                 . '<span class="dashicons dashicons-sos" aria-hidden="true"></span>' . esc_html__('Recovery e-mail', 'draco-insomnis')
                 . ' <span class="draco-nav__dot' . ($state === 'off' ? '' : ' is-' . esc_attr($state)) . '" title="' . esc_attr($slots) . '"></span></a>';
+            if (\DracoInsomnis\Login\Mfa::requiredFor(wp_get_current_user())) {
+                $app = \DracoInsomnis\Login\AppScreen::state($own);
+                echo '<a href="' . esc_url(admin_url('users.php?page=' . \DracoInsomnis\Login\AppScreen::SLUG)) . '"' . ($page === \DracoInsomnis\Login\AppScreen::SLUG ? ' class="is-current" aria-current="page"' : '') . '>'
+                    . '<span class="dashicons dashicons-smartphone" aria-hidden="true"></span>' . esc_html__('Login app', 'draco-insomnis')
+                    . ' <span class="draco-nav__dot' . ($app === 'off' ? '' : ' is-on') . '" title="' . esc_attr(self::stateLabel($app)) . '"></span></a>';
+            }
         }
         echo '</nav>';
     }

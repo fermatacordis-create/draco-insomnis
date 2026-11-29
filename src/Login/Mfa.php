@@ -62,6 +62,7 @@ final class Mfa
         add_action('profile_update', [self::class, 'onProfileUpdate'], 10, 2);
         add_action('clear_auth_cookie', [self::class, 'onLogout']);
         Recovery::register();
+        AppScreen::register();
     }
 
     public static function active(): bool
