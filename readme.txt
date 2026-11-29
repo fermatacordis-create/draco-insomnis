@@ -4,7 +4,7 @@ Tags: security, firewall, anti-spam, login, smtp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.1.47
+Stable tag: 0.1.48
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -237,6 +237,9 @@ The list of common providers on that screen only fills in the form: nothing is d
 Service: the mail provider the administrator has an account with, under the terms and privacy policy the administrator accepted with that provider. Draco has no agreement with any of them.
 
 == Changelog ==
+
+= 0.1.48 =
+* Integrity — «Review the baseline» lists only what is still on the site, with the levels of today's rules: what was removed after the first scan (a line says how many) and harmless files no longer show as high.
 
 = 0.1.47 =
 * Integrity — known vulnerabilities from both sources at once: «Both» searches the Wordfence list through OPNV here and asks WPVulnerability too; the same vulnerability is shown once, and each finding says where it comes from.
