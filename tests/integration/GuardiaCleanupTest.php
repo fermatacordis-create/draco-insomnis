@@ -391,4 +391,40 @@ final class GuardiaCleanupTest extends TestCase
         $this->assertNotFalse(wp_next_scheduled($hook, ['b']));
         wp_unschedule_hook($hook);
     }
+
+    public function test_the_record_is_sealed_and_an_edited_or_removed_entry_shows(): void
+    {
+        global $wpdb;
+        Scanner::run();
+        file_put_contents(WP_PLUGIN_DIR . '/' . self::SLUG . '/x.php', "<?php echo 1;\n");
+        Scanner::run();
+        $uid = $this->admin();
+        $this->assertSame(Quarantine::OK, Quarantine::put($this->itemId('x.php'), $uid));
+        $v = Store::verifySeal();
+        $this->assertGreaterThan(2, $v['sealed']);
+        $this->assertSame(0, $v['broken']);
+        $this->assertTrue($v['head_ok']);
+        $this->assertSame(Store::seal(), $v['last']);
+
+        // The action's line in Draco's log carries a copy of the seal.
+        $logged = (string) $wpdb->get_var($wpdb->prepare('SELECT fields FROM %i WHERE endpoint = %s ORDER BY id DESC LIMIT 1', \DracoInsomnis\Shield\Store::events(), 'guardia:quarantine'));
+        $this->assertSame(substr(Store::seal(), 0, 16), (string) (json_decode($logged, true)['seal'] ?? ''));
+
+        $obs = $wpdb->prefix . 'draco_guardia_observations';
+        $ids = array_map('intval', (array) $wpdb->get_col("SELECT id FROM {$obs} ORDER BY id"));
+        $wpdb->update($obs, ['details' => 'nothing to see'], ['id' => $ids[1]]);
+        $this->assertSame($ids[1], Store::verifySeal()['broken'], 'an edited entry');
+
+        $wpdb->query($wpdb->prepare('DELETE FROM %i WHERE id = %d', $obs, $ids[1]));
+        $this->assertSame($ids[2], Store::verifySeal()['broken'], 'a deleted entry: the next one no longer follows');
+
+        Store::reset();
+        Scanner::run();
+        $v = Store::verifySeal();
+        $this->assertSame(0, $v['broken'], 'emptying Guardia starts a new chain');
+        $this->assertTrue($v['head_ok']);
+        $wpdb->query($wpdb->prepare('DELETE FROM %i ORDER BY id DESC LIMIT 1', $obs));
+        $this->assertFalse(Store::verifySeal()['head_ok'], 'the last entry removed');
+        $this->assertSame(1, (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM %i WHERE endpoint = %s', \DracoInsomnis\Shield\Store::events(), 'guardia:reset')));
+    }
 }

@@ -15,7 +15,7 @@ defined('ABSPATH') || exit;
  */
 final class Store
 {
-    private const SCHEMA = 4;
+    private const SCHEMA = 5;
     private const SCHEMA_OPTION = 'draco_guardia_schema';
     public const OPTION_LAST = 'draco_guardia_last_scan';
     public const OPTION_REVIEWED = 'draco_guardia_reviewed';
@@ -25,6 +25,9 @@ final class Store
     public const OPTION_PLUGINS = 'draco_guardia_plugins_checked';
     /** When the database was first looked at for injected code (empty: never; docs/adr/0004). */
     public const OPTION_DB = 'draco_guardia_db_checked';
+    /** The last seal of the record (docs/adr/0004), kept apart from the table it seals. */
+    public const OPTION_SEAL = 'draco_guardia_seal';
+    private const SEAL_LOCK = 'draco_guardia_seal_lock';
 
     public static function items(): string
     {
@@ -77,6 +80,7 @@ final class Store
   back_count int(10) unsigned NOT NULL DEFAULT 0,
   observed_at datetime NOT NULL,
   details varchar(255) NOT NULL DEFAULT '',
+  seal char(64) NOT NULL DEFAULT '',
   PRIMARY KEY  (id),
   KEY item_id (item_id),
   KEY observed_at (observed_at)
@@ -138,7 +142,7 @@ final class Store
             }
             // A restored backup: the returns are recorded but marked, and alerted once as a restore.
             $severity = $restore && $e['event'] === Diff::BACK ? Diff::INFO : $e['severity'];
-            $wpdb->insert(self::observations(), ['item_id' => $itemId, 'event' => $restore && $e['event'] === Diff::BACK ? Diff::RESTORE : $e['event'], 'severity' => $severity, 'back_count' => $e['back'], 'observed_at' => $now, 'details' => substr($label, 0, 255)]);
+            self::observe(['item_id' => $itemId, 'event' => $restore && $e['event'] === Diff::BACK ? Diff::RESTORE : $e['event'], 'severity' => $severity, 'back_count' => $e['back'], 'observed_at' => $now, 'details' => $label]);
         }
         // After the events every item not missing is one this scan saw: «last seen» moves for all of them.
         $wpdb->query($wpdb->prepare('UPDATE %i SET last_seen = %s WHERE state <> %s', self::items(), $now, Diff::MISSING));
@@ -208,8 +212,8 @@ final class Store
         if ($done !== 1) {
             return false;
         }
-        $wpdb->insert(self::observations(), ['item_id' => $itemId, 'event' => $action, 'severity' => Diff::INFO, 'back_count' => (int) $item['back_count'], 'observed_at' => $now, 'details' => substr((string) $item['label'], 0, 255)]);
         // phpcs:enable
+        self::observe(['item_id' => $itemId, 'event' => $action, 'severity' => Diff::INFO, 'back_count' => (int) $item['back_count'], 'observed_at' => $now, 'details' => (string) $item['label']]);
         \DracoInsomnis\Shield\Store::ensureTables();
         $ip = '0.0.0.0';
         \DracoInsomnis\Shield\Store::log($ip, $ip, Remediation::logEvent($action), ['score' => 0, 'verdict' => 'human', 'reasons' => ['guardia']], '', array_merge([
@@ -218,9 +222,92 @@ final class Store
             'from' => $from,
             'to' => $to,
             'result' => $result,
+            // A copy of the record's last seal outside Guardia's tables (docs/adr/0004).
+            'seal' => Seal::short(self::seal()),
         ], $fields));
 
         return true;
+    }
+
+    /**
+     * Writes one observation and seals it (docs/adr/0004): the seal is computed from the row as the
+     * database stored it (read back), chained to the last one, under a short lock so two writers do not
+     * fork the chain.
+     *
+     * @param array{item_id: int, event: string, severity: string, back_count: int, observed_at: string, details: string} $row
+     */
+    private static function observe(array $row): void
+    {
+        global $wpdb;
+        $row['details'] = function_exists('mb_substr') ? mb_substr($row['details'], 0, 255, 'UTF-8') : substr($row['details'], 0, 255);
+        $locked = self::sealLock();
+        try {
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery -- Guardia's own table
+            if ($wpdb->insert(self::observations(), $row) === false) {
+                return;
+            }
+            $id = (int) $wpdb->insert_id;
+            $stored = $wpdb->get_row($wpdb->prepare('SELECT item_id, event, severity, back_count, observed_at, details FROM %i WHERE id = %d', self::observations(), $id), ARRAY_A);
+            $seal = Seal::next(self::seal(), is_array($stored) ? $stored : $row);
+            $wpdb->update(self::observations(), ['seal' => $seal], ['id' => $id]);
+            // phpcs:enable
+            update_option(self::OPTION_SEAL, $seal, false);
+        } finally {
+            if ($locked) {
+                delete_option(self::SEAL_LOCK);
+            }
+        }
+    }
+
+    /** The last seal, read past the object cache (another request may have sealed since). */
+    public static function seal(): string
+    {
+        global $wpdb;
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- the freshest value, not a cached one
+        return (string) $wpdb->get_var($wpdb->prepare('SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, self::OPTION_SEAL));
+    }
+
+    /** Waits up to 3 seconds for the seal; true when this request holds it. */
+    private static function sealLock(): bool
+    {
+        for ($i = 0; $i < 60; $i++) {
+            if (add_option(self::SEAL_LOCK, (string) (time() + 30), '', false)) {
+                return true;
+            }
+            if ((int) get_option(self::SEAL_LOCK, 0) < time()) {
+                delete_option(self::SEAL_LOCK);
+                continue;
+            }
+            usleep(50000);
+        }
+
+        return false;
+    }
+
+    /**
+     * Checks the whole record against its seals.
+     *
+     * @return array{sealed: int, unsealed: int, broken: int, last: string, head_ok: bool}
+     */
+    public static function verifySeal(): array
+    {
+        return Seal::verify(self::sealRows(), self::seal());
+    }
+
+    /** @return \Generator<array<string, mixed>> every observation in order, a thousand at a time */
+    private static function sealRows(): \Generator
+    {
+        global $wpdb;
+        $after = 0;
+        do {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Guardia's own table
+            $rows = (array) $wpdb->get_results($wpdb->prepare('SELECT id, item_id, event, severity, back_count, observed_at, details, seal FROM %i WHERE id > %d ORDER BY id LIMIT 1000', self::observations(), $after), ARRAY_A);
+            foreach ($rows as $r) {
+                $after = (int) $r['id'];
+                yield $r;
+            }
+        } while (count($rows) === 1000);
     }
 
     public static function idOf(string $id): int
@@ -307,6 +394,12 @@ final class Store
     public static function reset(): void
     {
         global $wpdb;
+        // The old chain ends here: its last seal goes to Draco's log, so the reset itself is on record.
+        if (self::seal() !== '') {
+            \DracoInsomnis\Shield\Store::ensureTables();
+            \DracoInsomnis\Shield\Store::log('0.0.0.0', '0.0.0.0', 'guardia:reset', ['score' => 0, 'verdict' => 'human', 'reasons' => ['guardia']], '', ['user' => get_current_user_id(), 'seal' => self::seal()]);
+        }
+        delete_option(self::OPTION_SEAL);
         // phpcs:disable WordPress.DB.DirectDatabaseQuery,WordPress.DB.DirectDatabaseQuery.SchemaChange -- Guardia's own tables
         $wpdb->query($wpdb->prepare('TRUNCATE TABLE %i', self::items()));
         $wpdb->query($wpdb->prepare('TRUNCATE TABLE %i', self::observations()));

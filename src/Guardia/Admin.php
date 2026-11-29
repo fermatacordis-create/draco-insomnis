@@ -201,6 +201,13 @@ final class Admin
             Brand::notice('error', sprintf(__('Uploads holds more than %d PHP files: only the first ones were looked at. Media folders should hold none.', 'draco-insomnis'), Inventory::MAX_UPLOAD_FILES));
         }
 
+        $seal = $last !== null ? Store::verifySeal() : null;
+        if ($seal !== null && $seal['broken'] > 0) {
+            /* translators: %d: number of the entry */
+            Brand::notice('error', sprintf(__('Guardia\'s record was changed: entry %d no longer matches its seal (it, or the one before it, was edited or deleted in the database). What it says from there on cannot be trusted.', 'draco-insomnis'), $seal['broken']));
+        } elseif ($seal !== null && !$seal['head_ok']) {
+            Brand::notice('error', __('Guardia\'s record was changed: its last entries were removed from the database (the stored seal is not the last one).', 'draco-insomnis'));
+        }
         $state = self::state();
         Brand::card('visibility', __('Scan', 'draco-insomnis'), $last === null ? __('No scan yet.', 'draco-insomnis') : self::lastLine($last), Brand::pill(Brand::stateLabel($state), $state));
         echo self::form('scan'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -214,6 +221,18 @@ final class Admin
                 $parts[] = esc_html($label) . ': <strong>' . (int) ($counts[$kind] ?? 0) . '</strong>';
             }
             echo implode(' · ', $parts) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above
+            if ($seal !== null && $seal['sealed'] > 0 && $seal['broken'] === 0 && $seal['head_ok']) {
+                echo '<p class="description">' . esc_html(sprintf(
+                    /* translators: 1: number of entries, 2: the first characters of a SHA-256 */
+                    __('Record intact: %1$d sealed entries, last seal %2$s.', 'draco-insomnis'),
+                    $seal['sealed'],
+                    Seal::short($seal['last'])
+                )) . ($seal['unsealed'] > 0 ? ' ' . esc_html(sprintf(
+                    /* translators: %d: number of entries */
+                    __('%d older entries are from before the record was sealed.', 'draco-insomnis'),
+                    $seal['unsealed']
+                )) : '') . '</p>';
+            }
             $unchecked = array_map('strval', (array) ($last['unchecked'] ?? []));
             if ($unchecked !== []) {
                 /* translators: %s: plugin folders */
