@@ -78,6 +78,47 @@ final class Block
         }
     }
 
+    /** What the section holds now, from Guardia's table (docs/adr/0005 adds folders and «no folder lists»). @return list<string> */
+    public static function pathsNow(): array
+    {
+        return self::blockedPaths();
+    }
+
+    /**
+     * Writes the section with $paths and, when $works is given, asks it until it answers true (up to a
+     * few seconds: LiteSpeed reads a changed .htaccess late). If it never does, the previous .htaccess
+     * comes back and NOT_EFFECTIVE is returned (docs/adr/0005: an exposure fix is checked by asking again).
+     *
+     * @param list<string> $paths
+     * @param (callable(): bool)|null $works
+     */
+    public static function applyChecked(array $paths, ?callable $works): string
+    {
+        $file = self::htaccess();
+        if ((is_file($file) && !wp_is_writable($file)) || (!is_file($file) && !wp_is_writable(dirname($file)))) {
+            return self::NO_HTACCESS;
+        }
+        $existed = is_file($file);
+        $before = $existed ? (string) file_get_contents($file) : '';
+        if (!self::write(BlockRules::apply($before, BlockRules::section($paths)), $before)) {
+            return self::SITE_DOWN;
+        }
+        if ($works === null) {
+            return self::OK;
+        }
+        for ($i = 0; $i < self::CHECKS; $i++) {
+            if ($i > 0) {
+                sleep(1);
+            }
+            if ($works()) {
+                return self::OK;
+            }
+        }
+        self::undo($before, $existed);
+
+        return self::NOT_EFFECTIVE;
+    }
+
     private static function change(int $itemId, int $userId, string $action): string
     {
         $item = Store::item($itemId);

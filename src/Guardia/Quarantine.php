@@ -41,6 +41,8 @@ final class Quarantine
             $root = defined('WPMU_PLUGIN_DIR') ? (string) WPMU_PLUGIN_DIR : WP_CONTENT_DIR . '/mu-plugins';
         } elseif ($kind === Diff::DROPIN) {
             $root = WP_CONTENT_DIR;
+        } elseif ($kind === Diff::EXPOSURE) {
+            $root = ABSPATH; // docs/adr/0005: a copy left in the WordPress folder or wp-content, by its path
         } elseif ($kind === Diff::PLUGIN_FILE) {
             $root = WP_PLUGIN_DIR; // docs/adr/0004: keys are «<plugin folder>/<path>»
         }

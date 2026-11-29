@@ -40,6 +40,8 @@ final class Inventory
         }
         // docs/adr/0004: every installed plugin in a folder, compared one at a time in advance().
         $job['plugins'] = ['list' => PluginCheck::plugins(), 'i' => 0, 'unchecked' => []];
+        // docs/adr/0005: what the site shows to the web, asked once per scan, after the files.
+        $job['exposure'] = false;
         self::listUploads($job);
 
         return $job;
@@ -86,6 +88,16 @@ final class Inventory
         // A job saved by an older version has no plugin list: it simply does not check plugins this time.
         if (isset($job['plugins']) && !self::advancePlugins($job, $deadline)) {
             return false;
+        }
+        if (isset($job['exposure']) && $job['exposure'] === false) {
+            if (microtime(true) > $deadline) {
+                return false;
+            }
+            $why = ExposureCheck::run($job['items'], $job['labels']);
+            if ($why !== '') {
+                $job['partial'][Diff::EXPOSURE] = $why;
+            }
+            $job['exposure'] = true;
         }
         $up = &$job['uploads'];
         $count = count($up['files']);

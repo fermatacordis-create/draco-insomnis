@@ -164,6 +164,9 @@ final class Scanner
         if (!isset($job['plugins'])) {
             $partial[Diff::PLUGIN_FILE] = 'not_checked'; // a job started by an older version
         }
+        if (!isset($job['exposure'])) {
+            $partial[Diff::EXPOSURE] = 'not_checked';
+        }
         $known = Store::known();
         $baseline = $known === [];
         // A list this scan could not complete says nothing about what it did not reach.
@@ -185,6 +188,10 @@ final class Scanner
         }
         if (!$baseline && get_option(Store::OPTION_DB, '') === '') {
             $first[] = Diff::DB;
+        }
+        $exposureChecked = !isset($partial[Diff::EXPOSURE]);
+        if (!$baseline && $exposureChecked && get_option(Store::OPTION_EXPOSURE, '') === '') {
+            $first[] = Diff::EXPOSURE;
         }
         $coreFirst = $first !== [];
         $events = $coreFirst ? self::withFirstCheck($known, $seen, $first) : Diff::compare($known, $seen, $baseline);
@@ -216,6 +223,9 @@ final class Scanner
             update_option(Store::OPTION_PLUGINS, gmdate('Y-m-d H:i'), false);
         }
         update_option(Store::OPTION_DB, gmdate('Y-m-d H:i'), false);
+        if ($exposureChecked) {
+            update_option(Store::OPTION_EXPOSURE, gmdate('Y-m-d H:i'), false);
+        }
         update_option(Store::OPTION_LAST, $summary, false);
 
         return $summary;

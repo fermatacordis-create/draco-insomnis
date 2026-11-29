@@ -25,6 +25,8 @@ final class Exposure
 
     /** Bytes of each answer that are looked at. */
     public const HEAD_BYTES = 8192;
+    /** Of the home page: block themes put a lot of CSS in <head> before the generator tag. */
+    public const PAGE_BYTES = 65536;
     /** Files that look like copies, looked at per scan at most. */
     public const MAX_BACKUPS = 20;
 

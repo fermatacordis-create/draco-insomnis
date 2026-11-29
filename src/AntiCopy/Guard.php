@@ -161,7 +161,7 @@ final class Guard
     /** Counts this request; past the limit, records it once and, in block mode, answers 429. */
     public static function pace(): void
     {
-        if (wp_doing_cron() || (defined('WP_CLI') && WP_CLI) || (is_admin() && !wp_doing_ajax()) || is_user_logged_in()) {
+        if (wp_doing_cron() || (defined('WP_CLI') && WP_CLI) || (is_admin() && !wp_doing_ajax()) || is_user_logged_in() || \DracoInsomnis\Guardia\ExposureCheck::fromScan()) {
             return;
         }
         $engine = self::engine();

@@ -73,6 +73,11 @@ final class Waf
         if (Review::handle() || self::answerTest()) {
             return;
         }
+        // Guardia's own exposure checks (docs/adr/0005): not logged or counted, or the scan would put
+        // the server's own address on the block list. Signed with the site's secret, valid one minute.
+        if (\DracoInsomnis\Guardia\ExposureCheck::fromScan()) {
+            return;
+        }
         $request = WpHost::request();
         $firewall = new Firewall(WpHost::get(), self::blocking());
         if ($firewall->exempt($request)) {
