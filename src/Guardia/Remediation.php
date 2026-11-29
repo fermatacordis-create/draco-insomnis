@@ -139,6 +139,11 @@ final class Remediation
             return str_starts_with($fp, 'modified:') ? 'core_modified' : 'served';
         }
 
+        // A folder inside mu-plugins is not loaded by itself (only a loader file can pull it in): that file is the one to act on.
+        if ($kind === Diff::MU_PLUGIN && $fp === 'folder') {
+            return '';
+        }
+
         return in_array($kind, [Diff::MU_PLUGIN, Diff::DROPIN], true) ? 'loaded' : '';
     }
 }
