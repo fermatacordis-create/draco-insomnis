@@ -161,6 +161,9 @@ final class Scanner
         $labels = $job['labels'];
         /** @var array<string, string> $partial */
         $partial = $job['partial'];
+        if (!isset($job['plugins'])) {
+            $partial[Diff::PLUGIN_FILE] = 'not_checked'; // a job started by an older version
+        }
         $known = Store::known();
         $baseline = $known === [];
         // A list this scan could not complete says nothing about what it did not reach.
@@ -170,8 +173,18 @@ final class Scanner
             }
         }
         $coreChecked = !isset($partial[Diff::CORE]);
-        $coreFirst = !$baseline && $coreChecked && get_option(Store::OPTION_CORE, '') === '';
-        $events = $coreFirst ? self::withCoreBaseline($known, $seen) : Diff::compare($known, $seen, $baseline);
+        $pluginsChecked = !isset($partial[Diff::PLUGIN_FILE]);
+        // Kinds checked for the first time on a site that already has a baseline: what they find now is
+        // their baseline, not news (wordpress.org was out of reach before, or Guardia predates the check).
+        $first = [];
+        if (!$baseline && $coreChecked && get_option(Store::OPTION_CORE, '') === '') {
+            $first[] = Diff::CORE;
+        }
+        if (!$baseline && $pluginsChecked && get_option(Store::OPTION_PLUGINS, '') === '') {
+            $first[] = Diff::PLUGIN_FILE;
+        }
+        $coreFirst = $first !== [];
+        $events = $coreFirst ? self::withFirstCheck($known, $seen, $first) : Diff::compare($known, $seen, $baseline);
         $restore = !$baseline && Diff::looksLikeRestore($events);
         Store::apply($events, $seen, $labels, $restore);
         $blocked = $baseline || $restore ? [] : AutoBlock::run($events);
@@ -188,6 +201,7 @@ final class Scanner
             'partial' => $partial,
             'mailed' => $mailed,
             'autoblocked' => $blocked,
+            'unchecked' => (array) ($job['plugins']['unchecked'] ?? []),
         ];
         if ($baseline || ($coreFirst && in_array(Diff::BASELINE, array_column($events, 'event'), true))) {
             delete_option(Store::OPTION_REVIEWED);
@@ -195,23 +209,27 @@ final class Scanner
         if ($coreChecked) {
             update_option(Store::OPTION_CORE, (string) $GLOBALS['wp_version'], false);
         }
+        if ($pluginsChecked) {
+            update_option(Store::OPTION_PLUGINS, gmdate('Y-m-d H:i'), false);
+        }
         update_option(Store::OPTION_LAST, $summary, false);
 
         return $summary;
     }
 
     /**
-     * Core files were never checked before (wordpress.org was out of reach, or Guardia predates the check):
-     * what is found now is their baseline, not news.
+     * Some kinds were never checked before (core files, plugin files: wordpress.org was out of reach, or
+     * Guardia predates the check): what they find now is their baseline, not news.
      *
      * @param array<string, array{state: string, fp: string, back: int}> $known
      * @param array<string, array{fp: string, danger?: bool}>             $seen
+     * @param list<string> $kinds
      * @return list<array{id: string, event: string, state: string, back: int, severity: string, fp: string}>
      */
-    private static function withCoreBaseline(array $known, array $seen): array
+    private static function withFirstCheck(array $known, array $seen, array $kinds): array
     {
-        $isCore = static fn (string $id): bool => Diff::kindOf($id) === Diff::CORE;
-        $pick = static fn (array $a, bool $core): array => array_filter($a, static fn (string $id): bool => $isCore($id) === $core, ARRAY_FILTER_USE_KEY);
+        $isFirst = static fn (string $id): bool => in_array(Diff::kindOf($id), $kinds, true);
+        $pick = static fn (array $a, bool $first): array => array_filter($a, static fn (string $id): bool => $isFirst($id) === $first, ARRAY_FILTER_USE_KEY);
 
         return array_merge(Diff::compare($pick($known, false), $pick($seen, false), false), Diff::compare($pick($known, true), $pick($seen, true), true));
     }

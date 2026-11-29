@@ -41,6 +41,8 @@ final class Quarantine
             $root = defined('WPMU_PLUGIN_DIR') ? (string) WPMU_PLUGIN_DIR : WP_CONTENT_DIR . '/mu-plugins';
         } elseif ($kind === Diff::DROPIN) {
             $root = WP_CONTENT_DIR;
+        } elseif ($kind === Diff::PLUGIN_FILE) {
+            $root = WP_PLUGIN_DIR; // docs/adr/0004: keys are «<plugin folder>/<path>»
         }
         $real = $root !== '' ? realpath($root) : false;
 
@@ -348,9 +350,11 @@ final class Quarantine
             if ($to === '') {
                 return self::UNSAFE;
             }
-            // A core file put back over the official copy that replaced it: the official one can always be
-            // downloaded again. Anything else at that path is not overwritten.
-            if (file_exists($to) && !($rec['kind'] === Diff::CORE && CoreReplace::isOfficial($rec['key'], $to))) {
+            // A core or plugin file put back over the official copy that replaced it: the official one can
+            // always be downloaded again. Anything else at that path is not overwritten.
+            $official = ($rec['kind'] === Diff::CORE && CoreReplace::isOfficial($rec['key'], $to))
+                || ($rec['kind'] === Diff::PLUGIN_FILE && PluginReplace::isOfficial($rec['key'], $to));
+            if (file_exists($to) && !$official) {
                 return self::TAKEN;
             }
             // The item it came from, if Guardia still knows it as this same file in quarantine.
