@@ -30,7 +30,8 @@ final class Inventory
     public static function start(): array
     {
         $labels = [];
-        $items = self::admins($labels) + self::plugins($labels) + self::muPlugins($labels) + self::dropins($labels) + self::critical($labels) + self::cron($labels);
+        $items = self::admins($labels) + self::plugins($labels) + self::muPlugins($labels) + self::dropins($labels) + self::critical($labels) + self::cron($labels)
+            + DbClean::items($labels); // docs/adr/0004: code injected into posts and widgets, and the site's address
         $job = ['started' => time(), 'items' => $items, 'labels' => $labels, 'partial' => [], 'truncated' => false, 'core' => null, 'uploads' => ['base' => '', 'files' => [], 'i' => 0]];
         if (CoreFiles::sums() === null) {
             $job['partial'][Diff::CORE] = CoreFiles::error();

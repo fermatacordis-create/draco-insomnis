@@ -183,6 +183,9 @@ final class Scanner
         if (!$baseline && $pluginsChecked && get_option(Store::OPTION_PLUGINS, '') === '') {
             $first[] = Diff::PLUGIN_FILE;
         }
+        if (!$baseline && get_option(Store::OPTION_DB, '') === '') {
+            $first[] = Diff::DB;
+        }
         $coreFirst = $first !== [];
         $events = $coreFirst ? self::withFirstCheck($known, $seen, $first) : Diff::compare($known, $seen, $baseline);
         $restore = !$baseline && Diff::looksLikeRestore($events);
@@ -212,6 +215,7 @@ final class Scanner
         if ($pluginsChecked) {
             update_option(Store::OPTION_PLUGINS, gmdate('Y-m-d H:i'), false);
         }
+        update_option(Store::OPTION_DB, gmdate('Y-m-d H:i'), false);
         update_option(Store::OPTION_LAST, $summary, false);
 
         return $summary;

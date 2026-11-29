@@ -23,6 +23,8 @@ final class Store
     public const OPTION_CORE = 'draco_guardia_core_checked';
     /** When plugin files were last checked against wordpress.org (empty: never; docs/adr/0004). */
     public const OPTION_PLUGINS = 'draco_guardia_plugins_checked';
+    /** When the database was first looked at for injected code (empty: never; docs/adr/0004). */
+    public const OPTION_DB = 'draco_guardia_db_checked';
 
     public static function items(): string
     {
@@ -300,6 +302,7 @@ final class Store
         delete_option(self::OPTION_LAST);
         delete_option(self::OPTION_CORE);
         delete_option(self::OPTION_PLUGINS);
+        delete_option(self::OPTION_DB);
         delete_option(self::OPTION_REVIEWED);
     }
 }
