@@ -122,6 +122,48 @@ curl -s -A "$UA" -c "$tmp/jar" -b "$tmp/jar" -o "$tmp/body" -D "$tmp/head" \
 if grep -qi '^set-cookie: wordpress_logged_in' "$tmp/head"; then pass "the right code logs in"; else fail "the right code logs in"; fi
 reset
 
+echo "# login app and backup codes (docs/adr/0003)"
+wp option update draco_mfa_enabled yes >/dev/null
+admin_id=$(wp user get admin --field=ID)
+# Switched on with the code of the step before, so the current one is still unused at login.
+backup=$(wp eval '$s = DracoInsomnis\Login\AppFactor::begin('"$admin_id"'); $c = []; DracoInsomnis\Login\AppFactor::confirm('"$admin_id"', DracoInsomnis\Login\Totp::code((string) DracoInsomnis\Login\Totp::base32Decode($s), time() - 30), $c); echo $c[0] ?? "";')
+[ -n "$backup" ] && pass "the app is switched on" || fail "the app is switched on"
+app_code() { wp eval 'echo DracoInsomnis\Login\Totp::code((string) DracoInsomnis\Login\Totp::base32Decode(DracoInsomnis\Login\AppFactor::secret('"$admin_id"')), time());'; }
+code_step() { # field=value
+  curl -s -A "$UA" -c "$tmp/jar" -b "$tmp/jar" -o "$tmp/body" "$BASE/wp-login.php?action=draco_mfa"
+  nonce=$(grep -o 'name="_wpnonce" value="[^"]*"' "$tmp/body" | head -1 | sed 's/.*value="\([^"]*\)"/\1/')
+  curl -s -A "$UA" -c "$tmp/jar" -b "$tmp/jar" -o "$tmp/body" -D "$tmp/head" --data "$1&_wpnonce=$nonce" "$BASE/wp-login.php?action=draco_mfa"
+}
+rm -f "$tmp/jar"
+login Admin-Pass-CI-1
+contains "with the app, the right password still leads to the code step" "action=draco_mfa" "$tmp/head"
+expect "the app is asked first: no e-mail sent" 0 "$(grep -c . "$WP_DIR/wp-content/ci-mail.jsonl")"
+curl -s -A "$UA" -c "$tmp/jar" -b "$tmp/jar" -o "$tmp/body" "$BASE/wp-login.php?action=draco_mfa"
+contains "the screen asks for the app code" "Code from the app" "$tmp/body"
+contains "a backup code can be used" 'name="backup"' "$tmp/body"
+contains "e-mail stays one click away" 'name="use_email"' "$tmp/body"
+code_step "code=000000"
+contains "a wrong app code is refused" "Wrong code" "$tmp/body"
+code_step "code=$(app_code)"
+if grep -qi '^set-cookie: wordpress_logged_in' "$tmp/head"; then pass "the app code logs in"; else fail "the app code logs in"; fi
+rm -f "$tmp/jar"
+login Admin-Pass-CI-1
+code_step "use_email=1"
+expect "«by e-mail instead» sends a code" 1 "$(grep -c . "$WP_DIR/wp-content/ci-mail.jsonl")"
+contains "and shows the e-mail step" "Use my login app instead" "$tmp/body"
+: > "$WP_DIR/wp-content/ci-mail.jsonl"
+rm -f "$tmp/jar"
+login Admin-Pass-CI-1
+code_step "backup=$backup"
+if grep -qi '^set-cookie: wordpress_logged_in' "$tmp/head"; then pass "a backup code logs in"; else fail "a backup code logs in"; fi
+contains "the person is told a backup code was used" "Backup codes left: 9" "$WP_DIR/wp-content/ci-mail.jsonl"
+rm -f "$tmp/jar"
+login Admin-Pass-CI-1
+code_step "backup=$backup"
+if grep -qi '^set-cookie: wordpress_logged_in' "$tmp/head"; then fail "a backup code works once"; else pass "a backup code works once"; fi
+wp eval 'DracoInsomnis\Login\AppFactor::disable('"$admin_id"');'
+reset
+
 echo "# privileged accounts lock: every way in, not only wp-login.php"
 wp config set WP_ENVIRONMENT_TYPE local >/dev/null # application passwords without HTTPS
 wp eval 'DracoInsomnis\Login\AccountLock::enable(get_user_by("login", "admin"));' >/dev/null

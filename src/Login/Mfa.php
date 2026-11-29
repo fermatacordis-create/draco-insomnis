@@ -140,7 +140,8 @@ final class Mfa
     }
 
     /**
-     * Starts the e-mail code step for $user and exits. Used after password and after co-sign.
+     * Starts the code step for $user and exits. Used after password and after co-sign. Someone with the
+     * login app on is asked for its code first (docs/adr/0003); the e-mail code stays one click away.
      *
      * @param string $authId Shared correlation id from CoSign (empty when CoSign was not used).
      */
@@ -148,6 +149,9 @@ final class Mfa
     {
         if ($authId === '') {
             $authId = CoSign::authIdFor((int) $user->ID);
+        }
+        if (AppFactor::enabled((int) $user->ID) && !AppFactor::loginBlocked((int) $user->ID)) {
+            self::toCodeStep($user, Challenge::create((int) $user->ID, Challenge::newCode(), $authId, 'app'), $authId);
         }
         $code = Challenge::newCode();
         $challenge = Challenge::create((int) $user->ID, $code, $authId);
@@ -161,6 +165,16 @@ final class Mfa
             self::auditMfaAfterCosignFail((int) $user->ID);
             wp_die(esc_html__('The login code could not be sent by e-mail. If you own this site and are locked out, add define(\'DRACO_MFA_OFF\', true); to wp-config.php.', 'draco-insomnis'), esc_html__('Login code', 'draco-insomnis'), ['response' => 403]);
         }
+        self::toCodeStep($user, $challenge, $authId);
+    }
+
+    /**
+     * The log line, the challenge cookie and the code screen. Exits.
+     *
+     * @param array{id: string} $challenge
+     */
+    private static function toCodeStep(\WP_User $user, array $challenge, string $authId): void
+    {
         if ($authId !== '') {
             CoSign::auditEndpoint('login:mfa', $user, [
                 'auth_id' => $authId,
@@ -240,13 +254,13 @@ final class Mfa
             check_admin_referer(self::ACTION);
             if ($row === null) {
                 $errors->add('expired', __('The code has expired. Log in again.', 'draco-insomnis'));
-            } elseif (!empty($_POST['resend']) || !empty($_POST['recovery'])) {
+            } elseif (!empty($_POST['resend']) || !empty($_POST['recovery']) || !empty($_POST['use_email'])) {
                 $user = get_userdata($row['user_id']);
                 if (!empty($_POST['recovery']) && !Recovery::useRecovery($row['user_id'])) {
                     $errors->add('recovery', __('The recovery e-mail cannot be used right now. Try again later.', 'draco-insomnis'));
                 }
                 $code = Challenge::newCode();
-                $fresh = Challenge::create($row['user_id'], $code);
+                $fresh = Challenge::create($row['user_id'], $code, $row['auth_id']);
                 if ($user instanceof \WP_User && self::send($user, $code, Recovery::destination($user))) {
                     self::setCookie($fresh['id'], time() + Challenge::TTL);
                     $row = $fresh;
@@ -254,9 +268,15 @@ final class Mfa
                 } else {
                     $errors->add('mail', __('The code could not be sent again.', 'draco-insomnis'));
                 }
+            } elseif (!empty($_POST['use_app'])) {
+                if (AppFactor::enabled($row['user_id']) && !AppFactor::loginBlocked($row['user_id'])) {
+                    $row = Challenge::create($row['user_id'], Challenge::newCode(), $row['auth_id'], 'app');
+                    self::setCookie($row['id'], time() + Challenge::TTL);
+                } else {
+                    $errors->add('app', __('The login app cannot be used right now. Use the code sent by e-mail.', 'draco-insomnis'));
+                }
             } else {
-                $code = Input::postDigits('code');
-                $result = Challenge::check($row['id'], $code);
+                $result = $row['factor'] === 'app' ? self::checkAppCode($row) : Challenge::check($row['id'], Input::postDigits('code'));
                 if ($result === 'ok') {
                     Recovery::onCodeAccepted($row['user_id']);
                     self::finish($row['user_id'], !empty($_POST['trust']), !empty($_POST['remember']), (string) ($row['auth_id'] ?? ''));
@@ -269,7 +289,11 @@ final class Mfa
                         Challenge::forgetUser($row['user_id']);
                     }
                 }
-                $errors->add($result, $result === 'locked' ? __('Too many attempts. Log in again.', 'draco-insomnis') : __('Wrong code.', 'draco-insomnis'));
+                $messages = [
+                    'locked' => __('Too many attempts. Log in again.', 'draco-insomnis'),
+                    'app_locked' => __('Too many wrong codes from the app. Ask for the code by e-mail.', 'draco-insomnis'),
+                ];
+                $errors->add($result, $messages[$result] ?? __('Wrong code.', 'draco-insomnis'));
                 $row = $result === 'locked' ? null : $row;
             }
         }
@@ -278,14 +302,19 @@ final class Mfa
             exit;
         }
         $user = $row !== null ? get_userdata($row['user_id']) : null;
+        $app = $row !== null && $row['factor'] === 'app';
+        if ($info === '' && $app) {
+            $info = __('Open your login app and type the six digits it shows.', 'draco-insomnis');
+        }
         /* translators: %s: masked e-mail address */
         $message = $info !== '' ? $info : ($user instanceof \WP_User ? sprintf(__('We have sent a 6-digit code to %s. Check your spam folder too.', 'draco-insomnis'), self::mask(Recovery::destination($user))) : '');
         login_header(__('Login code', 'draco-insomnis'), $message !== '' ? '<p class="message">' . esc_html($message) . '</p>' : '', $errors);
         $action = esc_url(add_query_arg('action', self::ACTION, site_url('wp-login.php', 'login_post')));
+        $plain = 'margin-top:8px;padding:0 24px;background:none;box-shadow:none;border:0';
         if ($row !== null) {
             echo '<form name="dracomfa" id="loginform" action="' . $action . '" method="post">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above
             wp_nonce_field(self::ACTION);
-            echo '<p><label for="draco_code">' . esc_html__('Code', 'draco-insomnis') . '</label>'
+            echo '<p><label for="draco_code">' . ($app ? esc_html__('Code from the app', 'draco-insomnis') : esc_html__('Code', 'draco-insomnis')) . '</label>'
                 . '<input type="text" name="code" id="draco_code" class="input" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autofocus></p>';
             if (get_option(self::OPTION_TRUST, 'yes') === 'yes') {
                 /* translators: %d: days */
@@ -293,17 +322,65 @@ final class Mfa
             }
             echo '<p class="forgetmenot"><label><input type="checkbox" name="remember" value="1"> ' . esc_html__('Remember me', 'draco-insomnis') . '</label></p>';
             echo '<p class="submit"><input type="submit" class="button button-primary button-large" value="' . esc_attr__('Verify and log in', 'draco-insomnis') . '"></p></form>';
-            echo '<form action="' . $action . '" method="post" style="margin-top:8px;padding:0 24px;background:none;box-shadow:none;border:0">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+            if ($app) {
+                // A backup code, for when the phone is not at hand.
+                echo '<form name="dracobackup" action="' . $action . '" method="post" style="' . esc_attr($plain) . '">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                wp_nonce_field(self::ACTION);
+                echo '<details><summary style="cursor:pointer;color:#2271b1">' . esc_html__('Use a backup code', 'draco-insomnis') . '</summary>'
+                    . '<p style="margin-top:8px"><label for="draco_backup">' . esc_html__('Backup code', 'draco-insomnis') . '</label>'
+                    . '<input type="text" name="backup" id="draco_backup" class="input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="11" required></p>'
+                    . '<p><input type="submit" class="button button-primary" value="' . esc_attr__('Verify and log in', 'draco-insomnis') . '"></p></details></form>';
+            }
+            echo '<form action="' . $action . '" method="post" style="' . esc_attr($plain) . '">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
             wp_nonce_field(self::ACTION);
-            echo '<button type="submit" name="resend" value="1" class="button-link">' . esc_html__('Send the code again', 'draco-insomnis') . '</button>';
-            if ($user instanceof \WP_User && Recovery::emails((int) $user->ID) !== [] && !in_array(Recovery::destination($user), Recovery::emails((int) $user->ID), true)) {
-                echo '<br><button type="submit" name="recovery" value="1" class="button-link" style="margin-top:8px">' . esc_html__('I cannot reach this mailbox: use my recovery e-mail', 'draco-insomnis') . '</button>';
+            if ($app) {
+                echo '<button type="submit" name="use_email" value="1" class="button-link">' . esc_html__('Send the code by e-mail instead', 'draco-insomnis') . '</button>';
+            } else {
+                echo '<button type="submit" name="resend" value="1" class="button-link">' . esc_html__('Send the code again', 'draco-insomnis') . '</button>';
+                if ($user instanceof \WP_User && Recovery::emails((int) $user->ID) !== [] && !in_array(Recovery::destination($user), Recovery::emails((int) $user->ID), true)) {
+                    echo '<br><button type="submit" name="recovery" value="1" class="button-link" style="margin-top:8px">' . esc_html__('I cannot reach this mailbox: use my recovery e-mail', 'draco-insomnis') . '</button>';
+                }
+                if ($user instanceof \WP_User && AppFactor::enabled((int) $user->ID) && !AppFactor::loginBlocked((int) $user->ID)) {
+                    echo '<br><button type="submit" name="use_app" value="1" class="button-link" style="margin-top:8px">' . esc_html__('Use my login app instead', 'draco-insomnis') . '</button>';
+                }
             }
             echo '</form>';
         }
         echo '<p id="backtoblog"><a href="' . esc_url(wp_login_url()) . '">' . esc_html__('← Back to log in', 'draco-insomnis') . '</a></p>';
         login_footer();
         exit;
+    }
+
+    /**
+     * A code from the login app or a backup code: 'ok', 'wrong', 'locked' (this login is over) or
+     * 'app_locked' (too many wrong ones for this person: e-mail only for a while).
+     *
+     * @param array{id: string, user_id: int} $row
+     */
+    public static function checkAppCode(array $row): string
+    {
+        $userId = $row['user_id'];
+        if (AppFactor::loginBlocked($userId)) {
+            return 'app_locked';
+        }
+        if (!Challenge::countTry($row['id'])) {
+            return 'locked';
+        }
+        $backup = Input::post('backup');
+        $ok = $backup !== '' ? AppFactor::useBackup($userId, $backup) : AppFactor::checkApp($userId, Input::postDigits('code'));
+        if (!$ok) {
+            AppFactor::loginFailed($userId);
+
+            return 'wrong';
+        }
+        Challenge::delete($row['id']);
+        $user = get_userdata($userId);
+        if ($backup !== '' && $user instanceof \WP_User) {
+            /* translators: %d: backup codes left */
+            AppFactor::tell($user, 'backup_used', sprintf(__('A backup code was used to log in to your account. Backup codes left: %d.', 'draco-insomnis'), AppFactor::remaining($userId)));
+        }
+
+        return 'ok';
     }
 
     private static function finish(int $userId, bool $trust, bool $remember, string $authId = ''): void
