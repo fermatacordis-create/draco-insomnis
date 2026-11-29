@@ -137,7 +137,7 @@ final class Admin
     {
         $result = sanitize_key((string) ($_GET['result'] ?? '')); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only
         $last = Scanner::last();
-        Brand::open(__('Integrity', 'draco-insomnis'), __('Watches administrators, plugins, configuration files, PHP files in uploads and scheduled tasks. The first scan is the baseline, which you review once; after that only what is new, changes or comes back after being removed is shown. Guardia never changes anything by itself: you can move a suspicious file to quarantine from the lists below, where it cannot run, and put it back.', 'draco-insomnis') . ' ' . __('WordPress core files are compared with the official checksums from wordpress.org.', 'draco-insomnis'));
+        Brand::open(__('Integrity', 'draco-insomnis'), __('Watches administrators, plugins, configuration files, PHP files in uploads and scheduled tasks. The first scan is the baseline, which you review once; after that only what is new, changes or comes back after being removed is shown. Guardia changes nothing by itself unless you switch on automatic block: from the lists below you can block a suspicious file, move it to quarantine, where it cannot run, and put it back.', 'draco-insomnis') . ' ' . __('WordPress core files are compared with the official checksums from wordpress.org.', 'draco-insomnis'));
         if ($result === 'busy') {
             Brand::notice('warning', __('A scan is already running. Try again in a few minutes.', 'draco-insomnis'));
         } elseif ($result === 'scanned' && $last !== null) {

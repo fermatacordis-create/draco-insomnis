@@ -3606,3 +3606,319 @@ msgstr ""
 #: src/Guardia/Admin.php
 msgid "No longer on the site, so not listed: %d"
 msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Watches administrators, plugins, configuration files, PHP files in uploads and scheduled tasks. The first scan is the baseline, which you review once; after that only what is new, changes or comes back after being removed is shown. Guardia changes nothing by itself unless you switch on automatic block: from the lists below you can block a suspicious file, move it to quarantine, where it cannot run, and put it back."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Blocked by itself (looks like a known web shell): %s. Look at it in Findings: move it to quarantine, or lift the block."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Automatic block is on: after each scan, a new PHP file in uploads that looks like a known web shell is blocked by itself."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Automatic block is off."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "A code was sent to your e-mail. Type it under the switch to turn automatic block on."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "That code is not right. Try again."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The code expired or was tried too many times. Switch it on again for a new one."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Nothing changed."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Action"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "In quarantine"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Deleted"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Block access"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Nobody will be able to open this file from the web; it stays where it is, so nothing that includes it breaks. Draco checks that the server obeys. Block it?"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Lift the block"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The file can be opened from the web again. Lift the block?"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Replace with the official copy"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Draco downloads this file from wordpress.org for your WordPress version, checks it against the official checksum and puts it in place. The modified file is kept in Quarantine, so it can be put back. Replace it?"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "This file runs on every page. Moving it stops it: if it belongs to your hosting or a plugin, that feature stops too. You can put it back from Quarantine. Move it?"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The file leaves its folder and can no longer run. You can put it back from Quarantine. Move it?"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Move to quarantine"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Block known web shells by themselves"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "After each scan, a new PHP file in uploads with the name or the marks of a known web shell AND dangerous calls is blocked, checked by a request, as you would do it. Nothing is moved or deleted by itself. Off unless you switch it on."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "the code sent to your e-mail"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The block was lifted. The server may take a few seconds to notice."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Access to the file is blocked: the server answered 403 to the check."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "This finding cannot be blocked (or it already is)."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Another administrator is acting on this file right now. Look at the list again."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The file is no longer there."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Draco does not write a block for this path (outside the WordPress folder, or an unusual name). Use quarantine."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Draco cannot write the .htaccess file next to wp-config.php. Use quarantine."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The block does not work on this server (it does not read .htaccess, or that folder has rules of its own): it was undone. Use quarantine."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "After writing the .htaccess the home page stopped answering, so the previous one was put back at once. Nothing is blocked."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Quarantine"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Files moved here cannot run: they are kept outside the web folder, in %s, with a name no server runs as PHP. Nothing is deleted by itself."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Files moved here cannot run: they are kept in %s, a folder closed to the web, with a name no server runs as PHP. Nothing is deleted by itself."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Size"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The file goes back where it was and can run again. Put it back?"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Confirm the deletion"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Draco will send a code to your e-mail; type it here to delete the file for good. Go on?"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The file is deleted for good: only the copy you downloaded will be left. Delete it?"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Download the copy first."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Delete for good"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Put back"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Download a copy"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "To delete a file for good, download its copy first (a ZIP with the file, its history and the SHA-256 of everything in it). Draco keeps a note of what was deleted, when and by whom."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The file was deleted for good. Keep the copy you downloaded."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "A code was sent to your e-mail. Type it next to the file to delete it for good."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The code expired or was tried too many times. Press «Delete for good» again for a new one."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Download the copy first: a file is only deleted after you have it."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "That file is no longer in quarantine."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The quarantined file is not the one that was moved (its SHA-256 differs): it is not deleted."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The file could not be deleted (or the code could not be sent). Nothing changed."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The file is back where it was."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The official copy is in place, checked against wordpress.org. The modified file is in Quarantine."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The file is in quarantine: it can no longer run."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "There are no official checksums for this WordPress version and language, so Draco cannot tell which copy is the right one. Nothing changed."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "What wordpress.org sent does not match the official checksum for this file, so it was not used. Nothing changed."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The official copy could not be downloaded from wordpress.org. Nothing changed; try again later."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The official copy could not be written, so the modified file was put back. Nothing changed."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "This finding cannot be moved to quarantine (or it already is)."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The path of this file leads outside its folder (a link, or an odd name): Draco does not move it."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Draco cannot write a quarantine folder on this server, neither outside the web folder nor in uploads."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The file could not be moved. Nothing changed."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The quarantined file is not the one that was moved (its SHA-256 differs): it is not put back."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Another file is already at that path: it is not overwritten. Look at it first."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Access blocked"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Block lifted"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Moved to quarantine"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Restored from quarantine"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Replaced with the official copy"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Deleted for good"
+msgstr ""
+
+#: src/Guardia/Package.php
+msgid "This server cannot make ZIP files (the PHP zip extension is missing)."
+msgstr ""
+
+#: src/Login/Mfa.php
+msgid "[%s] Code to delete a file for good"
+msgstr ""
+
+#: src/Login/Mfa.php
+msgid "Code to delete a file for good"
+msgstr ""
+
+#: src/Login/Mfa.php
+msgid "Type this code in Integrity to delete the quarantined file for good:"
+msgstr ""
+
+#: src/Login/Mfa.php
+msgid "It expires in 15 minutes. If you did not ask for this, someone is using your administrator session: log out everywhere and change your password."
+msgstr ""
+
+#: src/Login/Mfa.php
+msgid "[%s] Code to switch on automatic block"
+msgstr ""
+
+#: src/Login/Mfa.php
+msgid "Code to switch on automatic block"
+msgstr ""
+
+#: src/Login/Mfa.php
+msgid "Type this code in Integrity to let Guardia block known web shells by itself:"
+msgstr ""

@@ -1,6 +1,6 @@
 # ADR 0002 — Guardia P2: contain what Integrity finds (block, quarantine, restore, delete with a copy)
 
-- **Status:** proposed, 2026-11-29 (waiting for the owner's approval; nothing is implemented)
+- **Status:** accepted by the owner, 2026-11-29; implemented in Draco Insomnis 0.1.49 (#126–#131)
 - **Scope:** Draco Insomnis for WordPress (standalone and bundled in OPNV WP). Other CMS editions and the server edition come later.
 - **Inputs:** proposals from other assistants (remediation lifecycle, quarantine, virtual block, recovery package, RBAC/API/test plans, a first ADR-0002 draft), checked against Draco 0.1.48 and ADR 0001.
 
@@ -101,3 +101,12 @@ Public REST API and OpenAPI; JWT; five roles and double approval; idempotency-ke
 6. Optional automatic block.
 
 Each step is a pull request; the first release that ships them keeps them behind the Integrity screen only.
+
+## 7. Implementation notes (0.1.49)
+
+Where the code differs from the text above:
+
+1. The restore action is `restore_file` in the tables and the log: `restore` already meant «back with a restored backup» (`Diff::RESTORE`).
+2. Automatic block also acts on a PHP file in uploads that **comes back** after being removed, not only on a new one: a reappearance is the persistence case Guardia exists for. It never acts on the baseline or on a restored backup.
+3. LiteSpeed reads a changed `.htaccess` about a second later, and notices the change by its modification time in whole seconds: the block check asks for the probe for up to 6 seconds, and two writes in the same second get a later time.
+4. The e-mail code (delete for good, switching automatic block on) is one helper, `Guardia\Confirm`: per administrator and purpose, 15 minutes, 5 tries.
