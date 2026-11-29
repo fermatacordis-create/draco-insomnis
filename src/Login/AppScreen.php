@@ -20,7 +20,7 @@ final class AppScreen
     public const SLUG = 'draco-login-app';
     private const ACTION = 'draco_login_app';
     private const RESET = 'draco_login_app_reset';
-    /** assets/vendor/qrcode-generator/qrcode.js as published in qrcode-generator 2.0.4 (checked by the unit tests). */
+    /** assets/lib/qrcode-generator/qrcode.js as published in qrcode-generator 2.0.4 (checked by the unit tests). */
     public const QR_SHA256 = '79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c';
     public const QR_VERSION = '2.0.4';
 
@@ -52,7 +52,7 @@ final class AppScreen
         }
         // The QR library only while a set-up is under way; the buttons for the codes always.
         if (AppFactor::pendingSecret(get_current_user_id()) !== '') {
-            wp_enqueue_script('draco-insomnis-qrcode', plugins_url('assets/vendor/qrcode-generator/qrcode.js', DRACO_INSOMNIS_FILE), [], self::QR_VERSION, true);
+            wp_enqueue_script('draco-insomnis-qrcode', plugins_url('assets/lib/qrcode-generator/qrcode.js', DRACO_INSOMNIS_FILE), [], self::QR_VERSION, true);
             wp_add_inline_script('draco-insomnis-qrcode', self::script());
 
             return;
