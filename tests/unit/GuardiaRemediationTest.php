@@ -32,11 +32,51 @@ final class GuardiaRemediationTest extends TestCase
         }
     }
 
-    public function test_configuration_files_accounts_plugins_and_tasks_are_not_touched(): void
+    public function test_configuration_files_and_the_site_address_are_not_touched(): void
     {
-        foreach ([Diff::CRITICAL, Diff::ADMIN, Diff::PLUGIN, Diff::CRON] as $kind) {
-            $this->assertSame([], R::allowed($kind, 'h', Diff::PRESENT, R::NONE), $kind);
+        $this->assertSame([], R::allowed(Diff::CRITICAL, 'h', Diff::PRESENT, R::NONE));
+        $this->assertSame([], R::allowed(Diff::DB, 'address:h', Diff::PRESENT, R::NONE), 'siteurl and home are reported only');
+    }
+
+    public function test_accounts_plugins_and_tasks_are_switched_off_and_on_again(): void
+    {
+        // docs/adr/0004
+        $this->assertSame([R::REVOKE_ADMIN], R::allowed(Diff::ADMIN, 'h', Diff::PRESENT, R::NONE));
+        $this->assertSame([R::RESTORE_ADMIN], R::allowed(Diff::ADMIN, 'h', Diff::MISSING, R::REVOKED));
+        $this->assertSame([R::DEACTIVATE_PLUGIN], R::allowed(Diff::PLUGIN, '1.0', Diff::PRESENT, R::NONE));
+        $this->assertSame([R::ACTIVATE_PLUGIN], R::allowed(Diff::PLUGIN, '1.0', Diff::MISSING, R::DEACTIVATED));
+        $this->assertSame([R::UNSCHEDULE], R::allowed(Diff::CRON, '', Diff::PRESENT, R::NONE));
+        $this->assertSame([R::RESCHEDULE], R::allowed(Diff::CRON, '', Diff::MISSING, R::UNSCHEDULED));
+        $this->assertSame([], R::allowed(Diff::ADMIN, 'h', Diff::MISSING, R::NONE), 'an administrator deleted by someone: nothing to do');
+        $this->assertSame([], R::allowed(Diff::ADMIN, 'h', Diff::MISSING, R::QUARANTINED), 'remediations of other families do not leak');
+    }
+
+    public function test_plugin_files_and_database_values(): void
+    {
+        $this->assertSame([R::REPLACE_PLUGIN], R::allowed(Diff::PLUGIN_FILE, 'modified:abc', Diff::PRESENT, R::NONE));
+        $this->assertSame([R::BLOCK, R::QUARANTINE], R::allowed(Diff::PLUGIN_FILE, 'extra', Diff::PRESENT, R::NONE));
+        $this->assertSame([R::RESTORE, R::DELETE], R::allowed(Diff::PLUGIN_FILE, 'modified:abc', Diff::MISSING, R::QUARANTINED));
+        $this->assertSame([R::CLEAN_DB], R::allowed(Diff::DB, 'abc', Diff::PRESENT, R::NONE));
+        $this->assertSame([R::RESTORE, R::DELETE], R::allowed(Diff::DB, 'abc', Diff::MISSING, R::QUARANTINED));
+        $this->assertSame([], R::allowed(Diff::DB, 'abc', Diff::MISSING, R::BLOCKED), 'a database value is never blocked');
+        foreach ([R::QUARANTINE, R::REPLACE_CORE, R::REPLACE_PLUGIN, R::CLEAN_DB] as $a) {
+            $this->assertTrue(R::keepsCopy($a), $a);
         }
+        $this->assertFalse(R::keepsCopy(R::REVOKE_ADMIN));
+    }
+
+    public function test_what_draco_switched_off_and_comes_back_by_other_means_is_a_new_finding(): void
+    {
+        foreach ([[R::REVOKE_ADMIN, R::REVOKED], [R::DEACTIVATE_PLUGIN, R::DEACTIVATED], [R::UNSCHEDULE, R::UNSCHEDULED], [R::CLEAN_DB, R::QUARANTINED]] as [$action, $to]) {
+            $this->assertSame(Diff::MISSING, R::stateAfter(Diff::PRESENT, $action), $action);
+            $this->assertSame($to, R::after(R::NONE, $action));
+            $this->assertSame(R::NONE, R::afterScan($to, Diff::BACK), $action . ': promoted, switched on or scheduled again by someone');
+        }
+        foreach ([R::RESTORE_ADMIN, R::ACTIVATE_PLUGIN, R::RESCHEDULE] as $action) {
+            $this->assertSame(Diff::PRESENT, R::stateAfter(Diff::MISSING, $action), $action);
+        }
+        $this->assertNull(R::after(R::REVOKED, R::REVOKE_ADMIN), 'twice');
+        $this->assertNull(R::after(R::NONE, R::RESTORE_ADMIN));
     }
 
     public function test_a_blocked_file_that_disappeared_can_still_be_unblocked(): void

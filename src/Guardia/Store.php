@@ -149,7 +149,7 @@ final class Store
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Guardia's own tables
         return (array) $wpdb->get_results($wpdb->prepare(
             "SELECT o.id, o.event, o.severity, o.observed_at, o.details, o.back_count, i.id item_id, i.kind, i.item_key, i.state, i.fingerprint, i.remediation FROM %i o JOIN %i i ON i.id = o.item_id
-             WHERE o.event NOT IN ('baseline', 'gone', 'block', 'unblock', 'quarantine', 'restore_file', 'replace_core', 'delete') ORDER BY o.id DESC LIMIT %d",
+             WHERE o.event NOT IN ('baseline', 'gone', 'block', 'unblock', 'quarantine', 'restore_file', 'replace_core', 'delete', 'replace_file', 'clean_db', 'revoke_admin', 'restore_role', 'deactivate', 'activate', 'unschedule', 'reschedule') ORDER BY o.id DESC LIMIT %d",
             self::observations(),
             self::items(),
             $limit
@@ -253,7 +253,7 @@ final class Store
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Guardia's own tables
         return (array) $wpdb->get_results($wpdb->prepare(
             "SELECT o.event, o.observed_at, o.details, i.kind, i.item_key, i.remediation, i.remediated_by FROM %i o JOIN %i i ON i.id = o.item_id
-             WHERE o.event IN ('block', 'unblock', 'quarantine', 'restore_file', 'replace_core', 'delete') ORDER BY o.id DESC LIMIT %d",
+             WHERE o.event IN ('block', 'unblock', 'quarantine', 'restore_file', 'replace_core', 'delete', 'replace_file', 'clean_db', 'revoke_admin', 'restore_role', 'deactivate', 'activate', 'unschedule', 'reschedule') ORDER BY o.id DESC LIMIT %d",
             self::observations(),
             self::items(),
             $limit

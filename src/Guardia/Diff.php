@@ -22,6 +22,10 @@ final class Diff
     public const UPLOAD_PHP = 'upload_php';
     public const CRON = 'cron';
     public const CORE = 'core';
+    /** docs/adr/0004: a file of a wordpress.org plugin that differs from the release, or is not part of it. */
+    public const PLUGIN_FILE = 'plugin_file';
+    /** docs/adr/0004: code injected into a post or a widget, and the site's address options. */
+    public const DB = 'db';
 
     /** States. */
     public const PRESENT = 'present';
@@ -105,12 +109,12 @@ final class Diff
     /** Something new after the baseline. */
     private static function newSeverity(string $kind, bool $danger): string
     {
-        if ($danger || in_array($kind, [self::ADMIN, self::MU_PLUGIN, self::DROPIN], true)) {
+        if ($danger || in_array($kind, [self::ADMIN, self::MU_PLUGIN, self::DROPIN, self::DB], true)) {
             return self::HIGH;
         }
 
         // A scheduled hook that no code handles cannot run anything: only a note.
-        return $kind === self::UPLOAD_PHP ? self::MEDIUM : self::INFO;
+        return in_array($kind, [self::UPLOAD_PHP, self::PLUGIN_FILE], true) ? self::MEDIUM : self::INFO;
     }
 
     /** Once medium, twice high, three times or more critical. */
@@ -121,11 +125,11 @@ final class Diff
 
     private static function changedSeverity(string $kind, bool $danger): string
     {
-        if ($danger) {
+        if ($danger || $kind === self::DB) {
             return self::HIGH;
         }
 
-        return in_array($kind, [self::CRITICAL, self::MU_PLUGIN, self::DROPIN], true) ? self::MEDIUM : self::INFO;
+        return in_array($kind, [self::CRITICAL, self::MU_PLUGIN, self::DROPIN, self::PLUGIN_FILE], true) ? self::MEDIUM : self::INFO;
     }
 
     /** A plugin's version changes with every update; an administrator's e-mail is worth a note. */
