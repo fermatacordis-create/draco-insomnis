@@ -228,6 +228,15 @@ final class Store
         return array_map('strval', (array) $wpdb->get_col($wpdb->prepare("SELECT block_path FROM %i WHERE remediation = 'blocked' AND block_path <> '' ORDER BY id", self::items())));
     }
 
+    /** @return list<array<string, mixed>> everything Guardia recorded about one item, oldest first */
+    public static function history(int $itemId): array
+    {
+        global $wpdb;
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Guardia's own table
+        return (array) $wpdb->get_results($wpdb->prepare('SELECT event, severity, back_count, observed_at, details FROM %i WHERE item_id = %d ORDER BY id', self::observations(), $itemId), ARRAY_A);
+    }
+
     /** @return list<array<string, mixed>> what administrators did, newest first */
     public static function actions(int $limit = 50): array
     {

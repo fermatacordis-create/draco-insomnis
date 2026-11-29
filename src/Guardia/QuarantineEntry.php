@@ -95,6 +95,57 @@ final class QuarantineEntry
         return $r;
     }
 
+    /**
+     * The manifest of the copy an administrator downloads before deleting a quarantined file
+     * (docs/adr/0002): where the file came from and the SHA-256 of everything in the ZIP.
+     *
+     * @param array{kind: string, key: string, path: string, size: int, perms: int, sha256: string, at: string, by: int} $rec
+     * @param array<string, string> $contents ZIP path => content
+     * @param array{draco: string, wordpress: string} $versions
+     * @return array<string, mixed>
+     */
+    public static function manifest(array $rec, array $contents, array $versions, string $now): array
+    {
+        $files = [];
+        foreach ($contents as $path => $content) {
+            $files[$path] = hash('sha256', $content);
+        }
+        ksort($files);
+
+        return [
+            'package' => self::VERSION,
+            'created' => $now,
+            'draco' => $versions['draco'],
+            'wordpress' => $versions['wordpress'],
+            'item' => ['kind' => $rec['kind'], 'key' => $rec['key'], 'path' => $rec['path'], 'size' => $rec['size'], 'perms' => sprintf('%04o', $rec['perms']), 'sha256' => $rec['sha256']],
+            'quarantined' => ['at' => $rec['at'], 'by' => $rec['by']],
+            'files' => $files,
+        ];
+    }
+
+    /**
+     * Whether a package's files are the ones its manifest lists, unchanged.
+     *
+     * @param array<string, mixed>  $manifest
+     * @param array<string, string> $contents ZIP path => content, the manifest itself left out
+     */
+    public static function intact(array $manifest, array $contents): bool
+    {
+        $listed = is_array($manifest['files'] ?? null) ? $manifest['files'] : [];
+        if ($listed === [] || count($listed) !== count($contents)) {
+            return false;
+        }
+        foreach ($contents as $path => $content) {
+            if (!isset($listed[$path]) || !hash_equals((string) $listed[$path], hash('sha256', $content))) {
+                return false;
+            }
+        }
+        $item = is_array($manifest['item'] ?? null) ? $manifest['item'] : [];
+        $file = 'files/' . (string) ($item['key'] ?? '');
+
+        return isset($contents[$file]) && hash_equals((string) ($item['sha256'] ?? ''), hash('sha256', $contents[$file]));
+    }
+
     /** Permissions to give back on restore: the stored ones, never wider than 0755 and never executable-only. */
     public static function restorePerms(int $perms): int
     {

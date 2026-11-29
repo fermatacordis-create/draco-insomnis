@@ -256,6 +256,74 @@ final class Quarantine
         }
     }
 
+    /**
+     * One entry in quarantine by its name «<item>-<sha256>», or null.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function entry(string $name): ?array
+    {
+        $parsed = QuarantineEntry::parseName($name . '.json');
+        $dir = self::dir(false);
+        if ($parsed === null || $dir === '' || !is_file($dir . '/' . $name . QuarantineEntry::SUFFIX) || !is_file($dir . '/' . $name . '.json')) {
+            return null;
+        }
+        $rec = QuarantineEntry::parseRecord((string) file_get_contents($dir . '/' . $name . '.json'));
+        if ($rec === null || $rec['item'] !== $parsed['item'] || $rec['sha256'] !== $parsed['sha256']) {
+            return null;
+        }
+
+        return $rec + ['name' => $name];
+    }
+
+    /**
+     * Removes a quarantined file for good. Only Package::delete() calls this, after the download (and
+     * the code). The record stays, renamed «…deleted.json», with when and who.
+     */
+    public static function delete(string $name, int $userId): string
+    {
+        $rec = self::entry($name);
+        if ($rec === null) {
+            return self::MISSING;
+        }
+        if (!Lock::take((int) $rec['item'])) {
+            return self::BUSY;
+        }
+        try {
+            $base = self::dir(false) . '/' . $name;
+            if (!hash_equals((string) $rec['sha256'], (string) hash_file('sha256', $base . QuarantineEntry::SUFFIX))) {
+                return self::CHANGED; // not the file that was packed: it is not deleted
+            }
+            wp_delete_file($base . QuarantineEntry::SUFFIX);
+            clearstatcache(true, $base . QuarantineEntry::SUFFIX);
+            if (is_file($base . QuarantineEntry::SUFFIX)) {
+                return self::MOVE_FAILED;
+            }
+            $kept = $rec;
+            unset($kept['name']);
+            // phpcs:disable WordPress.WP.AlternativeFunctions -- see prepare()
+            @file_put_contents($base . '.deleted.json', (string) wp_json_encode(['record' => $kept, 'deleted_at' => gmdate('Y-m-d H:i:s'), 'deleted_by' => $userId], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+            @chmod($base . '.deleted.json', 0600);
+            // phpcs:enable
+            wp_delete_file($base . '.json');
+            $item = Store::item((int) $rec['item']);
+            $tracked = $item !== null && hash_equals((string) $item['item_hash'], (string) $rec['item_hash'])
+                && in_array(Remediation::DELETE, Remediation::allowed((string) $item['kind'], (string) $item['fingerprint'], (string) $item['state'], (string) $item['remediation']), true);
+            if ($tracked) {
+                Store::remediate((int) $rec['item'], Remediation::DELETE, $userId, 'ok', ['sha256' => (string) $rec['sha256']]);
+            } else {
+                \DracoInsomnis\Shield\Store::ensureTables();
+                \DracoInsomnis\Shield\Store::log('0.0.0.0', '0.0.0.0', Remediation::logEvent(Remediation::DELETE), ['score' => 0, 'verdict' => 'human', 'reasons' => ['guardia']], '', [
+                    'item' => $rec['kind'] . '|' . $rec['key'], 'user' => $userId, 'result' => 'ok', 'untracked' => true, 'sha256' => $rec['sha256'],
+                ]);
+            }
+
+            return self::OK;
+        } finally {
+            Lock::release((int) $rec['item']);
+        }
+    }
+
     /** Puts a quarantined file back where it was, by its entry name «<item>-<sha256>». */
     public static function restore(string $name, int $userId): string
     {
