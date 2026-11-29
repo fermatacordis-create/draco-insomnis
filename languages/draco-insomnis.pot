@@ -4174,3 +4174,355 @@ msgstr ""
 #: src/Login/AppFactor.php
 msgid "If this was not you, log in, change your password and set the login app up again."
 msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "WordPress core files and the files of plugins from wordpress.org are compared with the official checksums."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Some plugins were not compared with wordpress.org in the last scan: %s They are compared again on the next one."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Guardia's record was changed: entry %d no longer matches its seal (it, or the one before it, was edited or deleted in the database). What it says from there on cannot be trusted."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Guardia's record was changed: its last entries were removed from the database (the stored seal is not the last one)."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Record intact: %1$d sealed entries, last seal %2$s."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "%d older entries are from before the record was sealed."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Not on wordpress.org, so their files are not compared: %s"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Draco downloads this file from wordpress.org for the installed version of the plugin, checks it against the official checksum and puts it in place. The modified file is kept in Quarantine, so it can be put back. Replace it?"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Deleting a file for good, removing someone's administrator rights and switching this off wait until another administrator approves them in this screen. They get an e-mail; a request is gone after 24 hours."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The site has one administrator now, so this does not apply."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Needs at least two administrators."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Ask another administrator before what cannot be undone"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Waiting for another administrator"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Each of these runs only when an administrator other than the one who asked approves it. If you do not know why it was asked, reject it."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Asked by"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Withdraw"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Reject"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "It runs now and cannot be undone. Approve it?"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Another administrator has to approve this: they got an e-mail. It waits below, under «Waiting for another administrator», for 24 hours."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Approved and done. Both names are in Draco's log."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Approved, but it could not be done (the file, the account or the setting changed in between). Look at the list again."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The request was taken back. Nothing was done."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "You asked for it: another administrator has to approve it."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "That request is no longer there (approved, rejected or more than a day old)."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "This was already asked for and is waiting for another administrator."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "A code was sent to your e-mail. Type it next to the request to approve it."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The code expired or was tried too many times. Press «Approve» again for a new one."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "From now on, what cannot be undone waits for another administrator."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Another administrator is no longer asked."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The site has only one administrator: there is nobody else to ask."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Remove administrator rights"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The account keeps its posts and its login, but loses every role and is logged out everywhere. Its roles are kept, so you can give them back. Remove its rights?"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Give the rights back"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The account gets back the roles it had. Give them back?"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Deactivate"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The plugin stops running; its own deactivation code is not run. Its files stay where they are, so you can activate it again. Deactivate it?"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Activate again"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The plugin runs again. Activate it?"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Unschedule"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Every run of this task is taken off the schedule and kept, so you can schedule it again. Unschedule it?"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Schedule again"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The task goes back on the schedule as it was. Schedule it again?"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Rights removed"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Deactivated"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Unscheduled"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Switched off by Guardia"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Administrators without their rights, plugins deactivated and tasks taken off the schedule from this screen. Nothing was deleted: each one can be switched on again."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Done. It is listed under «Switched off by Guardia» until it is switched on again."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "You cannot remove your own administrator rights from here."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "This is the last administrator: removing its rights would leave the site without one."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "On a multisite network this is done from the network screens."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Draco cannot deactivate itself, nor the plugin it is part of."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "WordPress refused it. Nothing changed."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "That is not possible for this finding now (or it was already done)."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Another administrator is acting on this right now. Look at the list again."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "It is no longer there."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "No injected code there now: scan again."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Fragments that will be removed: %d"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Remove the injected code"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Only the fragments listed are removed; the rest of the text stays as it is. The whole previous text is kept in Quarantine, so it can be put back. Remove them?"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The injected code was removed. The previous text is in Quarantine, so it can be put back."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The code there is not the one the scan found (someone changed it since). Nothing changed: scan again and look at it first."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The cleaned text could not be saved. Nothing changed."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "This finding cannot be cleaned (or it already was)."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "That post or setting is no longer there."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Draco cannot write a quarantine folder on this server, so it cannot keep the previous text. Nothing changed."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The previous text could not be kept in Quarantine. Nothing changed."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The previous text goes back, with the code that was removed from it. Put it back?"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "wordpress.org has no checksums for the installed version of this plugin, or the plugin is no longer installed, so Draco cannot tell which copy is the right one. Nothing changed."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Something else is there now (another file at that path, or the text was edited after the cleaning): it is not overwritten. Look at it first."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Plugin file"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Database"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Injected code removed"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Administrator rights removed"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Administrator rights given back"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Plugin deactivated"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Plugin activated again"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Task unscheduled"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Task scheduled again"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Note"
+msgstr ""
+
+#: src/Guardia/Alerts.php
+msgid "Seal of Guardia's record after this scan: %s. Integrity checks that the record still leads to it."
+msgstr ""
+
+#: src/Guardia/DbClean.php
+msgid "(no title)"
+msgstr ""
+
+#: src/Guardia/PluginCheck.php
+msgid "wordpress.org sent checksums Draco could not read."
+msgstr ""
+
+#: src/Guardia/PluginCheck.php
+msgid "not part of the plugin"
+msgstr ""
+
+#: src/Guardia/Requests.php
+msgid "Stop asking another administrator"
+msgstr ""
+
+#: src/Guardia/Requests.php
+msgid "An administrator asks for your approval"
+msgstr ""
+
+#: src/Guardia/Requests.php
+msgid "%1$s asked Guardia, on %2$s, for something that cannot be undone. It only happens if another administrator approves it in Integrity within 24 hours."
+msgstr ""
+
+#: src/Guardia/Requests.php
+msgid "If you do not know why, do not approve it: reject it, and check who has access to the site."
+msgstr ""

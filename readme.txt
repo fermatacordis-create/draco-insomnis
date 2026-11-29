@@ -4,7 +4,7 @@ Tags: security, firewall, anti-spam, login, smtp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.2.1
+Stable tag: 0.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,7 +20,7 @@ Draco Insomnis brings together, in one plugin, the protections a WordPress site 
 * **Two-step login**: a stolen password alone is no longer enough.
 * **Site mail (SMTP)**: login codes, forms and orders actually arrive.
 * **Anti-copy**: makes it harder to copy the whole site in one go, without getting in the way of visitors or search engines.
-* **Integrity**: checks core files against WordPress.org, warns when something comes back after you removed it, and blocks or quarantines what it finds.
+* **Integrity**: checks core and plugin files against WordPress.org, finds code injected into posts, warns when something comes back after you removed it, and cleans up what it finds.
 
 Free software, made by Notorius Vision: the open-source security core of OPNV. *Ab insomni custodita dracone.*
 
@@ -56,7 +56,7 @@ Holds every contact message, blog comment and new account until the sender confi
 * **Works with** Contact Form 7, WPForms, Elementor Pro, Divi and RealHomes forms, WordPress and WooCommerce registration, and blog comments.
 * **Nothing is lost.** The message is kept exactly as the form built it, attachments included, and delivered when confirmed. Unconfirmed ones are erased after 48 hours.
 * **Mail scanners cannot confirm.** Opening the link changes nothing; the person has to press a button.
-* **New accounts stay closed** until confirmed: no login, no password reset, no welcome mail. Unconfirmed accounts are deleted after 48 hours, unless they have content or orders, which a person reviews instead. Accounts created while paying in the shop are never held.
+* **New accounts stay closed** until confirmed: no login, password reset or welcome mail; unconfirmed ones are deleted after 48 hours unless they have content or orders. Accounts created while paying are never held.
 * **Block from any row**, by e-mail or IP, for 7 to 90 days. A blocked sender sees the same answer, so they cannot tell.
 * **Never sends what the visitor typed** to the address they wrote, so it cannot be used to send spam to strangers, and it limits how many confirmations an address or IP can trigger.
 * **Phishing links** (optional): links in comments and contact forms are checked against PhishTank, in a copy kept on your server.
@@ -74,7 +74,7 @@ After the right password, WordPress asks for a 6-digit code from an authenticato
 * **Code did not arrive?** Send it again after 30 seconds, and check the spam folder.
 * **Administrator co-sign** (optional): a second approval, by another administrator's password or a one-time link to recovery e-mails 2 and 3. Emergency exit: `define('DRACO_COSIGN_OFF', true);`.
 * **No lock-outs from missing mail.** It only switches on with SMTP working and switches itself off if that connection is forgotten.
-* **Recovery e-mails, like the PUK of a phone.** Up to three other mailboxes, each confirmed with a code; the last one cannot be removed while the code is required. The code can be sent there instead, "Lost your password?" accepts them, and after a password reset the next code goes only there. Changing one needs codes from the new and the current address, and every change is told to the other mailbox.
+* **Recovery e-mails, like a phone's PUK.** Up to three other mailboxes, each confirmed with a code. The code can be sent there, "Lost your password?" accepts them, and changing one needs codes from both addresses.
 * **Emergency exit for the owner:** `define('DRACO_MFA_OFF', true);` in wp-config.php. Only someone with access to the server can use it, unlike a "skip" button a thief could press.
 
 = Firewall =
@@ -83,13 +83,13 @@ Stops requests with the shape of an attack, and the scanners that look for weak 
 
 * **Precise signatures, not word lists.** Database injection, reading server files, running code and scripts in links are matched by their shape, so ordinary messages with words like "select", "update" or "delete" go through.
 * **Scanners and probes.** Tools such as sqlmap, WPScan or Nikto, and requests for .env, .git, wp-config backups, phpinfo or known web shells.
-* **Files that must never be public.** phpMyAdmin, logs such as error_log and debug.log, and backup or editor copies (.bak, .old, .orig, .swp), when the request reaches WordPress. update.php is never refused. Files that run without WordPress, such as wp-admin/install.php, are out of reach of any plugin: refuse them in the web server.
+* **Files that must never be public.** phpMyAdmin, logs and backup or editor copies (.bak, .old, .swp). update.php is never refused; files that run without WordPress, such as install.php, must be refused in the web server.
 * **Starts in log-only mode**, so you can see what it would stop before it stops anything.
 * **Says what each attack was after**: backups, logs, server information pages, database tools, known exploits or back doors, with the name of well-known attacks (PHPUnit CVE-2017-9841, PHP-CGI, SPIP).
 * **Automatic blocks**: five attacks in 10 minutes put the address on the block list for 7 days. Blocked addresses can still read the site, but not log in, post forms or use XML-RPC.
 * **Hides the list of user names** from anonymous visitors (?author=1 and the users REST endpoint).
 * **Limits failed logins** and always refuses XML-RPC system.multicall (hundreds of passwords in one call) and pingbacks.
-* **Hide versions** (optional): public pages stop saying which WordPress, theme and plugins they run. The generator tags go, and "?ver=" of styles and scripts becomes a code that still changes on every update. It makes old versions harder to find; keep everything updated.
+* **Hide versions** (optional): pages stop saying which WordPress, theme and plugins they run; "?ver=" becomes a code that still changes on updates. Keep everything updated.
 * **security.txt** (optional): publishes /.well-known/security.txt (RFC 9116) with the contact you choose, so whoever finds a weakness knows how to tell you. Its expiry date renews itself.
 * **Never inspects people who can edit the site** and never blocks an address an administrator used recently. Emergency exit: `define('DRACO_WAF_OFF', true);` in wp-config.php.
 
@@ -102,17 +102,19 @@ Makes it harder to copy the whole site in one go, without getting in the way of 
 * **Content API closed to anonymous visitors.** /wp-json/wp/v2/ lists every post, page and image as JSON; reads there need a login, except the routes you keep open. Pages stay public, and other APIs (forms, shop, embeds) are untouched.
 * **Pace limit.** More pages per minute than a person reads, from one address or from one network, get "429 Too many requests" until the minute ends.
 * **Search engines are verified, not trusted.** Google, Bing, Apple and Yandex pass after a reverse and forward DNS check, kept for a day; a program that only borrows their name does not.
-* **Log first.** Both parts have a log-only mode that shows what would be stopped. The log says what kind of route was asked for (content, search or user accounts), what the visitor got (401, 200…) and with which browser.
+* **Log first.** Both parts have a log-only mode; the log says the kind of route, the answer and the browser.
 
 = Integrity (Guardia) =
 
 Shows what an intruder changed to stay, and what comes back after you removed it. Nothing changes by itself unless you switch on automatic block.
 
-* **Core files against the WordPress.org checksums**: a modified core file, or PHP in wp-admin, wp-includes or the root that WordPress does not ship, is high from the first scan.
+* **Core and plugin files against WordPress.org**: a modified core or plugin file, or PHP that WordPress or the plugin does not ship, is high from the first scan. Plugins not on WordPress.org are listed as not compared.
 * **Also watched**: administrators, plugins, must-use plugins, drop-ins, wp-config.php, .htaccess, PHP in uploads and scheduled tasks without code.
 * **Known vulnerabilities** (optional): Wordfence Intelligence (through OPNV), WPVulnerability or both.
 * **Baseline first**, reviewed once; then only what is new, changes or comes back, each return raising the level. Scans twice a day and e-mails what is medium or worse (optional).
-* **Contain what it finds**: block access (checked by a request), quarantine outside the web folder, put back, replace a modified core file with the official copy, or delete for good after downloading a copy. Optional automatic block of known web shells.
+* **Clean up**: replace a modified file with the official copy, remove code injected into posts and widgets (the previous text is kept), remove an unknown administrator's rights, deactivate a plugin, unschedule a task. All undoable.
+* **Sealed record**: entries chained by SHA-256, so edits show. Optionally, what cannot be undone waits for another administrator.
+* **Contain**: block access, quarantine outside the web folder, put back, or delete for good after downloading a copy. Optional automatic block of known web shells.
 
 == Installation ==
 
@@ -157,7 +159,7 @@ Only bots wait, for at most three seconds, and at most ten slow answers per minu
 
 For suspicious attempts only: date, address, browser name, username, e-mail, requested role and referring page. Never passwords. Everything is deleted after 90 days, and all of it is removed when the plugin is deleted.
 
-Guardia keeps, in two tables of its own, the list of what it watches and what each scan found: names, paths, versions and fingerprints (a hash of each file, and of each administrator's e-mail), never the content of files. It is removed when the plugin is deleted.
+Guardia keeps, in two tables of its own, the list of what it watches and what each scan found: names, paths, versions and fingerprints (a hash of each file, and of each administrator's e-mail), never the content of files. Before cleaning a post or widget it keeps the previous text in its quarantine folder, and the roles it removes stay in that account's data. Its tables are removed when the plugin is deleted.
 
 With the login app on, the app's secret is kept encrypted with a key from wp-config.php, and the backup codes only as fingerprints. Switching the app off, or deleting the plugin, removes them.
 
@@ -213,13 +215,13 @@ Data sent: a download request, with the administrator's optional key (DRACO_PHIS
 
 Service: PhishTank, by Cisco Talos. FAQ: https://phishtank.org/faq.php · Terms: https://www.cisco.com/c/en/us/about/legal/cloud-and-software/end_user_license_agreement.html · Privacy: https://www.cisco.com/c/en/us/about/legal/privacy-full.html
 
-= WordPress core checksums (WordPress.org) =
+= WordPress core and plugin checksums (WordPress.org) =
 
-What and why: Integrity compares core files with the official checksums of the installed version, and «Replace with the official copy» downloads one core file.
+What and why: Integrity compares core files and the files of plugins from WordPress.org with the official checksums of the installed versions, and «Replace with the official copy» downloads one file.
 
 When: at the first scan after each WordPress update, once per version and language (then kept in uploads).
 
-Data sent: the WordPress version and language, to https://api.wordpress.org/core/checksums/1.0/; for a replacement, the version and that file's path, to https://core.svn.wordpress.org/. Nothing about the site's files or users.
+Data sent: the WordPress version and language, to https://api.wordpress.org/core/checksums/1.0/; for a replacement, the version and that file's path, to https://core.svn.wordpress.org/. For plugins, each installed plugin's slug and version, to https://downloads.wordpress.org/plugin-checksums/; for a replacement, the plugin's slug, version and that file's path, to https://plugins.svn.wordpress.org/. Nothing about the site's files or users.
 
 Service: WordPress.org. Privacy policy: https://wordpress.org/about/privacy/
 
@@ -244,6 +246,13 @@ The list of common providers on that screen only fills in the form: nothing is d
 Service: the mail provider the administrator has an account with, under the terms and privacy policy the administrator accepted with that provider. Draco has no agreement with any of them.
 
 == Changelog ==
+
+= 0.2.2 =
+* Integrity — plugin files against WordPress.org (ADR 0004): a modified file of a plugin from WordPress.org, or a PHP file its release does not have, is reported; «Replace with the official copy» downloads that file and checks its SHA-256, keeping the modified one in quarantine.
+* Integrity — code injected into posts and text or HTML widgets (eval, atob, char codes, obfuscated names, scripts from a bare IP, hidden iframes) is found and removed fragment by fragment, with the previous text kept to put back. Changes of the site address are reported.
+* Integrity — remove an administrator's rights and give them back, deactivate a plugin without its deactivation code and activate it again, unschedule a task and schedule it again; listed under «Switched off by Guardia».
+* Integrity — sealed record: every entry chained by SHA-256 and checked on the screen; the last seal goes to the log and the alert e-mails. Optional: deleting for good, removing rights and switching this off wait for another administrator.
+* Translations of the new texts in all 27 languages.
 
 = 0.2.1 =
 * Two-step login — login app (ADR 0003): each person can get the login code from an authenticator app instead of e-mail, set up in Users → Login app with a QR code drawn in the browser (nothing is sent anywhere) and confirmed with a code. The app's secret is stored encrypted; each code works once.
