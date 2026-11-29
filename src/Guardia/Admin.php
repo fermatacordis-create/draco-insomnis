@@ -89,6 +89,9 @@ final class Admin
         } elseif ($do === Remediation::REPLACE_CORE) {
             Store::ensure();
             $result = 'c_' . CoreReplace::run(absint($_POST['item'] ?? 0), get_current_user_id());
+        } elseif (in_array($do, Switches::ACTIONS, true)) {
+            Store::ensure();
+            $result = 'w_' . Switches::run(absint($_POST['item'] ?? 0), $do, get_current_user_id());
         } elseif ($do === Remediation::CLEAN_DB) {
             Store::ensure();
             $result = 'x_' . DbClean::run(absint($_POST['item'] ?? 0), get_current_user_id());
@@ -134,7 +137,7 @@ final class Admin
             $result = 'd_' . (Package::needsCode($user) && $code === '' ? Package::sendCode($name, $user) : Package::delete($name, $user, $code));
             $entry = in_array(substr($result, 2), [Package::CODE_SENT, Package::CODE_WRONG], true) ? $name : '';
         }
-        $anchor = $result === 'advisories' ? '#draco-advisories' : (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') || str_starts_with($result, 'c_') || str_starts_with($result, 'p_') || str_starts_with($result, 'x_') || str_starts_with($result, 'd_') ? '#draco-quarantine' : (str_starts_with($result, 'b_') || str_starts_with($result, 'u_') ? '#draco-findings' : (str_starts_with($result, 'a_') ? '#draco-autoblock' : '')));
+        $anchor = $result === 'advisories' ? '#draco-advisories' : (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') || str_starts_with($result, 'c_') || str_starts_with($result, 'p_') || str_starts_with($result, 'x_') || str_starts_with($result, 'd_') ? '#draco-quarantine' : (str_starts_with($result, 'b_') || str_starts_with($result, 'u_') || str_starts_with($result, 'w_') ? '#draco-findings' : (str_starts_with($result, 'a_') ? '#draco-autoblock' : '')));
         wp_safe_redirect(admin_url('admin.php?page=' . self::SLUG . '&result=' . $result . (($entry ?? '') !== '' ? '&entry=' . $entry : '')) . $anchor);
         exit;
     }
@@ -167,6 +170,8 @@ final class Admin
             self::remediationNotice($result);
         } elseif (str_starts_with($result, 'x_')) {
             self::cleanNotice($result);
+        } elseif (str_starts_with($result, 'w_')) {
+            self::switchNotice($result);
         } elseif (str_starts_with($result, 'b_') || str_starts_with($result, 'u_')) {
             self::blockNotice($result);
         } elseif (str_starts_with($result, 'd_')) {
@@ -238,6 +243,7 @@ final class Admin
             self::findingsCard();
         }
         self::quarantineCard();
+        self::switchedOffCard();
         if ($last !== null) {
             self::resetCard();
         }
@@ -374,6 +380,7 @@ final class Admin
         if (in_array(Remediation::UNBLOCK, $allowed, true)) {
             $out .= self::button(Remediation::UNBLOCK, $id, __('Lift the block', 'draco-insomnis'), __('The file can be opened from the web again. Lift the block?', 'draco-insomnis')) . ' ';
         }
+        $out .= self::switchButtons($allowed, $id, (string) ($r['item_key'] ?? ''));
         if (in_array(Remediation::CLEAN_DB, $allowed, true)) {
             $out .= self::cleanButton($id, (string) ($r['item_key'] ?? ''));
         }
@@ -406,6 +413,77 @@ final class Admin
         }
         submit_button(__('Save', 'draco-insomnis'), 'secondary', 'submit', false);
         echo '</form>';
+    }
+
+    /**
+     * Switch off and on again: administrator rights, a plugin, a scheduled task (docs/adr/0004).
+     *
+     * @param list<string> $allowed
+     */
+    private static function switchButtons(array $allowed, int $id, string $key): string
+    {
+        $out = '';
+        $labels = [
+            Remediation::REVOKE_ADMIN => [__('Remove administrator rights', 'draco-insomnis'), __('The account keeps its posts and its login, but loses every role and is logged out everywhere. Its roles are kept, so you can give them back. Remove its rights?', 'draco-insomnis')],
+            Remediation::RESTORE_ADMIN => [__('Give the rights back', 'draco-insomnis'), __('The account gets back the roles it had. Give them back?', 'draco-insomnis')],
+            Remediation::DEACTIVATE_PLUGIN => [__('Deactivate', 'draco-insomnis'), __('The plugin stops running; its own deactivation code is not run. Its files stay where they are, so you can activate it again. Deactivate it?', 'draco-insomnis')],
+            Remediation::ACTIVATE_PLUGIN => [__('Activate again', 'draco-insomnis'), __('The plugin runs again. Activate it?', 'draco-insomnis')],
+            Remediation::UNSCHEDULE => [__('Unschedule', 'draco-insomnis'), __('Every run of this task is taken off the schedule and kept, so you can schedule it again. Unschedule it?', 'draco-insomnis')],
+            Remediation::RESCHEDULE => [__('Schedule again', 'draco-insomnis'), __('The task goes back on the schedule as it was. Schedule it again?', 'draco-insomnis')],
+        ];
+        foreach ($labels as $action => [$label, $question]) {
+            if (!in_array($action, $allowed, true)) {
+                continue;
+            }
+            // Not offered where it would be refused anyway: your own account, the last administrator, Draco itself.
+            if ($action === Remediation::REVOKE_ADMIN && Switches::canRevoke($key, get_current_user_id()) !== Switches::OK) {
+                continue;
+            }
+            if ($action === Remediation::DEACTIVATE_PLUGIN && Switches::protectedPlugin($key)) {
+                continue;
+            }
+            $out .= self::button($action, $id, $label, $question) . ' ';
+        }
+
+        return $out;
+    }
+
+    /** What Guardia switched off, with the button that switches it on again. */
+    private static function switchedOffCard(): void
+    {
+        Store::ensure();
+        $rows = Store::switchedOff();
+        if ($rows === []) {
+            return;
+        }
+        $kinds = self::kinds();
+        $states = [Remediation::REVOKED => __('Rights removed', 'draco-insomnis'), Remediation::DEACTIVATED => __('Deactivated', 'draco-insomnis'), Remediation::UNSCHEDULED => __('Unscheduled', 'draco-insomnis')];
+        echo '<div id="draco-switched"></div>';
+        Brand::card('controls-pause', __('Switched off by Guardia', 'draco-insomnis'), __('Administrators without their rights, plugins deactivated and tasks taken off the schedule from this screen. Nothing was deleted: each one can be switched on again.', 'draco-insomnis'));
+        echo '<div class="draco-table-wrap"><table class="widefat striped draco-table"><thead><tr><th>' . esc_html__('Date (UTC)', 'draco-insomnis') . '</th><th>' . esc_html__('Type', 'draco-insomnis') . '</th><th>' . esc_html__('Item', 'draco-insomnis') . '</th><th>' . esc_html__('Action', 'draco-insomnis') . '</th></tr></thead><tbody>';
+        foreach ($rows as $r) {
+            echo '<tr><td>' . esc_html(substr((string) $r['remediated_at'], 0, 16)) . '</td><td>' . esc_html($kinds[(string) $r['kind']] ?? (string) $r['kind']) . '</td><td><code>' . esc_html((string) ($r['label'] !== '' ? $r['label'] : $r['item_key'])) . '</code></td><td>'
+                . Brand::pill($states[(string) $r['remediation']] ?? (string) $r['remediation'], 'warn') . ' ' . self::actionCell($r) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pill and actionCell escape
+        }
+        echo '</tbody></table></div>';
+        Brand::cardEnd();
+    }
+
+    private static function switchNotice(string $result): void
+    {
+        $code = substr($result, 2);
+        $texts = [
+            Switches::OK => __('Done. It is listed under «Switched off by Guardia» until it is switched on again.', 'draco-insomnis'),
+            Switches::OWN => __('You cannot remove your own administrator rights from here.', 'draco-insomnis'),
+            Switches::LAST => __('This is the last administrator: removing its rights would leave the site without one.', 'draco-insomnis'),
+            Switches::MULTISITE => __('On a multisite network this is done from the network screens.', 'draco-insomnis'),
+            Switches::PROTECTED => __('Draco cannot deactivate itself, nor the plugin it is part of.', 'draco-insomnis'),
+            Switches::FAILED => __('WordPress refused it. Nothing changed.', 'draco-insomnis'),
+            Quarantine::NOT_ALLOWED => __('That is not possible for this finding now (or it was already done).', 'draco-insomnis'),
+            Quarantine::BUSY => __('Another administrator is acting on this right now. Look at the list again.', 'draco-insomnis'),
+            Quarantine::MISSING => __('It is no longer there.', 'draco-insomnis'),
+        ];
+        Brand::notice($code === Switches::OK ? 'success' : 'error', $texts[$code] ?? __('Nothing changed.', 'draco-insomnis'));
     }
 
     /** «Remove the injected code», with the fragments it takes out shown first (docs/adr/0004). */

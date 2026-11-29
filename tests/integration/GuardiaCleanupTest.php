@@ -11,6 +11,7 @@ use DracoInsomnis\Guardia\Quarantine;
 use DracoInsomnis\Guardia\Remediation;
 use DracoInsomnis\Guardia\Scanner;
 use DracoInsomnis\Guardia\Store;
+use DracoInsomnis\Guardia\Switches;
 
 /**
  * Guardia P3 (docs/adr/0004): what is cleaned after an intrusion, on a real WordPress. wordpress.org is
@@ -92,6 +93,10 @@ final class GuardiaCleanupTest extends TestCase
 
     private function dropPlugin(): void
     {
+        if (!function_exists('deactivate_plugins')) {
+            require_once ABSPATH . 'wp-admin/includes/plugin.php';
+        }
+        deactivate_plugins(self::SLUG . '/' . self::SLUG . '.php', true);
         $dir = WP_PLUGIN_DIR . '/' . self::SLUG;
         foreach ((array) glob($dir . '/*') as $f) {
             @unlink((string) $f);
@@ -297,5 +302,93 @@ final class GuardiaCleanupTest extends TestCase
         $this->assertSame(Quarantine::NOT_ALLOWED, DbClean::run($id, $this->admin()));
         $changed = array_values(array_filter(Store::findings(), static fn (array $f): bool => (string) $f['kind'] === Diff::DB));
         $this->assertSame(Diff::HIGH, $changed[0]['severity']);
+    }
+
+    public function test_administrator_rights_are_removed_given_back_and_a_new_promotion_is_a_reappearance(): void
+    {
+        $me = $this->user('administrator');
+        $other = $this->user('administrator');
+        wp_set_current_user($me->ID);
+        Scanner::run();
+        $item = Store::idOf(Diff::ADMIN . '|' . strtolower($other->user_login));
+        $mine = Store::idOf(Diff::ADMIN . '|' . strtolower($me->user_login));
+        $this->assertSame(Switches::OWN, Switches::run($mine, Remediation::REVOKE_ADMIN, $me->ID));
+        \WP_Session_Tokens::get_instance($other->ID)->create(time() + HOUR_IN_SECONDS);
+
+        $this->assertSame(Switches::OK, Switches::run($item, Remediation::REVOKE_ADMIN, $me->ID));
+        $after = new \WP_User($other->ID);
+        $this->assertSame([], array_values($after->roles), 'no role left');
+        $this->assertSame(0, count(\WP_Session_Tokens::get_instance($other->ID)->get_all()), 'logged out everywhere');
+        $this->assertSame(['administrator'], get_user_meta($other->ID, Switches::META_ROLES, true));
+        $this->assertSame([Remediation::RESTORE_ADMIN], Remediation::allowed(Diff::ADMIN, '', Diff::MISSING, (string) Store::item($item)['remediation']));
+        $this->assertCount(1, array_filter(Store::switchedOff(), static fn (array $r): bool => (int) $r['item_id'] === $item));
+        $last = Scanner::run();
+        $this->assertSame(0, (int) ($last['events'][Diff::GONE] ?? 0));
+
+        $this->assertSame(Switches::OK, Switches::run($item, Remediation::RESTORE_ADMIN, $me->ID));
+        $this->assertSame(['administrator'], array_values((new \WP_User($other->ID))->roles));
+        $this->assertSame('', get_user_meta($other->ID, Switches::META_ROLES, true));
+        $last = Scanner::run();
+        $this->assertSame(0, (int) ($last['events'][Diff::BACK] ?? 0), 'given back by Draco: not a reappearance');
+
+        $this->assertSame(Switches::OK, Switches::run($item, Remediation::REVOKE_ADMIN, $me->ID));
+        (new \WP_User($other->ID))->set_role('administrator');
+        $last = Scanner::run();
+        $this->assertSame(1, (int) ($last['events'][Diff::BACK] ?? 0), 'made administrator again by someone else');
+        $this->assertSame(Remediation::NONE, (string) Store::item($item)['remediation']);
+    }
+
+    public function test_the_last_administrator_keeps_its_rights(): void
+    {
+        $last = $this->user('administrator');
+        $actor = $this->user('editor');
+        $others = get_users(['role' => 'administrator', 'exclude' => [$last->ID]]);
+        $this->assertSame(Switches::OK, Switches::canRevoke((string) $last->user_login, $actor->ID));
+        foreach ($others as $u) {
+            $u->set_role('editor');
+        }
+        try {
+            $this->assertSame(Switches::LAST, Switches::canRevoke((string) $last->user_login, $actor->ID));
+        } finally {
+            foreach ($others as $u) {
+                $u->set_role('administrator');
+            }
+        }
+    }
+
+    public function test_a_plugin_is_deactivated_without_its_code_and_activated_again(): void
+    {
+        $file = self::SLUG . '/' . self::SLUG . '.php';
+        file_put_contents(WP_PLUGIN_DIR . '/' . $file, self::MAIN . "register_deactivation_hook(__FILE__, static function () { update_option('draco_fake_deactivation_ran', 1); });\n");
+        $this->assertNull(activate_plugin($file));
+        $me = $this->admin();
+        Scanner::run();
+        $item = Store::idOf(Diff::PLUGIN . '|' . $file);
+        $this->assertSame(Switches::OK, Switches::run($item, Remediation::DEACTIVATE_PLUGIN, $me));
+        $this->assertFalse(is_plugin_active($file));
+        $this->assertFalse(get_option('draco_fake_deactivation_ran', false), 'its own deactivation code did not run');
+        $this->assertSame(Switches::OK, Switches::run($item, Remediation::ACTIVATE_PLUGIN, $me));
+        $this->assertTrue(is_plugin_active($file));
+        $this->assertTrue(Switches::protectedPlugin(plugin_basename(DRACO_INSOMNIS_FILE)), 'Draco does not switch itself off');
+        $this->assertFalse(Switches::protectedPlugin($file));
+    }
+
+    public function test_a_task_without_code_is_unscheduled_and_scheduled_again(): void
+    {
+        $hook = 'draco_test_orphan_task';
+        wp_schedule_event(time() + 3600, 'daily', $hook, ['a']);
+        wp_schedule_single_event(time() + 7200, $hook, ['b']);
+        $me = $this->admin();
+        Scanner::run();
+        $item = Store::idOf(Diff::CRON . '|' . $hook);
+        $this->assertGreaterThan(0, $item);
+        $this->assertSame(Switches::OK, Switches::run($item, Remediation::UNSCHEDULE, $me));
+        $this->assertFalse(wp_next_scheduled($hook, ['a']));
+        $this->assertFalse(wp_next_scheduled($hook, ['b']));
+        $this->assertSame(Switches::OK, Switches::run($item, Remediation::RESCHEDULE, $me));
+        $this->assertNotFalse(wp_next_scheduled($hook, ['a']));
+        $this->assertSame('daily', wp_get_schedule($hook, ['a']));
+        $this->assertNotFalse(wp_next_scheduled($hook, ['b']));
+        wp_unschedule_hook($hook);
     }
 }
