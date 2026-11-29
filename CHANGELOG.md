@@ -2,6 +2,10 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## 0.1.47
+
+* Integrity — known vulnerabilities from both sources at once: «Both» searches the Wordfence list through OPNV here and asks WPVulnerability too; the same vulnerability is shown once, and each finding says where it comes from.
+
 ## 0.1.46
 
 * Server edition — its engines now have a namespace of their own, so a Draco plugin, Laravel package or CMS module of another version on the same server keeps working next to it (before, that site could stop answering).
