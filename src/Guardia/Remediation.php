@@ -25,6 +25,8 @@ final class Remediation
     public const REVOKED = 'revoked';
     public const DEACTIVATED = 'deactivated';
     public const UNSCHEDULED = 'unscheduled';
+    /** docs/adr/0005: an exposure fixed by a setting or a server rule. */
+    public const FIXED = 'fixed';
 
     /** Actions. Each one is also the observation event and the log entry «guardia:<action>». */
     public const BLOCK = 'block';
@@ -43,10 +45,14 @@ final class Remediation
     public const ACTIVATE_PLUGIN = 'activate';
     public const UNSCHEDULE = 'unschedule';
     public const RESCHEDULE = 'reschedule';
+    /** docs/adr/0005. */
+    public const FIX = 'fix';
+    public const UNFIX = 'unfix';
 
     public const ACTIONS = [
         self::BLOCK, self::UNBLOCK, self::QUARANTINE, self::RESTORE, self::REPLACE_CORE, self::DELETE,
         self::REPLACE_PLUGIN, self::CLEAN_DB, self::REVOKE_ADMIN, self::RESTORE_ADMIN, self::DEACTIVATE_PLUGIN, self::ACTIVATE_PLUGIN, self::UNSCHEDULE, self::RESCHEDULE,
+        self::FIX, self::UNFIX,
     ];
 
     /** Actions that take the item away (the next scan must not call it «gone»), and those that bring it back. */
@@ -71,6 +77,8 @@ final class Remediation
         self::ACTIVATE_PLUGIN => [[self::DEACTIVATED], self::NONE],
         self::UNSCHEDULE => [[self::NONE], self::UNSCHEDULED],
         self::RESCHEDULE => [[self::UNSCHEDULED], self::NONE],
+        self::FIX => [[self::NONE], self::FIXED],
+        self::UNFIX => [[self::FIXED], self::NONE],
     ];
 
     /** What each family of finding offers, in the order the buttons are shown. */
@@ -83,6 +91,11 @@ final class Remediation
         'account' => [self::REVOKE_ADMIN, self::RESTORE_ADMIN],
         'plugin' => [self::DEACTIVATE_PLUGIN, self::ACTIVATE_PLUGIN],
         'task' => [self::UNSCHEDULE, self::RESCHEDULE],
+        // docs/adr/0005: a file the web server sends (.env, .git, readme.html) is blocked; a copy can
+        // also leave the web root; a folder list, user names and versions are fixed by a setting.
+        'exposed_file' => [self::BLOCK, self::UNBLOCK],
+        'exposed_copy' => [self::BLOCK, self::UNBLOCK, self::QUARANTINE, self::RESTORE, self::DELETE],
+        'exposed_setting' => [self::FIX, self::UNFIX],
     ];
 
     /** What can still be done with an item that is gone, by its remediation. */
@@ -92,6 +105,7 @@ final class Remediation
         self::REVOKED => [self::RESTORE_ADMIN],
         self::DEACTIVATED => [self::ACTIVATE_PLUGIN],
         self::UNSCHEDULED => [self::RESCHEDULE],
+        self::FIXED => [self::UNFIX],
     ];
 
     /**
@@ -133,8 +147,16 @@ final class Remediation
      * again the next scan reports a reappearance (the persistence signal of ADR 0001); putting it back
      * from quarantine makes it present again, so that scan reports nothing.
      */
-    public static function stateAfter(string $state, string $action): string
+    public static function stateAfter(string $state, string $action, string $kind = ''): string
     {
+        // An exposure that is blocked or fixed is no longer seen from outside: the next scan must not
+        // call it «gone», and if it shows again that is a reappearance (docs/adr/0005).
+        if ($kind === Diff::EXPOSURE && in_array($action, [self::BLOCK, self::FIX], true)) {
+            return Diff::MISSING;
+        }
+        if ($kind === Diff::EXPOSURE && in_array($action, [self::UNBLOCK, self::UNFIX], true)) {
+            return Diff::PRESENT;
+        }
         if (in_array($action, self::TAKE_AWAY, true)) {
             return Diff::MISSING;
         }
@@ -149,11 +171,13 @@ final class Remediation
      * administrator promoted again, a plugin switched on again or a task scheduled again by other means
      * (docs/adr/0004). A block stays: its line is still in .htaccess and still covers the new copy.
      */
-    public static function afterScan(string $remediation, string $event): string
+    public static function afterScan(string $remediation, string $event, string $kind = ''): string
     {
         $remediation = self::normalise($remediation);
+        // An exposure seen again means its block or fix no longer works: it can be fixed again.
+        $undone = $kind === Diff::EXPOSURE ? [self::BLOCKED, self::FIXED, self::QUARANTINED, self::DELETED] : [self::QUARANTINED, self::DELETED, self::REVOKED, self::DEACTIVATED, self::UNSCHEDULED];
 
-        return $event === Diff::BACK && in_array($remediation, [self::QUARANTINED, self::DELETED, self::REVOKED, self::DEACTIVATED, self::UNSCHEDULED], true) ? self::NONE : $remediation;
+        return $event === Diff::BACK && in_array($remediation, $undone, true) ? self::NONE : $remediation;
     }
 
     public static function logEvent(string $action): string
@@ -168,7 +192,7 @@ final class Remediation
 
     public static function normalise(string $remediation): string
     {
-        return in_array($remediation, [self::BLOCKED, self::QUARANTINED, self::DELETED, self::REVOKED, self::DEACTIVATED, self::UNSCHEDULED], true) ? $remediation : self::NONE;
+        return in_array($remediation, [self::BLOCKED, self::QUARANTINED, self::DELETED, self::REVOKED, self::DEACTIVATED, self::UNSCHEDULED, self::FIXED], true) ? $remediation : self::NONE;
     }
 
     /** True when the action keeps something in Guardia's quarantine (a file, or a database value). */
@@ -201,6 +225,14 @@ final class Remediation
         if ($kind === Diff::DB) {
             // The site's address options are reported only: Draco never rewrites them.
             return str_starts_with($fp, 'address:') ? '' : 'db';
+        }
+        if ($kind === Diff::EXPOSURE) {
+            $check = Exposure::checkOf($fp);
+            if ($check === Exposure::BACKUP) {
+                return 'exposed_copy';
+            }
+
+            return in_array($check, [Exposure::ENV, Exposure::GIT, Exposure::README], true) ? 'exposed_file' : ($check !== '' ? 'exposed_setting' : '');
         }
         $other = [Diff::ADMIN => 'account', Diff::PLUGIN => 'plugin', Diff::CRON => 'task'];
         if (isset($other[$kind])) {

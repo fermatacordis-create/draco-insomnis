@@ -16,6 +16,8 @@ final class BlockRules
 {
     public const BEGIN = '# BEGIN Draco Guardia';
     public const END = '# END Draco Guardia';
+    /** Not a path: «no folder lists» (docs/adr/0005, EXP-004), written as «Options -Indexes». */
+    public const NO_INDEXES = '@noindexes';
 
     /**
      * The rule for one path relative to the .htaccess folder, or null for a path Draco does not write
@@ -23,11 +25,15 @@ final class BlockRules
      */
     public static function rule(string $rel): ?string
     {
-        if (!QuarantineEntry::safeKey($rel) || preg_match('#^[A-Za-z0-9._/@~+-]+$#', $rel) !== 1) {
+        // A folder («.git/», docs/adr/0005): the folder and everything in it.
+        $folder = str_ends_with($rel, '/');
+        $path = $folder ? substr($rel, 0, -1) : $rel;
+        if (!QuarantineEntry::safeKey($path) || preg_match('#^[A-Za-z0-9._/@~+-]+$#', $path) !== 1 || str_starts_with($path, '@')) {
             return null;
         }
+        $re = preg_replace('/([.+])/', '\\\\$1', $path);
 
-        return 'RewriteRule ^' . preg_replace('/([.+])/','\\\\$1', $rel) . '$ - [F,L]';
+        return $folder ? 'RewriteRule ^' . $re . '(/|$) - [F,L]' : 'RewriteRule ^' . $re . '$ - [F,L]';
     }
 
     /**
@@ -38,22 +44,30 @@ final class BlockRules
     public static function section(array $paths): string
     {
         $rules = [];
+        $noIndexes = false;
         foreach ($paths as $p) {
+            if ($p === self::NO_INDEXES) {
+                $noIndexes = true;
+                continue;
+            }
             $r = self::rule($p);
             if ($r !== null) {
                 $rules[$r] = true;
             }
         }
-        if ($rules === []) {
+        if ($rules === [] && !$noIndexes) {
             return '';
         }
+        $lines = [self::BEGIN, '# Files Guardia found and an administrator blocked. Draco Insomnis rewrites this section: edit it from Integrity.'];
+        if ($noIndexes) {
+            $lines[] = 'Options -Indexes';
+        }
+        if ($rules !== []) {
+            $lines = array_merge($lines, ['<IfModule mod_rewrite.c>', 'RewriteEngine On'], array_keys($rules), ['</IfModule>']);
+        }
+        $lines[] = self::END;
 
-        return implode("\n", array_merge([
-            self::BEGIN,
-            '# Files Guardia found and an administrator blocked. Draco Insomnis rewrites this section: edit it from Integrity.',
-            '<IfModule mod_rewrite.c>',
-            'RewriteEngine On',
-        ], array_keys($rules), ['</IfModule>', self::END])) . "\n";
+        return implode("\n", $lines) . "\n";
     }
 
     /** The .htaccess without Guardia's section. */
@@ -81,8 +95,12 @@ final class BlockRules
         if (preg_match('/^' . preg_quote(self::BEGIN, '/') . '\R(.*?)^' . preg_quote(self::END, '/') . '/ms', $htaccess, $m) !== 1) {
             return [];
         }
-        preg_match_all('/^RewriteRule \^(.+)\$ - \[F,L\]$/m', $m[1], $r);
+        preg_match_all('/^RewriteRule \^(.+?)(\$|\(\/\|\$\)) - \[F,L\]$/m', $m[1], $r, PREG_SET_ORDER);
+        $out = preg_match('/^Options -Indexes$/m', $m[1]) === 1 ? [self::NO_INDEXES] : [];
+        foreach ($r as $x) {
+            $out[] = stripslashes($x[1]) . ($x[2] === '$' ? '' : '/');
+        }
 
-        return array_map(static fn (string $p): string => stripslashes($p), $r[1]);
+        return $out;
     }
 }

@@ -26,6 +26,8 @@ final class Diff
     public const PLUGIN_FILE = 'plugin_file';
     /** docs/adr/0004: code injected into a post or a widget, and the site's address options. */
     public const DB = 'db';
+    /** docs/adr/0005: what the site shows to the web (.env, .git, backups, folder lists, user names, versions). */
+    public const EXPOSURE = 'exposure';
 
     /** States. */
     public const PRESENT = 'present';
@@ -63,7 +65,7 @@ final class Diff
             $danger = !empty($now['danger']);
             if (!isset($known[$id])) {
                 $event = $baseline ? self::BASELINE : self::NEW;
-                $out[] = ['id' => $id, 'event' => $event, 'state' => self::PRESENT, 'back' => 0, 'severity' => $baseline ? ($danger ? self::HIGH : self::INFO) : self::newSeverity(self::kindOf($id), $danger), 'fp' => $fp];
+                $out[] = ['id' => $id, 'event' => $event, 'state' => self::PRESENT, 'back' => 0, 'severity' => $baseline ? ($danger ? self::HIGH : self::INFO) : self::newSeverity(self::kindOf($id), $danger, $fp), 'fp' => $fp];
                 continue;
             }
             $was = $known[$id];
@@ -107,8 +109,12 @@ final class Diff
     }
 
     /** Something new after the baseline. */
-    private static function newSeverity(string $kind, bool $danger): string
+    private static function newSeverity(string $kind, bool $danger, string $fp = ''): string
     {
+        // docs/adr/0005: a version string is a note; a folder list, user names or readme.html, medium.
+        if ($kind === self::EXPOSURE && !$danger) {
+            return str_starts_with($fp, Exposure::VERSION . ':') ? self::INFO : self::MEDIUM;
+        }
         if ($danger || in_array($kind, [self::ADMIN, self::MU_PLUGIN, self::DROPIN, self::DB], true)) {
             return self::HIGH;
         }
