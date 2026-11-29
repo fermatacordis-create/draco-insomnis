@@ -249,6 +249,18 @@ final class Store
         return (array) $wpdb->get_results($wpdb->prepare('SELECT event, severity, back_count, observed_at, details FROM %i WHERE item_id = %d ORDER BY id', self::observations(), $itemId), ARRAY_A);
     }
 
+    /** @return list<array<string, mixed>> what Guardia switched off and can switch on again (docs/adr/0004), newest first */
+    public static function switchedOff(): array
+    {
+        global $wpdb;
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Guardia's own table
+        return (array) $wpdb->get_results($wpdb->prepare(
+            "SELECT id item_id, kind, item_key, label, state, fingerprint, remediation, remediated_at, remediated_by FROM %i WHERE remediation IN ('revoked', 'deactivated', 'unscheduled') ORDER BY remediated_at DESC, id DESC",
+            self::items()
+        ), ARRAY_A);
+    }
+
     /** @return list<array<string, mixed>> what administrators did, newest first */
     public static function actions(int $limit = 50): array
     {
