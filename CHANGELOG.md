@@ -2,6 +2,10 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## 0.1.48
+
+* Integrity — «Review the baseline» lists only what is still on the site, with the levels of today's rules: what was removed after the first scan (a line says how many) and harmless files no longer show as high.
+
 ## 0.1.47
 
 * Integrity — known vulnerabilities from both sources at once: «Both» searches the Wordfence list through OPNV here and asks WPVulnerability too; the same vulnerability is shown once, and each finding says where it comes from.
