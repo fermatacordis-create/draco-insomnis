@@ -31,6 +31,16 @@ wp_delete_file(trailingslashit((string) $draco_upload['basedir']) . 'draco-insom
 foreach ((array) glob(trailingslashit((string) $draco_upload['basedir']) . 'draco-insomnis/core-*.json') as $draco_core) {
     wp_delete_file((string) $draco_core);
 }
+// Guardia's blocks (docs/adr/0002) leave the .htaccess with it. Its quarantine folder is not deleted:
+// the files in it are evidence that belongs to the site's owner (its path was on the Integrity screen).
+$draco_htaccess = ABSPATH . '.htaccess';
+if (is_file($draco_htaccess) && is_writable($draco_htaccess)) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable
+    $draco_rules = (string) file_get_contents($draco_htaccess);
+    $draco_clean = (string) preg_replace('/^# BEGIN Draco Guardia\R.*?^# END Draco Guardia\R?/ms', '', $draco_rules);
+    if ($draco_clean !== $draco_rules) {
+        file_put_contents($draco_htaccess, ltrim($draco_clean, "\r\n"), LOCK_EX); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents, PluginCheck.CodeAnalysis.WriteFile.ABSPATHDetected -- removes Draco's own section from the site's .htaccess
+    }
+}
 wp_clear_scheduled_hook('draco_urlhaus_update');
 wp_clear_scheduled_hook('draco_gate_cleanup');
 wp_clear_scheduled_hook('draco_guardia_scan');
