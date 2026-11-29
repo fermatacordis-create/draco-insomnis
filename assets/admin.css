@@ -348,3 +348,16 @@ code.draco-clamp { padding: 2px 6px; font-size: 12px; }
   .draco-slot__state, .draco-slot__actions { grid-column: 2; justify-content: flex-start; }
   .draco-slot__who input[type=email], .draco-slot__actions input[type=email] { width: 100%; }
 }
+
+/* Users → Login app (docs/adr/0003) */
+.draco-steps { margin: 4px 0 12px 20px; }
+.draco-steps > li { margin: 0 0 16px; }
+.draco-qr { width: 220px; max-width: 100%; margin: 10px 0; border: 1px solid var(--d-line); border-radius: 8px; overflow: hidden; background: #fff; }
+.draco-qr svg { display: block; width: 100%; height: auto; }
+.draco-key { font-size: 14px; letter-spacing: .06em; user-select: all; }
+.draco-codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px 16px; margin: 8px 0 14px 20px; }
+.draco-codes code { font-size: 15px; letter-spacing: .08em; padding: 4px 8px; }
+.draco-details { margin: 10px 0; }
+.draco-details > summary { list-style: none; }
+.draco-details > summary::-webkit-details-marker { display: none; }
+.draco-details[open] > summary { margin-bottom: 10px; }

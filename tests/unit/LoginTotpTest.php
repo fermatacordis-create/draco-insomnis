@@ -69,6 +69,14 @@ final class LoginTotpTest extends TestCase
         $this->assertSame('JBSW Y3DP EHPK 3PXP', Totp::grouped('JBSWY3DPEHPK3PXP'));
     }
 
+    public function test_the_bundled_qr_library_is_the_pinned_one(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $this->assertSame(1, preg_match("/QR_SHA256 = '([a-f0-9]{64})'/", (string) file_get_contents($root . '/src/Login/AppScreen.php'), $m));
+        $this->assertSame($m[1], hash_file('sha256', $root . '/assets/lib/qrcode-generator/qrcode.js'), 'qrcode.js changed: check it and update QR_SHA256 on purpose');
+        $this->assertStringContainsString('Copyright (c) 2009 Kazuhiko Arase', (string) file_get_contents($root . '/assets/lib/qrcode-generator/LICENSE'));
+    }
+
     public function test_backup_codes(): void
     {
         $codes = BackupCodes::generate();

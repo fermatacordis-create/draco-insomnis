@@ -20,7 +20,7 @@ foreach (['draco_waf_enabled', 'draco_waf_mode', 'draco_waf_hide_users', 'draco_
     delete_option($draco_option);
 }
 $wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_draco\\_%' OR option_name LIKE '\\_transient\\_timeout\\_draco\\_%'"); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-foreach (['_draco_trusted_devices', '_draco_recovery_email', '_draco_recovery_pending', '_draco_recovery_force', '_draco_pending', '_draco_review', '_draco_pwd_breached'] as $draco_meta) {
+foreach (['_draco_trusted_devices', '_draco_recovery_email', '_draco_recovery_emails', '_draco_recovery_email_1', '_draco_recovery_email_2', '_draco_recovery_email_3', '_draco_recovery_pending', '_draco_recovery_force', '_draco_pending', '_draco_review', '_draco_pwd_breached', '_draco_app_secret', '_draco_app_pending', '_draco_app_last', '_draco_app_codes', '_draco_app_since'] as $draco_meta) {
     delete_metadata('user', 0, $draco_meta, '', true);
 }
 wp_clear_scheduled_hook('draco_cleanup');

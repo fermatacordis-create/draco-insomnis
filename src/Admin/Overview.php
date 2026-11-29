@@ -97,6 +97,8 @@ final class Overview
         Brand::card('lock', __('Two-step login', 'draco-insomnis'), '', Brand::pill($twoStepOn ? __('On', 'draco-insomnis') : __('Off', 'draco-insomnis'), $twoStepOn ? 'on' : 'off'));
         echo '<ul class="draco-todo">';
         echo '<li><span class="dashicons dashicons-' . ($recoveryOk ? 'yes-alt is-ok' : 'warning is-warn') . '" aria-hidden="true"></span><span>' . esc_html__('Recovery e-mails configured', 'draco-insomnis') . '</span></li>';
+        $appOk = \DracoInsomnis\Login\AppFactor::enabled((int) $user->ID);
+        echo '<li><span class="dashicons dashicons-' . ($appOk ? 'yes-alt is-ok' : 'minus') . '" aria-hidden="true"></span><span>' . esc_html__('Login app', 'draco-insomnis') . '</span></li>';
         echo '<li><span class="dashicons dashicons-' . ($cosignOk ? 'yes-alt is-ok' : 'minus') . '" aria-hidden="true"></span><span>' . esc_html__('Second administrator approval', 'draco-insomnis') . '</span></li>';
         echo '<li><span class="dashicons dashicons-' . ($trustOk ? 'yes-alt is-ok' : 'minus') . '" aria-hidden="true"></span><span>' . esc_html__('Trusted devices', 'draco-insomnis') . '</span></li>';
         echo '</ul>';
@@ -112,6 +114,9 @@ final class Overview
         self::todo(Mfa::active(), __('Administrators log in with a code by e-mail', 'draco-insomnis'), 'draco-insomnis-login');
         if (Mfa::active()) {
             self::todo(Recovery::emails((int) $user->ID) !== [], __('You have a recovery e-mail', 'draco-insomnis'), 'users.php?page=' . Recovery::SLUG);
+            if (Mfa::requiredFor($user)) {
+                self::todo(\DracoInsomnis\Login\AppFactor::enabled((int) $user->ID), __('Your login code comes from an app on your phone', 'draco-insomnis'), 'users.php?page=' . \DracoInsomnis\Login\AppScreen::SLUG);
+            }
         }
         self::todo(Waf::active() && Waf::blocking(), Waf::active() ? __('The firewall blocks attacks (switch it from "Log only" once you have looked at what it records)', 'draco-insomnis') : __('The firewall is on', 'draco-insomnis'), 'draco-insomnis-firewall');
         self::todo(\DracoInsomnis\Guardia\Admin::state() === 'on', __('Guardia has a baseline of the site and you reviewed it', 'draco-insomnis'), \DracoInsomnis\Guardia\Admin::SLUG);
