@@ -1,0 +1,119 @@
+<?php
+
+declare(strict_types=1);
+
+namespace DracoInsomnis\Guardia;
+
+/**
+ * Plugin files against the official checksums from wordpress.org (docs/adr/0004), without WordPress.
+ *
+ * downloads.wordpress.org/plugin-checksums/<slug>/<version>.json lists every file of a release with its
+ * SHA-256 and gives «source», the folder of that release in plugins.svn.wordpress.org. Two findings: a
+ * file of the release whose content differs («modified», only code: PHP, JavaScript, .htaccess), and a
+ * PHP file inside the plugin's folder that the release does not have («extra»).
+ */
+final class PluginFiles
+{
+    public const API = 'https://downloads.wordpress.org/plugin-checksums/';
+    private const SVN = 'https://plugins.svn.wordpress.org/';
+    /** Files whose changes matter: what a server or a browser runs. */
+    private const CODE = '/(\.(php\d?|phtml|phar|pht|js)|(^|\/)\.htaccess)$/i';
+    private const PHP = '/\.(php\d?|phtml|phar|pht)$/i';
+
+    /** A plugin's slug on wordpress.org from its main file («akismet/akismet.php» → «akismet»); '' for a single-file plugin. */
+    public static function slugOf(string $pluginFile): string
+    {
+        $slug = (string) strstr($pluginFile, '/', true);
+
+        return preg_match('/^[a-z0-9][a-z0-9._-]{0,99}$/', $slug) === 1 ? $slug : '';
+    }
+
+    /** Where the checksums of one release are, or '' for anything that is not a plain slug and version. */
+    public static function sumsUrl(string $slug, string $version): string
+    {
+        if (preg_match('/^[a-z0-9][a-z0-9._-]{0,99}$/', $slug) !== 1 || preg_match('/^[0-9A-Za-z][0-9A-Za-z.+_-]{0,39}$/', $version) !== 1) {
+            return '';
+        }
+
+        return self::API . $slug . '/' . $version . '.json';
+    }
+
+    /**
+     * The checksums answer, reduced to what Guardia uses; null when it is not one for this plugin.
+     *
+     * @return array{source: string, files: array<string, list<string>>}|null path => accepted SHA-256 values
+     */
+    public static function parse(string $json, string $slug): ?array
+    {
+        $d = json_decode($json, true);
+        if (!is_array($d) || ($d['plugin'] ?? '') !== $slug || !is_array($d['files'] ?? null)) {
+            return null;
+        }
+        $files = [];
+        foreach ($d['files'] as $path => $sums) {
+            if (!is_string($path) || !is_array($sums) || !QuarantineEntry::safeKey($path)) {
+                continue;
+            }
+            // A file may carry several values when releases were re-packed: any of them is official.
+            $sha = array_values(array_filter(array_map('strtolower', array_map('strval', (array) ($sums['sha256'] ?? []))), static fn (string $h): bool => preg_match('/^[a-f0-9]{64}$/', $h) === 1));
+            if ($sha !== []) {
+                $files[$path] = $sha;
+            }
+        }
+        $source = (string) ($d['source'] ?? '');
+        if ($files === [] || !str_starts_with($source, self::SVN . $slug . '/')) {
+            return null;
+        }
+
+        return ['source' => rtrim($source, '/') . '/', 'files' => $files];
+    }
+
+    /** True for the files whose changes Guardia reports. */
+    public static function checked(string $path): bool
+    {
+        return preg_match(self::CODE, $path) === 1;
+    }
+
+    public static function isPhp(string $path): bool
+    {
+        return preg_match(self::PHP, $path) === 1;
+    }
+
+    /**
+     * Pure comparison of one plugin.
+     *
+     * @param array<string, list<string>> $files   path => official SHA-256 values (from parse())
+     * @param array<string, string>       $actual  path => SHA-256 on disk, for the checked files of $files that exist
+     * @param list<string>                $php     every PHP file in the plugin's folder, relative to it
+     * @param array<string, bool>         $danger  path => dangerous calls found, for the extra PHP files
+     * @return array<string, array{fp: string, danger: bool}> «plugin_file|<slug>/<path>» => «modified:<sha256>» or «extra»
+     */
+    public static function deviations(string $slug, array $files, array $actual, array $php, array $danger = []): array
+    {
+        $items = [];
+        foreach ($files as $path => $sha) {
+            if (!self::checked($path) || !isset($actual[$path]) || in_array(strtolower($actual[$path]), $sha, true)) {
+                continue;
+            }
+            $items[Diff::PLUGIN_FILE . '|' . $slug . '/' . $path] = ['fp' => 'modified:' . strtolower($actual[$path]), 'danger' => true];
+        }
+        foreach ($php as $path) {
+            if (isset($files[$path]) || !self::isPhp($path)) {
+                continue;
+            }
+            $items[Diff::PLUGIN_FILE . '|' . $slug . '/' . $path] = ['fp' => 'extra', 'danger' => (bool) ($danger[$path] ?? false)];
+        }
+
+        return $items;
+    }
+
+    /** Where the official copy of one file is, or '' when the path could lead anywhere else. */
+    public static function officialUrl(string $source, string $path): string
+    {
+        if (!str_starts_with($source, self::SVN) || !QuarantineEntry::safeKey($path) || preg_match('#^[A-Za-z0-9._/@+-]+$#', $path) !== 1) {
+            return '';
+        }
+
+        return rtrim($source, '/') . '/' . implode('/', array_map('rawurlencode', explode('/', $path)));
+    }
+}

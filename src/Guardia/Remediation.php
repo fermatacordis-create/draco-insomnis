@@ -11,7 +11,8 @@ namespace DracoInsomnis\Guardia;
  * reappeared) and has a remediation of its own (none, blocked, quarantined, deleted). Which actions a
  * finding offers depends on its kind: a block only works on a file someone requests over HTTP, so
  * must-use plugins and drop-ins, which PHP loads by itself, can only be quarantined; configuration
- * files, administrators, plugins and scheduled tasks are not touched here.
+ * files are not touched here. docs/adr/0004 adds plugin files, code injected into the database,
+ * administrators, active plugins and scheduled tasks, each with the action that undoes it.
  */
 final class Remediation
 {
@@ -20,6 +21,10 @@ final class Remediation
     public const BLOCKED = 'blocked';
     public const QUARANTINED = 'quarantined';
     public const DELETED = 'deleted';
+    /** docs/adr/0004: an administrator without rights, a plugin switched off, a task taken off the schedule. */
+    public const REVOKED = 'revoked';
+    public const DEACTIVATED = 'deactivated';
+    public const UNSCHEDULED = 'unscheduled';
 
     /** Actions. Each one is also the observation event and the log entry «guardia:<action>». */
     public const BLOCK = 'block';
@@ -29,8 +34,24 @@ final class Remediation
     public const RESTORE = 'restore_file';
     public const REPLACE_CORE = 'replace_core';
     public const DELETE = 'delete';
+    /** docs/adr/0004. Names fit the observations' event column (12 characters). */
+    public const REPLACE_PLUGIN = 'replace_file';
+    public const CLEAN_DB = 'clean_db';
+    public const REVOKE_ADMIN = 'revoke_admin';
+    public const RESTORE_ADMIN = 'restore_role';
+    public const DEACTIVATE_PLUGIN = 'deactivate';
+    public const ACTIVATE_PLUGIN = 'activate';
+    public const UNSCHEDULE = 'unschedule';
+    public const RESCHEDULE = 'reschedule';
 
-    public const ACTIONS = [self::BLOCK, self::UNBLOCK, self::QUARANTINE, self::RESTORE, self::REPLACE_CORE, self::DELETE];
+    public const ACTIONS = [
+        self::BLOCK, self::UNBLOCK, self::QUARANTINE, self::RESTORE, self::REPLACE_CORE, self::DELETE,
+        self::REPLACE_PLUGIN, self::CLEAN_DB, self::REVOKE_ADMIN, self::RESTORE_ADMIN, self::DEACTIVATE_PLUGIN, self::ACTIVATE_PLUGIN, self::UNSCHEDULE, self::RESCHEDULE,
+    ];
+
+    /** Actions that take the item away (the next scan must not call it «gone»), and those that bring it back. */
+    private const TAKE_AWAY = [self::QUARANTINE, self::REPLACE_CORE, self::REPLACE_PLUGIN, self::CLEAN_DB, self::REVOKE_ADMIN, self::DEACTIVATE_PLUGIN, self::UNSCHEDULE];
+    private const BRING_BACK = [self::RESTORE, self::RESTORE_ADMIN, self::ACTIVATE_PLUGIN, self::RESCHEDULE];
 
     /** From which remediation each action starts, and where it leaves the item. */
     private const MOVES = [
@@ -41,6 +62,36 @@ final class Remediation
         self::REPLACE_CORE => [[self::NONE], self::QUARANTINED],
         self::RESTORE => [[self::QUARANTINED], self::NONE],
         self::DELETE => [[self::QUARANTINED], self::DELETED],
+        // docs/adr/0004: a plugin file and a database value are kept in quarantine the same way.
+        self::REPLACE_PLUGIN => [[self::NONE], self::QUARANTINED],
+        self::CLEAN_DB => [[self::NONE], self::QUARANTINED],
+        self::REVOKE_ADMIN => [[self::NONE], self::REVOKED],
+        self::RESTORE_ADMIN => [[self::REVOKED], self::NONE],
+        self::DEACTIVATE_PLUGIN => [[self::NONE], self::DEACTIVATED],
+        self::ACTIVATE_PLUGIN => [[self::DEACTIVATED], self::NONE],
+        self::UNSCHEDULE => [[self::NONE], self::UNSCHEDULED],
+        self::RESCHEDULE => [[self::UNSCHEDULED], self::NONE],
+    ];
+
+    /** What each family of finding offers, in the order the buttons are shown. */
+    private const OFFERED = [
+        'served' => [self::BLOCK, self::UNBLOCK, self::QUARANTINE, self::RESTORE, self::DELETE],
+        'loaded' => [self::QUARANTINE, self::RESTORE, self::DELETE],
+        'core_modified' => [self::REPLACE_CORE, self::RESTORE, self::DELETE],
+        'plugin_modified' => [self::REPLACE_PLUGIN, self::RESTORE, self::DELETE],
+        'db' => [self::CLEAN_DB, self::RESTORE, self::DELETE],
+        'account' => [self::REVOKE_ADMIN, self::RESTORE_ADMIN],
+        'plugin' => [self::DEACTIVATE_PLUGIN, self::ACTIVATE_PLUGIN],
+        'task' => [self::UNSCHEDULE, self::RESCHEDULE],
+    ];
+
+    /** What can still be done with an item that is gone, by its remediation. */
+    private const LEFT_WHEN_GONE = [
+        self::QUARANTINED => [self::RESTORE, self::DELETE],
+        self::BLOCKED => [self::UNBLOCK],
+        self::REVOKED => [self::RESTORE_ADMIN],
+        self::DEACTIVATED => [self::ACTIVATE_PLUGIN],
+        self::UNSCHEDULED => [self::RESCHEDULE],
     ];
 
     /**
@@ -56,18 +107,13 @@ final class Remediation
             return [];
         }
         $remediation = self::normalise($remediation);
-        // A file that is gone: what is in Draco's quarantine can come back or go for good, and the
-        // line of a block stays in .htaccess until it is lifted; otherwise nothing is left to act on.
+        $offered = self::OFFERED[$family];
+        // An item that is gone: what is in Draco's quarantine can come back or go for good, the line of
+        // a block stays in .htaccess until it is lifted, and what Draco switched off can be switched on
+        // again; otherwise nothing is left to act on.
         if ($state === Diff::MISSING) {
-            $left = [self::QUARANTINED => [self::RESTORE, self::DELETE], self::BLOCKED => [self::UNBLOCK]][$remediation] ?? [];
-
-            return $family === 'core_modified' ? array_values(array_diff($left, [self::UNBLOCK])) : $left;
+            return array_values(array_intersect(self::LEFT_WHEN_GONE[$remediation] ?? [], $offered));
         }
-        $offered = [
-            'served' => [self::BLOCK, self::UNBLOCK, self::QUARANTINE, self::RESTORE, self::DELETE],
-            'loaded' => [self::QUARANTINE, self::RESTORE, self::DELETE],
-            'core_modified' => [self::REPLACE_CORE, self::RESTORE, self::DELETE],
-        ][$family];
 
         return array_values(array_filter($offered, static fn (string $a): bool => in_array($remediation, self::MOVES[$a][0], true)));
     }
@@ -89,24 +135,25 @@ final class Remediation
      */
     public static function stateAfter(string $state, string $action): string
     {
-        if ($action === self::QUARANTINE || $action === self::REPLACE_CORE) {
+        if (in_array($action, self::TAKE_AWAY, true)) {
             return Diff::MISSING;
         }
 
-        return $action === self::RESTORE ? Diff::PRESENT : $state;
+        return in_array($action, self::BRING_BACK, true) ? Diff::PRESENT : $state;
     }
 
     /**
      * The remediation an item keeps after a scan event. A file that comes back after being
      * quarantined or deleted is a new copy someone put there: it starts again with none, so it can be
-     * blocked or quarantined in turn (the quarantined copy stays in the quarantine). A block stays: its
-     * line is still in .htaccess and still covers the new copy.
+     * blocked or quarantined in turn (the quarantined copy stays in the quarantine). The same for an
+     * administrator promoted again, a plugin switched on again or a task scheduled again by other means
+     * (docs/adr/0004). A block stays: its line is still in .htaccess and still covers the new copy.
      */
     public static function afterScan(string $remediation, string $event): string
     {
         $remediation = self::normalise($remediation);
 
-        return $event === Diff::BACK && in_array($remediation, [self::QUARANTINED, self::DELETED], true) ? self::NONE : $remediation;
+        return $event === Diff::BACK && in_array($remediation, [self::QUARANTINED, self::DELETED, self::REVOKED, self::DEACTIVATED, self::UNSCHEDULED], true) ? self::NONE : $remediation;
     }
 
     public static function logEvent(string $action): string
@@ -121,14 +168,24 @@ final class Remediation
 
     public static function normalise(string $remediation): string
     {
-        return in_array($remediation, [self::BLOCKED, self::QUARANTINED, self::DELETED], true) ? $remediation : self::NONE;
+        return in_array($remediation, [self::BLOCKED, self::QUARANTINED, self::DELETED, self::REVOKED, self::DEACTIVATED, self::UNSCHEDULED], true) ? $remediation : self::NONE;
+    }
+
+    /** True when the action keeps something in Guardia's quarantine (a file, or a database value). */
+    public static function keepsCopy(string $action): bool
+    {
+        return in_array($action, [self::QUARANTINE, self::REPLACE_CORE, self::REPLACE_PLUGIN, self::CLEAN_DB], true);
     }
 
     /**
-     * served:        a file someone can request (PHP in uploads, a PHP file that is not part of WordPress);
-     * loaded:        a file PHP loads on its own (must-use plugin, drop-in);
-     * core_modified: a WordPress core file whose content differs from the release;
-     * '':            nothing to do here (configuration files, administrators, plugins, scheduled tasks).
+     * served:          a file someone can request (PHP in uploads, a PHP file that is not part of WordPress
+     *                  or of the plugin whose folder it is in);
+     * loaded:          a file PHP loads on its own (must-use plugin, drop-in);
+     * core_modified:   a WordPress core file whose content differs from the release;
+     * plugin_modified: a file of a wordpress.org plugin whose content differs from the release (docs/adr/0004);
+     * db:              code injected into a post or a widget (docs/adr/0004);
+     * account, plugin, task: an administrator, an active plugin, a scheduled task without code (docs/adr/0004);
+     * '':              nothing to do here (configuration files, the site's address).
      */
     private static function family(string $kind, string $fp): string
     {
@@ -137,6 +194,17 @@ final class Remediation
         }
         if ($kind === Diff::CORE) {
             return str_starts_with($fp, 'modified:') ? 'core_modified' : 'served';
+        }
+        if ($kind === Diff::PLUGIN_FILE) {
+            return str_starts_with($fp, 'modified:') ? 'plugin_modified' : 'served';
+        }
+        if ($kind === Diff::DB) {
+            // The site's address options are reported only: Draco never rewrites them.
+            return str_starts_with($fp, 'address:') ? '' : 'db';
+        }
+        $other = [Diff::ADMIN => 'account', Diff::PLUGIN => 'plugin', Diff::CRON => 'task'];
+        if (isset($other[$kind])) {
+            return $other[$kind];
         }
 
         // A folder inside mu-plugins is not loaded by itself (only a loader file can pull it in): that file is the one to act on.
