@@ -15,7 +15,8 @@ defined('ABSPATH') || exit;
  *
  * @phpstan-type Job array{started: int, items: array<string, array{fp: string, danger?: bool}>, labels: array<string, string>,
  *     partial: array<string, string>, truncated: bool, core: array{i: int, modified: array<string, string>}|null,
- *     uploads: array{base: string, files: list<string>, i: int}}
+ *     uploads: array{base: string, files: list<string>, i: int},
+ *     plugins?: array{list: list<array{slug: string, version: string, file: string}>, i: int, unchecked: list<string>}}
  */
 final class Inventory
 {
@@ -36,9 +37,39 @@ final class Inventory
         } else {
             $job['core'] = ['i' => 0, 'modified' => []];
         }
+        // docs/adr/0004: every installed plugin in a folder, compared one at a time in advance().
+        $job['plugins'] = ['list' => PluginCheck::plugins(), 'i' => 0, 'unchecked' => []];
         self::listUploads($job);
 
         return $job;
+    }
+
+    /**
+     * Plugin files against wordpress.org, one plugin at a time (docs/adr/0004). A plugin whose
+     * checksums could not be read makes the kind partial, so its known findings are not «gone».
+     *
+     * @param Job $job
+     */
+    private static function advancePlugins(array &$job, float $deadline): bool
+    {
+        $pl = &$job['plugins'];
+        $count = count($pl['list']);
+        while ($pl['i'] < $count) {
+            if (microtime(true) > $deadline) {
+                return false;
+            }
+            $p = $pl['list'][$pl['i']++];
+            $sums = PluginCheck::sums($p['slug'], $p['version']);
+            if ($sums === PluginCheck::UNKNOWN) {
+                $pl['unchecked'][] = $p['slug'];
+            } elseif (is_string($sums)) {
+                $job['partial'][Diff::PLUGIN_FILE] = $sums;
+            } else {
+                PluginCheck::compare($p['slug'], $sums, $job['items'], $job['labels']);
+            }
+        }
+
+        return true;
     }
 
     /**
@@ -49,6 +80,10 @@ final class Inventory
     public static function advance(array &$job, float $deadline): bool
     {
         if ($job['core'] !== null && !self::advanceCore($job, $deadline)) {
+            return false;
+        }
+        // A job saved by an older version has no plugin list: it simply does not check plugins this time.
+        if (isset($job['plugins']) && !self::advancePlugins($job, $deadline)) {
             return false;
         }
         $up = &$job['uploads'];

@@ -50,10 +50,13 @@ final class GuardiaPluginFilesTest extends TestCase
         $php = ['akismet.php', 'class.akismet.php', 'wp-cache.php', 'views/notice.php'];
         $out = P::deviations('akismet', $sums['files'], $actual, $php, ['wp-cache.php' => true]);
         $this->assertSame([
-            Diff::PLUGIN_FILE . '|akismet/_inc/akismet.js' => ['fp' => 'modified:' . self::B, 'danger' => true],
+            Diff::PLUGIN_FILE . '|akismet/_inc/akismet.js' => ['fp' => 'modified:' . substr(self::B, 0, 48), 'danger' => true],
             Diff::PLUGIN_FILE . '|akismet/wp-cache.php' => ['fp' => 'extra', 'danger' => true],
             Diff::PLUGIN_FILE . '|akismet/views/notice.php' => ['fp' => 'extra', 'danger' => false],
         ], $out, 'a changed readme is no threat; the second official value of a file is fine');
+        foreach ($out as $item) {
+            $this->assertLessThanOrEqual(64, strlen($item['fp']), 'fits the fingerprint column');
+        }
     }
 
     public function test_slugs_and_addresses(): void
