@@ -1,0 +1,144 @@
+<?php
+
+declare(strict_types=1);
+
+namespace DracoInsomnis\Guardia;
+
+/**
+ * What an administrator may do with a Guardia finding (docs/adr/0002), without WordPress.
+ *
+ * Detection (Diff) and remediation are separate: an item keeps its detection state (present, missing,
+ * reappeared) and has a remediation of its own (none, blocked, quarantined, deleted). Which actions a
+ * finding offers depends on its kind: a block only works on a file someone requests over HTTP, so
+ * must-use plugins and drop-ins, which PHP loads by itself, can only be quarantined; configuration
+ * files, administrators, plugins and scheduled tasks are not touched here.
+ */
+final class Remediation
+{
+    /** Remediation of an item. */
+    public const NONE = 'none';
+    public const BLOCKED = 'blocked';
+    public const QUARANTINED = 'quarantined';
+    public const DELETED = 'deleted';
+
+    /** Actions. Each one is also the observation event and the log entry «guardia:<action>». */
+    public const BLOCK = 'block';
+    public const UNBLOCK = 'unblock';
+    public const QUARANTINE = 'quarantine';
+    /** Not «restore»: that is already Diff::RESTORE, a restored backup. */
+    public const RESTORE = 'restore_file';
+    public const REPLACE_CORE = 'replace_core';
+    public const DELETE = 'delete';
+
+    public const ACTIONS = [self::BLOCK, self::UNBLOCK, self::QUARANTINE, self::RESTORE, self::REPLACE_CORE, self::DELETE];
+
+    /** From which remediation each action starts, and where it leaves the item. */
+    private const MOVES = [
+        self::BLOCK => [[self::NONE], self::BLOCKED],
+        self::UNBLOCK => [[self::BLOCKED], self::NONE],
+        self::QUARANTINE => [[self::NONE, self::BLOCKED], self::QUARANTINED],
+        // The modified core file is kept like a quarantined one before the official copy replaces it.
+        self::REPLACE_CORE => [[self::NONE], self::QUARANTINED],
+        self::RESTORE => [[self::QUARANTINED], self::NONE],
+        self::DELETE => [[self::QUARANTINED], self::DELETED],
+    ];
+
+    /**
+     * The actions a finding offers now.
+     *
+     * @param string $fp the item's fingerprint: for core files «modified:<md5>» or «extra»
+     * @return list<string>
+     */
+    public static function allowed(string $kind, string $fp, string $state, string $remediation): array
+    {
+        $family = self::family($kind, $fp);
+        if ($family === '') {
+            return [];
+        }
+        $remediation = self::normalise($remediation);
+        // A file that is gone: what is in Draco's quarantine can come back or go for good, and the
+        // line of a block stays in .htaccess until it is lifted; otherwise nothing is left to act on.
+        if ($state === Diff::MISSING) {
+            $left = [self::QUARANTINED => [self::RESTORE, self::DELETE], self::BLOCKED => [self::UNBLOCK]][$remediation] ?? [];
+
+            return $family === 'core_modified' ? array_values(array_diff($left, [self::UNBLOCK])) : $left;
+        }
+        $offered = [
+            'served' => [self::BLOCK, self::UNBLOCK, self::QUARANTINE, self::RESTORE, self::DELETE],
+            'loaded' => [self::QUARANTINE, self::RESTORE, self::DELETE],
+            'core_modified' => [self::REPLACE_CORE, self::RESTORE, self::DELETE],
+        ][$family];
+
+        return array_values(array_filter($offered, static fn (string $a): bool => in_array($remediation, self::MOVES[$a][0], true)));
+    }
+
+    /** Where an action leaves the item's remediation, or null when it cannot start from $from. */
+    public static function after(string $from, string $action): ?string
+    {
+        if (!isset(self::MOVES[$action]) || !in_array(self::normalise($from), self::MOVES[$action][0], true)) {
+            return null;
+        }
+
+        return self::MOVES[$action][1];
+    }
+
+    /**
+     * The detection state after an action. Taking a file away records it as missing, so if it shows up
+     * again the next scan reports a reappearance (the persistence signal of ADR 0001); putting it back
+     * from quarantine makes it present again, so that scan reports nothing.
+     */
+    public static function stateAfter(string $state, string $action): string
+    {
+        if ($action === self::QUARANTINE || $action === self::REPLACE_CORE) {
+            return Diff::MISSING;
+        }
+
+        return $action === self::RESTORE ? Diff::PRESENT : $state;
+    }
+
+    /**
+     * The remediation an item keeps after a scan event. A file that comes back after being
+     * quarantined or deleted is a new copy someone put there: it starts again with none, so it can be
+     * blocked or quarantined in turn (the quarantined copy stays in the quarantine). A block stays: its
+     * line is still in .htaccess and still covers the new copy.
+     */
+    public static function afterScan(string $remediation, string $event): string
+    {
+        $remediation = self::normalise($remediation);
+
+        return $event === Diff::BACK && in_array($remediation, [self::QUARANTINED, self::DELETED], true) ? self::NONE : $remediation;
+    }
+
+    public static function logEvent(string $action): string
+    {
+        return 'guardia:' . $action;
+    }
+
+    public static function isAction(string $event): bool
+    {
+        return in_array($event, self::ACTIONS, true);
+    }
+
+    public static function normalise(string $remediation): string
+    {
+        return in_array($remediation, [self::BLOCKED, self::QUARANTINED, self::DELETED], true) ? $remediation : self::NONE;
+    }
+
+    /**
+     * served:        a file someone can request (PHP in uploads, a PHP file that is not part of WordPress);
+     * loaded:        a file PHP loads on its own (must-use plugin, drop-in);
+     * core_modified: a WordPress core file whose content differs from the release;
+     * '':            nothing to do here (configuration files, administrators, plugins, scheduled tasks).
+     */
+    private static function family(string $kind, string $fp): string
+    {
+        if ($kind === Diff::UPLOAD_PHP) {
+            return 'served';
+        }
+        if ($kind === Diff::CORE) {
+            return str_starts_with($fp, 'modified:') ? 'core_modified' : 'served';
+        }
+
+        return in_array($kind, [Diff::MU_PLUGIN, Diff::DROPIN], true) ? 'loaded' : '';
+    }
+}
