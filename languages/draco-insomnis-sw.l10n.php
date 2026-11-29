@@ -6,6 +6,8 @@ return array (
   'project-id-version' => 'Draco Insomnis 0.1.36',
   'messages' => 
   array (
+    'Both' => 'Zote mbili',
+    'The Wordfence list is searched here and WPVulnerability is asked too (it receives the names of the plugins and themes and the WordPress version). Findings are joined: the same vulnerability is shown once.' => 'Orodha ya Wordfence inatafutwa hapa na WPVulnerability inaulizwa pia (inapokea majina ya programu-jalizi na mandhari na toleo la WordPress). Matokeo yanaunganishwa: udhaifu uleule unaonyeshwa mara moja tu.',
     'Compares the installed plugins, themes and WordPress with a database of known WordPress vulnerabilities, twice a day. The installed versions are always compared on this server.' => 'Hulinganisha programu-jalizi, mandhari na WordPress zilizosakinishwa na hifadhidata ya udhaifu unaojulikana wa WordPress, mara mbili kwa siku. Matoleo yaliyosakinishwa hulinganishwa kila mara kwenye seva hii.',
     'Wordfence Intelligence, through OPNV' => 'Wordfence Intelligence, kupitia OPNV',
     'The whole list (about 3 MB) is downloaded from api.opnv.systems and searched here. Nothing about this site is sent, not even the names of its plugins.' => 'Orodha nzima (karibu MB 3) hupakuliwa kutoka api.opnv.systems na kutafutwa hapa. Hakuna kinachotumwa kuhusu tovuti hii, hata majina ya programu-jalizi zake.',

@@ -221,4 +221,54 @@ final class Matcher
     {
         return is_scalar($v) && (string) $v !== '' ? (string) $v : null;
     }
+
+    /**
+     * Both sources together: every OPNV (Wordfence) finding, plus the WPVulnerability ones it does not
+     * already have. The same vulnerability is recognised by a shared CVE on the same item, or, without a
+     * CVE, by the same title. «Closed on WordPress.org» only comes from WPVulnerability.
+     *
+     * @param array<string, mixed> $opnv
+     * @param array<string, mixed> $wpv
+     * @return array<string, mixed>
+     */
+    public static function merge(array $opnv, array $wpv, string $source = 'both'): array
+    {
+        $norm = static fn (string $s): string => strtolower(trim((string) preg_replace('/\s+/', ' ', $s)));
+        $cves = [];
+        $titles = [];
+        foreach ((array) $opnv['items'] as $f) {
+            $k = $f['type'] . '|' . $f['slug'];
+            foreach ((array) $f['cve'] as $c) {
+                $cves[$k][strtoupper((string) $c)] = true;
+            }
+            $titles[$k][$norm((string) $f['title'])] = true;
+        }
+        $items = (array) $opnv['items'];
+        foreach ((array) $wpv['items'] as $f) {
+            $k = $f['type'] . '|' . $f['slug'];
+            $same = false;
+            foreach ((array) $f['cve'] as $c) {
+                if (isset($cves[$k][strtoupper((string) $c)])) {
+                    $same = true;
+                }
+            }
+            if (!$same && (array) $f['cve'] === [] && isset($titles[$k][$norm((string) $f['title'])])) {
+                $same = true;
+            }
+            if (!$same) {
+                $items[] = $f;
+            }
+        }
+
+        return [
+            'at' => max((int) $opnv['at'], (int) $wpv['at']),
+            'checked' => max((int) $opnv['checked'], (int) $wpv['checked']),
+            'pending' => (int) $wpv['pending'],
+            'errors' => (int) $opnv['errors'] + (int) $wpv['errors'],
+            'items' => $items,
+            'source' => $source,
+            'notices' => (array) ($opnv['notices'] ?? []),
+            'index' => (string) ($opnv['index'] ?? ''),
+        ];
+    }
 }

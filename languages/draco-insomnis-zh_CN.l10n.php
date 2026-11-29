@@ -6,6 +6,8 @@ return array (
   'project-id-version' => 'Draco Insomnis 0.1.36',
   'messages' => 
   array (
+    'Both' => '两者',
+    'The Wordfence list is searched here and WPVulnerability is asked too (it receives the names of the plugins and themes and the WordPress version). Findings are joined: the same vulnerability is shown once.' => '在此处搜索 Wordfence 列表，同时也查询 WPVulnerability（它会收到插件和主题的名称以及 WordPress 版本）。结果会合并：同一漏洞只显示一次。',
     'Compares the installed plugins, themes and WordPress with a database of known WordPress vulnerabilities, twice a day. The installed versions are always compared on this server.' => '每天两次将已安装的插件、主题和 WordPress 与已知 WordPress 漏洞数据库进行比对。已安装的版本始终在本服务器上比较。',
     'Wordfence Intelligence, through OPNV' => '通过 OPNV 的 Wordfence Intelligence',
     'The whole list (about 3 MB) is downloaded from api.opnv.systems and searched here. Nothing about this site is sent, not even the names of its plugins.' => '从 api.opnv.systems 下载完整列表（约 3 MB）并在此处检索。不发送本网站的任何信息，连插件名称也不发送。',

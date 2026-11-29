@@ -61,7 +61,7 @@ final class Admin
         } elseif ($do === 'advisories') {
             $on = !empty($_POST['advisories']);
             $src = sanitize_key((string) ($_POST['advisories_source'] ?? ''));
-            if (in_array($src, [Advisories\Advisories::SOURCE_OPNV, Advisories\Advisories::SOURCE_WPV], true)) {
+            if (in_array($src, Advisories\Advisories::sources(), true)) {
                 update_option(Advisories\Advisories::OPTION_SOURCE, $src, false);
             }
             update_option(Advisories\Advisories::OPTION_ENABLED, $on ? 'yes' : 'no', false);
@@ -241,10 +241,11 @@ final class Admin
         Brand::modes('advisories_source', $source, [
             Advisories\Advisories::SOURCE_OPNV => [__('Wordfence Intelligence, through OPNV', 'draco-insomnis'), __('The whole list (about 3 MB) is downloaded from api.opnv.systems and searched here. Nothing about this site is sent, not even the names of its plugins.', 'draco-insomnis'), 'database'],
             Advisories\Advisories::SOURCE_WPV => [__('WPVulnerability', 'draco-insomnis'), __('Asked one plugin at a time: the names of the plugins and themes and the WordPress version are sent. Data under CC0.', 'draco-insomnis'), 'cloud'],
+            Advisories\Advisories::SOURCE_BOTH => [__('Both', 'draco-insomnis'), __('The Wordfence list is searched here and WPVulnerability is asked too (it receives the names of the plugins and themes and the WordPress version). Findings are joined: the same vulnerability is shown once.', 'draco-insomnis'), 'networking'],
         ], 'draco-modes--stack');
         submit_button(__('Save', 'draco-insomnis'), 'secondary', 'submit', false);
         echo '</form>';
-        if ($on && $source === Advisories\Advisories::SOURCE_OPNV && Advisories\OpnvIndex::stale()) {
+        if ($on && $source !== Advisories\Advisories::SOURCE_WPV && Advisories\OpnvIndex::stale()) {
             echo '<p class="draco-callout is-warn"><span class="dashicons dashicons-warning" aria-hidden="true"></span><span>' . esc_html(sprintf(
                 /* translators: %s: date */
                 __('The vulnerability list has not been updated since %s: OPNV may be out of reach. Checks go on with the last copy.', 'draco-insomnis'),
@@ -269,6 +270,10 @@ final class Admin
                     : (string) $f['title'];
                 $cve = (array) $f['cve'] !== [] ? ' · ' . implode(', ', (array) $f['cve']) : '';
                 $link = (string) $f['link'] !== '' ? ' <a href="' . esc_url((string) $f['link']) . '" target="_blank" rel="noopener">' . esc_html__('details', 'draco-insomnis') . '</a>' : '';
+                // With both sources, say where each finding comes from.
+                if (($res['source'] ?? '') === Advisories\Advisories::SOURCE_BOTH && (string) ($f['via'] ?? '') !== '') {
+                    $link .= ' <small>· ' . esc_html((string) $f['via'] === Advisories\Advisories::SOURCE_OPNV ? 'Wordfence' : 'WPVulnerability') . '</small>';
+                }
                 /* translators: %s: version */
                 $fix = (string) $f['fixed'] !== '' ? sprintf(__('Update to %s or later', 'draco-insomnis'), (string) $f['fixed']) : __('No fix listed', 'draco-insomnis');
                 $level = self::severityPill((string) $f['severity']) . ((bool) $f['unauth'] ? '<br><small>' . esc_html__('without logging in', 'draco-insomnis') . '</small>' : '');
@@ -281,7 +286,7 @@ final class Admin
             }
             echo '</tbody></table></div>';
             // The data licence asks for the link to each record (the «details» links) and these notices.
-            if (($res['source'] ?? '') === Advisories\Advisories::SOURCE_OPNV) {
+            if (in_array($res['source'] ?? '', [Advisories\Advisories::SOURCE_OPNV, Advisories\Advisories::SOURCE_BOTH], true)) {
                 echo '<details class="draco-advanced" style="margin-top:10px"><summary>' . esc_html__('Source and licence of the vulnerability information', 'draco-insomnis') . '</summary>';
                 echo '<p class="description">' . esc_html__('Wordfence Intelligence Vulnerability Data Feed, by Defiant Inc., through the OPNV mirror.', 'draco-insomnis') . '</p>';
                 foreach ((array) ($res['notices'] ?? []) as $n) {
