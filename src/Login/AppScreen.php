@@ -298,7 +298,7 @@ final class AppScreen
         $uri = Totp::uri($issuer, (string) $user->user_login, $secret);
         Brand::card('smartphone', __('Set up the login app', 'draco-insomnis'), __('Three steps, about a minute.', 'draco-insomnis'), Brand::pill(__('Waiting for confirmation', 'draco-insomnis'), 'warn'), 'warn');
         echo '<ol class="draco-steps">';
-        echo '<li><strong>' . esc_html__('Open your authenticator app', 'draco-insomnis') . '</strong> ' . esc_html__('and choose to add an account.', 'draco-insomnis') . '</li>';
+        echo '<li><strong>' . esc_html__('Open your authenticator app and add an account.', 'draco-insomnis') . '</strong></li>';
         echo '<li><strong>' . esc_html__('Scan this code', 'draco-insomnis') . '</strong>';
         echo '<div id="draco-app-qr" class="draco-qr" data-uri="' . esc_attr($uri) . '" data-title="' . esc_attr__('QR code for the login app', 'draco-insomnis') . '" hidden></div>';
         echo '<p>' . esc_html__('Or type this key in the app:', 'draco-insomnis') . ' <code class="draco-key">' . esc_html(Totp::grouped($secret)) . '</code></p>';

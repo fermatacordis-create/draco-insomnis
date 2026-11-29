@@ -3922,3 +3922,255 @@ msgstr ""
 #: src/Login/Mfa.php
 msgid "Type this code in Integrity to let Guardia block known web shells by itself:"
 msgstr ""
+
+#: src/Admin/Overview.php
+msgid "Login app"
+msgstr ""
+
+#: src/Admin/Overview.php
+msgid "Your login code comes from an app on your phone"
+msgstr ""
+
+#: src/Login/Mfa.php
+msgid "The login app cannot be used right now. Use the code sent by e-mail."
+msgstr ""
+
+#: src/Login/Mfa.php
+msgid "Too many wrong codes from the app. Ask for the code by e-mail."
+msgstr ""
+
+#: src/Login/Mfa.php
+msgid "Open your login app and type the six digits it shows."
+msgstr ""
+
+#: src/Login/Mfa.php
+msgid "Code from the app"
+msgstr ""
+
+#: src/Login/Mfa.php
+msgid "Use a backup code"
+msgstr ""
+
+#: src/Login/Mfa.php
+msgid "Backup code"
+msgstr ""
+
+#: src/Login/Mfa.php
+msgid "Send the code by e-mail instead"
+msgstr ""
+
+#: src/Login/Mfa.php
+msgid "Use my login app instead"
+msgstr ""
+
+#: src/Login/Mfa.php
+msgid "A backup code was used to log in to your account. Backup codes left: %d."
+msgstr ""
+
+#: src/Login/Admin.php
+msgid "Each person can also use an authenticator app on their phone (Users → Login app), with ten one-time backup codes. The e-mail code stays as the way back in, and an administrator can switch someone's app off from their profile."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "The login app was switched on for your account. From now on it gives your login code."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "New backup codes were made for your account. The old ones no longer work."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "The login app was switched off for your account. Your login code goes by e-mail again."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "%s switched off the login app of your account. Your login code goes by e-mail again; you can set the app up again in Users → Login app."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "The login app was switched off. The person was told by e-mail."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Uses a login app. Backup codes left: %d."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Switch off this person's login app? Their login code will go by e-mail until they set it up again."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Switch off the login app (lost phone)"
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Gets the login code by e-mail (no login app)."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Scan the code with your app, then type the six digits it shows."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "The login app is on. Keep your backup codes somewhere safe."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "New backup codes made. The old ones no longer work."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "The login app is off. Your login code goes by e-mail."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Too many wrong codes. Wait a quarter of an hour and start again."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "The set-up took too long. Start again."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "The login app is already on."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "This server's PHP has no OpenSSL, so the app's secret could not be kept encrypted."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "A code from an authenticator app on your phone, instead of waiting for an e-mail. It works without signal or mail, and a stolen mailbox is no longer enough to log in as you."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Your account does not use the two-step login on this site, so there is nothing to set up here."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Any authenticator app works: the one in your password manager too. Codes change every 30 seconds and need no connection."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "At login you can still ask for the code by e-mail, and your recovery e-mails keep working."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Each backup code works once. Use one when the phone is not at hand, and make new ones when few are left."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Lost your phone? Log in with a backup code or by e-mail and set the app up again, or ask an administrator to switch it off."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Backup codes for %s"
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Each code works once."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Your backup codes"
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "This is the only time they are shown. Download them or write them down now, and keep them away from your phone."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Shown once"
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Download as text"
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Copied"
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Copy"
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "On since %s"
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Backup codes left: %1$d of %2$d."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Few backup codes left: make new ones."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Code from the app, or a backup code"
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Make new backup codes"
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Make new codes"
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Switch the app off"
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Switch off"
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Set up the login app"
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Three steps, about a minute."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Open your authenticator app and add an account."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Scan this code"
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "QR code for the login app"
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Or type this key in the app:"
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "On this phone? Open it in the app"
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Type the six digits the app shows"
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Switch on"
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Your login app has to be set up again: this site's security keys (wp-config.php) changed, so its secret can no longer be read. Until then your code goes by e-mail."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Your login code now goes by e-mail."
+msgstr ""
+
+#: src/Login/AppFactor.php
+msgid "If this was not you, log in, change your password and set the login app up again."
+msgstr ""

@@ -4,7 +4,7 @@ Tags: security, firewall, anti-spam, login, smtp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.1.49
+Stable tag: 0.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -65,15 +65,16 @@ Needs working site mail: it only switches on when SMTP is set up.
 
 = Two-step login =
 
-After the right password, WordPress asks for a 6-digit code sent by e-mail. A stolen password alone is no longer enough.
+After the right password, WordPress asks for a 6-digit code from an authenticator app or sent by e-mail. A stolen password alone is no longer enough.
 
 * **For administrators by default**, or for everyone who can edit, or for every user.
 * **The code is only sent after the right password**, expires in 10 minutes and allows 5 tries. Repeated failures block the address for 15 minutes.
+* **Login app and backup codes** (per person): any authenticator app, set up from a QR code drawn on the page, plus ten one-time backup codes.
 * **Trust this device for 7 days** (optional). Changing the password or e-mail of an account revokes its trusted devices.
 * **Code did not arrive?** Send it again after 30 seconds, and check the spam folder.
 * **Administrator co-sign** (optional): a second approval, by another administrator's password or a one-time link to recovery e-mails 2 and 3. Emergency exit: `define('DRACO_COSIGN_OFF', true);`.
 * **No lock-outs from missing mail.** It only switches on with SMTP working and switches itself off if that connection is forgotten.
-* **Recovery e-mails, like the PUK of a phone.** Up to three other mailboxes, each confirmed with a code and shown in order with its state; the last one cannot be removed while the code is required. The code can be sent there instead, "Lost your password?" accepts them, and after a password reset the next code goes only there. Changing one needs codes from the new and the current address, and every change is told to the other mailbox. Administrators set it up before using the dashboard.
+* **Recovery e-mails, like the PUK of a phone.** Up to three other mailboxes, each confirmed with a code; the last one cannot be removed while the code is required. The code can be sent there instead, "Lost your password?" accepts them, and after a password reset the next code goes only there. Changing one needs codes from the new and the current address, and every change is told to the other mailbox.
 * **Emergency exit for the owner:** `define('DRACO_MFA_OFF', true);` in wp-config.php. Only someone with access to the server can use it, unlike a "skip" button a thief could press.
 
 = Firewall =
@@ -84,11 +85,11 @@ Stops requests with the shape of an attack, and the scanners that look for weak 
 * **Scanners and probes.** Tools such as sqlmap, WPScan or Nikto, and requests for .env, .git, wp-config backups, phpinfo or known web shells.
 * **Files that must never be public.** phpMyAdmin, logs such as error_log and debug.log, and backup or editor copies (.bak, .old, .orig, .swp), when the request reaches WordPress. update.php is never refused. Files that run without WordPress, such as wp-admin/install.php, are out of reach of any plugin: refuse them in the web server.
 * **Starts in log-only mode**, so you can see what it would stop before it stops anything.
-* **Says what each attack was after**: backups, logs, server information pages, database tools, known exploits or back doors, with the name of well-known attacks (PHPUnit CVE-2017-9841, PHP-CGI, SPIP). Your own tests from an administrator's address are marked and left out of the summary.
+* **Says what each attack was after**: backups, logs, server information pages, database tools, known exploits or back doors, with the name of well-known attacks (PHPUnit CVE-2017-9841, PHP-CGI, SPIP).
 * **Automatic blocks**: five attacks in 10 minutes put the address on the block list for 7 days. Blocked addresses can still read the site, but not log in, post forms or use XML-RPC.
 * **Hides the list of user names** from anonymous visitors (?author=1 and the users REST endpoint).
 * **Limits failed logins** and always refuses XML-RPC system.multicall (hundreds of passwords in one call) and pingbacks.
-* **Hide versions** (optional): public pages stop saying which WordPress, theme and plugins they run. The generator tags go, and "?ver=" of styles and scripts becomes a code that still changes on every update. It makes the site harder to list for robots looking for old versions; it does not fix anything, so keep everything updated.
+* **Hide versions** (optional): public pages stop saying which WordPress, theme and plugins they run. The generator tags go, and "?ver=" of styles and scripts becomes a code that still changes on every update. It makes old versions harder to find; keep everything updated.
 * **security.txt** (optional): publishes /.well-known/security.txt (RFC 9116) with the contact you choose, so whoever finds a weakness knows how to tell you. Its expiry date renews itself.
 * **Never inspects people who can edit the site** and never blocks an address an administrator used recently. Emergency exit: `define('DRACO_WAF_OFF', true);` in wp-config.php.
 
@@ -129,7 +130,7 @@ Shows what an intruder changed to stay, and what comes back after you removed it
 1. Overview — bots stopped, forms checked, firewall and modules at a glance.
 2. Anti-bot shield — protect sign-ups without captchas; evidence for abuse reports.
 3. Site mail (SMTP) — real mailbox, encrypted password, DMARC-friendly sender.
-4. Two-step login — e-mail codes after the password, recovery e-mail, trusted devices.
+4. Two-step login — e-mail codes after the password, recovery e-mail, trusted devices; each person can add a login app (Users → Login app).
 5. Firewall — log-only or block; attack signatures without word-list false positives.
 
 == Frequently Asked Questions ==
@@ -157,6 +158,12 @@ Only bots wait, for at most three seconds, and at most ten slow answers per minu
 For suspicious attempts only: date, address, browser name, username, e-mail, requested role and referring page. Never passwords. Everything is deleted after 90 days, and all of it is removed when the plugin is deleted.
 
 Guardia keeps, in two tables of its own, the list of what it watches and what each scan found: names, paths, versions and fingerprints (a hash of each file, and of each administrator's e-mail), never the content of files. It is removed when the plugin is deleted.
+
+With the login app on, the app's secret is kept encrypted with a key from wp-config.php, and the backup codes only as fingerprints. Switching the app off, or deleting the plugin, removes them.
+
+= I lost the phone with my login app =
+
+Log in with one of your backup codes, or choose "Send the code by e-mail instead", then set the app up again in Users → Login app. If you have neither, another administrator can switch your app off from your profile; you are told by e-mail.
 
 == External services ==
 
@@ -238,6 +245,12 @@ Service: the mail provider the administrator has an account with, under the term
 
 == Changelog ==
 
+= 0.2.1 =
+* Two-step login — login app (ADR 0003): each person can get the login code from an authenticator app instead of e-mail, set up in Users → Login app with a QR code drawn in the browser (nothing is sent anywhere) and confirmed with a code. The app's secret is stored encrypted; each code works once.
+* Two-step login — ten one-time backup codes, shown once and downloadable; new codes or switching the app off need an app or backup code. At login: app code first, «Use a backup code», «Send the code by e-mail instead». Every change is e-mailed to the person.
+* Two-step login — an administrator can switch off someone's login app from their profile (lost phone); the person is told by e-mail.
+* Translations of the new texts in all 27 languages.
+
 = 0.1.49 =
 * Integrity — contain what Guardia finds (ADR 0002): block access to a file in .htaccess, checked by a request to a harmless probe, never to the file; move it to a quarantine outside the web folder, and put it back; replace a modified core file with the official copy from WordPress.org; delete for good only after downloading a ZIP copy, with the e-mail code when two-step login applies.
 * Integrity — optional automatic block of known web shells in uploads (their name or marks and dangerous calls), off by default.
@@ -260,16 +273,5 @@ Service: the mail provider the administrator has an account with, under the term
 = 0.1.44 =
 * Integrity — known vulnerabilities (optional, off by default): installed plugins (also inactive ones), themes and WordPress checked twice a day, with level, CVE, link and the version that fixes each one; new high or critical ones by e-mail. Plugins closed on WordPress.org are listed too.
 * Integrity — two sources: Wordfence Intelligence through OPNV (the whole list is downloaded and searched on the site: nothing about the site is sent; default inside OPNV) or WPVulnerability (asked one plugin at a time; default in the standalone plugin). WordPress gets the fix of its own branch.
-
-= 0.1.43 =
-* Integrity (new) — Guardia compares WordPress core files with the official checksums from WordPress.org and watches administrators, plugins, must-use plugins, drop-ins, configuration files, PHP in uploads and scheduled tasks without code. The first scan is a baseline you review once; afterwards it shows what is new, changes or comes back after being removed, with a level that rises on each return. It only looks, never changes anything.
-* Integrity — scans by itself twice a day, reading files a few seconds at a time, and sends an e-mail when it finds something medium or worse (both optional, on by default). A card in the Overview.
-* Two-step login — "Send the code again" after 30 seconds, and a reminder to look in the spam folder.
-* Two-step login — administrator co-sign can be approved from recovery e-mails 2 and 3 with a one-time link, without a second administrator account. It cannot be switched on while nobody could approve your next login.
-* Forms — links in comments and contact forms checked against PhishTank (optional), also when Draco is bundled in OPNV. URLhaus stays in the standalone plugin.
-* Anti-bot shield — detects whether Cloudflare or another proxy sits in front of the site and offers the right "Visitor address" setting with one button.
-* Firewall — fixed: the security.txt contact and policy were not saved on the first try when other settings changed too; a wrong value is now kept and explained.
-* Screens — "Changes saved" is a floating notice, and the lists of recent attacks read without a horizontal scroll bar (cards on narrow screens).
-* Translations — the new texts in all 39 languages.
 
 Full history: [CHANGELOG.md](https://github.com/fermatacordis-create/draco-insomnis/blob/main/CHANGELOG.md).
