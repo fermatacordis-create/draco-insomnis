@@ -89,6 +89,11 @@ final class Admin
         } elseif ($do === Remediation::REPLACE_CORE) {
             Store::ensure();
             $result = 'c_' . CoreReplace::run(absint($_POST['item'] ?? 0), get_current_user_id());
+        } elseif ($do === Remediation::REVOKE_ADMIN && Requests::needed(Remediation::REVOKE_ADMIN)) {
+            Store::ensure();
+            $item = Store::item(absint($_POST['item'] ?? 0));
+            $can = $item !== null ? Switches::canRevoke((string) $item['item_key'], get_current_user_id()) : Quarantine::MISSING;
+            $result = $can === Switches::OK ? 'g_' . Requests::ask(Remediation::REVOKE_ADMIN, (string) $item['id'], (string) $item['item_key'], wp_get_current_user()) : 'w_' . $can;
         } elseif (in_array($do, Switches::ACTIONS, true)) {
             Store::ensure();
             $result = 'w_' . Switches::run(absint($_POST['item'] ?? 0), $do, get_current_user_id());
@@ -128,6 +133,38 @@ final class Admin
                 \DracoInsomnis\Shield\Store::ensureTables();
                 \DracoInsomnis\Shield\Store::log('0.0.0.0', '0.0.0.0', 'guardia:autoblock', ['score' => 0, 'verdict' => 'human', 'reasons' => ['guardia']], '', ['on' => $result === 'a_on', 'user' => (int) $user->ID]);
             }
+        } elseif ($do === Remediation::DELETE && Requests::needed(Remediation::DELETE)) {
+            Store::ensure();
+            $name = (string) preg_replace('/[^0-9a-f-]/', '', (string) wp_unslash($_POST['entry'] ?? '')); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- reduced to digits, hex and dashes
+            $entry = Quarantine::entry($name);
+            $user = wp_get_current_user();
+            $result = $entry === null ? 'd_' . Quarantine::MISSING : (!Package::downloaded($name, (int) $user->ID) ? 'd_' . Package::NOT_DOWNLOADED : 'g_' . Requests::ask(Remediation::DELETE, $name, (string) $entry['key'], $user));
+            $entry = '';
+        } elseif ($do === 'two_admins') {
+            $user = wp_get_current_user();
+            if (!empty($_POST['two_admins'])) {
+                $result = Requests::on() ? 'ok' : (Approval::canSwitchOn(Requests::admins()) ? 'g_on' : 'g_one_admin');
+                if ($result === 'g_on') {
+                    update_option(Requests::OPTION_ON, 'yes', false);
+                }
+            } elseif (!Requests::on()) {
+                $result = 'ok';
+            } elseif (Requests::needed(Approval::SWITCH_OFF)) {
+                $result = 'g_' . Requests::ask(Approval::SWITCH_OFF, '', '', $user);
+            } else {
+                update_option(Requests::OPTION_ON, 'no', false);
+                $result = 'g_off';
+            }
+            if ($result === 'g_on' || $result === 'g_off') {
+                \DracoInsomnis\Shield\Store::ensureTables();
+                \DracoInsomnis\Shield\Store::log('0.0.0.0', '0.0.0.0', 'guardia:two_admins', ['score' => 0, 'verdict' => 'human', 'reasons' => ['guardia']], '', ['on' => $result === 'g_on', 'user' => (int) $user->ID]);
+            }
+        } elseif ($do === 'approve' || $do === 'withdraw') {
+            Store::ensure();
+            $req = sanitize_key((string) ($_POST['request'] ?? ''));
+            $code = (string) preg_replace('/\D/', '', (string) wp_unslash($_POST['code'] ?? '')); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- digits only
+            $result = 'g_' . ($do === 'approve' ? Requests::approve($req, wp_get_current_user(), $code) : Requests::withdraw($req, wp_get_current_user()));
+            $entry = in_array(substr($result, 2), [Confirm::SENT, Confirm::WRONG], true) ? $req : '';
         } elseif ($do === Remediation::DELETE) {
             Store::ensure();
             $name = (string) preg_replace('/[^0-9a-f-]/', '', (string) wp_unslash($_POST['entry'] ?? '')); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- reduced to digits, hex and dashes
@@ -137,7 +174,7 @@ final class Admin
             $result = 'd_' . (Package::needsCode($user) && $code === '' ? Package::sendCode($name, $user) : Package::delete($name, $user, $code));
             $entry = in_array(substr($result, 2), [Package::CODE_SENT, Package::CODE_WRONG], true) ? $name : '';
         }
-        $anchor = $result === 'advisories' ? '#draco-advisories' : (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') || str_starts_with($result, 'c_') || str_starts_with($result, 'p_') || str_starts_with($result, 'x_') || str_starts_with($result, 'd_') ? '#draco-quarantine' : (str_starts_with($result, 'b_') || str_starts_with($result, 'u_') || str_starts_with($result, 'w_') ? '#draco-findings' : (str_starts_with($result, 'a_') ? '#draco-autoblock' : '')));
+        $anchor = str_starts_with($result, 'g_') ? '#draco-requests' : ($result === 'advisories' ? '#draco-advisories' : (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') || str_starts_with($result, 'c_') || str_starts_with($result, 'p_') || str_starts_with($result, 'x_') || str_starts_with($result, 'd_') ? '#draco-quarantine' : (str_starts_with($result, 'b_') || str_starts_with($result, 'u_') || str_starts_with($result, 'w_') ? '#draco-findings' : (str_starts_with($result, 'a_') ? '#draco-autoblock' : ''))));
         wp_safe_redirect(admin_url('admin.php?page=' . self::SLUG . '&result=' . $result . (($entry ?? '') !== '' ? '&entry=' . $entry : '')) . $anchor);
         exit;
     }
@@ -172,6 +209,8 @@ final class Admin
             self::cleanNotice($result);
         } elseif (str_starts_with($result, 'w_')) {
             self::switchNotice($result);
+        } elseif (str_starts_with($result, 'g_')) {
+            self::requestNotice($result);
         } elseif (str_starts_with($result, 'b_') || str_starts_with($result, 'u_')) {
             self::blockNotice($result);
         } elseif (str_starts_with($result, 'd_')) {
@@ -252,7 +291,9 @@ final class Admin
         submit_button(__('Save', 'draco-insomnis'), 'secondary', 'submit', false);
         echo '</form>';
         self::autoBlockForm($result);
+        self::twoAdminsForm();
         Brand::cardEnd();
+        self::requestsCard($result);
 
         self::advisoriesCard();
         if ($last !== null && get_option(Store::OPTION_REVIEWED, '') === '') {
@@ -417,6 +458,74 @@ final class Admin
             : __('The file leaves its folder and can no longer run. You can put it back from Quarantine. Move it?', 'draco-insomnis');
 
         return $out . self::button(Remediation::QUARANTINE, $id, __('Move to quarantine', 'draco-insomnis'), $warn);
+    }
+
+    /** «Ask another administrator before what cannot be undone» (docs/adr/0004): off by default. */
+    private static function twoAdminsForm(): void
+    {
+        $admins = Requests::admins();
+        echo '<form id="draco-two-admins" method="post" action="' . esc_url(admin_url('admin-post.php')) . '" style="margin-top:14px">';
+        wp_nonce_field(self::ACTION);
+        echo '<input type="hidden" name="action" value="' . esc_attr(self::ACTION) . '"><input type="hidden" name="do" value="two_admins">';
+        $help = __('Deleting a file for good, removing someone\'s administrator rights and switching this off wait until another administrator approves them in this screen. They get an e-mail; a request is gone after 24 hours.', 'draco-insomnis');
+        if ($admins < 2) {
+            $help .= ' ' . (Requests::on() ? __('The site has one administrator now, so this does not apply.', 'draco-insomnis') : __('Needs at least two administrators.', 'draco-insomnis'));
+        }
+        Brand::toggle('two_admins', Requests::on(), __('Ask another administrator before what cannot be undone', 'draco-insomnis'), $help);
+        submit_button(__('Save', 'draco-insomnis'), 'secondary', 'submit', false);
+        echo '</form>';
+    }
+
+    /** What waits for another administrator, with Approve / Reject (or Withdraw for the one who asked). */
+    private static function requestsCard(string $result): void
+    {
+        $all = Requests::all();
+        if ($all === []) {
+            return;
+        }
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only: which request waits for its code
+        $waiting = in_array($result, ['g_' . Confirm::SENT, 'g_' . Confirm::WRONG], true) ? sanitize_key((string) ($_GET['entry'] ?? '')) : '';
+        $me = get_current_user_id();
+        echo '<div id="draco-requests"></div>';
+        Brand::card('groups', __('Waiting for another administrator', 'draco-insomnis'), __('Each of these runs only when an administrator other than the one who asked approves it. If you do not know why it was asked, reject it.', 'draco-insomnis'), '', 'warn');
+        echo '<div class="draco-table-wrap"><table class="widefat striped draco-table"><thead><tr><th>' . esc_html__('Date (UTC)', 'draco-insomnis') . '</th><th>' . esc_html__('Asked by', 'draco-insomnis') . '</th><th>' . esc_html__('What', 'draco-insomnis') . '</th><th>' . esc_html__('Action', 'draco-insomnis') . '</th></tr></thead><tbody>';
+        foreach ($all as $id => $r) {
+            $who = get_userdata((int) $r['by']);
+            $own = (int) $r['by'] === $me;
+            $hidden = '<input type="hidden" name="request" value="' . esc_attr((string) $id) . '">';
+            $cell = self::form('withdraw') . $hidden . '<button type="submit" class="button button-small">' . esc_html($own ? __('Withdraw', 'draco-insomnis') : __('Reject', 'draco-insomnis')) . '</button></form>';
+            if (!$own) {
+                $code = $waiting === (string) $id ? '<input type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" size="7" required autocomplete="one-time-code" placeholder="' . esc_attr__('Code', 'draco-insomnis') . '" style="margin-right:4px"> ' : '';
+                $cell = self::form('approve') . $hidden . $code . '<button type="submit" class="button button-small button-primary" onclick="return confirm(\'' . esc_js(__('It runs now and cannot be undone. Approve it?', 'draco-insomnis')) . '\')">' . esc_html__('Approve', 'draco-insomnis') . '</button></form> ' . $cell;
+            }
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every part escaped here; form() escapes its own
+            echo '<tr><td>' . esc_html(gmdate('Y-m-d H:i', (int) $r['at'])) . '</td><td>' . esc_html($who instanceof \WP_User ? (string) $who->display_name : '#' . (int) $r['by']) . '</td><td>' . esc_html(Requests::actionLabel((string) $r['action']) . ((string) $r['label'] !== '' ? ' · ' . (string) $r['label'] : '')) . '</td><td>' . $cell . '</td></tr>';
+        }
+        echo '</tbody></table></div>';
+        Brand::cardEnd();
+    }
+
+    private static function requestNotice(string $result): void
+    {
+        $code = substr($result, 2);
+        $texts = [
+            Requests::REQUESTED => ['warning', __('Another administrator has to approve this: they got an e-mail. It waits below, under «Waiting for another administrator», for 24 hours.', 'draco-insomnis')],
+            Requests::APPROVED => ['success', __('Approved and done. Both names are in Draco\'s log.', 'draco-insomnis')],
+            Requests::FAILED => ['error', __('Approved, but it could not be done (the file, the account or the setting changed in between). Look at the list again.', 'draco-insomnis')],
+            Requests::WITHDRAWN => ['success', __('The request was taken back. Nothing was done.', 'draco-insomnis')],
+            Approval::OWN => ['error', __('You asked for it: another administrator has to approve it.', 'draco-insomnis')],
+            Approval::GONE => ['error', __('That request is no longer there (approved, rejected or more than a day old).', 'draco-insomnis')],
+            Approval::DUPLICATE => ['warning', __('This was already asked for and is waiting for another administrator.', 'draco-insomnis')],
+            Confirm::SENT => ['warning', __('A code was sent to your e-mail. Type it next to the request to approve it.', 'draco-insomnis')],
+            Confirm::WRONG => ['error', __('That code is not right. Try again.', 'draco-insomnis')],
+            Confirm::EXPIRED => ['error', __('The code expired or was tried too many times. Press «Approve» again for a new one.', 'draco-insomnis')],
+            Confirm::NOT_SENT => ['error', __('The code could not be sent. Check Site mail (SMTP).', 'draco-insomnis')],
+            'on' => ['success', __('From now on, what cannot be undone waits for another administrator.', 'draco-insomnis')],
+            'off' => ['success', __('Another administrator is no longer asked.', 'draco-insomnis')],
+            'one_admin' => ['error', __('The site has only one administrator: there is nobody else to ask.', 'draco-insomnis')],
+        ];
+        [$type, $text] = $texts[$code] ?? ['error', __('Nothing changed.', 'draco-insomnis')];
+        Brand::notice($type, $text);
     }
 
     /** Automatic block (docs/adr/0002): off by default; switching it on asks for the e-mail code when Draco's MFA applies. */
