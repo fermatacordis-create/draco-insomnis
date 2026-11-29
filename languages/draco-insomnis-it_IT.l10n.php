@@ -6,6 +6,7 @@ return array (
   'project-id-version' => 'Draco Insomnis 0.1.36',
   'messages' => 
   array (
+    'No longer on the site, so not listed: %d' => 'Non più presenti sul sito, quindi non elencati: %d',
     'Both' => 'Entrambe',
     'The Wordfence list is searched here and WPVulnerability is asked too (it receives the names of the plugins and themes and the WordPress version). Findings are joined: the same vulnerability is shown once.' => 'La lista di Wordfence viene cercata qui e si interroga anche WPVulnerability (riceve i nomi di plugin e temi e la versione di WordPress). I risultati vengono uniti: la stessa vulnerabilità compare una sola volta.',
     'Compares the installed plugins, themes and WordPress with a database of known WordPress vulnerabilities, twice a day. The installed versions are always compared on this server.' => 'Confronta due volte al giorno plugin, temi e WordPress installati con un database di vulnerabilità note di WordPress. Le versioni installate si confrontano sempre su questo server.',
