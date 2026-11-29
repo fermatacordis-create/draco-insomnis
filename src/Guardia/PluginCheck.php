@@ -62,7 +62,7 @@ final class PluginCheck
     /**
      * The official checksums of one release: the parsed answer, UNKNOWN, or why it could not be read.
      *
-     * @return array{source: string, files: array<string, list<string>>}|string
+     * @return array{source: string, sources: list<string>, files: array<string, list<string>>}|string
      */
     public static function sums(string $slug, string $version)
     {
@@ -95,6 +95,10 @@ final class PluginCheck
         if ($code !== 200 && $code !== 404) {
             /* translators: %d: HTTP status code */
             return sprintf(__('wordpress.org answered HTTP %d.', 'draco-insomnis'), $code);
+        }
+        if ($code === 200 && $parsed === null) {
+            // An answer Draco cannot read is not «not on wordpress.org»: nothing is kept, the next scan asks again.
+            return __('wordpress.org sent checksums Draco could not read.', 'draco-insomnis');
         }
         self::keep($slug, $file, $parsed !== null ? $body : self::UNKNOWN);
 

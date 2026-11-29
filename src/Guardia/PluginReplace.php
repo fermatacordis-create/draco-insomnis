@@ -32,7 +32,13 @@ final class PluginReplace
         if ($sums === null || !isset($sums['files'][$path])) {
             return self::NO_SUMS;
         }
-        $official = self::download($sums['source'], $path, $sums['files'][$path]);
+        $official = null;
+        foreach ($sums['sources'] ?? [$sums['source']] as $source) {
+            $official = self::download((string) $source, $path, $sums['files'][$path]);
+            if (is_string($official)) {
+                break;
+            }
+        }
         if (!is_string($official)) {
             return $official === null ? self::DOWNLOAD_FAILED : self::NOT_OFFICIAL;
         }

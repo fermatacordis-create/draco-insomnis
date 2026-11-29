@@ -3,12 +3,14 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use DracoInsomnis\Guardia\Approval;
 use DracoInsomnis\Guardia\DbClean;
 use DracoInsomnis\Guardia\Diff;
 use DracoInsomnis\Guardia\PluginCheck;
 use DracoInsomnis\Guardia\PluginReplace;
 use DracoInsomnis\Guardia\Quarantine;
 use DracoInsomnis\Guardia\Remediation;
+use DracoInsomnis\Guardia\Requests;
 use DracoInsomnis\Guardia\Scanner;
 use DracoInsomnis\Guardia\Store;
 use DracoInsomnis\Guardia\Switches;
@@ -426,5 +428,84 @@ final class GuardiaCleanupTest extends TestCase
         $wpdb->query($wpdb->prepare('DELETE FROM %i ORDER BY id DESC LIMIT 1', $obs));
         $this->assertFalse(Store::verifySeal()['head_ok'], 'the last entry removed');
         $this->assertSame(1, (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM %i WHERE endpoint = %s', \DracoInsomnis\Shield\Store::events(), 'guardia:reset')));
+    }
+
+    public function test_with_the_second_administrator_on_what_cannot_be_undone_waits_for_another_one(): void
+    {
+        $a = $this->user('administrator');
+        $b = $this->user('administrator');
+        $c = $this->user('administrator');
+        $this->assertFalse(Requests::needed(Remediation::DELETE), 'off by default');
+        update_option(Requests::OPTION_ON, 'yes');
+        $this->assertTrue(Requests::needed(Remediation::DELETE));
+        $this->assertFalse(Requests::needed(Remediation::QUARANTINE), 'what can be undone does not wait');
+
+        // A asks to delete a quarantined file for good; B and C get an e-mail.
+        wp_set_current_user($a->ID);
+        Scanner::run();
+        file_put_contents(WP_PLUGIN_DIR . '/' . self::SLUG . '/x.php', "<?php echo 1;\n");
+        Scanner::run();
+        $this->assertSame(Quarantine::OK, Quarantine::put($this->itemId('x.php'), $a->ID));
+        $name = (string) Quarantine::entries()[0]['name'];
+        $this->mails = [];
+        $this->assertSame(Requests::REQUESTED, Requests::ask(Remediation::DELETE, $name, 'draco-fake/x.php', $a));
+        $this->assertSame(Approval::DUPLICATE, Requests::ask(Remediation::DELETE, $name, 'draco-fake/x.php', $a));
+        $this->assertCount(1, $this->mailsTo($b->user_email));
+        $this->assertCount(1, $this->mailsTo($c->user_email));
+        $this->assertCount(0, $this->mailsTo($a->user_email));
+        $id = (string) array_key_first(Requests::all());
+
+        $this->assertSame(Approval::OWN, Requests::approve($id, $a, ''));
+        $this->assertNotNull(Quarantine::entry($name), 'not deleted by the one who asked');
+        $this->assertSame(Requests::APPROVED, Requests::approve($id, $b, ''));
+        $this->assertNull(Quarantine::entry($name), 'deleted at the approval');
+        $this->assertSame(Approval::GONE, Requests::approve($id, $c, ''), 'once');
+        global $wpdb;
+        $log = json_decode((string) $wpdb->get_var($wpdb->prepare('SELECT fields FROM %i WHERE endpoint = %s ORDER BY id DESC LIMIT 1', \DracoInsomnis\Shield\Store::events(), 'guardia:approved')), true);
+        $this->assertSame([(string) $a->ID, (string) $b->ID, 'ok'], [$log['asked_by'], $log['user'], $log['result']], 'both names in the log');
+
+        // Removing C's rights, approved by B.
+        $item = Store::idOf(Diff::ADMIN . '|' . strtolower($c->user_login));
+        $this->assertSame(Requests::REQUESTED, Requests::ask(Remediation::REVOKE_ADMIN, (string) $item, $c->user_login, $a));
+        $this->assertContains('administrator', (new \WP_User($c->ID))->roles, 'nothing happens before the approval');
+        $this->assertSame(Requests::APPROVED, Requests::approve((string) array_key_first(Requests::all()), $b, ''));
+        $this->assertSame([], array_values((new \WP_User($c->ID))->roles));
+
+        // Switching the setting off also waits; withdrawing is possible; a day later the request is gone.
+        $this->assertSame(Requests::REQUESTED, Requests::ask(Approval::SWITCH_OFF, '', '', $a));
+        $this->assertSame(Requests::WITHDRAWN, Requests::withdraw((string) array_key_first(Requests::all()), $a));
+        $this->assertTrue(Requests::on());
+        Requests::ask(Approval::SWITCH_OFF, '', '', $a);
+        $all = get_option(Requests::OPTION);
+        $all[array_key_first($all)]['at'] = time() - Approval::TTL;
+        update_option(Requests::OPTION, $all);
+        $this->assertSame([], Requests::all());
+        Requests::ask(Approval::SWITCH_OFF, '', '', $a);
+        $this->assertSame(Requests::APPROVED, Requests::approve((string) array_key_first(Requests::all()), $b, ''));
+        $this->assertFalse(Requests::on());
+    }
+
+    public function test_approving_asks_for_the_code_when_the_two_step_login_applies(): void
+    {
+        $a = $this->user('administrator');
+        $b = $this->user('administrator');
+        update_option(Requests::OPTION_ON, 'yes');
+        update_option('draco_mfa_enabled', 'yes');
+        update_option('draco_mfa_who', 'admins');
+        if (!\DracoInsomnis\Guardia\Confirm::needed($b)) {
+            $this->markTestSkipped('two-step login does not apply to administrators with these settings');
+        }
+        Requests::ask(Approval::SWITCH_OFF, '', '', $a);
+        $id = (string) array_key_first(Requests::all());
+        $this->mails = [];
+        $this->assertSame(\DracoInsomnis\Guardia\Confirm::SENT, Requests::approve($id, $b, ''));
+        $this->assertTrue(Requests::on(), 'not before the code');
+        $this->assertCount(1, $this->mailsTo($b->user_email), 'the code went to the one approving');
+        // The code itself is only kept as a hash: put a known one in its place.
+        set_transient('draco_guardia_code_guardia_approve_' . $b->ID, ['subject' => $id, 'hash' => \DracoInsomnis\Login\Challenge::hash('123456'), 'tries' => 0], 900);
+        $this->assertSame(\DracoInsomnis\Guardia\Confirm::WRONG, Requests::approve($id, $b, '654321'));
+        $this->assertTrue(Requests::on());
+        $this->assertSame(Requests::APPROVED, Requests::approve($id, $b, '123456'));
+        $this->assertFalse(Requests::on());
     }
 }

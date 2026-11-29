@@ -41,7 +41,10 @@ final class PluginFiles
     /**
      * The checksums answer, reduced to what Guardia uses; null when it is not one for this plugin.
      *
-     * @return array{source: string, files: array<string, list<string>>}|null path => accepted SHA-256 values
+     * «source» is one folder, or a list when the same files were published in several releases
+     * (hello-dolly 1.7.2 answers with the folders of 1.7.2 and 1.7.3): the one of this version comes first.
+     *
+     * @return array{source: string, sources: list<string>, files: array<string, list<string>>}|null path => accepted SHA-256 values
      */
     public static function parse(string $json, string $slug): ?array
     {
@@ -60,12 +63,19 @@ final class PluginFiles
                 $files[$path] = $sha;
             }
         }
-        $source = (string) ($d['source'] ?? '');
-        if ($files === [] || !str_starts_with($source, self::SVN . $slug . '/')) {
+        $sources = [];
+        foreach ((array) ($d['source'] ?? []) as $src) {
+            if (is_string($src) && str_starts_with($src, self::SVN . $slug . '/')) {
+                $sources[] = rtrim($src, '/') . '/';
+            }
+        }
+        if ($files === [] || $sources === []) {
             return null;
         }
+        $own = self::SVN . $slug . '/tags/' . (string) ($d['version'] ?? '') . '/';
+        usort($sources, static fn (string $a, string $b): int => ($b === $own) <=> ($a === $own));
 
-        return ['source' => rtrim($source, '/') . '/', 'files' => $files];
+        return ['source' => $sources[0], 'sources' => $sources, 'files' => $files];
     }
 
     /** True for the files whose changes Guardia reports. */

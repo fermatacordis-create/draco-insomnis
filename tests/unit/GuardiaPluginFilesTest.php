@@ -41,6 +41,23 @@ final class GuardiaPluginFilesTest extends TestCase
         $this->assertNull(P::parse(self::answer(), 'jetpack'), 'the answer of another plugin');
         $this->assertNull(P::parse('{"plugin":"akismet","files":{"a.php":{"sha256":"' . self::A . '"}},"source":"https://evil.example/akismet/"}', 'akismet'), 'a source that is not the official repository');
         $this->assertNull(P::parse('not json', 'akismet'));
+        $this->assertSame(['https://plugins.svn.wordpress.org/akismet/tags/5.3/'], $sums['sources']);
+    }
+
+    public function test_an_answer_with_several_sources(): void
+    {
+        // As hello-dolly 1.7.2 answers: the same files were published as 1.7.2 and 1.7.3.
+        $json = (string) json_encode([
+            'plugin' => 'hello-dolly', 'version' => '1.7.2',
+            'source' => ['https://plugins.svn.wordpress.org/hello-dolly/tags/1.7.3/', 'https://plugins.svn.wordpress.org/hello-dolly/tags/1.7.2/', 'https://evil.example/hello-dolly/'],
+            'zip' => ['https://downloads.wordpress.org/plugins/hello-dolly.1.7.2.zip'],
+            'files' => ['hello.php' => ['md5' => 'x', 'sha256' => self::A], 'readme.txt' => ['md5' => ['x', 'y'], 'sha256' => [self::B, self::C]]],
+        ]);
+        $sums = P::parse($json, 'hello-dolly');
+        $this->assertNotNull($sums);
+        $this->assertSame('https://plugins.svn.wordpress.org/hello-dolly/tags/1.7.2/', $sums['source'], 'the folder of this version first');
+        $this->assertSame(['https://plugins.svn.wordpress.org/hello-dolly/tags/1.7.2/', 'https://plugins.svn.wordpress.org/hello-dolly/tags/1.7.3/'], $sums['sources'], 'a foreign source is dropped');
+        $this->assertSame([self::B, self::C], $sums['files']['readme.txt']);
     }
 
     public function test_modified_and_extra_files(): void
