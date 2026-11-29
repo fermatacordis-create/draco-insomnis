@@ -69,12 +69,12 @@ After the right password, WordPress asks for a 6-digit code from an authenticato
 
 * **For administrators by default**, or for everyone who can edit, or for every user.
 * **The code is only sent after the right password**, expires in 10 minutes and allows 5 tries. Repeated failures block the address for 15 minutes.
-* **Login app and backup codes** (per person): any authenticator app, set up from a QR code drawn on the page, plus ten one-time backup codes. The e-mail code stays as the way back in.
+* **Login app and backup codes** (per person): any authenticator app, set up from a QR code drawn on the page, plus ten one-time backup codes.
 * **Trust this device for 7 days** (optional). Changing the password or e-mail of an account revokes its trusted devices.
 * **Code did not arrive?** Send it again after 30 seconds, and check the spam folder.
 * **Administrator co-sign** (optional): a second approval, by another administrator's password or a one-time link to recovery e-mails 2 and 3. Emergency exit: `define('DRACO_COSIGN_OFF', true);`.
 * **No lock-outs from missing mail.** It only switches on with SMTP working and switches itself off if that connection is forgotten.
-* **Recovery e-mails, like the PUK of a phone.** Up to three other mailboxes, each confirmed with a code; the last one cannot be removed while the code is required. The code can be sent there instead, "Lost your password?" accepts them, and after a password reset the next code goes only there. Changing one needs codes from the new and the current address, and every change is told to the other mailbox. Administrators set it up before using the dashboard.
+* **Recovery e-mails, like the PUK of a phone.** Up to three other mailboxes, each confirmed with a code; the last one cannot be removed while the code is required. The code can be sent there instead, "Lost your password?" accepts them, and after a password reset the next code goes only there. Changing one needs codes from the new and the current address, and every change is told to the other mailbox.
 * **Emergency exit for the owner:** `define('DRACO_MFA_OFF', true);` in wp-config.php. Only someone with access to the server can use it, unlike a "skip" button a thief could press.
 
 = Firewall =
