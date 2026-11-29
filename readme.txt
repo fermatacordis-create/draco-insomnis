@@ -109,7 +109,7 @@ Shows what an intruder changed to stay, and what comes back after you removed it
 
 * **Core files against the WordPress.org checksums**: a modified core file, or PHP in wp-admin, wp-includes or the root that WordPress does not ship, is high from the first scan.
 * **Also watched**: administrators, plugins, must-use plugins, drop-ins, wp-config.php, .htaccess, PHP in uploads and scheduled tasks without code.
-* **Known vulnerabilities** (optional): installed plugins, themes and WordPress checked against Wordfence Intelligence (through OPNV) or WPVulnerability.
+* **Known vulnerabilities** (optional): installed plugins, themes and WordPress checked against Wordfence Intelligence (through OPNV), WPVulnerability or both.
 * **Baseline first**, reviewed once; then only what is new, changes or comes back. Each return raises the level.
 * **By itself twice a day**, a few seconds at a time so the site does not slow down, and an **e-mail** when it finds something medium or worse (both optional).
 
@@ -216,7 +216,7 @@ Data sent: the WordPress version and language, to https://api.wordpress.org/core
 
 Service: WordPress.org. Privacy policy: https://wordpress.org/about/privacy/
 
-= Known vulnerabilities (Wordfence Intelligence through OPNV, or WPVulnerability) =
+= Known vulnerabilities (Wordfence Intelligence through OPNV, WPVulnerability, or both) =
 
 What and why: Integrity checks installed plugins, themes and WordPress against known vulnerabilities. Only if switched on; twice a day.
 

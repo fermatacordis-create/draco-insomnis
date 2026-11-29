@@ -6,6 +6,8 @@ return array (
   'project-id-version' => 'Draco Insomnis 0.1.36',
   'messages' => 
   array (
+    'Both' => 'Оба',
+    'The Wordfence list is searched here and WPVulnerability is asked too (it receives the names of the plugins and themes and the WordPress version). Findings are joined: the same vulnerability is shown once.' => 'Список Wordfence проверяется здесь, а также отправляется запрос в WPVulnerability (он получает названия плагинов и тем и версию WordPress). Результаты объединяются: одна и та же уязвимость показывается один раз.',
     'Compares the installed plugins, themes and WordPress with a database of known WordPress vulnerabilities, twice a day. The installed versions are always compared on this server.' => 'Дважды в день сравнивает установленные плагины, темы и WordPress с базой известных уязвимостей WordPress. Установленные версии всегда сравниваются на этом сервере.',
     'Wordfence Intelligence, through OPNV' => 'Wordfence Intelligence через OPNV',
     'The whole list (about 3 MB) is downloaded from api.opnv.systems and searched here. Nothing about this site is sent, not even the names of its plugins.' => 'Весь список (около 3 МБ) загружается с api.opnv.systems и проверяется здесь. С этого сайта ничего не отправляется, даже названия плагинов.',

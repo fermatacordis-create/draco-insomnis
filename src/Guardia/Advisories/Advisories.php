@@ -12,10 +12,14 @@ defined('ABSPATH') || exit;
 /**
  * Known vulnerabilities of the installed plugins, themes and WordPress (off by default; the admin decides).
  *
- * Source: WPVulnerability (wpvulnerability.net, data CC0 1.0, no key). It is asked one slug at a time, so
- * it learns the slugs of the installed plugins and themes and the WordPress version, never the installed
- * versions: the ranges come back and are compared here (Matcher). Answers are kept 24 hours; a daily
- * check asks only for what expired, a few seconds at a time.
+ * Sources (the admin chooses one or both):
+ * - Wordfence Intelligence through the OPNV mirror (OpnvIndex): the whole list is downloaded and searched
+ *   here; nothing about the site is sent.
+ * - WPVulnerability (wpvulnerability.net, data CC0 1.0, no key). It is asked one slug at a time, so it
+ *   learns the slugs of the installed plugins and themes and the WordPress version, never the installed
+ *   versions: the ranges come back and are compared here (Matcher). Answers are kept 24 hours; a daily
+ *   check asks only for what expired, a few seconds at a time.
+ * - Both: findings merged, the same vulnerability once (merge()).
  */
 final class Advisories
 {
@@ -46,12 +50,20 @@ final class Advisories
     public const SOURCE_OPNV = 'opnv';
     /** WPVulnerability: asked one slug at a time. */
     public const SOURCE_WPV = 'wpvulnerability';
+    /** Both: the OPNV index and WPVulnerability, findings merged (one per CVE and item). */
+    public const SOURCE_BOTH = 'both';
+
+    /** @return list<string> */
+    public static function sources(): array
+    {
+        return [self::SOURCE_OPNV, self::SOURCE_WPV, self::SOURCE_BOTH];
+    }
 
     /** Inside OPNV the OPNV index by default; the standalone plugin WPVulnerability, unless the admin chooses. */
     public static function source(): string
     {
         $s = (string) get_option(self::OPTION_SOURCE, '');
-        if (in_array($s, [self::SOURCE_OPNV, self::SOURCE_WPV], true)) {
+        if (in_array($s, self::sources(), true)) {
             return $s;
         }
 
@@ -93,6 +105,9 @@ final class Advisories
         }
         $got = $ok ? OpnvIndex::read($keys) : null;
         $items = $got !== null ? Matcher::match($installed, $got['advisories']) : [];
+        foreach ($items as $i => $f) {
+            $items[$i]['via'] = self::SOURCE_OPNV;
+        }
         $used = [];
         foreach ($items as $f) {
             foreach ((array) ($f['notices'] ?? []) as $n) {
@@ -118,13 +133,29 @@ final class Advisories
     public static function run(float $budget = self::BUDGET): array
     {
         $installed = self::installed();
-        if (self::source() === self::SOURCE_OPNV) {
-            $result = self::runOpnv($installed);
-            update_option(self::OPTION_RESULT, $result, false);
-            self::notify($result['items']);
-
-            return $result;
+        $source = self::source();
+        $parts = [];
+        if ($source !== self::SOURCE_WPV) {
+            $parts[] = self::runOpnv($installed);
         }
+        if ($source !== self::SOURCE_OPNV) {
+            $parts[] = self::runWpv($installed, $budget);
+        }
+        $result = count($parts) === 2 ? Matcher::merge($parts[0], $parts[1], self::SOURCE_BOTH) : $parts[0];
+        update_option(self::OPTION_RESULT, $result, false);
+        self::notify($result['items']);
+
+        return $result;
+    }
+
+    /**
+     * From WPVulnerability: asks for what expired (until the budget runs out) and matches everything known.
+     *
+     * @param list<array{type: string, slug: string, version: string, name: string, active: bool}> $installed
+     * @return array{at: int, checked: int, pending: int, errors: int, items: list<array<string, mixed>>, source: string, notices: list<array<string, string>>, index: string}
+     */
+    private static function runWpv(array $installed, float $budget): array
+    {
         $cache = get_option(self::OPTION_CACHE, []);
         $cache = is_array($cache) ? $cache : [];
         $deadline = microtime(true) + $budget;
@@ -162,12 +193,12 @@ final class Advisories
                     'unauth' => false, 'cve' => [], 'fixed' => '', 'link' => 'https://wordpress.org/' . ($item['type'] === 'theme' ? 'themes/' : 'plugins/') . rawurlencode($item['slug']) . '/'];
             }
         }
+        foreach ($items as $i => $f) {
+            $items[$i]['via'] = self::SOURCE_WPV;
+        }
         $pending = count(array_diff_key($wanted, $cache));
-        $result = ['at' => time(), 'checked' => count($cache), 'pending' => $pending, 'errors' => $errors, 'items' => $items, 'source' => self::SOURCE_WPV, 'notices' => [], 'index' => ''];
-        update_option(self::OPTION_RESULT, $result, false);
-        self::notify($items);
 
-        return $result;
+        return ['at' => time(), 'checked' => count($cache), 'pending' => $pending, 'errors' => $errors, 'items' => $items, 'source' => self::SOURCE_WPV, 'notices' => [], 'index' => ''];
     }
 
     /** @return array{at: int, checked: int, pending: int, errors: int, items: list<array<string, mixed>>}|null */

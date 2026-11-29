@@ -22,6 +22,31 @@ final class GuardiaAdvisoriesTest extends TestCase
         ];
     }
 
+    /** Both sources: one finding per vulnerability, WPVulnerability adds only what Wordfence lacks. */
+    public function test_merge_both_sources_without_repeats(): void
+    {
+        $f = static fn (string $slug, string $title, array $cve, string $via): array => [
+            'type' => 'plugin', 'slug' => $slug, 'name' => $slug, 'version' => '1.0', 'active' => true, 'uuid' => $via . $title,
+            'title' => $title, 'severity' => Diff::HIGH, 'score' => 7.5, 'unauth' => false, 'cve' => $cve, 'fixed' => '1.1', 'link' => '', 'via' => $via,
+        ];
+        $opnv = ['at' => 100, 'checked' => 30, 'pending' => 0, 'errors' => 0, 'source' => 'opnv', 'notices' => [['notice' => 'Defiant']], 'index' => '2026-11-29',
+            'items' => [$f('forms', 'XSS in forms', ['CVE-2026-1'], 'opnv'), $f('gallery', 'SQL injection', [], 'opnv')]];
+        $wpv = ['at' => 120, 'checked' => 31, 'pending' => 2, 'errors' => 1, 'source' => 'wpvulnerability', 'notices' => [], 'index' => '',
+            'items' => [
+                $f('forms', 'Cross-site scripting', ['cve-2026-1'], 'wpvulnerability'),   // same CVE: already there
+                $f('gallery', 'SQL  Injection', [], 'wpvulnerability'),                  // same title, no CVE: already there
+                $f('forms', 'CSRF in settings', ['CVE-2026-2'], 'wpvulnerability'),       // new
+                ['uuid' => 'closed|old'] + $f('old', 'Closed', [], 'wpvulnerability'),   // closed on WordPress.org: new
+            ]];
+        $m = Matcher::merge($opnv, $wpv);
+        $this->assertSame('both', $m['source']);
+        $this->assertCount(4, $m['items']);
+        $this->assertSame(['opnv', 'opnv', 'wpvulnerability', 'wpvulnerability'], array_column($m['items'], 'via'));
+        $this->assertSame(['CVE-2026-2'], $m['items'][2]['cve']);
+        $this->assertSame([120, 31, 2, 1], [$m['at'], $m['checked'], $m['pending'], $m['errors']]);
+        $this->assertSame([['notice' => 'Defiant']], $m['notices'], 'the Wordfence licence notices stay');
+    }
+
     public function test_upper_bound_lt_and_le(): void
     {
         $lt = Matcher::fromWpVulnerability(self::raw(null, null, '5.3.2', 'lt'));
