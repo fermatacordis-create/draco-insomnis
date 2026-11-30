@@ -4,7 +4,7 @@ Tags: security, firewall, anti-spam, login, smtp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.2.6
+Stable tag: 0.2.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -262,6 +262,9 @@ The list of common providers on that screen only fills in the form: nothing is d
 Service: the mail provider the administrator has an account with, under the terms and privacy policy the administrator accepted with that provider. Draco has no agreement with any of them.
 
 == Changelog ==
+
+= 0.2.7 =
+* Integrity — one «Save» for the four switches of the Scan card (scan by itself, e-mail alerts, automatic block, another administrator) instead of three. Each switch keeps its rule: automatic block still asks for the e-mail code, and switching «another administrator» off still waits for one; when both answer, both notices are shown. Only what changed acts, so saving no longer writes «automatic block off» to the log each time.
 
 = 0.2.6 =
 * Uploads through ClamAV (ADR 0008), where the server runs clamd (a VPS or your own server; shared hosting usually cannot): `define('DRACO_CLAM_MODE', 'log');` in wp-config.php, then `'block'`. Every uploaded file goes to ClamAV on your own server before WordPress or a plugin handles it, also those of editors and administrators; an infected one is refused with a page that says so. If clamd does not answer, uploads go through. Nothing is sent outside the server.
