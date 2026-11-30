@@ -82,7 +82,7 @@ class DracoEvent:
     remote: str
     #: "waf:sqli", "waf:geo", "anticopy:ip", "review"…
     endpoint: str
-    #: "bot", "doubtful" or "pending" (a review request).
+    #: "bot", "doubtful", "pending" (a review request) or "error" (clamd could not check an upload).
     verdict: str
     reasons: List[str] = field(default_factory=list)
     user_agent: str = ""

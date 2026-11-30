@@ -291,8 +291,11 @@ makes the npm tarball. CI also runs it on Node.js 20 with real Express 5 and Koa
 `python/` is the same engine for **Python** 3.9 and newer, with no dependencies: an ASGI middleware
 (FastAPI, Starlette, Django ASGI) and a WSGI one (Flask, Django). It has the firewall, block list,
 country filter (`GeoFile`), anti-copy pace, security headers, review requests and the CrowdSec
-bridge. It runs the same shared cases as PHP and JavaScript (`tests/vectors/waf.json`,
-`review.json`), and CI runs the built wheel inside real FastAPI, Flask and Django.
+bridge. Where the server runs clamd, `clam={"mode": "block"}` sends uploaded files to ClamAV before
+the app sees them, and `python -m draco_insomnis.clam scan <folder>` checks a folder without moving
+anything (`docs/adr/0008-clamav-uploads-and-scan.md`). It runs the same shared cases as PHP and
+JavaScript (`tests/vectors/waf.json`, `review.json`), and CI runs the built wheel inside real
+FastAPI, Flask and Django, and against a real clamd.
 `bin/build-python.sh` makes the wheel and the source archive. See [python/README.md](python/README.md).
 
 ## Ruby

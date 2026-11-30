@@ -808,7 +808,7 @@ jobs:
       - name: clamd and an app that takes uploads
         run: |
           docker network create clam
-          docker run -d --name clamd --network clam draco-clamd:test
+          docker run -d --name clamd --network clam -p 127.0.0.1:3310:3310 draco-clamd:test
           w=$(mktemp -d); chmod 755 "$w"
           printf '<?php echo "app got ", array_sum(array_map(fn ($f) => is_array($f["name"]) ? count($f["name"]) : 1, $_FILES)), " files";\n' > "$w/upload.php"
           printf '<?php echo "app ok";\n' > "$w/index.php"
@@ -819,6 +819,8 @@ jobs:
           docker logs clamd 2>&1 | grep -iE 'database|Listening' | head -3
       - name: End-to-end tests
         run: BASE=http://127.0.0.1:8080 DRACO="docker exec app draco" SUDO="docker exec app" CLAM=tcp://clamd:3310 CLAMD_STOP="docker stop clamd" CLAMD_START="docker start clamd" bash tests/e2e/clam.sh
+      - name: The Python edition against the same clamd (ASGI, WSGI and python -m draco_insomnis.clam)
+        run: PYTHONPATH=python/src python3 python/tests/e2e_clam.py tcp://127.0.0.1:3310
       - name: Draco errors from the run
         if: always()
         run: docker logs app 2>&1 | grep -i "draco insomnis" | tail -20 || true

@@ -19,9 +19,11 @@ from urllib.parse import parse_qsl
 from .gatekeeper import Gatekeeper
 from .net import CLOUDFLARE, contains
 from .request import DracoRequest, remote, url_decode
+from .uploads import spool
 from .waf import flatten
 
 MAX_BODY = 65536
+BODY_CHUNK = 65536
 
 
 def read_scope(scope: dict, body: Optional[bytes] = None) -> DracoRequest:
@@ -97,12 +99,31 @@ class DracoASGI:
                 return messages.pop(0) if messages else await receive()
 
         answer = None
+        r = None
         try:
             r = read_scope(scope, body or None)
             answer = await asyncio.to_thread(self.gate.decide, r)
         except Exception:  # noqa: BLE001 - Draco failing never takes the site with it
             answer = None
+        spooled = None
+        if answer is None and r is not None:
+            boundary = None
+            try:
+                if scope.get("method") in ("POST", "PUT", "PATCH"):
+                    boundary = self.gate.upload_boundary(r.path, headers.get(b"content-type", b"").decode("latin-1"))
+            except Exception:  # noqa: BLE001
+                boundary = None
+            if boundary is not None and (length == b"" or (length.isdigit() and int(length) <= self.gate.clam_max_body)):
+                spooled, replay, complete = await _keep_body(receive, self.gate.clam_max_body)
+                if complete:
+                    try:
+                        answer = await asyncio.to_thread(self.gate.uploads, r, spooled, boundary)
+                    except Exception:  # noqa: BLE001
+                        answer = None
+                spooled.seek(0)
         if answer is not None:
+            if spooled is not None:
+                spooled.close()
             status, out_headers, text = self.gate.render(answer)
             await send({"type": "http.response.start", "status": status,
                         "headers": [(k.lower().encode("latin-1"), v.encode("latin-1")) for k, v in out_headers.items()]})
@@ -117,4 +138,49 @@ class DracoASGI:
                                                   *[(k.lower().encode(), v.encode()) for k, v in extra.items() if k.lower().encode() not in have]]}
             await send(message)
 
-        await self.app(scope, replay, send_with_headers)
+        try:
+            await self.app(scope, replay, send_with_headers)
+        finally:
+            if spooled is not None:
+                spooled.close()
+
+
+async def _keep_body(receive, limit: int):
+    """Reads a multipart body into a temporary file (uploads.spool), up to limit bytes. Returns the file,
+    a receive() that hands the application the same messages, and whether the whole body is in the file
+    (a body over the limit, or a visitor who left, is handed on as it is, unscanned)."""
+    spooled = spool()
+    size = 0
+    finished = False
+    after: list = []
+    while True:
+        message = await receive()
+        if message.get("type") != "http.request":
+            after.append(message)
+            break
+        chunk = message.get("body", b"")
+        spooled.write(chunk)
+        size += len(chunk)
+        if not message.get("more_body", False):
+            finished = True
+            break
+        if size > limit:
+            break
+    spooled.seek(0)
+    state = {"sent": 0, "done": False}
+
+    async def replay():
+        if not state["done"]:
+            spooled.seek(state["sent"])
+            data = spooled.read(BODY_CHUNK)
+            state["sent"] += len(data)
+            last = state["sent"] >= size
+            if last:
+                state["done"] = True
+            if data or (last and finished):
+                return {"type": "http.request", "body": data, "more_body": not (last and finished)}
+        if after:
+            return after.pop(0)
+        return await receive()
+
+    return spooled, replay, finished
