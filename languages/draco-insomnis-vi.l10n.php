@@ -1168,5 +1168,9 @@ return array (
     'Kept for 90 days. "Evidence" downloads everything from that address for an abuse report. In log-only mode they appear as "Would block". Rows from an administrator\'s address (your own tests) are marked, cannot be reported and do not count in the summary.' => 'Lưu 90 ngày. "Bằng chứng" tải về mọi thứ từ địa chỉ đó để báo cáo lạm dụng. Ở chế độ chỉ ghi lại, chúng hiện là "Sẽ chặn". Các dòng từ địa chỉ của quản trị viên (chính bạn kiểm thử) được đánh dấu, không thể báo cáo và không được tính trong bản tóm tắt.',
     'Your address (administrator)' => 'Địa chỉ của bạn (quản trị viên)',
     'This is the account that is signing in. Another administrator has to co-sign with their own account.' => 'Đây là tài khoản đang đăng nhập. Một quản trị viên khác phải đồng ký bằng tài khoản của chính mình.',
+    'Second administrator (co-signature)' => 'Quản trị viên thứ hai (đồng ký)',
+    'Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail.' => 'Chỉ dành cho quản trị viên: một quản trị viên khác nhập thông tin của chính mình tại đây, hoặc nhấn nút để xin phê duyệt qua e-mail.',
+    'Log in again' => 'Đăng nhập lại',
+    'Go to the site' => 'Đi tới trang web',
   ),
 );

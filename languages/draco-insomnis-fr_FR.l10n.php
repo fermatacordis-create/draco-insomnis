@@ -1168,5 +1168,9 @@ return array (
     'Kept for 90 days. "Evidence" downloads everything from that address for an abuse report. In log-only mode they appear as "Would block". Rows from an administrator\'s address (your own tests) are marked, cannot be reported and do not count in the summary.' => 'Conservées 90 jours. « Preuves » télécharge tout ce qui concerne cette adresse pour un signalement d’abus. En mode « Journal seulement », elles apparaissent comme « Bloquerait ». Les lignes venant d\'une adresse d\'administrateur (vos propres tests) sont signalées, ne peuvent pas être dénoncées et ne comptent pas dans le résumé.',
     'Your address (administrator)' => 'Votre adresse (administrateur)',
     'This is the account that is signing in. Another administrator has to co-sign with their own account.' => 'C’est le compte qui est en train de se connecter. Un autre administrateur doit contresigner avec son propre compte.',
+    'Second administrator (co-signature)' => 'Deuxième administrateur (contresignature)',
+    'Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail.' => 'Administrateurs uniquement : un autre administrateur saisit ici ses propres identifiants, ou appuyez sur le bouton pour demander l’approbation par e-mail.',
+    'Log in again' => 'Se reconnecter',
+    'Go to the site' => 'Aller sur le site',
   ),
 );

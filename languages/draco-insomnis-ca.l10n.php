@@ -1168,5 +1168,9 @@ return array (
     'Kept for 90 days. "Evidence" downloads everything from that address for an abuse report. In log-only mode they appear as "Would block". Rows from an administrator\'s address (your own tests) are marked, cannot be reported and do not count in the summary.' => 'Es guarden 90 dies. «Proves» descarrega tot el d’aquesta adreça per a una denúncia d’abús. En mode «Només registrar» apareixen com «Bloquejaria». Les files d\'una adreça d\'administrador (les teves proves) estan marcades, no es poden denunciar i no compten al resum.',
     'Your address (administrator)' => 'La teva adreça (administrador)',
     'This is the account that is signing in. Another administrator has to co-sign with their own account.' => 'Aquest és el compte que està iniciant la sessió. Ha de cofirmar un altre administrador amb el seu propi compte.',
+    'Second administrator (co-signature)' => 'Segon administrador (cofirma)',
+    'Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail.' => 'Només per a administradors: un altre administrador escriu aquí les seves dades, o prem el botó per demanar l’aprovació per correu.',
+    'Log in again' => 'Torna a iniciar la sessió',
+    'Go to the site' => 'Ves al web',
   ),
 );

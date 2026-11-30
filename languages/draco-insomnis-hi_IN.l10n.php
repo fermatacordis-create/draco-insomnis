@@ -1168,5 +1168,9 @@ return array (
     'Kept for 90 days. "Evidence" downloads everything from that address for an abuse report. In log-only mode they appear as "Would block". Rows from an administrator\'s address (your own tests) are marked, cannot be reported and do not count in the summary.' => '90 दिन तक रखे जाते हैं। "सबूत" दुरुपयोग की शिकायत के लिए उस पते की हर जानकारी डाउनलोड करता है। "केवल दर्ज करें" मोड में ये "रोका जाता" के रूप में दिखते हैं। किसी प्रशासक के पते से आई पंक्तियाँ (आपके अपने परीक्षण) चिह्नित रहती हैं, उनकी शिकायत नहीं की जा सकती और वे सारांश में नहीं गिनी जातीं।',
     'Your address (administrator)' => 'आपका पता (प्रशासक)',
     'This is the account that is signing in. Another administrator has to co-sign with their own account.' => 'यही वह खाता है जिससे लॉग इन किया जा रहा है। किसी दूसरे प्रशासक को अपने खाते से सह-हस्ताक्षर करना होगा।',
+    'Second administrator (co-signature)' => 'दूसरा प्रशासक (सह-हस्ताक्षर)',
+    'Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail.' => 'केवल प्रशासकों के लिए: कोई दूसरा प्रशासक यहाँ अपना विवरण लिखे, या ईमेल से स्वीकृति माँगने के लिए बटन दबाएँ।',
+    'Log in again' => 'फिर से लॉग इन करें',
+    'Go to the site' => 'साइट पर जाएँ',
   ),
 );
