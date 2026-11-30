@@ -85,8 +85,17 @@ final class GuardiaPostureTest extends TestCase
     {
         update_option('draco_mfa_enabled', 'no');
         $this->assertSame(15, self::causes()[Posture::MFA_OFF] ?? 0);
-        update_option('home', 'http://' . wp_parse_url(home_url(), PHP_URL_HOST));
-        $this->assertSame(10, self::causes()[Posture::NO_HTTPS] ?? 0);
+        // home_url() may already be http in the test site: force each case, and always put it back (the
+        // CI's HTTP tests run on this same database afterwards).
+        $home = (string) get_option('home');
+        try {
+            update_option('home', preg_replace('#^https?://#', 'http://', $home));
+            $this->assertSame(10, self::causes()[Posture::NO_HTTPS] ?? 0);
+            update_option('home', preg_replace('#^https?://#', 'https://', $home));
+            $this->assertArrayNotHasKey(Posture::NO_HTTPS, self::causes());
+        } finally {
+            update_option('home', $home);
+        }
         set_site_transient('update_core', (object) ['updates' => [(object) ['response' => 'upgrade', 'current' => '99.0']], 'last_checked' => time()]);
         $this->assertSame(15, self::causes()[Posture::CORE_UPDATE] ?? 0);
         delete_site_transient('update_core');
