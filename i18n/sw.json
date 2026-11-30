@@ -255,5 +255,7 @@
     "[@site] Someone asks you to review a firewall block": "[@site] Mtu anakuomba ukague kizuizi cha ngome ya mtandao",
     "[{$a}] Someone asks you to review a firewall block": "[{$a}] Mtu anakuomba ukague kizuizi cha ngome ya mtandao",
     "nosniff, SAMEORIGIN, Referrer-Policy and Permissions-Policy. Draco never replaces a header the shop already sends.": "nosniff, SAMEORIGIN, Referrer-Policy na Permissions-Policy. Draco haibadilishi kamwe kichwa ambacho duka linatuma tayari.",
-    "{$a->total} attacks seen, {$a->blocked} blocked.": "Mashambulio {$a->total} yameonekana, {$a->blocked} yamezuiwa."
+    "{$a->total} attacks seen, {$a->blocked} blocked.": "Mashambulio {$a->total} yameonekana, {$a->blocked} yamezuiwa.",
+    "File not accepted": "Faili halikukubaliwa",
+    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "Kingavirusi cha seva hii kimepata programu hasidi katika faili ulilotuma, kwa hiyo halikukubaliwa. Ukidhani ni kosa, mweleze mmiliki wa tovuti ulichokuwa ukituma:"
 }

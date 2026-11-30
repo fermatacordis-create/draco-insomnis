@@ -255,5 +255,7 @@
     "[@site] Someone asks you to review a firewall block": "[@site] May humihiling na suriin mo ang isang harang ng firewall",
     "[{$a}] Someone asks you to review a firewall block": "[{$a}] May humihiling na suriin mo ang isang harang ng firewall",
     "nosniff, SAMEORIGIN, Referrer-Policy and Permissions-Policy. Draco never replaces a header the shop already sends.": "nosniff, SAMEORIGIN, Referrer-Policy at Permissions-Policy. Hindi kailanman pinapalitan ng Draco ang header na ipinapadala na ng tindahan.",
-    "{$a->total} attacks seen, {$a->blocked} blocked.": "{$a->total} atake ang nakita, {$a->blocked} ang hinarangan."
+    "{$a->total} attacks seen, {$a->blocked} blocked.": "{$a->total} atake ang nakita, {$a->blocked} ang hinarangan.",
+    "File not accepted": "Hindi tinanggap ang file",
+    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "Nakakita ang antivirus ng server na ito ng malware sa file na ipinadala mo, kaya hindi ito tinanggap. Kung sa tingin mo ay pagkakamali ito, sabihin sa may-ari ng site kung ano ang ipinapadala mo:"
 }

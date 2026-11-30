@@ -255,5 +255,7 @@
     "[@site] Someone asks you to review a firewall block": "[@site] 방화벽 차단을 검토해 달라는 요청이 왔습니다",
     "[{$a}] Someone asks you to review a firewall block": "[{$a}] 방화벽 차단을 검토해 달라는 요청이 왔습니다",
     "nosniff, SAMEORIGIN, Referrer-Policy and Permissions-Policy. Draco never replaces a header the shop already sends.": "nosniff, SAMEORIGIN, Referrer-Policy, Permissions-Policy. Draco는 상점이 이미 보내는 헤더를 절대 바꾸지 않습니다.",
-    "{$a->total} attacks seen, {$a->blocked} blocked.": "공격 {$a->total}건 확인, {$a->blocked}건 차단."
+    "{$a->total} attacks seen, {$a->blocked} blocked.": "공격 {$a->total}건 확인, {$a->blocked}건 차단.",
+    "File not accepted": "파일을 받지 않았습니다",
+    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "이 서버의 백신이 보내신 파일에서 악성코드를 찾아 받지 않았습니다. 실수라고 생각되면 무엇을 보내려 했는지 사이트 관리자에게 알려 주세요:"
 }

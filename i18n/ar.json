@@ -255,5 +255,7 @@
     "[@site] Someone asks you to review a firewall block": "[@site] شخص يطلب منك مراجعة حظر من جدار الحماية",
     "[{$a}] Someone asks you to review a firewall block": "[{$a}] شخص يطلب منك مراجعة حظر من جدار الحماية",
     "nosniff, SAMEORIGIN, Referrer-Policy and Permissions-Policy. Draco never replaces a header the shop already sends.": "nosniff وSAMEORIGIN وReferrer-Policy وPermissions-Policy. لا يستبدل Draco أبدًا ترويسة يرسلها المتجر بالفعل.",
-    "{$a->total} attacks seen, {$a->blocked} blocked.": "رُصدت {$a->total} هجمات، حُظرت {$a->blocked}."
+    "{$a->total} attacks seen, {$a->blocked} blocked.": "رُصدت {$a->total} هجمات، حُظرت {$a->blocked}.",
+    "File not accepted": "لم يُقبل الملف",
+    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "وجد مضاد الفيروسات في هذا الخادم برمجية ضارة في ملف أرسلته، لذا لم يُقبل. إن كنت تعتقد أنه خطأ، فأخبر مالك الموقع بما كنت ترسله:"
 }

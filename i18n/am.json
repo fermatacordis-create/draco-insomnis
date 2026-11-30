@@ -255,5 +255,7 @@
     "[@site] Someone asks you to review a firewall block": "[@site] አንድ ሰው የFirewall እገዳ እንዲገመግሙ ይጠይቅዎታል",
     "[{$a}] Someone asks you to review a firewall block": "[{$a}] አንድ ሰው የFirewall እገዳ እንዲገመግሙ ይጠይቅዎታል",
     "nosniff, SAMEORIGIN, Referrer-Policy and Permissions-Policy. Draco never replaces a header the shop already sends.": "nosniff, SAMEORIGIN, Referrer-Policy እና Permissions-Policy። Draco ሱቁ አስቀድሞ የሚልከውን Header በጭራሽ አይተካም።",
-    "{$a->total} attacks seen, {$a->blocked} blocked.": "{$a->total} ጥቃቶች ታይተዋል፣ {$a->blocked} ታግደዋል።"
+    "{$a->total} attacks seen, {$a->blocked} blocked.": "{$a->total} ጥቃቶች ታይተዋል፣ {$a->blocked} ታግደዋል።",
+    "File not accepted": "ፋይሉ አልተቀበለም",
+    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "የዚህ አገልጋይ ጸረ-ቫይረስ በላኩት ፋይል ውስጥ ተንኮል-አዘል ሶፍትዌር አግኝቷል፣ ስለዚህ አልተቀበለም። ስህተት እንደሆነ ካሰቡ፣ ምን እየላኩ እንደነበሩ ለጣቢያው ባለቤት ይንገሩት፡"
 }
