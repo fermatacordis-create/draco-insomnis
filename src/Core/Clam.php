@@ -129,13 +129,25 @@ final class Clam
 
     /**
      * "ClamAV 1.4.3/27843/Mon Nov 30 08:23:01 2026": engine, signature version and their date.
+     * clamd 1.5 can switch VERSION off (EnableVersionCommand, off in Ubuntu's clamd.conf): it answers
+     * "COMMAND UNAVAILABLE", and VERSIONCOMMANDS, which is always there, gives the same before a "|".
      *
      * @return array{engine: string, signatures: string, date: int}|null
      */
     public function version(): ?array
     {
         $v = $this->command('VERSION');
-        if (!preg_match('~^ClamAV ([^/]+)(?:/(\d+)/(.+))?$~', $v, $m)) {
+        if (!str_starts_with($v, 'ClamAV ')) {
+            $v = trim(explode('|', $this->command('VERSIONCOMMANDS'), 2)[0]);
+        }
+
+        return self::parseVersion($v);
+    }
+
+    /** @return array{engine: string, signatures: string, date: int}|null */
+    public static function parseVersion(string $v): ?array
+    {
+        if (!preg_match('~^ClamAV ([^/]+)(?:/(\d+)/(.+))?$~', trim($v), $m)) {
             return null;
         }
         // Without the weekday: strtotime() would move a date to the next day of that name if they disagree.

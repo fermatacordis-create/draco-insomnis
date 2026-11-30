@@ -64,6 +64,21 @@ final class ClamTest extends TestCase
         }
     }
 
+    public function test_clamd_15_without_the_version_command(): void
+    {
+        $proc = proc_open([PHP_BINARY, dirname(__DIR__) . '/fixtures/fake-clamd.php', '5', 'no-version'], [1 => ['pipe', 'w']], $pipes);
+        $this->assertIsResource($proc);
+        try {
+            $clam = new Clam('127.0.0.1:' . (int) substr(trim((string) fgets($pipes[1])), 5), 5.0);
+            $this->assertSame(['engine' => '1.5.4', 'signatures' => '28197', 'date' => gmmktime(7, 27, 54, 11, 30, 2026)], $clam->version());
+        } finally {
+            proc_terminate($proc);
+            proc_close($proc);
+        }
+        $this->assertNull(Clam::parseVersion('COMMAND UNAVAILABLE'));
+        $this->assertSame(['engine' => '1.5.4', 'signatures' => '', 'date' => 0], Clam::parseVersion('ClamAV 1.5.4'));
+    }
+
     public function test_files_of_a_request_nested_fields_included(): void
     {
         $files = [
