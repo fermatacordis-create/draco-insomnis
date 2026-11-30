@@ -579,7 +579,8 @@ final class Admin
         if ($boxes) {
             self::bulkBar($form);
         }
-        echo '<div class="draco-table-wrap"><table class="widefat striped draco-table"><thead><tr>' . ($boxes ? self::bulkHeadCell($form) : '') . '<th>' . esc_html__('Date (UTC)', 'draco-insomnis') . '</th><th>' . esc_html__('What', 'draco-insomnis') . '</th><th>' . esc_html__('Type', 'draco-insomnis') . '</th><th>' . esc_html__('Item', 'draco-insomnis') . '</th><th>' . esc_html__('Level', 'draco-insomnis') . '</th><th>' . esc_html__('Action', 'draco-insomnis') . '</th></tr></thead><tbody>';
+        $head = $boxes ? self::bulkHeadCell($form) : '';
+        echo '<div class="draco-table-wrap"><table class="widefat striped draco-table"><thead><tr>' . $head . '<th>' . esc_html__('Date (UTC)', 'draco-insomnis') . '</th><th>' . esc_html__('What', 'draco-insomnis') . '</th><th>' . esc_html__('Type', 'draco-insomnis') . '</th><th>' . esc_html__('Item', 'draco-insomnis') . '</th><th>' . esc_html__('Level', 'draco-insomnis') . '</th><th>' . esc_html__('Action', 'draco-insomnis') . '</th></tr></thead><tbody>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- bulkHeadCell escapes
         $kinds = self::kinds();
         $acted = [];
         foreach ($rows as $r) {
@@ -588,7 +589,8 @@ final class Admin
             $newest = !isset($acted[$item]);
             $cell = $newest ? self::actionCell($r) : '';
             $acted[$item] = true;
-            echo '<tr>' . ($boxes ? self::bulkCell($form, $r, $newest && self::bulkable($r)) : '') . '<td>' . esc_html(substr((string) $r['observed_at'], 0, 16)) . '</td><td>' . esc_html(self::eventLabel((string) $r['event'], (int) $r['back_count'])) . '</td><td>' . esc_html($kinds[(string) $r['kind']] ?? (string) $r['kind'])
+            echo '<tr>' . ($boxes ? self::bulkCell($form, $r, $newest && self::bulkable($r)) : ''); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- bulkCell escapes
+            echo '<td>' . esc_html(substr((string) $r['observed_at'], 0, 16)) . '</td><td>' . esc_html(self::eventLabel((string) $r['event'], (int) $r['back_count'])) . '</td><td>' . esc_html($kinds[(string) $r['kind']] ?? (string) $r['kind'])
                 . '</td><td><code>' . esc_html((string) ($r['details'] !== '' ? $r['details'] : $r['item_key'])) . '</code></td><td>' . self::severityPill((string) $r['severity']) . '</td><td>' . $cell . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pill and actionCell escape
         }
         if ($rows === []) {
