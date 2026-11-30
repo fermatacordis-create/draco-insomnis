@@ -130,7 +130,7 @@ final class Store
                 $row = ['state' => $e['state'], 'back_count' => $e['back'], 'fingerprint' => $e['fp'], 'label' => $label];
                 if ($e['event'] === Diff::BACK) {
                     $was = (string) $wpdb->get_var($wpdb->prepare('SELECT remediation FROM %i WHERE id = %d', self::items(), $itemId));
-                    $row['remediation'] = Remediation::afterScan($was, Diff::BACK);
+                    $row['remediation'] = Remediation::afterScan($was, Diff::BACK, $kind);
                 }
                 if ($e['event'] === Diff::GONE) {
                     $row['missing_since'] = $now;
@@ -157,7 +157,7 @@ final class Store
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Guardia's own tables
         return (array) $wpdb->get_results($wpdb->prepare(
             "SELECT o.id, o.event, o.severity, o.observed_at, o.details, o.back_count, i.id item_id, i.kind, i.item_key, i.state, i.fingerprint, i.remediation FROM %i o JOIN %i i ON i.id = o.item_id
-             WHERE o.event NOT IN ('baseline', 'gone', 'block', 'unblock', 'quarantine', 'restore_file', 'replace_core', 'delete', 'replace_file', 'clean_db', 'revoke_admin', 'restore_role', 'deactivate', 'activate', 'unschedule', 'reschedule') ORDER BY o.id DESC LIMIT %d",
+             WHERE o.event NOT IN ('baseline', 'gone', 'block', 'unblock', 'quarantine', 'restore_file', 'replace_core', 'delete', 'replace_file', 'clean_db', 'revoke_admin', 'restore_role', 'deactivate', 'activate', 'unschedule', 'reschedule', 'fix', 'unfix') ORDER BY o.id DESC LIMIT %d",
             self::observations(),
             self::items(),
             $limit
@@ -195,7 +195,7 @@ final class Store
         }
         global $wpdb;
         $now = current_time('mysql', true);
-        $state = Remediation::stateAfter((string) $item['state'], $action);
+        $state = Remediation::stateAfter((string) $item['state'], $action, (string) $item['kind']);
         $row = ['remediation' => $to, 'remediated_at' => $now, 'remediated_by' => $userId, 'state' => $state];
         if ($action === Remediation::BLOCK) {
             $row['block_path'] = substr($blockPath, 0, 400);
@@ -356,7 +356,7 @@ final class Store
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Guardia's own tables
         return (array) $wpdb->get_results($wpdb->prepare(
             "SELECT o.event, o.observed_at, o.details, i.kind, i.item_key, i.remediation, i.remediated_by FROM %i o JOIN %i i ON i.id = o.item_id
-             WHERE o.event IN ('block', 'unblock', 'quarantine', 'restore_file', 'replace_core', 'delete', 'replace_file', 'clean_db', 'revoke_admin', 'restore_role', 'deactivate', 'activate', 'unschedule', 'reschedule') ORDER BY o.id DESC LIMIT %d",
+             WHERE o.event IN ('block', 'unblock', 'quarantine', 'restore_file', 'replace_core', 'delete', 'replace_file', 'clean_db', 'revoke_admin', 'restore_role', 'deactivate', 'activate', 'unschedule', 'reschedule', 'fix', 'unfix') ORDER BY o.id DESC LIMIT %d",
             self::observations(),
             self::items(),
             $limit
