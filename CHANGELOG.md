@@ -2,6 +2,13 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## 0.2.3
+
+* Integrity — what the site shows to the web (ADR 0005): Guardia asks the site itself for .env, the .git folder, copies left in the WordPress folder or wp-content (.sql, .zip, wp-config.php backups…), folder lists, user names (?author=1 and the users route) and versions (generator tag, X-Powered-By, readme.html). Each check decides by what comes back, never by the status code alone.
+* Integrity — «Fix»: block access with a rule in Draco's section of .htaccess (copies can also go to quarantine), «Options -Indexes» for folder lists, hide user names, hide versions. Each fix is checked by asking again, undone at once if it does not work, and can be undone later.
+* Hide versions also removes the X-Powered-By header. The firewall and the anti-copy pace limit do not log or count Guardia's own signed checks.
+* Translations of the new texts in all 27 languages.
+
 ## 0.2.2
 
 * Integrity — plugin files against WordPress.org (ADR 0004): a modified file of a plugin from WordPress.org, or a PHP file its release does not have, is reported; «Replace with the official copy» downloads that file and checks its SHA-256, keeping the modified one in quarantine.

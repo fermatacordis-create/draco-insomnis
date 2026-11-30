@@ -18,9 +18,10 @@ one too, so you can see what they would stop before they stop anything.
 - **Site mail (SMTP)**: login codes, forms and orders actually arrive.
 - **Anti-copy**: makes it harder to copy the whole site in one go, without getting in the way of
   visitors or search engines.
-- **Integrity**: checks core and plugin files against WordPress.org, finds code injected into posts,
-  warns when something comes back after you removed it, cleans up what it finds and, if you want, which
-  installed plugins have known vulnerabilities.
+- **Integrity**: checks core and plugin files against WordPress.org, finds code injected into posts and
+  what the site shows to the web (.env, .git, copies, folder lists, user names, versions), warns when
+  something comes back after you removed it, cleans up what it finds and, if you want, which installed
+  plugins have known vulnerabilities.
 
 Free software (GPLv2 or later), made by [Notorius Vision](https://notoriusvision.com): the open-source
 security core of [OPNV Systems](https://opnv.systems) and OPNV SOLΞ. Install it from
@@ -94,7 +95,10 @@ On WordPress it installs from [WordPress.org](https://wordpress.org/plugins/drac
   back, plugins deactivated without their own code, tasks unscheduled — all undoable; a record sealed by a
   SHA-256 chain, and an optional second administrator for what cannot be undone. See
   `docs/adr/0001-guardia-p1-and-link-feeds.md`, `docs/adr/0002-guardia-p2-containment.md` and
-  `docs/adr/0004-guardia-p3-clean-up.md`.
+  `docs/adr/0004-guardia-p3-clean-up.md`. What the site shows to the web is asked from the site itself
+  (`.env`, `.git`, copies, folder lists, user names, versions) and each finding has a checked, undoable
+  «Fix»: a rule in Draco's `.htaccess` section, `Options -Indexes`, hide user names, hide versions
+  (`docs/adr/0005-guardia-exposure-and-fix.md`).
 - **Overview** — every module at a glance, a checklist, and whether the site's PHP version still gets
   security updates.
 

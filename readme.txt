@@ -4,7 +4,7 @@ Tags: security, firewall, anti-spam, login, smtp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.2.2
+Stable tag: 0.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,7 +20,7 @@ Draco Insomnis brings together, in one plugin, the protections a WordPress site 
 * **Two-step login**: a stolen password alone is no longer enough.
 * **Site mail (SMTP)**: login codes, forms and orders actually arrive.
 * **Anti-copy**: makes it harder to copy the whole site in one go, without getting in the way of visitors or search engines.
-* **Integrity**: checks core and plugin files against WordPress.org, finds code injected into posts, warns when something comes back after you removed it, and cleans up what it finds.
+* **Integrity**: checks core and plugin files against WordPress.org, finds injected code and what the site exposes, and cleans up what it finds.
 
 Free software, made by Notorius Vision: the open-source security core of OPNV. *Ab insomni custodita dracone.*
 
@@ -113,6 +113,7 @@ Shows what an intruder changed to stay, and what comes back after you removed it
 * **Known vulnerabilities** (optional): Wordfence Intelligence (through OPNV), WPVulnerability or both.
 * **Baseline first**, reviewed once; then only what is new, changes or comes back, each return raising the level. Scans twice a day and e-mails what is medium or worse (optional).
 * **Clean up**: replace a modified file with the official copy, remove code injected into posts and widgets (the previous text is kept), remove an unknown administrator's rights, deactivate a plugin, unschedule a task. All undoable.
+* **Seen from the web**: checks .env, .git, copies, folder lists, user names and versions from outside; each has an undoable fix.
 * **Sealed record**: entries chained by SHA-256, so edits show. Optionally, what cannot be undone waits for another administrator.
 * **Contain**: block access, quarantine outside the web folder, put back, or delete for good after downloading a copy. Optional automatic block of known web shells.
 
@@ -247,6 +248,12 @@ Service: the mail provider the administrator has an account with, under the term
 
 == Changelog ==
 
+= 0.2.3 =
+* Integrity — what the site shows to the web (ADR 0005): Guardia asks the site itself for .env, the .git folder, copies left in the WordPress folder or wp-content (.sql, .zip, wp-config.php backups…), folder lists, user names (?author=1 and the users route) and versions (generator tag, X-Powered-By, readme.html). Each check decides by what comes back, never by the status code alone.
+* Integrity — «Fix»: block access with a rule in Draco's section of .htaccess (copies can also go to quarantine), «Options -Indexes» for folder lists, hide user names, hide versions. Each fix is checked by asking again, undone at once if it does not work, and can be undone later.
+* Hide versions also removes the X-Powered-By header. The firewall and the anti-copy pace limit do not log or count Guardia's own signed checks.
+* Translations of the new texts in all 27 languages.
+
 = 0.2.2 =
 * Integrity — plugin files against WordPress.org (ADR 0004): a modified file of a plugin from WordPress.org, or a PHP file its release does not have, is reported; «Replace with the official copy» downloads that file and checks its SHA-256, keeping the modified one in quarantine.
 * Integrity — code injected into posts and text or HTML widgets (eval, atob, char codes, obfuscated names, scripts from a bare IP, hidden iframes) is found and removed fragment by fragment, with the previous text kept to put back. Changes of the site address are reported.
@@ -278,9 +285,5 @@ Service: the mail provider the administrator has an account with, under the term
 * Integrity — a PHP file in the root, wp-admin or wp-includes that holds no real code (static HTML such as a hosting's default page, an emptied leftover, Wordfence's firewall loader) is listed as a note, not an alarm. Anything with real code stays high.
 * Integrity — a scheduled task that no code handles cannot run anything: a note, never an e-mail.
 * Interface — the «Changes saved» notice appears in the middle of the screen, also on phones.
-
-= 0.1.44 =
-* Integrity — known vulnerabilities (optional, off by default): installed plugins (also inactive ones), themes and WordPress checked twice a day, with level, CVE, link and the version that fixes each one; new high or critical ones by e-mail. Plugins closed on WordPress.org are listed too.
-* Integrity — two sources: Wordfence Intelligence through OPNV (the whole list is downloaded and searched on the site: nothing about the site is sent; default inside OPNV) or WPVulnerability (asked one plugin at a time; default in the standalone plugin). WordPress gets the fix of its own branch.
 
 Full history: [CHANGELOG.md](https://github.com/fermatacordis-create/draco-insomnis/blob/main/CHANGELOG.md).
