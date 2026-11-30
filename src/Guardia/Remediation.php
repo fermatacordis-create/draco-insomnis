@@ -27,6 +27,8 @@ final class Remediation
     public const UNSCHEDULED = 'unscheduled';
     /** docs/adr/0005: an exposure fixed by a setting or a server rule. */
     public const FIXED = 'fixed';
+    /** docs/adr/0006: a finding the owner knows is legitimate; it no longer counts in the score. */
+    public const ACCEPTED = 'accepted';
 
     /** Actions. Each one is also the observation event and the log entry «guardia:<action>». */
     public const BLOCK = 'block';
@@ -48,11 +50,14 @@ final class Remediation
     /** docs/adr/0005. */
     public const FIX = 'fix';
     public const UNFIX = 'unfix';
+    /** docs/adr/0006. */
+    public const ACCEPT = 'accept';
+    public const UNACCEPT = 'unaccept';
 
     public const ACTIONS = [
         self::BLOCK, self::UNBLOCK, self::QUARANTINE, self::RESTORE, self::REPLACE_CORE, self::DELETE,
         self::REPLACE_PLUGIN, self::CLEAN_DB, self::REVOKE_ADMIN, self::RESTORE_ADMIN, self::DEACTIVATE_PLUGIN, self::ACTIVATE_PLUGIN, self::UNSCHEDULE, self::RESCHEDULE,
-        self::FIX, self::UNFIX,
+        self::FIX, self::UNFIX, self::ACCEPT, self::UNACCEPT,
     ];
 
     /** Actions that take the item away (the next scan must not call it «gone»), and those that bring it back. */
@@ -79,6 +84,8 @@ final class Remediation
         self::RESCHEDULE => [[self::UNSCHEDULED], self::NONE],
         self::FIX => [[self::NONE], self::FIXED],
         self::UNFIX => [[self::FIXED], self::NONE],
+        self::ACCEPT => [[self::NONE], self::ACCEPTED],
+        self::UNACCEPT => [[self::ACCEPTED], self::NONE],
     ];
 
     /** What each family of finding offers, in the order the buttons are shown. */
@@ -132,6 +139,23 @@ final class Remediation
         return array_values(array_filter($offered, static fn (string $a): bool => in_array($remediation, self::MOVES[$a][0], true)));
     }
 
+    /**
+     * «This is expected» and its undo (docs/adr/0006): any Guardia finding that is still there and that
+     * nobody acted on, except an exposure (which has «Fix»). Kept apart from allowed(): it does not
+     * change what each kind of finding offers.
+     *
+     * @return list<string>
+     */
+    public static function acceptance(string $kind, string $fp, string $state, string $remediation): array
+    {
+        if ($kind === Diff::EXPOSURE || self::family($kind, $fp) === '' || $state === Diff::MISSING) {
+            return [];
+        }
+        $r = self::normalise($remediation);
+
+        return $r === self::NONE ? [self::ACCEPT] : ($r === self::ACCEPTED ? [self::UNACCEPT] : []);
+    }
+
     /** Where an action leaves the item's remediation, or null when it cannot start from $from. */
     public static function after(string $from, string $action): ?string
     {
@@ -174,6 +198,10 @@ final class Remediation
     public static function afterScan(string $remediation, string $event, string $kind = ''): string
     {
         $remediation = self::normalise($remediation);
+        // Something accepted that changes or comes back is a finding again (docs/adr/0006).
+        if ($remediation === self::ACCEPTED && in_array($event, [Diff::CHANGED, Diff::BACK], true)) {
+            return self::NONE;
+        }
         // An exposure seen again means its block or fix no longer works: it can be fixed again.
         $undone = $kind === Diff::EXPOSURE ? [self::BLOCKED, self::FIXED, self::QUARANTINED, self::DELETED] : [self::QUARANTINED, self::DELETED, self::REVOKED, self::DEACTIVATED, self::UNSCHEDULED];
 
@@ -192,7 +220,7 @@ final class Remediation
 
     public static function normalise(string $remediation): string
     {
-        return in_array($remediation, [self::BLOCKED, self::QUARANTINED, self::DELETED, self::REVOKED, self::DEACTIVATED, self::UNSCHEDULED, self::FIXED], true) ? $remediation : self::NONE;
+        return in_array($remediation, [self::BLOCKED, self::QUARANTINED, self::DELETED, self::REVOKED, self::DEACTIVATED, self::UNSCHEDULED, self::FIXED, self::ACCEPTED], true) ? $remediation : self::NONE;
     }
 
     /** True when the action keeps something in Guardia's quarantine (a file, or a database value). */
