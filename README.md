@@ -255,6 +255,22 @@ php artisan vendor:publish --tag=draco-config   # optional: config/draco.php
 - **Uploads through ClamAV** (`DRACO_CLAM_MODE=log`, then `block`; `DRACO_CLAM_SOCKET` if clamd is
   not at a usual place): every uploaded file goes to clamd before the app sees it, also those of users
   with the bypass ability. If clamd does not answer, uploads go through (`docs/adr/0008-clamav-uploads-and-scan.md`).
+- **Passkeys** (`DRACO_PASSKEYS=true`, `docs/adr/0009-passkeys.md`). The app keeps its own login and
+  settings pages; Draco gives the rest, checked on the server with no library:
+  - `php artisan migrate` adds `draco_passkeys` (public keys only) and `draco_passkey_handles`.
+  - Routes under `/draco/passkeys`, for `register`, `login` and `confirm` (each with its `/options`), and
+    the list, rename and remove (removing asks for the password). Failures are limited per address.
+  - `@dracoPasskeys` prints the script (no build step). Buttons work by themselves:
+    `<button data-draco-passkey="register">` (with `#draco-passkey-name`),
+    `<button data-draco-passkey="login">` on the login page, and `#draco-passkey-message` for errors.
+    `window.DracoPasskeys` has the same calls for your own JavaScript.
+  - **Logging in without a password** calls Laravel's own `login()` (the `Login` event fires) and needs
+    the passkey to check the person. `DRACO_PASSKEY_LOGIN=false` switches it off.
+  - **The second step**: put `'draco.passkey'` on routes. A user who has a passkey confirms it once per
+    session on a small page, `/draco/passkeys/confirm` (or your own page, `confirm_url`).
+    `'draco.passkey:600'` asks again before something sensitive after 10 minutes.
+  - `APP_URL` gives the site name passkeys are bound to (`DRACO_PASSKEY_RP_ID` and
+    `DRACO_PASSKEY_ORIGINS` when it is not the address people use). HTTPS is needed, except on localhost.
 - Counters live in the app's cache store (`DRACO_CACHE_STORE`; Redis or database with several servers).
 - English and Spanish messages. Emergency exit: `DRACO_WAF_OFF=true`.
 

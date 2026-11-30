@@ -1,9 +1,9 @@
 {
     "name": "notoriusvision/draco-insomnis-laravel",
-    "description": "Draco Insomnis for Laravel. Ab insomni custodita dracone. Stops fake sign-ups without captchas, application firewall and anti-copy pace limit.",
+    "description": "Draco Insomnis for Laravel. Ab insomni custodita dracone. Stops fake sign-ups without captchas, application firewall, anti-copy pace limit and passkeys.",
     "type": "library",
     "license": "GPL-2.0-or-later",
-    "keywords": ["laravel", "security", "anti-spam", "honeypot", "firewall", "rate-limit", "bots"],
+    "keywords": ["laravel", "security", "anti-spam", "honeypot", "firewall", "rate-limit", "bots", "passkeys", "webauthn"],
     "homepage": "https://github.com/fermatacordis-create/draco-insomnis",
     "authors": [
         {"name": "Notorius Vision", "homepage": "https://notoriusvision.com"}

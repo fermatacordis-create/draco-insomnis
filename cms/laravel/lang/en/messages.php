@@ -17,4 +17,13 @@ return [
     'pwd_breached' => 'This password appears in known data breaches, so attackers try it first. Please choose another one.',
     'upload_title' => 'File not accepted',
     'upload_text' => 'The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:',
+    'passkey_title' => 'Confirm with your passkey',
+    'passkey_text' => 'Use your passkey to go on: your device asks for your fingerprint, face or PIN, or for your security key.',
+    'passkey_button' => 'Use my passkey',
+    'passkey_cancelled' => 'The passkey was not used. Try again.',
+    'passkey_unsupported' => 'This browser cannot use passkeys.',
+    'passkey_failed' => 'The passkey could not be checked. Try again.',
+    'passkey_full' => 'You already have the most passkeys this site keeps. Remove one first.',
+    'passkey_duplicate' => 'That passkey is already on this site.',
+    'too_many' => 'Too many attempts. Try again later.',
 ];

@@ -18,4 +18,13 @@ return [
     'pwd_breached' => 'Esta contraseña aparece en filtraciones de datos conocidas, así que los atacantes la prueban primero. Elige otra, por favor.',
     'upload_title' => 'Archivo no aceptado',
     'upload_text' => 'El antivirus de este servidor ha encontrado malware en un archivo que has enviado, así que no se ha aceptado. Si crees que es un error, cuéntale al responsable del sitio qué estabas enviando:',
+    'passkey_title' => 'Confirma con tu passkey',
+    'passkey_text' => 'Usa tu passkey para seguir: tu dispositivo te pedirá la huella, la cara o el PIN, o tu llave de seguridad.',
+    'passkey_button' => 'Usar mi passkey',
+    'passkey_cancelled' => 'No se ha usado la passkey. Inténtalo de nuevo.',
+    'passkey_unsupported' => 'Este navegador no puede usar passkeys.',
+    'passkey_failed' => 'No se ha podido comprobar la passkey. Inténtalo de nuevo.',
+    'passkey_full' => 'Ya tienes el máximo de passkeys que guarda este sitio. Quita una primero.',
+    'passkey_duplicate' => 'Esa passkey ya está en este sitio.',
+    'too_many' => 'Demasiados intentos. Inténtalo más tarde.',
 ];

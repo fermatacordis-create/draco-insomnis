@@ -11,7 +11,9 @@ use DracoInsomnis\Laravel\Console\EvidenceCommand;
 use DracoInsomnis\Laravel\Console\ReviewsCommand;
 use DracoInsomnis\Laravel\Console\StatusCommand;
 use DracoInsomnis\Laravel\Console\TestCommand;
+use DracoInsomnis\Laravel\Http\Controllers\PasskeyController;
 use DracoInsomnis\Laravel\Http\Middleware\Firewall;
+use DracoInsomnis\Laravel\Http\Middleware\RequirePasskey;
 use DracoInsomnis\Laravel\Http\Middleware\SignupShield;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Http\Kernel;
@@ -51,6 +53,9 @@ final class DracoServiceProvider extends ServiceProvider
         $router = $this->app->make(Router::class);
         $router->aliasMiddleware('draco', Firewall::class);
         $router->aliasMiddleware('draco.signup', SignupShield::class);
+        $router->aliasMiddleware('draco.passkey', RequirePasskey::class);
+        $this->loadViewsFrom(__DIR__ . '/../resources/views', 'draco');
+        $this->passkeyRoutes($router);
 
         $this->callAfterResolving('validator', static function ($validator): void {
             $validator->extend('draco_password', static function ($attribute, $value, $parameters, $v): bool {
@@ -65,6 +70,7 @@ final class DracoServiceProvider extends ServiceProvider
 
         $this->callAfterResolving('blade.compiler', static function ($blade): void {
             $blade->directive('dracoFields', static fn (): string => '<?php echo \\DracoInsomnis\\Laravel\\Guard::fields(); ?>');
+            $blade->directive('dracoPasskeys', static fn (): string => '<?php echo \\DracoInsomnis\\Laravel\\DracoServiceProvider::passkeyScript(); ?>');
         });
 
         if ($this->app->runningInConsole()) {
@@ -73,5 +79,41 @@ final class DracoServiceProvider extends ServiceProvider
                 $schedule->command('draco:cleanup')->daily();
             });
         }
+    }
+
+    /** The passkey routes (docs/adr/0009), only when config('draco.passkeys.enabled'). */
+    private function passkeyRoutes(Router $router): void
+    {
+        if (!(bool) config('draco.passkeys.enabled')) {
+            return;
+        }
+        $guard = (string) config('draco.passkeys.guard');
+        $auth = 'auth' . ($guard !== '' ? ':' . $guard : '');
+        $guest = 'guest' . ($guard !== '' ? ':' . $guard : '');
+        $router->prefix(trim((string) config('draco.passkeys.prefix', 'draco/passkeys'), '/'))
+            ->middleware((array) config('draco.passkeys.middleware', ['web']))
+            ->name('draco.passkeys.')
+            ->group(static function (Router $r) use ($auth, $guest): void {
+                $r->get('register/options', [PasskeyController::class, 'registerOptions'])->middleware($auth)->name('register.options');
+                $r->post('register', [PasskeyController::class, 'register'])->middleware($auth)->name('register');
+                $r->get('login/options', [PasskeyController::class, 'loginOptions'])->middleware($guest)->name('login.options');
+                $r->post('login', [PasskeyController::class, 'login'])->middleware($guest)->name('login');
+                $r->get('confirm', [PasskeyController::class, 'confirmPage'])->middleware($auth)->name('confirm.page');
+                $r->get('confirm/options', [PasskeyController::class, 'confirmOptions'])->middleware($auth)->name('confirm.options');
+                $r->post('confirm', [PasskeyController::class, 'confirm'])->middleware($auth)->name('confirm');
+                $r->get('/', [PasskeyController::class, 'index'])->middleware($auth)->name('index');
+                $r->patch('{passkey}', [PasskeyController::class, 'rename'])->middleware($auth)->whereNumber('passkey')->name('rename');
+                $r->delete('{passkey}', [PasskeyController::class, 'destroy'])->middleware($auth)->whereNumber('passkey')->name('destroy');
+            });
+    }
+
+    /** @dracoPasskeys: the browser side, inline (no build step), pointed at the routes. */
+    public static function passkeyScript(): string
+    {
+        static $js = null;
+        $js ??= (string) file_get_contents(__DIR__ . '/../resources/js/draco-passkeys.js');
+        $base = rtrim(url(trim((string) config('draco.passkeys.prefix', 'draco/passkeys'), '/')), '/');
+
+        return '<script data-base="' . e($base) . '">' . $js . '</script>';
     }
 }
