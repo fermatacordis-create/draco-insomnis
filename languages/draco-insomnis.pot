@@ -4870,3 +4870,91 @@ msgstr ""
 #: src/Firewall/Uploads.php
 msgid "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:"
 msgstr ""
+
+#: src/Admin/Brand.php
+msgid "Done"
+msgstr ""
+
+#: src/Admin/Brand.php
+msgid "Look at this"
+msgstr ""
+
+#: src/Admin/Brand.php
+msgid "It could not be done"
+msgstr ""
+
+#: src/Admin/Brand.php
+msgid "OK"
+msgstr ""
+
+#: src/Admin/Brand.php
+msgid "Continue"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Each marked finding stops counting in the security posture and stays in the history. If one changes or comes back, it is a finding again."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Each marked finding counts as a finding again."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Nobody will be able to open the marked files from the web; they stay where they are, so nothing that includes them breaks. Draco checks that the server obeys, file by file."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The marked files can be opened from the web again."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "The marked files leave their folders and can no longer run. You can put each one back from Quarantine."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Draco downloads each marked file from wordpress.org, checks it against the official checksum and puts it in place. The modified files are kept in Quarantine, so they can be put back."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "%d marked"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "What to do with the marked ones"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "With the marked ones…"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Apply"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Mark all"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Mark %s"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Mark at least one finding and choose what to do with them."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "«%1$s»: done on %2$d of %3$d."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "and %d more"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Not possible on: %s. It was already done, the file is no longer there, or it cannot be done to that kind of finding; its own buttons say what can."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "%d were not reached in time. Mark them and apply it again."
+msgstr ""
