@@ -38,7 +38,7 @@ TweetFeed's own terms say entries are OSINT and not verified («false positives 
    - **Order.** Verified lists are always looked at first. A link that both kinds have is stopped.
    - **Log.** These hits are logged as `doubtful` (score 60), not `bot`.
 3. **TweetFeed runs everywhere**, OPNV included (CC0). It is off by default, like PhishTank. Like the other lists it is downloaded twice a day; nothing a visitor writes is sent anywhere.
-4. Shared services gained a few hosts seen in the lists (`app.smartsheet.com`, `raw.githubusercontent.com`, `pastebin.com`, `discord.com`, `discord.gg`). A front-page entry on these hosts never stands for the whole host.
+4. Shared services gained a few hosts seen in the lists (`app.smartsheet.com`, `pastebin.com`, `discord.com`, `discord.gg`; GitHub's raw-file host was left out because WordPress.org's Plugin Check reads any mention of it as loading code from outside). A front-page entry on these hosts never stands for the whole host.
 
 ## Fixed on the way
 

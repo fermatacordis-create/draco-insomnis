@@ -60,7 +60,7 @@ final class LinkCheck
         'dropbox.com', 'www.dropbox.com', 'onedrive.live.com', '1drv.ms', 'github.com', 'gist.github.com',
         't.me', 'bit.ly', 'tinyurl.com', 'linktr.ee', 'wa.me', 'facebook.com', 'www.facebook.com',
         'instagram.com', 'www.instagram.com', 'x.com', 'twitter.com', 'youtube.com', 'www.youtube.com',
-        'app.smartsheet.com', 'raw.githubusercontent.com', 'pastebin.com', 'discord.com', 'discord.gg',
+        'app.smartsheet.com', 'pastebin.com', 'discord.com', 'discord.gg',
     ];
     private const LINE = 17; // 16 hex characters of the hash + "\n"
     private const MAX_LINKS = 50;
