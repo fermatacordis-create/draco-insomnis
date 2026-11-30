@@ -6,6 +6,16 @@ return array (
   'project-id-version' => 'Draco Insomnis 0.1.36',
   'messages' => 
   array (
+    'Draco Insomnis: %1$s lists a link in this message as malicious (%2$s). That list is not verified, so the message was delivered: check the link before you open it.' => 'Draco Insomnis: %1$s پیوندی در این پیام را مخرب می‌داند (%2$s). این فهرست تأییدشده نیست، پس پیام تحویل داده شد: پیش از باز کردن پیوند آن را بررسی کنید.',
+    'The %1$s list has not changed since %2$s: it may no longer be kept. Links are still checked against the last copy.' => 'فهرست %1$s از %2$s تغییری نکرده است: شاید دیگر نگهداری نشود. پیوندها همچنان با آخرین نسخه بررسی می‌شوند.',
+    'Suspicious links (TweetFeed)' => 'پیوندهای مشکوک (TweetFeed)',
+    'Links in comments and contact forms are also checked against TweetFeed: the phishing and malware links that security researchers posted in the last 30 days. The list is downloaded twice a day and checked on this server: nothing your visitors write is sent anywhere.' => 'پیوندهای دیدگاه‌ها و فرم‌های تماس با TweetFeed هم بررسی می‌شوند: پیوندهای فیشینگ و بدافزاری که پژوهشگران امنیتی در ۳۰ روز گذشته منتشر کرده‌اند. فهرست روزی دو بار بارگیری و روی همین سرور بررسی می‌شود: هیچ‌چیز از نوشته‌های بازدیدکنندگان به جایی فرستاده نمی‌شود.',
+    'Nobody checks these links before they are listed, so a listed link does not delete anything: a comment waits for your moderation, and a contact message is delivered with a warning at the top. The list is in the public domain (CC0): commercial use is allowed.' => 'هیچ‌کس این پیوندها را پیش از افزودن بررسی نمی‌کند، پس پیوند فهرست‌شده چیزی را پاک نمی‌کند: دیدگاه منتظر بررسی شما می‌ماند و پیام تماس با هشداری در بالای آن تحویل داده می‌شود. فهرست در مالکیت عمومی است (CC0): استفادهٔ تجاری مجاز است.',
+    'TweetFeed terms' => 'شرایط TweetFeed',
+    'Check links in comments and contact forms against TweetFeed' => 'بررسی پیوندهای دیدگاه‌ها و فرم‌های تماس با TweetFeed',
+    '%1$s list downloaded: %2$d entries.' => 'فهرست %1$s بارگیری شد: %2$d مورد.',
+    'The %1$s list could not be downloaded (%2$s). Links are not checked against it until it is.' => 'فهرست %1$s بارگیری نشد (%2$s). تا بارگیری نشود، پیوندها با آن بررسی نمی‌شوند.',
+    'Links are no longer checked against %s.' => 'پیوندها دیگر با %s بررسی نمی‌شوند.',
     'Marked as expected: it no longer counts in the security posture. If it changes or comes back, it is a finding again.' => 'به‌عنوان مورد انتظار علامت خورد: دیگر در وضعیت امنیتی شمرده نمی‌شود. اگر تغییر کند یا برگردد، دوباره یافته می‌شود.',
     'It counts as a finding again.' => 'دوباره به‌عنوان یافته شمرده می‌شود.',
     'Expected' => 'مورد انتظار',

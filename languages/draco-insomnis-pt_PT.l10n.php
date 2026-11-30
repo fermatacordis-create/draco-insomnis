@@ -6,6 +6,16 @@ return array (
   'project-id-version' => 'Draco Insomnis 0.1.36',
   'messages' => 
   array (
+    'Draco Insomnis: %1$s lists a link in this message as malicious (%2$s). That list is not verified, so the message was delivered: check the link before you open it.' => 'Draco Insomnis: %1$s assinala uma ligação desta mensagem como maliciosa (%2$s). Essa lista não é verificada, por isso a mensagem foi entregue: verifique a ligação antes de a abrir.',
+    'The %1$s list has not changed since %2$s: it may no longer be kept. Links are still checked against the last copy.' => 'A lista do %1$s não muda desde %2$s: pode já não ser mantida. As ligações continuam a ser verificadas com a última cópia.',
+    'Suspicious links (TweetFeed)' => 'Ligações suspeitas (TweetFeed)',
+    'Links in comments and contact forms are also checked against TweetFeed: the phishing and malware links that security researchers posted in the last 30 days. The list is downloaded twice a day and checked on this server: nothing your visitors write is sent anywhere.' => 'As ligações dos comentários e formulários de contacto também são verificadas com o TweetFeed: ligações de phishing e malware que investigadores de segurança publicaram nos últimos 30 dias. A lista é transferida duas vezes por dia e verificada neste servidor: nada do que os seus visitantes escrevem é enviado para lado nenhum.',
+    'Nobody checks these links before they are listed, so a listed link does not delete anything: a comment waits for your moderation, and a contact message is delivered with a warning at the top. The list is in the public domain (CC0): commercial use is allowed.' => 'Ninguém confirma estas ligações antes de as incluir, por isso uma ligação da lista não apaga nada: o comentário aguarda a sua moderação e a mensagem de contacto é entregue com um aviso no topo. A lista é de domínio público (CC0): o uso comercial é permitido.',
+    'TweetFeed terms' => 'Termos do TweetFeed',
+    'Check links in comments and contact forms against TweetFeed' => 'Verificar com o TweetFeed as ligações dos comentários e formulários de contacto',
+    '%1$s list downloaded: %2$d entries.' => 'Lista do %1$s transferida: %2$d entradas.',
+    'The %1$s list could not be downloaded (%2$s). Links are not checked against it until it is.' => 'Não foi possível transferir a lista do %1$s (%2$s). As ligações não são verificadas com ela até ser transferida.',
+    'Links are no longer checked against %s.' => 'As ligações deixaram de ser verificadas com o %s.',
     'Marked as expected: it no longer counts in the security posture. If it changes or comes back, it is a finding again.' => 'Marcado como esperado: já não conta na postura de segurança. Se mudar ou voltar, volta a ser uma deteção.',
     'It counts as a finding again.' => 'Volta a contar como deteção.',
     'Expected' => 'Esperado',

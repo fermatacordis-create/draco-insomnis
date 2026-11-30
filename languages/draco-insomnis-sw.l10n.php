@@ -6,6 +6,16 @@ return array (
   'project-id-version' => 'Draco Insomnis 0.1.36',
   'messages' => 
   array (
+    'Draco Insomnis: %1$s lists a link in this message as malicious (%2$s). That list is not verified, so the message was delivered: check the link before you open it.' => 'Draco Insomnis: %1$s inaorodhesha kiungo katika ujumbe huu kuwa hatari (%2$s). Orodha hiyo haijathibitishwa, kwa hiyo ujumbe umewasilishwa: kagua kiungo kabla ya kukifungua.',
+    'The %1$s list has not changed since %2$s: it may no longer be kept. Links are still checked against the last copy.' => 'Orodha ya %1$s haijabadilika tangu %2$s: huenda haitunzwi tena. Viungo bado vinakaguliwa dhidi ya nakala ya mwisho.',
+    'Suspicious links (TweetFeed)' => 'Viungo vya kutiliwa shaka (TweetFeed)',
+    'Links in comments and contact forms are also checked against TweetFeed: the phishing and malware links that security researchers posted in the last 30 days. The list is downloaded twice a day and checked on this server: nothing your visitors write is sent anywhere.' => 'Viungo vya maoni na fomu za mawasiliano pia vinakaguliwa dhidi ya TweetFeed: viungo vya hadaa na programu hasidi ambavyo watafiti wa usalama walichapisha katika siku 30 zilizopita. Orodha inapakuliwa mara mbili kwa siku na kukaguliwa kwenye seva hii: hakuna chochote wanachoandika wageni wako kinachotumwa popote.',
+    'Nobody checks these links before they are listed, so a listed link does not delete anything: a comment waits for your moderation, and a contact message is delivered with a warning at the top. The list is in the public domain (CC0): commercial use is allowed.' => 'Hakuna anayekagua viungo hivi kabla ya kuorodheshwa, kwa hiyo kiungo kilichoorodheshwa hakifuti chochote: maoni yanasubiri udhibiti wako, na ujumbe wa mawasiliano unawasilishwa ukiwa na onyo juu. Orodha iko katika kikoa cha umma (CC0): matumizi ya kibiashara yanaruhusiwa.',
+    'TweetFeed terms' => 'Masharti ya TweetFeed',
+    'Check links in comments and contact forms against TweetFeed' => 'Kagua viungo vya maoni na fomu za mawasiliano dhidi ya TweetFeed',
+    '%1$s list downloaded: %2$d entries.' => 'Orodha ya %1$s imepakuliwa: maingizo %2$d.',
+    'The %1$s list could not be downloaded (%2$s). Links are not checked against it until it is.' => 'Orodha ya %1$s haikuweza kupakuliwa (%2$s). Viungo havikaguliwi dhidi yake hadi ipakuliwe.',
+    'Links are no longer checked against %s.' => 'Viungo havikaguliwi tena dhidi ya %s.',
     'Marked as expected: it no longer counts in the security posture. If it changes or comes back, it is a finding again.' => 'Imewekwa alama kuwa inatarajiwa: haihesabiwi tena katika hali ya usalama. Ikibadilika au kurudi, itakuwa ugunduzi tena.',
     'It counts as a finding again.' => 'Inahesabiwa tena kama ugunduzi.',
     'Expected' => 'Inatarajiwa',

@@ -4802,3 +4802,43 @@ msgstr ""
 #: src/Guardia/PostureCard.php
 msgid "The site's address is not HTTPS"
 msgstr ""
+
+#: src/Gate/LinkCheck.php
+msgid "Draco Insomnis: %1$s lists a link in this message as malicious (%2$s). That list is not verified, so the message was delivered: check the link before you open it."
+msgstr ""
+
+#: src/Gate/Admin.php
+msgid "The %1$s list has not changed since %2$s: it may no longer be kept. Links are still checked against the last copy."
+msgstr ""
+
+#: src/Gate/Admin.php
+msgid "Suspicious links (TweetFeed)"
+msgstr ""
+
+#: src/Gate/Admin.php
+msgid "Links in comments and contact forms are also checked against TweetFeed: the phishing and malware links that security researchers posted in the last 30 days. The list is downloaded twice a day and checked on this server: nothing your visitors write is sent anywhere."
+msgstr ""
+
+#: src/Gate/Admin.php
+msgid "Nobody checks these links before they are listed, so a listed link does not delete anything: a comment waits for your moderation, and a contact message is delivered with a warning at the top. The list is in the public domain (CC0): commercial use is allowed."
+msgstr ""
+
+#: src/Gate/Admin.php
+msgid "TweetFeed terms"
+msgstr ""
+
+#: src/Gate/Admin.php
+msgid "Check links in comments and contact forms against TweetFeed"
+msgstr ""
+
+#: src/Gate/Admin.php
+msgid "%1$s list downloaded: %2$d entries."
+msgstr ""
+
+#: src/Gate/Admin.php
+msgid "The %1$s list could not be downloaded (%2$s). Links are not checked against it until it is."
+msgstr ""
+
+#: src/Gate/Admin.php
+msgid "Links are no longer checked against %s."
+msgstr ""

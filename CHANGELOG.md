@@ -2,6 +2,13 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## 0.2.5
+
+* Forms and sign-ups — TweetFeed as a third list of malicious links (ADR 0007): the links security researchers posted in the last 30 days, public domain (CC0), off by default, also when Draco is bundled. It is not verified, so a listed link never deletes anything: the comment waits for moderation, and the contact message is delivered with one warning at the top (the link written so it cannot be clicked). PhishTank and URLhaus still stop what they find, and are looked at first.
+* The three lists behind one interface: the same status, «Download the list now», stale-list warning and notices for each.
+* Fixed: uninstalling left PhishTank's settings and list behind; switching URLhaus off also stopped PhishTank's twice-daily download.
+* Translations of the new texts in all 27 languages.
+
 ## 0.2.4
 
 * Integrity — security posture score (ADR 0006): from 100 down, from what Draco already knows (two-step login, open Guardia findings, what the site shows to the web, PHP support, WordPress updates, critical known vulnerabilities, HTTPS); each cause with its points and a link to fix it, the last scores, and no grade until Guardia has its baseline. An open critical problem (a readable .env or .git, a downloadable copy of wp-config.php or of the database, a critical finding or vulnerability) keeps it at D. In Overview and Integrity; nothing is sent anywhere.

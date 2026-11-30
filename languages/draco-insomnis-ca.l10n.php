@@ -6,6 +6,16 @@ return array (
   'project-id-version' => 'Draco Insomnis 0.1.36',
   'messages' => 
   array (
+    'Draco Insomnis: %1$s lists a link in this message as malicious (%2$s). That list is not verified, so the message was delivered: check the link before you open it.' => 'Draco Insomnis: %1$s marca un enllaç d\'aquest missatge com a maliciós (%2$s). Aquesta llista no està verificada, així que el missatge s\'ha lliurat: revisa l\'enllaç abans d\'obrir-lo.',
+    'The %1$s list has not changed since %2$s: it may no longer be kept. Links are still checked against the last copy.' => 'La llista de %1$s no ha canviat des del %2$s: potser ja no es manté. Els enllaços es continuen comprovant amb l\'última còpia.',
+    'Suspicious links (TweetFeed)' => 'Enllaços sospitosos (TweetFeed)',
+    'Links in comments and contact forms are also checked against TweetFeed: the phishing and malware links that security researchers posted in the last 30 days. The list is downloaded twice a day and checked on this server: nothing your visitors write is sent anywhere.' => 'Els enllaços de comentaris i formularis de contacte també es comproven amb TweetFeed: els enllaços de phishing i programari maliciós que investigadors de seguretat han publicat els últims 30 dies. La llista es baixa dues vegades al dia i es comprova en aquest servidor: res del que escriuen els visitants s\'envia enlloc.',
+    'Nobody checks these links before they are listed, so a listed link does not delete anything: a comment waits for your moderation, and a contact message is delivered with a warning at the top. The list is in the public domain (CC0): commercial use is allowed.' => 'Ningú revisa aquests enllaços abans d\'incloure\'ls, així que un enllaç de la llista no esborra res: el comentari espera la teva moderació i el missatge de contacte es lliura amb un avís al principi. La llista és de domini públic (CC0): se\'n permet l\'ús comercial.',
+    'TweetFeed terms' => 'Condicions de TweetFeed',
+    'Check links in comments and contact forms against TweetFeed' => 'Comprova amb TweetFeed els enllaços de comentaris i formularis de contacte',
+    '%1$s list downloaded: %2$d entries.' => 'Llista de %1$s baixada: %2$d entrades.',
+    'The %1$s list could not be downloaded (%2$s). Links are not checked against it until it is.' => 'No s\'ha pogut baixar la llista de %1$s (%2$s). Els enllaços no s\'hi comproven fins que es baixi.',
+    'Links are no longer checked against %s.' => 'Ja no es comproven els enllaços amb %s.',
     'Marked as expected: it no longer counts in the security posture. If it changes or comes back, it is a finding again.' => 'Marcat com a esperat: ja no compta a la postura de seguretat. Si canvia o torna, tornarà a ser una troballa.',
     'It counts as a finding again.' => 'Torna a comptar com a troballa.',
     'Expected' => 'Esperat',

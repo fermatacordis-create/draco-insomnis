@@ -6,6 +6,16 @@ return array (
   'project-id-version' => 'Draco Insomnis 0.1.36',
   'messages' => 
   array (
+    'Draco Insomnis: %1$s lists a link in this message as malicious (%2$s). That list is not verified, so the message was delivered: check the link before you open it.' => 'Draco Insomnis: இந்தச் செய்தியிலுள்ள ஓர் இணைப்பை %1$s தீங்கானது எனப் பட்டியலிடுகிறது (%2$s). அந்தப் பட்டியல் சரிபார்க்கப்படாதது, எனவே செய்தி வழங்கப்பட்டது: திறப்பதற்கு முன் இணைப்பைச் சரிபாருங்கள்.',
+    'The %1$s list has not changed since %2$s: it may no longer be kept. Links are still checked against the last copy.' => '%1$s பட்டியல் %2$s முதல் மாறவில்லை: அது இனி பராமரிக்கப்படாமல் இருக்கலாம். இணைப்புகள் இன்னும் கடைசி நகலுடன் சரிபார்க்கப்படுகின்றன.',
+    'Suspicious links (TweetFeed)' => 'சந்தேகத்திற்குரிய இணைப்புகள் (TweetFeed)',
+    'Links in comments and contact forms are also checked against TweetFeed: the phishing and malware links that security researchers posted in the last 30 days. The list is downloaded twice a day and checked on this server: nothing your visitors write is sent anywhere.' => 'கருத்துகள், தொடர்புப் படிவங்களின் இணைப்புகள் TweetFeed உடனும் சரிபார்க்கப்படுகின்றன: கடந்த 30 நாட்களில் பாதுகாப்பு ஆய்வாளர்கள் வெளியிட்ட ஃபிஷிங், தீம்பொருள் இணைப்புகள். பட்டியல் நாளுக்கு இருமுறை பதிவிறக்கப்பட்டு இந்தச் சேவையகத்திலேயே சரிபார்க்கப்படுகிறது: உங்கள் பார்வையாளர்கள் எழுதுவது எங்கும் அனுப்பப்படுவதில்லை.',
+    'Nobody checks these links before they are listed, so a listed link does not delete anything: a comment waits for your moderation, and a contact message is delivered with a warning at the top. The list is in the public domain (CC0): commercial use is allowed.' => 'இந்த இணைப்புகளைப் பட்டியலில் சேர்க்கும் முன் யாரும் சரிபார்ப்பதில்லை, எனவே பட்டியலிலுள்ள இணைப்பு எதையும் நீக்காது: கருத்து உங்கள் மதிப்பீட்டுக்காகக் காத்திருக்கும், தொடர்புச் செய்தி மேலே ஓர் எச்சரிக்கையுடன் வழங்கப்படும். பட்டியல் பொதுக் களத்தில் உள்ளது (CC0): வணிகப் பயன்பாடு அனுமதிக்கப்படுகிறது.',
+    'TweetFeed terms' => 'TweetFeed விதிமுறைகள்',
+    'Check links in comments and contact forms against TweetFeed' => 'கருத்துகள், தொடர்புப் படிவங்களின் இணைப்புகளை TweetFeed உடன் சரிபார்',
+    '%1$s list downloaded: %2$d entries.' => '%1$s பட்டியல் பதிவிறக்கப்பட்டது: %2$d உள்ளீடுகள்.',
+    'The %1$s list could not be downloaded (%2$s). Links are not checked against it until it is.' => '%1$s பட்டியலைப் பதிவிறக்க முடியவில்லை (%2$s). பதிவிறக்கும் வரை இணைப்புகள் அதனுடன் சரிபார்க்கப்படாது.',
+    'Links are no longer checked against %s.' => 'இணைப்புகள் இனி %s உடன் சரிபார்க்கப்படாது.',
     'Marked as expected: it no longer counts in the security posture. If it changes or comes back, it is a finding again.' => 'எதிர்பார்க்கப்பட்டது எனக் குறிக்கப்பட்டது: இனி பாதுகாப்பு நிலையில் கணக்கிடப்படாது. மாறினாலோ திரும்பினாலோ மீண்டும் கண்டுபிடிப்பாகும்.',
     'It counts as a finding again.' => 'மீண்டும் கண்டுபிடிப்பாகக் கணக்கிடப்படுகிறது.',
     'Expected' => 'எதிர்பார்க்கப்பட்டது',

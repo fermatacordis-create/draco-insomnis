@@ -4,7 +4,7 @@ Tags: security, firewall, anti-spam, login, smtp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.2.4
+Stable tag: 0.2.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Security for WordPress without captchas: firewall, integrity checks, spam and fa
 
 == Description ==
 
-Draco Insomnis brings together, in one plugin, the protections a WordPress site usually needs several plugins for. Each part is switched on separately. The firewall starts in log-only mode and anti-copy has one too, so you can see what they would stop before they stop anything.
+Draco Insomnis brings together, in one plugin, the protections a WordPress site usually needs several plugins for, each switched on separately. The firewall and anti-copy start in log-only mode, so you see what they would stop first.
 
 * **Firewall**: stops requests shaped like attacks and the scanners looking for weak spots, and says what each attack was after.
 * **Fake sign-ups**: spots bot registrations before the account exists, without captchas, and keeps evidence for abuse reports.
@@ -34,7 +34,7 @@ Bots that create fake accounts usually post straight to the registration endpoin
 * **Evidence for abuse reports.** Every suspicious attempt is kept for 90 days and can be downloaded per address as a CSV file to send to the network provider.
 * **Automatic blocks.** Three bot attempts in a day block the address for a week. Administrators' recent addresses are never blocked.
 * **Defence only.** Nothing is ever sent back to the attacker's machine.
-* **Not security by obscurity.** Field names and the stamp key are unique to each site, so reading this code does not tell a bot what to send.
+* **Not security by obscurity.** Field names and the stamp key differ on every site.
 
 Protects the registration forms of WordPress, WooCommerce and the RealHomes theme.
 
@@ -58,8 +58,8 @@ Holds every contact message, blog comment and new account until the sender confi
 * **Mail scanners cannot confirm.** Opening the link changes nothing; the person has to press a button.
 * **New accounts stay closed** until confirmed: no login, password reset or welcome mail; unconfirmed ones are deleted after 48 hours unless they have content or orders. Accounts created while paying are never held.
 * **Block from any row**, by e-mail or IP, for 7 to 90 days. A blocked sender sees the same answer, so they cannot tell.
-* **Never sends what the visitor typed** to the address they wrote, so it cannot be used to send spam to strangers, and it limits how many confirmations an address or IP can trigger.
-* **Phishing links** (optional): links in comments and contact forms are checked against PhishTank, in a copy kept on your server.
+* **Cannot be used to spam strangers**: the confirmation never carries what the visitor typed, and each address or IP gets few.
+* **Malicious links** (optional): links in comments and contact forms are checked against PhishTank and TweetFeed, in copies kept on your server.
 
 Needs working site mail: it only switches on when SMTP is set up.
 
@@ -74,8 +74,8 @@ After the right password, WordPress asks for a 6-digit code from an authenticato
 * **Code did not arrive?** Send it again after 30 seconds, and check the spam folder.
 * **Administrator co-sign** (optional): a second approval, by another administrator's password or a one-time link to recovery e-mails 2 and 3. Emergency exit: `define('DRACO_COSIGN_OFF', true);`.
 * **No lock-outs from missing mail.** It only switches on with SMTP working and switches itself off if that connection is forgotten.
-* **Recovery e-mails, like a phone's PUK.** Up to three other mailboxes, each confirmed with a code. The code can be sent there, "Lost your password?" accepts them, and changing one needs codes from both addresses.
-* **Emergency exit for the owner:** `define('DRACO_MFA_OFF', true);` in wp-config.php. Only someone with access to the server can use it, unlike a "skip" button a thief could press.
+* **Recovery e-mails, like a phone's PUK.** Up to three confirmed mailboxes: the code can go there, "Lost your password?" accepts them, and changing one needs codes from both.
+* **Emergency exit for the owner:** `define('DRACO_MFA_OFF', true);` in wp-config.php, which only someone with server access can use.
 
 = Firewall =
 
@@ -93,7 +93,7 @@ Stops requests with the shape of an attack, and the scanners that look for weak 
 * **security.txt** (optional): publishes /.well-known/security.txt (RFC 9116) with your contact; its expiry date renews itself.
 * **Never inspects people who can edit the site** and never blocks an address an administrator used recently. Emergency exit: `define('DRACO_WAF_OFF', true);` in wp-config.php.
 
-The Overview screen shows every module at a glance, with a checklist of what makes the biggest difference. It also says whether the PHP version of the site still gets security updates from php.net, and warns 90 days before they end.
+The Overview screen shows every module at a glance, with a checklist of what matters most, and warns 90 days before the site's PHP version stops getting security updates.
 
 = Anti-copy =
 
@@ -235,6 +235,16 @@ OPNV (default inside OPNV): the whole list is downloaded from https://api.opnv.s
 
 WPVulnerability: the slugs of installed plugins and themes and the WordPress version are sent. Data CC0: https://www.wpvulnerability.com/license/
 
+= Suspicious links (TweetFeed) =
+
+What and why: links in comments and contact forms are checked against the links security researchers posted in the last 30 days.
+
+When: only if switched on in Forms and sign-ups; the list is then downloaded twice a day from api.tweetfeed.live.
+
+Data sent: a download request. Nothing visitors write is sent. Public domain (CC0).
+
+Service: TweetFeed. Terms: https://tweetfeed.live/tos/ · Privacy: https://tweetfeed.live/privacy/
+
 = Site mail (SMTP) =
 
 What and why: so the site's e-mail is delivered through a real mailbox.
@@ -248,6 +258,12 @@ The list of common providers on that screen only fills in the form: nothing is d
 Service: the mail provider the administrator has an account with, under the terms and privacy policy the administrator accepted with that provider. Draco has no agreement with any of them.
 
 == Changelog ==
+
+= 0.2.5 =
+* Forms and sign-ups — TweetFeed as a third list of malicious links (ADR 0007): the links security researchers posted in the last 30 days, public domain (CC0), off by default, also when Draco is bundled. It is not verified, so a listed link never deletes anything: the comment waits for moderation, and the contact message is delivered with one warning at the top (the link written so it cannot be clicked). PhishTank and URLhaus still stop what they find, and are looked at first.
+* The three lists behind one interface: the same status, «Download the list now», stale-list warning and notices for each.
+* Fixed: uninstalling left PhishTank's settings and list behind; switching URLhaus off also stopped PhishTank's twice-daily download.
+* Translations of the new texts in all 27 languages.
 
 = 0.2.4 =
 * Integrity — security posture score (ADR 0006): from 100 down, from what Draco already knows (two-step login, open Guardia findings, what the site shows to the web, PHP support, WordPress updates, critical known vulnerabilities, HTTPS); each cause with its points and a link to fix it, the last scores, and no grade until Guardia has its baseline. An open critical problem (a readable .env or .git, a downloadable copy of wp-config.php or of the database, a critical finding or vulnerability) keeps it at D. In Overview and Integrity; nothing is sent anywhere.
@@ -272,13 +288,5 @@ Service: the mail provider the administrator has an account with, under the term
 * Two-step login — ten one-time backup codes, shown once and downloadable; new codes or switching the app off need an app or backup code. At login: app code first, «Use a backup code», «Send the code by e-mail instead». Every change is e-mailed to the person.
 * Two-step login — an administrator can switch off someone's login app from their profile (lost phone); the person is told by e-mail.
 * Translations of the new texts in all 27 languages.
-
-= 0.1.49 =
-* Integrity — contain what Guardia finds (ADR 0002): block access to a file in .htaccess, checked by a request to a harmless probe, never to the file; move it to a quarantine outside the web folder, and put it back; replace a modified core file with the official copy from WordPress.org; delete for good only after downloading a ZIP copy, with the e-mail code when two-step login applies.
-* Integrity — optional automatic block of known web shells in uploads (their name or marks and dangerous calls), off by default.
-* Translations of the new texts in all 27 languages.
-
-= 0.1.48 =
-* Integrity — «Review the baseline» lists only what is still on the site, with the levels of today's rules: what was removed after the first scan (a line says how many) and harmless files no longer show as high.
 
 Full history: [CHANGELOG.md](https://github.com/fermatacordis-create/draco-insomnis/blob/main/CHANGELOG.md).

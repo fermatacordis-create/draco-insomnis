@@ -6,6 +6,16 @@ return array (
   'project-id-version' => 'Draco Insomnis 0.1.36',
   'messages' => 
   array (
+    'Draco Insomnis: %1$s lists a link in this message as malicious (%2$s). That list is not verified, so the message was delivered: check the link before you open it.' => 'Draco Insomnis：%1$s 将此消息中的一个链接列为恶意链接（%2$s）。该列表未经核实，因此消息已送达：打开链接前请先核对。',
+    'The %1$s list has not changed since %2$s: it may no longer be kept. Links are still checked against the last copy.' => '%1$s 列表自 %2$s 起没有变化：可能已不再维护。链接仍会用最后一份副本检查。',
+    'Suspicious links (TweetFeed)' => '可疑链接（TweetFeed）',
+    'Links in comments and contact forms are also checked against TweetFeed: the phishing and malware links that security researchers posted in the last 30 days. The list is downloaded twice a day and checked on this server: nothing your visitors write is sent anywhere.' => '评论和联系表单中的链接也会用 TweetFeed 检查：这是安全研究人员在过去 30 天内发布的钓鱼和恶意软件链接。列表每天下载两次，并在本服务器上检查：访客写的任何内容都不会发送到别处。',
+    'Nobody checks these links before they are listed, so a listed link does not delete anything: a comment waits for your moderation, and a contact message is delivered with a warning at the top. The list is in the public domain (CC0): commercial use is allowed.' => '这些链接在列入前没有人核实，所以列表中的链接不会删除任何内容：评论会等待你审核，联系消息会在顶部附上警告后送达。该列表属于公共领域（CC0）：允许商业使用。',
+    'TweetFeed terms' => 'TweetFeed 条款',
+    'Check links in comments and contact forms against TweetFeed' => '用 TweetFeed 检查评论和联系表单中的链接',
+    '%1$s list downloaded: %2$d entries.' => '已下载 %1$s 列表：%2$d 条。',
+    'The %1$s list could not be downloaded (%2$s). Links are not checked against it until it is.' => '无法下载 %1$s 列表（%2$s）。下载成功前，不会用它检查链接。',
+    'Links are no longer checked against %s.' => '已不再用 %s 检查链接。',
     'Marked as expected: it no longer counts in the security posture. If it changes or comes back, it is a finding again.' => '已标记为预期：不再计入安全状况。如果它改变或再次出现，会重新成为发现。',
     'It counts as a finding again.' => '重新计为发现。',
     'Expected' => '预期',

@@ -6,6 +6,16 @@ return array (
   'project-id-version' => 'Draco Insomnis 0.1.36',
   'messages' => 
   array (
+    'Draco Insomnis: %1$s lists a link in this message as malicious (%2$s). That list is not verified, so the message was delivered: check the link before you open it.' => 'Draco Insomnis: %1$s считает ссылку в этом сообщении вредоносной (%2$s). Этот список не проверяется, поэтому сообщение доставлено: проверьте ссылку, прежде чем открывать её.',
+    'The %1$s list has not changed since %2$s: it may no longer be kept. Links are still checked against the last copy.' => 'Список %1$s не менялся с %2$s: возможно, его больше не ведут. Ссылки по-прежнему проверяются по последней копии.',
+    'Suspicious links (TweetFeed)' => 'Подозрительные ссылки (TweetFeed)',
+    'Links in comments and contact forms are also checked against TweetFeed: the phishing and malware links that security researchers posted in the last 30 days. The list is downloaded twice a day and checked on this server: nothing your visitors write is sent anywhere.' => 'Ссылки в комментариях и контактных формах проверяются и по TweetFeed: это фишинговые и вредоносные ссылки, которые исследователи безопасности опубликовали за последние 30 дней. Список загружается дважды в день и проверяется на этом сервере: ничего из того, что пишут посетители, никуда не отправляется.',
+    'Nobody checks these links before they are listed, so a listed link does not delete anything: a comment waits for your moderation, and a contact message is delivered with a warning at the top. The list is in the public domain (CC0): commercial use is allowed.' => 'Никто не проверяет эти ссылки перед добавлением, поэтому ссылка из списка ничего не удаляет: комментарий ждёт вашей модерации, а сообщение из формы доставляется с предупреждением в начале. Список находится в общественном достоянии (CC0): коммерческое использование разрешено.',
+    'TweetFeed terms' => 'Условия TweetFeed',
+    'Check links in comments and contact forms against TweetFeed' => 'Проверять ссылки в комментариях и контактных формах по TweetFeed',
+    '%1$s list downloaded: %2$d entries.' => 'Список %1$s загружен: %2$d записей.',
+    'The %1$s list could not be downloaded (%2$s). Links are not checked against it until it is.' => 'Не удалось загрузить список %1$s (%2$s). Пока он не загружен, ссылки по нему не проверяются.',
+    'Links are no longer checked against %s.' => 'Ссылки больше не проверяются по %s.',
     'Marked as expected: it no longer counts in the security posture. If it changes or comes back, it is a finding again.' => 'Отмечено как ожидаемое: больше не учитывается в оценке безопасности. Если изменится или вернётся, снова станет находкой.',
     'It counts as a finding again.' => 'Снова учитывается как находка.',
     'Expected' => 'Ожидаемое',

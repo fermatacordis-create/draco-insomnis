@@ -6,6 +6,16 @@ return array (
   'project-id-version' => 'Draco Insomnis 0.1.36',
   'messages' => 
   array (
+    'Draco Insomnis: %1$s lists a link in this message as malicious (%2$s). That list is not verified, so the message was delivered: check the link before you open it.' => 'Draco Insomnis: %1$s вважає посилання в цьому повідомленні шкідливим (%2$s). Цей список не перевіряється, тому повідомлення доставлено: перевірте посилання, перш ніж відкривати його.',
+    'The %1$s list has not changed since %2$s: it may no longer be kept. Links are still checked against the last copy.' => 'Список %1$s не змінювався з %2$s: можливо, його більше не ведуть. Посилання й далі перевіряються за останньою копією.',
+    'Suspicious links (TweetFeed)' => 'Підозрілі посилання (TweetFeed)',
+    'Links in comments and contact forms are also checked against TweetFeed: the phishing and malware links that security researchers posted in the last 30 days. The list is downloaded twice a day and checked on this server: nothing your visitors write is sent anywhere.' => 'Посилання в коментарях і контактних формах перевіряються також за TweetFeed: це фішингові та шкідливі посилання, які дослідники безпеки опублікували за останні 30 днів. Список завантажується двічі на день і перевіряється на цьому сервері: нічого з того, що пишуть відвідувачі, нікуди не надсилається.',
+    'Nobody checks these links before they are listed, so a listed link does not delete anything: a comment waits for your moderation, and a contact message is delivered with a warning at the top. The list is in the public domain (CC0): commercial use is allowed.' => 'Ніхто не перевіряє ці посилання перед додаванням, тож посилання зі списку нічого не видаляє: коментар чекає на вашу модерацію, а повідомлення з форми доставляється з попередженням на початку. Список перебуває в суспільному надбанні (CC0): комерційне використання дозволене.',
+    'TweetFeed terms' => 'Умови TweetFeed',
+    'Check links in comments and contact forms against TweetFeed' => 'Перевіряти посилання в коментарях і контактних формах за TweetFeed',
+    '%1$s list downloaded: %2$d entries.' => 'Список %1$s завантажено: %2$d записів.',
+    'The %1$s list could not be downloaded (%2$s). Links are not checked against it until it is.' => 'Не вдалося завантажити список %1$s (%2$s). Доки його не завантажено, посилання за ним не перевіряються.',
+    'Links are no longer checked against %s.' => 'Посилання більше не перевіряються за %s.',
     'Marked as expected: it no longer counts in the security posture. If it changes or comes back, it is a finding again.' => 'Позначено як очікуване: більше не враховується в оцінці безпеки. Якщо зміниться або повернеться, знову стане знахідкою.',
     'It counts as a finding again.' => 'Знову враховується як знахідка.',
     'Expected' => 'Очікуване',

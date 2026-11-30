@@ -6,6 +6,16 @@ return array (
   'project-id-version' => 'Draco Insomnis 0.1.36',
   'messages' => 
   array (
+    'Draco Insomnis: %1$s lists a link in this message as malicious (%2$s). That list is not verified, so the message was delivered: check the link before you open it.' => 'Draco Insomnis: %1$s এই বার্তার একটি লিঙ্ককে ক্ষতিকর বলে তালিকাভুক্ত করেছে (%2$s)। তালিকাটি যাচাই করা নয়, তাই বার্তাটি পৌঁছে দেওয়া হয়েছে: খোলার আগে লিঙ্কটি দেখে নিন।',
+    'The %1$s list has not changed since %2$s: it may no longer be kept. Links are still checked against the last copy.' => '%1$s তালিকা %2$s থেকে বদলায়নি: হয়তো এটি আর রক্ষণাবেক্ষণ হয় না। লিঙ্কগুলি এখনও শেষ কপির সঙ্গে মেলানো হয়।',
+    'Suspicious links (TweetFeed)' => 'সন্দেহজনক লিঙ্ক (TweetFeed)',
+    'Links in comments and contact forms are also checked against TweetFeed: the phishing and malware links that security researchers posted in the last 30 days. The list is downloaded twice a day and checked on this server: nothing your visitors write is sent anywhere.' => 'মন্তব্য ও যোগাযোগ ফর্মের লিঙ্ক TweetFeed-এর সঙ্গেও মেলানো হয়: নিরাপত্তা গবেষকরা গত ৩০ দিনে যে ফিশিং ও ম্যালওয়্যার লিঙ্ক প্রকাশ করেছেন। তালিকাটি দিনে দুবার ডাউনলোড হয় এবং এই সার্ভারেই যাচাই হয়: আপনার দর্শকরা যা লেখেন তা কোথাও পাঠানো হয় না।',
+    'Nobody checks these links before they are listed, so a listed link does not delete anything: a comment waits for your moderation, and a contact message is delivered with a warning at the top. The list is in the public domain (CC0): commercial use is allowed.' => 'তালিকায় তোলার আগে কেউ এই লিঙ্কগুলি যাচাই করে না, তাই তালিকার লিঙ্ক কিছুই মুছে দেয় না: মন্তব্যটি আপনার মডারেশনের অপেক্ষায় থাকে, আর যোগাযোগ বার্তাটি ওপরে একটি সতর্কবার্তাসহ পৌঁছে দেওয়া হয়। তালিকাটি পাবলিক ডোমেইনে (CC0): বাণিজ্যিক ব্যবহার অনুমোদিত।',
+    'TweetFeed terms' => 'TweetFeed-এর শর্তাবলি',
+    'Check links in comments and contact forms against TweetFeed' => 'মন্তব্য ও যোগাযোগ ফর্মের লিঙ্ক TweetFeed-এর সঙ্গে মেলান',
+    '%1$s list downloaded: %2$d entries.' => '%1$s তালিকা ডাউনলোড হয়েছে: %2$d টি এন্ট্রি।',
+    'The %1$s list could not be downloaded (%2$s). Links are not checked against it until it is.' => '%1$s তালিকা ডাউনলোড করা যায়নি (%2$s)। ডাউনলোড না হওয়া পর্যন্ত লিঙ্ক এর সঙ্গে মেলানো হবে না।',
+    'Links are no longer checked against %s.' => 'লিঙ্ক আর %s-এর সঙ্গে মেলানো হয় না।',
     'Marked as expected: it no longer counts in the security posture. If it changes or comes back, it is a finding again.' => 'প্রত্যাশিত হিসেবে চিহ্নিত: এটি আর নিরাপত্তা অবস্থায় গোনা হয় না। বদলালে বা ফিরে এলে আবার একটি ফলাফল হবে।',
     'It counts as a finding again.' => 'এটি আবার ফলাফল হিসেবে গোনা হয়।',
     'Expected' => 'প্রত্যাশিত',

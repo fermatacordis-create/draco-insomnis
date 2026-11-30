@@ -6,6 +6,16 @@ return array (
   'project-id-version' => 'Draco Insomnis 0.1.36',
   'messages' => 
   array (
+    'Draco Insomnis: %1$s lists a link in this message as malicious (%2$s). That list is not verified, so the message was delivered: check the link before you open it.' => 'Draco Insomnis: يُدرج %1$s رابطًا في هذه الرسالة على أنه ضار (%2$s). هذه القائمة غير مُتحقَّق منها، لذا سُلِّمت الرسالة: افحص الرابط قبل فتحه.',
+    'The %1$s list has not changed since %2$s: it may no longer be kept. Links are still checked against the last copy.' => 'لم تتغيّر قائمة %1$s منذ %2$s: ربما لم تعد تُحدَّث. لا تزال الروابط تُفحص مقابل آخر نسخة.',
+    'Suspicious links (TweetFeed)' => 'روابط مشبوهة (TweetFeed)',
+    'Links in comments and contact forms are also checked against TweetFeed: the phishing and malware links that security researchers posted in the last 30 days. The list is downloaded twice a day and checked on this server: nothing your visitors write is sent anywhere.' => 'تُفحص روابط التعليقات ونماذج الاتصال أيضًا مقابل TweetFeed: روابط التصيّد والبرمجيات الضارة التي نشرها باحثون أمنيون خلال آخر 30 يومًا. تُنزَّل القائمة مرتين يوميًا وتُفحص على هذا الخادم: لا يُرسَل أي شيء يكتبه زوّارك إلى أي مكان.',
+    'Nobody checks these links before they are listed, so a listed link does not delete anything: a comment waits for your moderation, and a contact message is delivered with a warning at the top. The list is in the public domain (CC0): commercial use is allowed.' => 'لا أحد يتحقق من هذه الروابط قبل إدراجها، لذا لا يحذف الرابط المُدرج أي شيء: ينتظر التعليق إشرافك، وتُسلَّم رسالة الاتصال مع تحذير في أعلاها. القائمة ملك عام (CC0): الاستخدام التجاري مسموح.',
+    'TweetFeed terms' => 'شروط TweetFeed',
+    'Check links in comments and contact forms against TweetFeed' => 'افحص روابط التعليقات ونماذج الاتصال مقابل TweetFeed',
+    '%1$s list downloaded: %2$d entries.' => 'تم تنزيل قائمة %1$s: %2$d إدخالًا.',
+    'The %1$s list could not be downloaded (%2$s). Links are not checked against it until it is.' => 'تعذّر تنزيل قائمة %1$s (%2$s). لن تُفحص الروابط مقابلها حتى يتم تنزيلها.',
+    'Links are no longer checked against %s.' => 'لم تعد الروابط تُفحص مقابل %s.',
     'Marked as expected: it no longer counts in the security posture. If it changes or comes back, it is a finding again.' => 'وُسم بأنه متوقع: لم يعد يُحتسب في الوضع الأمني. إن تغيّر أو عاد فسيصبح نتيجة من جديد.',
     'It counts as a finding again.' => 'يُحتسب نتيجةً من جديد.',
     'Expected' => 'متوقع',

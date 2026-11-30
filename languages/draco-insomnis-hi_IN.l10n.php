@@ -6,6 +6,16 @@ return array (
   'project-id-version' => 'Draco Insomnis 0.1.36',
   'messages' => 
   array (
+    'Draco Insomnis: %1$s lists a link in this message as malicious (%2$s). That list is not verified, so the message was delivered: check the link before you open it.' => 'Draco Insomnis: %1$s इस संदेश के एक लिंक को हानिकारक बताता है (%2$s)। वह सूची सत्यापित नहीं है, इसलिए संदेश पहुँचा दिया गया: खोलने से पहले लिंक जाँच लें।',
+    'The %1$s list has not changed since %2$s: it may no longer be kept. Links are still checked against the last copy.' => '%1$s सूची %2$s से नहीं बदली: शायद अब इसे बनाए नहीं रखा जाता। लिंक अब भी आख़िरी प्रति से जाँचे जाते हैं।',
+    'Suspicious links (TweetFeed)' => 'संदिग्ध लिंक (TweetFeed)',
+    'Links in comments and contact forms are also checked against TweetFeed: the phishing and malware links that security researchers posted in the last 30 days. The list is downloaded twice a day and checked on this server: nothing your visitors write is sent anywhere.' => 'टिप्पणियों और संपर्क फ़ॉर्म के लिंक TweetFeed से भी जाँचे जाते हैं: वे फ़िशिंग और मैलवेयर लिंक जो सुरक्षा शोधकर्ताओं ने पिछले 30 दिनों में साझा किए। सूची दिन में दो बार डाउनलोड होती है और इसी सर्वर पर जाँची जाती है: आपके आगंतुक जो लिखते हैं, वह कहीं नहीं भेजा जाता।',
+    'Nobody checks these links before they are listed, so a listed link does not delete anything: a comment waits for your moderation, and a contact message is delivered with a warning at the top. The list is in the public domain (CC0): commercial use is allowed.' => 'इन लिंक को सूची में डालने से पहले कोई नहीं जाँचता, इसलिए सूची का लिंक कुछ नहीं मिटाता: टिप्पणी आपकी मॉडरेशन की प्रतीक्षा करती है, और संपर्क संदेश सबसे ऊपर एक चेतावनी के साथ पहुँचाया जाता है। सूची सार्वजनिक डोमेन (CC0) में है: व्यावसायिक उपयोग की अनुमति है।',
+    'TweetFeed terms' => 'TweetFeed की शर्तें',
+    'Check links in comments and contact forms against TweetFeed' => 'टिप्पणियों और संपर्क फ़ॉर्म के लिंक TweetFeed से जाँचें',
+    '%1$s list downloaded: %2$d entries.' => '%1$s सूची डाउनलोड हुई: %2$d प्रविष्टियाँ।',
+    'The %1$s list could not be downloaded (%2$s). Links are not checked against it until it is.' => '%1$s सूची डाउनलोड नहीं हो सकी (%2$s)। जब तक डाउनलोड न हो, लिंक उससे नहीं जाँचे जाते।',
+    'Links are no longer checked against %s.' => 'लिंक अब %s से नहीं जाँचे जाते।',
     'Marked as expected: it no longer counts in the security posture. If it changes or comes back, it is a finding again.' => 'अपेक्षित के रूप में चिह्नित: अब यह सुरक्षा स्थिति में नहीं गिना जाता। अगर यह बदले या लौटे, तो फिर से परिणाम बनेगा।',
     'It counts as a finding again.' => 'यह फिर से परिणाम के रूप में गिना जाता है।',
     'Expected' => 'अपेक्षित',

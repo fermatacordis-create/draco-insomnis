@@ -6,6 +6,16 @@ return array (
   'project-id-version' => 'Draco Insomnis 0.1.36',
   'messages' => 
   array (
+    'Draco Insomnis: %1$s lists a link in this message as malicious (%2$s). That list is not verified, so the message was delivered: check the link before you open it.' => 'Draco Insomnis: %1$s noemt een link in dit bericht kwaadaardig (%2$s). Die lijst is niet gecontroleerd, dus het bericht is bezorgd: controleer de link voordat je hem opent.',
+    'The %1$s list has not changed since %2$s: it may no longer be kept. Links are still checked against the last copy.' => 'De %1$s-lijst is niet veranderd sinds %2$s: misschien wordt hij niet meer bijgehouden. Links worden nog gecontroleerd met de laatste kopie.',
+    'Suspicious links (TweetFeed)' => 'Verdachte links (TweetFeed)',
+    'Links in comments and contact forms are also checked against TweetFeed: the phishing and malware links that security researchers posted in the last 30 days. The list is downloaded twice a day and checked on this server: nothing your visitors write is sent anywhere.' => 'Links in reacties en contactformulieren worden ook gecontroleerd met TweetFeed: de phishing- en malwarelinks die beveiligingsonderzoekers de afgelopen 30 dagen hebben gepost. De lijst wordt twee keer per dag gedownload en op deze server gecontroleerd: niets wat je bezoekers schrijven wordt ergens heen gestuurd.',
+    'Nobody checks these links before they are listed, so a listed link does not delete anything: a comment waits for your moderation, and a contact message is delivered with a warning at the top. The list is in the public domain (CC0): commercial use is allowed.' => 'Niemand controleert deze links voordat ze worden opgenomen, dus een link op de lijst verwijdert niets: een reactie wacht op je moderatie en een contactbericht wordt bezorgd met een waarschuwing bovenaan. De lijst is publiek domein (CC0): commercieel gebruik is toegestaan.',
+    'TweetFeed terms' => 'Voorwaarden van TweetFeed',
+    'Check links in comments and contact forms against TweetFeed' => 'Links in reacties en contactformulieren controleren met TweetFeed',
+    '%1$s list downloaded: %2$d entries.' => '%1$s-lijst gedownload: %2$d items.',
+    'The %1$s list could not be downloaded (%2$s). Links are not checked against it until it is.' => 'De %1$s-lijst kon niet worden gedownload (%2$s). Links worden er niet mee gecontroleerd totdat dat lukt.',
+    'Links are no longer checked against %s.' => 'Links worden niet meer gecontroleerd met %s.',
     'Marked as expected: it no longer counts in the security posture. If it changes or comes back, it is a finding again.' => 'Gemarkeerd als verwacht: het telt niet meer mee voor de beveiligingsstatus. Als het verandert of terugkomt, is het weer een bevinding.',
     'It counts as a finding again.' => 'Het telt weer als bevinding.',
     'Expected' => 'Verwacht',

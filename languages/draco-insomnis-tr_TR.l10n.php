@@ -6,6 +6,16 @@ return array (
   'project-id-version' => 'Draco Insomnis 0.1.36',
   'messages' => 
   array (
+    'Draco Insomnis: %1$s lists a link in this message as malicious (%2$s). That list is not verified, so the message was delivered: check the link before you open it.' => 'Draco Insomnis: %1$s bu iletideki bir bağlantıyı zararlı olarak listeliyor (%2$s). Bu liste doğrulanmış değil, bu yüzden ileti teslim edildi: bağlantıyı açmadan önce denetleyin.',
+    'The %1$s list has not changed since %2$s: it may no longer be kept. Links are still checked against the last copy.' => '%1$s listesi %2$s tarihinden beri değişmedi: artık güncellenmiyor olabilir. Bağlantılar son kopyayla denetlenmeye devam ediyor.',
+    'Suspicious links (TweetFeed)' => 'Şüpheli bağlantılar (TweetFeed)',
+    'Links in comments and contact forms are also checked against TweetFeed: the phishing and malware links that security researchers posted in the last 30 days. The list is downloaded twice a day and checked on this server: nothing your visitors write is sent anywhere.' => 'Yorum ve iletişim formlarındaki bağlantılar TweetFeed ile de denetlenir: güvenlik araştırmacılarının son 30 günde paylaştığı kimlik avı ve kötü amaçlı yazılım bağlantıları. Liste günde iki kez indirilir ve bu sunucuda denetlenir: ziyaretçilerinizin yazdığı hiçbir şey bir yere gönderilmez.',
+    'Nobody checks these links before they are listed, so a listed link does not delete anything: a comment waits for your moderation, and a contact message is delivered with a warning at the top. The list is in the public domain (CC0): commercial use is allowed.' => 'Bu bağlantıları listeye eklenmeden önce kimse denetlemez, bu yüzden listedeki bir bağlantı hiçbir şeyi silmez: yorum sizin onayınızı bekler, iletişim iletisi ise en üstte bir uyarıyla teslim edilir. Liste kamu malıdır (CC0): ticari kullanım serbesttir.',
+    'TweetFeed terms' => 'TweetFeed koşulları',
+    'Check links in comments and contact forms against TweetFeed' => 'Yorum ve iletişim formlarındaki bağlantıları TweetFeed ile denetle',
+    '%1$s list downloaded: %2$d entries.' => '%1$s listesi indirildi: %2$d kayıt.',
+    'The %1$s list could not be downloaded (%2$s). Links are not checked against it until it is.' => '%1$s listesi indirilemedi (%2$s). İndirilene kadar bağlantılar bu listeyle denetlenmez.',
+    'Links are no longer checked against %s.' => 'Bağlantılar artık %s ile denetlenmiyor.',
     'Marked as expected: it no longer counts in the security posture. If it changes or comes back, it is a finding again.' => 'Beklenen olarak işaretlendi: artık güvenlik durumunda sayılmıyor. Değişir ya da geri gelirse yeniden bulgu olur.',
     'It counts as a finding again.' => 'Yeniden bulgu olarak sayılıyor.',
     'Expected' => 'Beklenen',
