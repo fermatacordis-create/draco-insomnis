@@ -63,7 +63,7 @@ final class WebAuthn
     /** The site address an origin list is built from: «https://example.com:8443/wp» → «https://example.com:8443». */
     public static function originOf(string $url): string
     {
-        $p = parse_url($url);
+        $p = parse_url($url); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- shared engine, also outside WordPress (Laravel); a full URL is always passed
         if (!is_array($p) || !isset($p['scheme'], $p['host'])) {
             return '';
         }
