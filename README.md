@@ -59,8 +59,9 @@ On WordPress it installs from [WordPress.org](https://wordpress.org/plugins/drac
 - **Site mail (SMTP)** — sends the site's mail through a real mailbox, only after a successful test,
   with the password encrypted.
 - **Forms and sign-ups** — holds contact messages, comments and new accounts until the sender
-  confirms from their e-mail, and checks their links against PhishTank (optional; URLhaus too in the
-  standalone plugin, with your own abuse.ch key).
+  confirms from their e-mail, and checks their links against PhishTank and TweetFeed (optional; URLhaus
+  too in the standalone plugin, with your own abuse.ch key). TweetFeed is not verified, so its hits only
+  hold a comment for moderation and add a warning to a message (`docs/adr/0007-link-feeds-common-interface.md`).
 - **Two-step login** — a 6-digit code by e-mail after the right password (can be sent again after 30 s),
   optional administrator co-sign (another administrator's password, or a one-time link to recovery
   e-mails 2 and 3; session always of A), trusted devices (code only — never co-sign), and up to three

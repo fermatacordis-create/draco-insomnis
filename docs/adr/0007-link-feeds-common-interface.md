@@ -1,6 +1,6 @@
 # ADR 0007 — Link feeds behind one interface, and TweetFeed as the third list
 
-- **Status:** accepted by the owner, 2026-11-30 (source and action chosen by the owner)
+- **Status:** implemented in 0.2.5, 2026-11-30 (#151; translations in the release); accepted by the owner the same day, who chose the source and the action
 - **Scope:** Draco Insomnis for WordPress (standalone and bundled in OPNV WP)
 - **Follows:** ADR 0001 §1 (link checking becomes provider-based). The plan of 2026-11-29 said to separate the lists «when a third one comes in»; this is that step.
 

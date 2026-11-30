@@ -6,6 +6,16 @@ return array (
   'project-id-version' => 'Draco Insomnis 0.1.36',
   'messages' => 
   array (
+    'Draco Insomnis: %1$s lists a link in this message as malicious (%2$s). That list is not verified, so the message was delivered: check the link before you open it.' => 'Draco Insomnis : %1$s signale un lien de ce message comme malveillant (%2$s). Cette liste n\'est pas vérifiée, le message a donc été remis : vérifiez le lien avant de l\'ouvrir.',
+    'The %1$s list has not changed since %2$s: it may no longer be kept. Links are still checked against the last copy.' => 'La liste %1$s n\'a pas changé depuis le %2$s : elle n\'est peut-être plus tenue à jour. Les liens sont toujours vérifiés avec la dernière copie.',
+    'Suspicious links (TweetFeed)' => 'Liens suspects (TweetFeed)',
+    'Links in comments and contact forms are also checked against TweetFeed: the phishing and malware links that security researchers posted in the last 30 days. The list is downloaded twice a day and checked on this server: nothing your visitors write is sent anywhere.' => 'Les liens des commentaires et des formulaires de contact sont aussi vérifiés avec TweetFeed : les liens de phishing et de logiciels malveillants publiés par des chercheurs en sécurité ces 30 derniers jours. La liste est téléchargée deux fois par jour et vérifiée sur ce serveur : rien de ce qu\'écrivent vos visiteurs n\'est envoyé ailleurs.',
+    'Nobody checks these links before they are listed, so a listed link does not delete anything: a comment waits for your moderation, and a contact message is delivered with a warning at the top. The list is in the public domain (CC0): commercial use is allowed.' => 'Personne ne vérifie ces liens avant de les ajouter : un lien de la liste ne supprime donc rien. Le commentaire attend votre modération et le message de contact est remis avec un avertissement en tête. La liste est dans le domaine public (CC0) : l\'usage commercial est autorisé.',
+    'TweetFeed terms' => 'Conditions de TweetFeed',
+    'Check links in comments and contact forms against TweetFeed' => 'Vérifier avec TweetFeed les liens des commentaires et des formulaires de contact',
+    '%1$s list downloaded: %2$d entries.' => 'Liste %1$s téléchargée : %2$d entrées.',
+    'The %1$s list could not be downloaded (%2$s). Links are not checked against it until it is.' => 'La liste %1$s n\'a pas pu être téléchargée (%2$s). Les liens ne sont pas vérifiés avec elle tant qu\'elle ne l\'est pas.',
+    'Links are no longer checked against %s.' => 'Les liens ne sont plus vérifiés avec %s.',
     'Marked as expected: it no longer counts in the security posture. If it changes or comes back, it is a finding again.' => 'Marqué comme attendu : il ne compte plus dans la posture de sécurité. S\'il change ou revient, il redevient un constat.',
     'It counts as a finding again.' => 'Il compte de nouveau comme constat.',
     'Expected' => 'Attendu',

@@ -6,6 +6,16 @@ return array (
   'project-id-version' => 'Draco Insomnis 0.1.36',
   'messages' => 
   array (
+    'Draco Insomnis: %1$s lists a link in this message as malicious (%2$s). That list is not verified, so the message was delivered: check the link before you open it.' => 'Draco Insomnis: Inililista ng %1$s ang isang link sa mensaheng ito bilang mapanganib (%2$s). Hindi beripikado ang listahang iyon, kaya naihatid ang mensahe: suriin ang link bago mo ito buksan.',
+    'The %1$s list has not changed since %2$s: it may no longer be kept. Links are still checked against the last copy.' => 'Hindi nagbago ang listahan ng %1$s mula %2$s: baka hindi na ito inaalagaan. Sinusuri pa rin ang mga link laban sa huling kopya.',
+    'Suspicious links (TweetFeed)' => 'Mga kahina-hinalang link (TweetFeed)',
+    'Links in comments and contact forms are also checked against TweetFeed: the phishing and malware links that security researchers posted in the last 30 days. The list is downloaded twice a day and checked on this server: nothing your visitors write is sent anywhere.' => 'Sinusuri rin laban sa TweetFeed ang mga link sa mga komento at contact form: ang mga phishing at malware link na ipinost ng mga security researcher sa nakaraang 30 araw. Dina-download ang listahan nang dalawang beses sa isang araw at sinusuri sa server na ito: walang anumang isinusulat ng iyong mga bisita ang ipinapadala kahit saan.',
+    'Nobody checks these links before they are listed, so a listed link does not delete anything: a comment waits for your moderation, and a contact message is delivered with a warning at the top. The list is in the public domain (CC0): commercial use is allowed.' => 'Walang sumusuri sa mga link na ito bago isama, kaya walang binubura ang isang link na nasa listahan: maghihintay ang komento sa iyong moderasyon, at ihahatid ang mensahe sa contact form na may babala sa itaas. Nasa pampublikong domain (CC0) ang listahan: pinapayagan ang komersyal na paggamit.',
+    'TweetFeed terms' => 'Mga tuntunin ng TweetFeed',
+    'Check links in comments and contact forms against TweetFeed' => 'Suriin laban sa TweetFeed ang mga link sa mga komento at contact form',
+    '%1$s list downloaded: %2$d entries.' => 'Na-download ang listahan ng %1$s: %2$d entry.',
+    'The %1$s list could not be downloaded (%2$s). Links are not checked against it until it is.' => 'Hindi ma-download ang listahan ng %1$s (%2$s). Hindi sinusuri ang mga link laban dito hangga\'t hindi ito na-download.',
+    'Links are no longer checked against %s.' => 'Hindi na sinusuri ang mga link laban sa %s.',
     'Marked as expected: it no longer counts in the security posture. If it changes or comes back, it is a finding again.' => 'Minarkahang inaasahan: hindi na ito binibilang sa kalagayan ng seguridad. Kung magbago o bumalik, magiging natuklasan ulit ito.',
     'It counts as a finding again.' => 'Binibilang ulit bilang natuklasan.',
     'Expected' => 'Inaasahan',

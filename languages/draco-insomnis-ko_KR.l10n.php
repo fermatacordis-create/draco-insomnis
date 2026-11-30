@@ -6,6 +6,16 @@ return array (
   'project-id-version' => 'Draco Insomnis 0.1.36',
   'messages' => 
   array (
+    'Draco Insomnis: %1$s lists a link in this message as malicious (%2$s). That list is not verified, so the message was delivered: check the link before you open it.' => 'Draco Insomnis: %1$s 목록에 이 메시지의 링크가 악성으로 올라 있습니다(%2$s). 이 목록은 검증되지 않았으므로 메시지는 전달되었습니다. 링크를 열기 전에 확인하세요.',
+    'The %1$s list has not changed since %2$s: it may no longer be kept. Links are still checked against the last copy.' => '%1$s 목록이 %2$s 이후 바뀌지 않았습니다. 더 이상 관리되지 않을 수 있습니다. 링크는 계속 마지막 사본으로 확인합니다.',
+    'Suspicious links (TweetFeed)' => '의심스러운 링크(TweetFeed)',
+    'Links in comments and contact forms are also checked against TweetFeed: the phishing and malware links that security researchers posted in the last 30 days. The list is downloaded twice a day and checked on this server: nothing your visitors write is sent anywhere.' => '댓글과 문의 양식의 링크는 TweetFeed로도 확인합니다. 보안 연구자들이 지난 30일 동안 게시한 피싱 및 악성코드 링크입니다. 목록은 하루 두 번 내려받아 이 서버에서 확인하며, 방문자가 쓴 내용은 어디에도 보내지 않습니다.',
+    'Nobody checks these links before they are listed, so a listed link does not delete anything: a comment waits for your moderation, and a contact message is delivered with a warning at the top. The list is in the public domain (CC0): commercial use is allowed.' => '이 링크들은 목록에 오르기 전에 아무도 확인하지 않으므로, 목록에 있는 링크라고 해서 아무것도 삭제되지 않습니다. 댓글은 관리자 검토를 기다리고, 문의 메시지는 맨 위에 경고를 붙여 전달됩니다. 목록은 퍼블릭 도메인(CC0)이므로 상업적 사용이 허용됩니다.',
+    'TweetFeed terms' => 'TweetFeed 이용 약관',
+    'Check links in comments and contact forms against TweetFeed' => '댓글과 문의 양식의 링크를 TweetFeed로 확인',
+    '%1$s list downloaded: %2$d entries.' => '%1$s 목록을 내려받았습니다: %2$d개 항목.',
+    'The %1$s list could not be downloaded (%2$s). Links are not checked against it until it is.' => '%1$s 목록을 내려받지 못했습니다(%2$s). 내려받을 때까지 이 목록으로 링크를 확인하지 않습니다.',
+    'Links are no longer checked against %s.' => '더 이상 %s(으)로 링크를 확인하지 않습니다.',
     'Marked as expected: it no longer counts in the security posture. If it changes or comes back, it is a finding again.' => '예상된 것으로 표시했습니다: 이제 보안 상태에 반영되지 않습니다. 바뀌거나 다시 나타나면 다시 발견 항목이 됩니다.',
     'It counts as a finding again.' => '다시 발견 항목으로 반영됩니다.',
     'Expected' => '예상됨',

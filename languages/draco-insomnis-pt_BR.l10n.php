@@ -6,6 +6,16 @@ return array (
   'project-id-version' => 'Draco Insomnis 0.1.36',
   'messages' => 
   array (
+    'Draco Insomnis: %1$s lists a link in this message as malicious (%2$s). That list is not verified, so the message was delivered: check the link before you open it.' => 'Draco Insomnis: %1$s marca um link desta mensagem como malicioso (%2$s). Essa lista não é verificada, então a mensagem foi entregue: confira o link antes de abri-lo.',
+    'The %1$s list has not changed since %2$s: it may no longer be kept. Links are still checked against the last copy.' => 'A lista do %1$s não muda desde %2$s: talvez não seja mais mantida. Os links continuam sendo verificados com a última cópia.',
+    'Suspicious links (TweetFeed)' => 'Links suspeitos (TweetFeed)',
+    'Links in comments and contact forms are also checked against TweetFeed: the phishing and malware links that security researchers posted in the last 30 days. The list is downloaded twice a day and checked on this server: nothing your visitors write is sent anywhere.' => 'Os links de comentários e formulários de contato também são verificados com o TweetFeed: links de phishing e malware que pesquisadores de segurança publicaram nos últimos 30 dias. A lista é baixada duas vezes por dia e verificada neste servidor: nada do que seus visitantes escrevem é enviado para lugar nenhum.',
+    'Nobody checks these links before they are listed, so a listed link does not delete anything: a comment waits for your moderation, and a contact message is delivered with a warning at the top. The list is in the public domain (CC0): commercial use is allowed.' => 'Ninguém confere esses links antes de incluí-los, então um link da lista não apaga nada: o comentário aguarda sua moderação e a mensagem de contato é entregue com um aviso no topo. A lista está em domínio público (CC0): o uso comercial é permitido.',
+    'TweetFeed terms' => 'Termos do TweetFeed',
+    'Check links in comments and contact forms against TweetFeed' => 'Verificar com o TweetFeed os links de comentários e formulários de contato',
+    '%1$s list downloaded: %2$d entries.' => 'Lista do %1$s baixada: %2$d entradas.',
+    'The %1$s list could not be downloaded (%2$s). Links are not checked against it until it is.' => 'Não foi possível baixar a lista do %1$s (%2$s). Os links não são verificados com ela até que seja baixada.',
+    'Links are no longer checked against %s.' => 'Os links não são mais verificados com o %s.',
     'Marked as expected: it no longer counts in the security posture. If it changes or comes back, it is a finding again.' => 'Marcado como esperado: não conta mais na postura de segurança. Se mudar ou voltar, será um achado de novo.',
     'It counts as a finding again.' => 'Volta a contar como achado.',
     'Expected' => 'Esperado',

@@ -6,6 +6,16 @@ return array (
   'project-id-version' => 'Draco Insomnis 0.1.36',
   'messages' => 
   array (
+    'Draco Insomnis: %1$s lists a link in this message as malicious (%2$s). That list is not verified, so the message was delivered: check the link before you open it.' => 'Draco Insomnis: %1$s اس پیغام کے ایک لنک کو نقصان دہ قرار دیتا ہے (%2$s)۔ یہ فہرست تصدیق شدہ نہیں، اس لیے پیغام پہنچا دیا گیا: لنک کھولنے سے پہلے اسے جانچ لیں۔',
+    'The %1$s list has not changed since %2$s: it may no longer be kept. Links are still checked against the last copy.' => '%1$s کی فہرست %2$s سے نہیں بدلی: شاید اب اسے برقرار نہیں رکھا جاتا۔ لنکس اب بھی آخری نقل سے جانچے جاتے ہیں۔',
+    'Suspicious links (TweetFeed)' => 'مشکوک لنکس (TweetFeed)',
+    'Links in comments and contact forms are also checked against TweetFeed: the phishing and malware links that security researchers posted in the last 30 days. The list is downloaded twice a day and checked on this server: nothing your visitors write is sent anywhere.' => 'تبصروں اور رابطہ فارموں کے لنکس TweetFeed سے بھی جانچے جاتے ہیں: وہ فشنگ اور میلویئر لنکس جو سیکیورٹی محققین نے پچھلے 30 دنوں میں شائع کیے۔ فہرست دن میں دو بار ڈاؤن لوڈ ہوتی ہے اور اسی سرور پر جانچی جاتی ہے: آپ کے مہمانوں کی لکھی کوئی چیز کہیں نہیں بھیجی جاتی۔',
+    'Nobody checks these links before they are listed, so a listed link does not delete anything: a comment waits for your moderation, and a contact message is delivered with a warning at the top. The list is in the public domain (CC0): commercial use is allowed.' => 'ان لنکس کو فہرست میں ڈالنے سے پہلے کوئی نہیں جانچتا، اس لیے فہرست کا لنک کچھ نہیں مٹاتا: تبصرہ آپ کی منظوری کا انتظار کرتا ہے اور رابطہ پیغام اوپر ایک انتباہ کے ساتھ پہنچا دیا جاتا ہے۔ فہرست عوامی ملکیت (CC0) میں ہے: تجارتی استعمال کی اجازت ہے۔',
+    'TweetFeed terms' => 'TweetFeed کی شرائط',
+    'Check links in comments and contact forms against TweetFeed' => 'تبصروں اور رابطہ فارموں کے لنکس TweetFeed سے جانچیں',
+    '%1$s list downloaded: %2$d entries.' => '%1$s فہرست ڈاؤن لوڈ ہو گئی: %2$d اندراجات۔',
+    'The %1$s list could not be downloaded (%2$s). Links are not checked against it until it is.' => '%1$s فہرست ڈاؤن لوڈ نہیں ہو سکی (%2$s)۔ جب تک ڈاؤن لوڈ نہ ہو، لنکس اس سے نہیں جانچے جاتے۔',
+    'Links are no longer checked against %s.' => 'لنکس اب %s سے نہیں جانچے جاتے۔',
     'Marked as expected: it no longer counts in the security posture. If it changes or comes back, it is a finding again.' => 'متوقع کے طور پر نشان زد: اب سیکیورٹی حالت میں شمار نہیں ہوتا۔ اگر بدلے یا واپس آئے تو پھر سے نتیجہ بنے گا۔',
     'It counts as a finding again.' => 'پھر سے نتیجے کے طور پر شمار ہوتا ہے۔',
     'Expected' => 'متوقع',

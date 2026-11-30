@@ -6,6 +6,16 @@ return array (
   'project-id-version' => 'Draco Insomnis 0.1.36',
   'messages' => 
   array (
+    'Draco Insomnis: %1$s lists a link in this message as malicious (%2$s). That list is not verified, so the message was delivered: check the link before you open it.' => 'Draco Insomnis: %1$s menyenaraikan satu pautan dalam mesej ini sebagai berniat jahat (%2$s). Senarai itu tidak disahkan, jadi mesej telah dihantar: semak pautan sebelum anda membukanya.',
+    'The %1$s list has not changed since %2$s: it may no longer be kept. Links are still checked against the last copy.' => 'Senarai %1$s tidak berubah sejak %2$s: mungkin ia tidak lagi diselenggara. Pautan masih disemak dengan salinan terakhir.',
+    'Suspicious links (TweetFeed)' => 'Pautan mencurigakan (TweetFeed)',
+    'Links in comments and contact forms are also checked against TweetFeed: the phishing and malware links that security researchers posted in the last 30 days. The list is downloaded twice a day and checked on this server: nothing your visitors write is sent anywhere.' => 'Pautan dalam komen dan borang hubungan juga disemak dengan TweetFeed: pautan pancingan data dan perisian hasad yang disiarkan oleh penyelidik keselamatan dalam 30 hari lalu. Senarai dimuat turun dua kali sehari dan disemak pada pelayan ini: tiada apa-apa yang ditulis pelawat anda dihantar ke mana-mana.',
+    'Nobody checks these links before they are listed, so a listed link does not delete anything: a comment waits for your moderation, and a contact message is delivered with a warning at the top. The list is in the public domain (CC0): commercial use is allowed.' => 'Tiada sesiapa menyemak pautan ini sebelum disenaraikan, jadi pautan dalam senarai tidak memadam apa-apa: komen menunggu penyederhanaan anda, dan mesej hubungan dihantar dengan amaran di bahagian atas. Senarai ini dalam domain awam (CC0): penggunaan komersial dibenarkan.',
+    'TweetFeed terms' => 'Terma TweetFeed',
+    'Check links in comments and contact forms against TweetFeed' => 'Semak pautan dalam komen dan borang hubungan dengan TweetFeed',
+    '%1$s list downloaded: %2$d entries.' => 'Senarai %1$s dimuat turun: %2$d entri.',
+    'The %1$s list could not be downloaded (%2$s). Links are not checked against it until it is.' => 'Senarai %1$s tidak dapat dimuat turun (%2$s). Pautan tidak disemak dengannya sehingga ia dimuat turun.',
+    'Links are no longer checked against %s.' => 'Pautan tidak lagi disemak dengan %s.',
     'Marked as expected: it no longer counts in the security posture. If it changes or comes back, it is a finding again.' => 'Ditanda sebagai dijangka: tidak lagi dikira dalam postur keselamatan. Jika berubah atau kembali, ia menjadi penemuan semula.',
     'It counts as a finding again.' => 'Dikira semula sebagai penemuan.',
     'Expected' => 'Dijangka',

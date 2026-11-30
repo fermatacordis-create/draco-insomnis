@@ -6,6 +6,16 @@ return array (
   'project-id-version' => 'Draco Insomnis 0.1.36',
   'messages' => 
   array (
+    'Draco Insomnis: %1$s lists a link in this message as malicious (%2$s). That list is not verified, so the message was delivered: check the link before you open it.' => 'Draco Insomnis: %1$s ระบุว่าลิงก์ในข้อความนี้เป็นอันตราย (%2$s) รายการนั้นไม่ได้ผ่านการยืนยัน จึงส่งข้อความต่อแล้ว: ตรวจลิงก์ก่อนเปิด',
+    'The %1$s list has not changed since %2$s: it may no longer be kept. Links are still checked against the last copy.' => 'รายการ %1$s ไม่เปลี่ยนแปลงตั้งแต่ %2$s: อาจไม่มีการดูแลแล้ว ยังคงตรวจลิงก์กับสำเนาล่าสุด',
+    'Suspicious links (TweetFeed)' => 'ลิงก์น่าสงสัย (TweetFeed)',
+    'Links in comments and contact forms are also checked against TweetFeed: the phishing and malware links that security researchers posted in the last 30 days. The list is downloaded twice a day and checked on this server: nothing your visitors write is sent anywhere.' => 'ลิงก์ในความคิดเห็นและแบบฟอร์มติดต่อจะถูกตรวจกับ TweetFeed ด้วย: ลิงก์ฟิชชิงและมัลแวร์ที่นักวิจัยด้านความปลอดภัยโพสต์ในช่วง 30 วันที่ผ่านมา ดาวน์โหลดรายการวันละสองครั้งและตรวจบนเซิร์ฟเวอร์นี้: ไม่มีสิ่งที่ผู้เยี่ยมชมเขียนถูกส่งไปที่ใด',
+    'Nobody checks these links before they are listed, so a listed link does not delete anything: a comment waits for your moderation, and a contact message is delivered with a warning at the top. The list is in the public domain (CC0): commercial use is allowed.' => 'ไม่มีใครตรวจลิงก์เหล่านี้ก่อนนำเข้ารายการ ลิงก์ในรายการจึงไม่ลบสิ่งใด: ความคิดเห็นจะรอการตรวจของคุณ และข้อความติดต่อจะถูกส่งพร้อมคำเตือนที่ด้านบน รายการนี้เป็นสาธารณสมบัติ (CC0): ใช้เชิงพาณิชย์ได้',
+    'TweetFeed terms' => 'ข้อกำหนดของ TweetFeed',
+    'Check links in comments and contact forms against TweetFeed' => 'ตรวจลิงก์ในความคิดเห็นและแบบฟอร์มติดต่อกับ TweetFeed',
+    '%1$s list downloaded: %2$d entries.' => 'ดาวน์โหลดรายการ %1$s แล้ว: %2$d รายการ',
+    'The %1$s list could not be downloaded (%2$s). Links are not checked against it until it is.' => 'ดาวน์โหลดรายการ %1$s ไม่ได้ (%2$s) จะไม่ตรวจลิงก์กับรายการนี้จนกว่าจะดาวน์โหลดได้',
+    'Links are no longer checked against %s.' => 'ไม่ตรวจลิงก์กับ %s อีกต่อไป',
     'Marked as expected: it no longer counts in the security posture. If it changes or comes back, it is a finding again.' => 'ทำเครื่องหมายว่าเป็นที่คาดไว้แล้ว: ไม่นับในสถานะความปลอดภัยอีก ถ้ามีการเปลี่ยนหรือกลับมา จะเป็นผลการตรวจอีกครั้ง',
     'It counts as a finding again.' => 'นับเป็นผลการตรวจอีกครั้ง',
     'Expected' => 'คาดไว้',

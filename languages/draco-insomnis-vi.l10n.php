@@ -6,6 +6,16 @@ return array (
   'project-id-version' => 'Draco Insomnis 0.1.36',
   'messages' => 
   array (
+    'Draco Insomnis: %1$s lists a link in this message as malicious (%2$s). That list is not verified, so the message was delivered: check the link before you open it.' => 'Draco Insomnis: %1$s liệt kê một liên kết trong tin nhắn này là độc hại (%2$s). Danh sách đó chưa được xác minh nên tin nhắn vẫn được gửi: hãy kiểm tra liên kết trước khi mở.',
+    'The %1$s list has not changed since %2$s: it may no longer be kept. Links are still checked against the last copy.' => 'Danh sách %1$s không thay đổi từ %2$s: có thể không còn được duy trì. Liên kết vẫn được kiểm tra với bản sao cuối cùng.',
+    'Suspicious links (TweetFeed)' => 'Liên kết đáng ngờ (TweetFeed)',
+    'Links in comments and contact forms are also checked against TweetFeed: the phishing and malware links that security researchers posted in the last 30 days. The list is downloaded twice a day and checked on this server: nothing your visitors write is sent anywhere.' => 'Liên kết trong bình luận và biểu mẫu liên hệ cũng được kiểm tra với TweetFeed: các liên kết lừa đảo và mã độc mà các nhà nghiên cứu bảo mật đăng trong 30 ngày qua. Danh sách được tải hai lần mỗi ngày và kiểm tra trên máy chủ này: không gì khách truy cập viết được gửi đi đâu cả.',
+    'Nobody checks these links before they are listed, so a listed link does not delete anything: a comment waits for your moderation, and a contact message is delivered with a warning at the top. The list is in the public domain (CC0): commercial use is allowed.' => 'Không ai kiểm tra các liên kết này trước khi đưa vào danh sách, nên một liên kết trong danh sách không xóa gì cả: bình luận chờ bạn kiểm duyệt, còn tin nhắn liên hệ được gửi kèm một cảnh báo ở đầu. Danh sách thuộc phạm vi công cộng (CC0): được phép dùng cho mục đích thương mại.',
+    'TweetFeed terms' => 'Điều khoản của TweetFeed',
+    'Check links in comments and contact forms against TweetFeed' => 'Kiểm tra liên kết trong bình luận và biểu mẫu liên hệ với TweetFeed',
+    '%1$s list downloaded: %2$d entries.' => 'Đã tải danh sách %1$s: %2$d mục.',
+    'The %1$s list could not be downloaded (%2$s). Links are not checked against it until it is.' => 'Không tải được danh sách %1$s (%2$s). Liên kết sẽ không được kiểm tra với danh sách này cho đến khi tải được.',
+    'Links are no longer checked against %s.' => 'Không còn kiểm tra liên kết với %s nữa.',
     'Marked as expected: it no longer counts in the security posture. If it changes or comes back, it is a finding again.' => 'Đã đánh dấu là dự kiến: không còn tính vào tình trạng bảo mật. Nếu thay đổi hoặc quay lại, nó lại là một phát hiện.',
     'It counts as a finding again.' => 'Lại được tính là một phát hiện.',
     'Expected' => 'Dự kiến',
