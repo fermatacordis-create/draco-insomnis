@@ -249,6 +249,9 @@ php artisan vendor:publish --tag=draco-config   # optional: config/draco.php
   field (422 for JSON clients) and no account.
 - **Artisan**: `draco:status`, `draco:evidence <ip>` (CSV for an abuse report), `draco:block <ip|email>`
   / `draco:block --unblock=<id>`, and `draco:cleanup` (scheduled daily by the package).
+- **Uploads through ClamAV** (`DRACO_CLAM_MODE=log`, then `block`; `DRACO_CLAM_SOCKET` if clamd is
+  not at a usual place): every uploaded file goes to clamd before the app sees it, also those of users
+  with the bypass ability. If clamd does not answer, uploads go through (`docs/adr/0008-clamav-uploads-and-scan.md`).
 - Counters live in the app's cache store (`DRACO_CACHE_STORE`; Redis or database with several servers).
 - English and Spanish messages. Emergency exit: `DRACO_WAF_OFF=true`.
 
@@ -262,8 +265,16 @@ phpBB, Nextcloud or custom code. `bin/build-server.sh` makes the `.deb` (Debian,
 Apache + mod_php in CI. `draco audit https://your-site --mine` asks your own site, from outside, for
 those files and says what each answer means (protected, absent, EXPOSED, RAN, review). A firewall may
 take it for an attack and block your address: sign in to the site from the same connection first; if
-it happens anyway, the audit stops and says BLOCKED. See
-[server/README.md](server/README.md).
+it happens anyway, the audit stops and says BLOCKED.
+
+- **ClamAV:** where the server runs clamd, `draco set clam_mode log` (then `block`) sends every uploaded
+  file to ClamAV before the site sees it, and `draco scan <folder>` checks a folder without moving
+  anything. `tests/e2e/clam.sh` runs it against a real clamd in CI.
+- **WordPress on such a server:** the plugin does the same with `define('DRACO_CLAM_MODE', 'log');` in
+  `wp-config.php`.
+- **Shared hosting:** there is no clamd, so nothing changes (`docs/adr/0008-clamav-uploads-and-scan.md`).
+
+See [server/README.md](server/README.md).
 
 ## JavaScript
 

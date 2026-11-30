@@ -16,4 +16,6 @@ return [
     'review_button' => 'Minta peninjauan',
     'pwd_short' => 'Kata sandi harus terdiri dari minimal :min karakter.',
     'pwd_breached' => 'Kata sandi ini muncul di kebocoran data yang diketahui, jadi penyerang mencobanya lebih dulu. Silakan pilih yang lain.',
+    'upload_title' => 'Berkas tidak diterima',
+    'upload_text' => 'Antivirus server ini menemukan malware dalam berkas yang Anda kirim, jadi berkas itu tidak diterima. Jika Anda merasa ini kesalahan, beri tahu pemilik situs apa yang Anda kirim:',
 ];

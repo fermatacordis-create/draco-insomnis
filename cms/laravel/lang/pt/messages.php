@@ -16,4 +16,6 @@ return [
     'review_button' => 'Pedir uma revisão',
     'pwd_short' => 'A palavra-passe tem de ter pelo menos :min caracteres.',
     'pwd_breached' => 'Esta palavra-passe aparece em fugas de dados conhecidas, por isso os atacantes experimentam-na primeiro. Escolha outra, por favor.',
+    'upload_title' => 'Ficheiro não aceite',
+    'upload_text' => 'O antivírus deste servidor encontrou malware num ficheiro que enviou, por isso não foi aceite. Se acha que é um erro, diga ao responsável do site o que estava a enviar:',
 ];

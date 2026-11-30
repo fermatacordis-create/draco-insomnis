@@ -16,4 +16,6 @@ return [
     'review_button' => 'Yêu cầu xem xét lại',
     'pwd_short' => 'Mật khẩu phải có ít nhất :min ký tự.',
     'pwd_breached' => 'Mật khẩu này có trong các vụ rò rỉ dữ liệu đã biết, nên kẻ tấn công thử nó trước tiên. Vui lòng chọn mật khẩu khác.',
+    'upload_title' => 'Tệp không được chấp nhận',
+    'upload_text' => 'Phần mềm diệt virus của máy chủ này tìm thấy mã độc trong tệp bạn gửi nên tệp không được chấp nhận. Nếu bạn nghĩ đây là nhầm lẫn, hãy cho chủ trang biết bạn đang gửi gì:',
 ];

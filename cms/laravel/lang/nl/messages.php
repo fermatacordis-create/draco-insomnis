@@ -16,4 +16,6 @@ return [
     'review_button' => 'Om controle vragen',
     'pwd_short' => 'Het wachtwoord moet minstens :min tekens hebben.',
     'pwd_breached' => 'Dit wachtwoord komt voor in bekende datalekken, dus aanvallers proberen het als eerste. Kies alsjeblieft een ander.',
+    'upload_title' => 'Bestand niet geaccepteerd',
+    'upload_text' => 'De virusscanner van deze server heeft malware gevonden in een bestand dat je stuurde, dus het is niet geaccepteerd. Denk je dat het een vergissing is, vertel de beheerder van de site wat je wilde sturen:',
 ];

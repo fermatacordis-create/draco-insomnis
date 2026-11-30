@@ -10,6 +10,7 @@ What it does, with the same engines as the CMS plugins:
 - **Anti-copy pace limit** (off by default) for pages a person reads. Your own addresses and search engines verified by DNS are never limited.
 - **Security headers** (off by default). It never sends a header the application already sends.
 - **Review requests:** the block page lets a person explain what they were doing. You decide with `draco reviews`.
+- **Uploads through ClamAV** (off by default, needs clamd on the server): every uploaded file is checked before the site sees it, and `draco scan` checks a folder.
 
 It does not judge sign-up forms: each application has its own. The CMS plugins do that, and they can run on the same server, also in another version: the server edition keeps its engines in a namespace of its own (since 0.1.46).
 
@@ -51,6 +52,24 @@ Draco and [CrowdSec](https://crowdsec.net) help each other.
 
 `draco crowdsec` shows the state, and `draco crowdsec sync` syncs now.
 
+## ClamAV
+
+With [ClamAV](https://www.clamav.net) on the server, Draco sends every uploaded file to it before the site sees it. That covers form attachments, media and plugin ZIPs. ClamAV needs about 1.3 GB of memory for its signatures, so it suits a VPS or a server of your own, not a small one. Draco never installs it.
+
+```sh
+sudo apt install clamav-daemon     # clamd + freshclam (signatures updated by itself)
+draco clam                         # is clamd there, how old are its signatures
+sudo draco set clam_mode log       # write down what ClamAV finds, let it through
+sudo draco set clam_mode block     # refuse the request (403) when ClamAV finds something
+```
+
+- **Finding clamd:** Draco looks for `/var/run/clamav/clamd.ctl` (Debian, Ubuntu), `/run/clamd.scan/clamd.sock` (RHEL) and `127.0.0.1:3310`. For a clamd in another container, set `clam_socket` to `tcp://clamav:3310`.
+- **How files reach ClamAV:** they are streamed to clamd, so clamd needs no permission on the sites' folders.
+- **What is always let through:** if clamd does not answer, uploads go through (written down once an hour). A file over 25 MB, clamd's own limit, goes through unscanned.
+- **Archives:** ClamAV looks inside ZIP files.
+
+`draco scan /var/www` sends every file under a folder through clamd and lists what it finds. It moves nothing: look at each file before removing it, because ClamAV can be wrong. It exits with 1 when something is found and with 2 when there is no clamd, so it can run from a timer. `--json` gives the result as JSON.
+
 ## Everyday commands
 
 ```text
@@ -60,6 +79,8 @@ draco evidence <ip>          everything from one address, for an abuse report
 draco block <ip|range> [7|15|30|90|0] [reason]      draco unblock <id>
 draco reviews [<id> --approve=1|7|30|0 | --deny | --attacker]
 draco set <key> <value> [--site=example.com]          draco get [key]
+draco clam                   ClamAV: is clamd there, how old its signatures are, what uploads it stopped
+draco scan <folder> [--json] every file through clamd; exit 1 if something is found
 draco disable                stop loading it (the package also does this on removal)
 ```
 

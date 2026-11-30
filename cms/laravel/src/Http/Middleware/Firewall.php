@@ -37,6 +37,10 @@ final class Firewall
             if ($user !== null && $ability && Gate::forUser($user)->allows($ability)) {
                 $host = Guard::host();
                 $host->rememberAdminIp(LaravelHost::request($request)->via($host));
+                // Not inspected by the firewall, but their uploads still go through ClamAV: a stolen account uploads too.
+                if (($answer = Guard::uploads($request)) !== null) {
+                    return $answer;
+                }
 
                 return $next($request);
             }

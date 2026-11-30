@@ -15,4 +15,6 @@ return [
     'review_button' => 'Ask for a review',
     'pwd_short' => 'The password must have at least :min characters.',
     'pwd_breached' => 'This password appears in known data breaches, so attackers try it first. Please choose another one.',
+    'upload_title' => 'File not accepted',
+    'upload_text' => 'The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:',
 ];

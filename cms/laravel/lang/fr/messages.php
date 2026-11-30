@@ -16,4 +16,6 @@ return [
     'review_button' => 'Demander une vérification',
     'pwd_short' => 'Le mot de passe doit avoir au moins :min caractères.',
     'pwd_breached' => 'Ce mot de passe figure dans des fuites de données connues, les attaquants l’essaient donc en premier. Choisissez-en un autre, s’il vous plaît.',
+    'upload_title' => 'Fichier refusé',
+    'upload_text' => 'L\'antivirus de ce serveur a trouvé un logiciel malveillant dans un fichier que vous avez envoyé ; il n\'a donc pas été accepté. Si vous pensez que c\'est une erreur, dites au responsable du site ce que vous envoyiez :',
 ];

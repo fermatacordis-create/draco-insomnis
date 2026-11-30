@@ -16,4 +16,6 @@ return [
     'review_button' => 'Chiedi una revisione',
     'pwd_short' => 'La password deve avere almeno :min caratteri.',
     'pwd_breached' => 'Questa password compare in fughe di dati note, quindi gli attaccanti la provano per prima. Scegline un’altra, per favore.',
+    'upload_title' => 'File non accettato',
+    'upload_text' => 'L\'antivirus di questo server ha trovato malware in un file che hai inviato, quindi non è stato accettato. Se pensi che sia un errore, di\' al responsabile del sito cosa stavi inviando:',
 ];

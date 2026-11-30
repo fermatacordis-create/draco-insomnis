@@ -16,4 +16,6 @@ return [
     'review_button' => 'Koʻrib chiqishni soʻrash',
     'pwd_short' => 'Password kamida :min ta belgidan iborat boʻlishi kerak.',
     'pwd_breached' => 'Bu password maʻlumotlar sizib chiqishi maʻlum boʻlgan holatlarda uchraydi, shuning uchun hujumchilar uni birinchi sinaydi. Iltimos, boshqasini tanlang.',
+    'upload_title' => 'Fayl qabul qilinmadi',
+    'upload_text' => 'Bu serverning antivirusi siz yuborgan faylda zararli dastur topdi, shuning uchun u qabul qilinmadi. Agar xato deb oʻylasangiz, sayt egasiga nima yuborayotganingizni ayting:',
 ];

@@ -16,4 +16,6 @@ return [
     'review_button' => 'Demanar una revisió',
     'pwd_short' => 'La contrasenya ha de tenir com a mínim :min caràcters.',
     'pwd_breached' => 'Aquesta contrasenya apareix en filtracions de dades conegudes, i els atacants la proven primer. Tria\'n una altra, si us plau.',
+    'upload_title' => 'Fitxer no acceptat',
+    'upload_text' => 'L\'antivirus d\'aquest servidor ha trobat programari maliciós en un fitxer que has enviat, així que no s\'ha acceptat. Si creus que és un error, explica al responsable del lloc què estaves enviant:',
 ];

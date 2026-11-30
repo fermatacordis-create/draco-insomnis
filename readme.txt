@@ -165,6 +165,10 @@ Guardia keeps, in two tables of its own, the list of what it watches and what ea
 
 With the login app on, the app's secret is kept encrypted with a key from wp-config.php, and the backup codes only as fingerprints. Switching the app off, or deleting the plugin, removes them.
 
+= Can it check uploads with an antivirus? =
+
+Yes, if your server runs ClamAV (clamd), as a VPS or your own server can; shared hosting usually cannot. Add `define('DRACO_CLAM_MODE', 'log');` to wp-config.php, and `'block'` once the log looks right: every uploaded file goes to ClamAV on your own server before WordPress or a plugin handles it, and an infected one is refused. If clamd does not answer, uploads go through. Nothing is sent outside your server.
+
 = I lost the phone with my login app =
 
 Log in with one of your backup codes, or choose "Send the code by e-mail instead", then set the app up again in Users → Login app. If you have neither, another administrator can switch your app off from your profile; you are told by e-mail.

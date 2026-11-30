@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 namespace DracoInsomnis\Server;
 
+use DracoInsomnis\Core\Clam;
 use DracoInsomnis\Core\Firewall;
 use DracoInsomnis\Core\Gatekeeper;
 use DracoInsomnis\Core\Review;
 use DracoInsomnis\Core\SecurityHeaders;
+use DracoInsomnis\Core\Request;
 use DracoInsomnis\Core\TestProbe;
+use DracoInsomnis\Core\UploadScan;
 
 /**
  * One web request, before the application runs: test probe, review requests, then the same
- * Gatekeeper as every CMS (block list, country, firewall rules, pace limit). Any failure of Draco
+ * Gatekeeper as every CMS (block list, country, firewall rules, pace limit), then uploaded files through
+ * ClamAV when clam_mode is on (docs/adr/0008). Any failure of Draco
  * itself lets the request through: a broken guard must never take a site down.
  */
 final class Guard
@@ -25,7 +29,8 @@ final class Guard
         }
         $waf = ServerHost::mode($host->setting('waf_mode'));
         $pace = ServerHost::mode($host->setting('pace_mode'));
-        if ($waf === 'off' && $pace === 'off' && $host->setting('headers') === '') {
+        $clam = ServerHost::mode($host->setting('clam_mode'));
+        if ($waf === 'off' && $pace === 'off' && $clam === 'off' && $host->setting('headers') === '') {
             return;
         }
         $https = (($_SERVER['HTTPS'] ?? '') !== '' && ($_SERVER['HTTPS'] ?? '') !== 'off') || ($_SERVER['SERVER_PORT'] ?? '') === '443';
@@ -64,6 +69,8 @@ final class Guard
         }
         $answer = (new Gatekeeper($host))->decide($request, $waf, $pace, Config::list($host->setting('sensitive')), $pages);
         if ($answer === null) {
+            self::uploads($host, $request, $clam, $lang);
+
             return;
         }
         if ($answer['status'] === 429) {
@@ -75,6 +82,24 @@ final class Guard
             'button' => Texts::get($lang, 'review_button'),
         ]);
         self::page(Texts::get($lang, 'blocked_title'), Texts::get($lang, 'blocked_text'), $answer['why'], $form, 403);
+    }
+
+    /** Uploaded files through clamd; an infected one in "block" mode refuses the request (403). */
+    private static function uploads(ServerHost $host, Request $request, string $mode, string $lang): void
+    {
+        if ($mode === 'off' || $_FILES === []) {
+            return;
+        }
+        $stop = (new UploadScan($host, new Clam($host->setting('clam_socket'))))->check($request, $mode, UploadScan::files($_FILES));
+        if ($stop === null) {
+            return;
+        }
+        $form = (new Review($host))->form($request, 'clam', time(), [
+            'email' => Texts::get($lang, 'review_email'),
+            'message' => Texts::get($lang, 'review_message'),
+            'button' => Texts::get($lang, 'review_button'),
+        ]);
+        self::page(Texts::get($lang, 'upload_title'), Texts::get($lang, 'upload_text'), 'clam', $form, 403);
     }
 
     /** Paths listed in "except" (prefixes) are never inspected: health checks, webhooks… */

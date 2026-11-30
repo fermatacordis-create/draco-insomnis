@@ -16,4 +16,6 @@ return [
     'review_button' => 'Pedir uma revisão',
     'pwd_short' => 'A senha precisa ter pelo menos :min caracteres.',
     'pwd_breached' => 'Esta senha aparece em vazamentos de dados conhecidos, então os atacantes a testam primeiro. Escolha outra, por favor.',
+    'upload_title' => 'Arquivo não aceito',
+    'upload_text' => 'O antivírus deste servidor encontrou malware em um arquivo que você enviou, então ele não foi aceito. Se você acha que é um erro, conte ao responsável pelo site o que estava enviando:',
 ];
