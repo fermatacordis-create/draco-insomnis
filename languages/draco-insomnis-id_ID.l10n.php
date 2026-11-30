@@ -1172,5 +1172,7 @@ return array (
     'Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail.' => 'Khusus administrator: administrator lain mengetik datanya sendiri di sini, atau tekan tombol untuk meminta persetujuan lewat e-mail.',
     'Log in again' => 'Masuk lagi',
     'Go to the site' => 'Buka situs',
+    'File not accepted' => 'Berkas tidak diterima',
+    'The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:' => 'Antivirus server ini menemukan malware dalam berkas yang Anda kirim, jadi berkas itu tidak diterima. Jika Anda merasa ini kesalahan, beri tahu pemilik situs apa yang Anda kirim:',
   ),
 );

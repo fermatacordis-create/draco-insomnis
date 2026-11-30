@@ -1172,5 +1172,7 @@ return array (
     'Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail.' => 'Alleen voor beheerders: een andere beheerder vult hier zijn eigen gegevens in, of druk op de knop om goedkeuring per e-mail te vragen.',
     'Log in again' => 'Opnieuw inloggen',
     'Go to the site' => 'Naar de website',
+    'File not accepted' => 'Bestand niet geaccepteerd',
+    'The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:' => 'De virusscanner van deze server heeft malware gevonden in een bestand dat je stuurde, dus het is niet geaccepteerd. Denk je dat het een vergissing is, vertel de beheerder van de site wat je wilde sturen:',
   ),
 );

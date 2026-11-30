@@ -1172,5 +1172,7 @@ return array (
     'Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail.' => 'صرف منتظمین کے لیے: کوئی دوسرا منتظم یہاں اپنی تفصیلات لکھے، یا ای میل کے ذریعے منظوری مانگنے کے لیے بٹن دبائیں۔',
     'Log in again' => 'دوبارہ لاگ اِن کریں',
     'Go to the site' => 'سائٹ پر جائیں',
+    'File not accepted' => 'فائل قبول نہیں ہوئی',
+    'The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:' => 'اس سرور کے اینٹی وائرس کو آپ کی بھیجی ہوئی فائل میں میلویئر ملا، اس لیے اسے قبول نہیں کیا گیا۔ اگر آپ کو لگتا ہے کہ یہ غلطی ہے تو سائٹ کے مالک کو بتائیں کہ آپ کیا بھیج رہے تھے:',
   ),
 );

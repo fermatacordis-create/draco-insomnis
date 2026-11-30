@@ -1172,5 +1172,7 @@ return array (
     'Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail.' => 'Chỉ dành cho quản trị viên: một quản trị viên khác nhập thông tin của chính mình tại đây, hoặc nhấn nút để xin phê duyệt qua e-mail.',
     'Log in again' => 'Đăng nhập lại',
     'Go to the site' => 'Đi tới trang web',
+    'File not accepted' => 'Tệp không được chấp nhận',
+    'The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:' => 'Phần mềm diệt virus của máy chủ này tìm thấy mã độc trong tệp bạn gửi nên tệp không được chấp nhận. Nếu bạn nghĩ đây là nhầm lẫn, hãy cho chủ trang biết bạn đang gửi gì:',
   ),
 );

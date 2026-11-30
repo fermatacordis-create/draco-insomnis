@@ -1172,5 +1172,7 @@ return array (
     'Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail.' => 'Kwa wasimamizi tu: msimamizi mwingine anaandika taarifa zake mwenyewe hapa, au bonyeza kitufe kuomba idhini kwa barua pepe.',
     'Log in again' => 'Ingia tena',
     'Go to the site' => 'Nenda kwenye tovuti',
+    'File not accepted' => 'Faili halikukubaliwa',
+    'The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:' => 'Kingavirusi cha seva hii kimepata programu hasidi katika faili ulilotuma, kwa hiyo halikukubaliwa. Ukidhani ni kosa, mweleze mmiliki wa tovuti ulichokuwa ukituma:',
   ),
 );

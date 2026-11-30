@@ -4,7 +4,7 @@ Tags: security, firewall, anti-spam, login, smtp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.2.5
+Stable tag: 0.2.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -263,6 +263,13 @@ Service: the mail provider the administrator has an account with, under the term
 
 == Changelog ==
 
+= 0.2.6 =
+* Uploads through ClamAV (ADR 0008), where the server runs clamd (a VPS or your own server; shared hosting usually cannot): `define('DRACO_CLAM_MODE', 'log');` in wp-config.php, then `'block'`. Every uploaded file goes to ClamAV on your own server before WordPress or a plugin handles it, also those of editors and administrators; an infected one is refused with a page that says so. If clamd does not answer, uploads go through. Nothing is sent outside the server.
+* Server edition and Laravel: the same check (`clam_mode`; `DRACO_CLAM_MODE`), plus `draco clam` and `draco scan <folder>` in the server edition.
+* Co-signature on the login screen: the second administrator's username and password, and «Send the approval link», next to the account's own, so a direct or a remote co-signature takes one step. Left empty, the co-signature page follows as before.
+* Co-signature: typing the account that is signing in as the co-signer now says so, instead of «could not be verified». The co-signature and login code pages end with «Log in again» and «Go to the site» buttons that login skins cannot hide.
+* Translations of the new texts in all 27 languages.
+
 = 0.2.5 =
 * Forms and sign-ups — TweetFeed as a third list of malicious links (ADR 0007): the links security researchers posted in the last 30 days, public domain (CC0), off by default, also when Draco is bundled. It is not verified, so a listed link never deletes anything: the comment waits for moderation, and the contact message is delivered with one warning at the top (the link written so it cannot be clicked). PhishTank and URLhaus still stop what they find, and are looked at first.
 * The three lists behind one interface: the same status, «Download the list now», stale-list warning and notices for each.
@@ -278,19 +285,6 @@ Service: the mail provider the administrator has an account with, under the term
 * Integrity — what the site shows to the web (ADR 0005): Guardia asks the site itself for .env, the .git folder, copies left in the WordPress folder or wp-content (.sql, .zip, wp-config.php backups…), folder lists, user names (?author=1 and the users route) and versions (generator tag, X-Powered-By, readme.html). Each check decides by what comes back, never by the status code alone.
 * Integrity — «Fix»: block access with a rule in Draco's section of .htaccess (copies can also go to quarantine), «Options -Indexes» for folder lists, hide user names, hide versions. Each fix is checked by asking again, undone at once if it does not work, and can be undone later.
 * Hide versions also removes the X-Powered-By header. The firewall and the anti-copy pace limit do not log or count Guardia's own signed checks.
-* Translations of the new texts in all 27 languages.
-
-= 0.2.2 =
-* Integrity — plugin files against WordPress.org (ADR 0004): a modified file of a plugin from WordPress.org, or a PHP file its release does not have, is reported; «Replace with the official copy» downloads that file and checks its SHA-256, keeping the modified one in quarantine.
-* Integrity — code injected into posts and text or HTML widgets (eval, atob, char codes, obfuscated names, scripts from a bare IP, hidden iframes) is found and removed fragment by fragment, with the previous text kept to put back. Changes of the site address are reported.
-* Integrity — remove an administrator's rights and give them back, deactivate a plugin without its deactivation code and activate it again, unschedule a task and schedule it again; listed under «Switched off by Guardia».
-* Integrity — sealed record: every entry chained by SHA-256 and checked on the screen; the last seal goes to the log and the alert e-mails. Optional: deleting for good, removing rights and switching this off wait for another administrator.
-* Translations of the new texts in all 27 languages.
-
-= 0.2.1 =
-* Two-step login — login app (ADR 0003): each person can get the login code from an authenticator app instead of e-mail, set up in Users → Login app with a QR code drawn in the browser (nothing is sent anywhere) and confirmed with a code. The app's secret is stored encrypted; each code works once.
-* Two-step login — ten one-time backup codes, shown once and downloadable; new codes or switching the app off need an app or backup code. At login: app code first, «Use a backup code», «Send the code by e-mail instead». Every change is e-mailed to the person.
-* Two-step login — an administrator can switch off someone's login app from their profile (lost phone); the person is told by e-mail.
 * Translations of the new texts in all 27 languages.
 
 Full history: [CHANGELOG.md](https://github.com/fermatacordis-create/draco-insomnis/blob/main/CHANGELOG.md).

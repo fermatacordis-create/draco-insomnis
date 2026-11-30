@@ -1172,5 +1172,7 @@ return array (
     'Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail.' => 'Només per a administradors: un altre administrador escriu aquí les seves dades, o prem el botó per demanar l’aprovació per correu.',
     'Log in again' => 'Torna a iniciar la sessió',
     'Go to the site' => 'Ves al web',
+    'File not accepted' => 'Fitxer no acceptat',
+    'The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:' => 'L\'antivirus d\'aquest servidor ha trobat programari maliciós en un fitxer que has enviat, així que no s\'ha acceptat. Si creus que és un error, explica al responsable del lloc què estaves enviant:',
   ),
 );

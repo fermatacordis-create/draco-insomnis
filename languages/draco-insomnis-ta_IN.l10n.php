@@ -1172,5 +1172,7 @@ return array (
     'Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail.' => 'நிர்வாகிகளுக்கு மட்டும்: வேறொரு நிர்வாகி தன் சொந்த விவரங்களை இங்கே தட்டச்சு செய்யலாம், அல்லது மின்னஞ்சல் மூலம் ஒப்புதல் கேட்க பொத்தானை அழுத்துங்கள்.',
     'Log in again' => 'மீண்டும் உள்நுழைக',
     'Go to the site' => 'தளத்துக்குச் செல்க',
+    'File not accepted' => 'கோப்பு ஏற்கப்படவில்லை',
+    'The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:' => 'நீங்கள் அனுப்பிய கோப்பில் இந்தச் சேவையகத்தின் வைரஸ் தடுப்பு தீம்பொருளைக் கண்டது, எனவே அது ஏற்கப்படவில்லை. இது தவறு என நினைத்தால், நீங்கள் என்ன அனுப்பினீர்கள் என்று தள உரிமையாளரிடம் சொல்லுங்கள்:',
   ),
 );

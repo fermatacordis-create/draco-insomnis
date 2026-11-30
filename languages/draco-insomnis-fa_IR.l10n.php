@@ -1172,5 +1172,7 @@ return array (
     'Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail.' => 'فقط برای مدیران: مدیر دیگری اطلاعات خودش را اینجا وارد می‌کند، یا دکمه را بزنید تا تأیید از راه ایمیل درخواست شود.',
     'Log in again' => 'ورود دوباره',
     'Go to the site' => 'رفتن به سایت',
+    'File not accepted' => 'فایل پذیرفته نشد',
+    'The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:' => 'ضدویروس این سرور در فایلی که فرستادید بدافزار پیدا کرد، پس پذیرفته نشد. اگر فکر می‌کنید اشتباه است، به صاحب سایت بگویید چه چیزی می‌فرستادید:',
   ),
 );

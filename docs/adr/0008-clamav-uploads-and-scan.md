@@ -1,6 +1,6 @@
 # ADR 0008 — ClamAV: uploads checked before the application, and «draco scan»
 
-- **Status:** accepted by the owner, 2026-11-30 (scope and machines chosen by the owner); step 6 of the plan agreed on 2026-11-29
+- **Status:** implemented in 0.2.6, 2026-11-30 (#153; translations in the release); accepted by the owner the same day, who chose the scope and the machines; step 6 of the plan agreed on 2026-11-29
 - **Scope:**
   - The PHP editions that share `src/Core`: the server edition, WordPress and Laravel.
   - The Python edition (MiniPC) comes in a later step.

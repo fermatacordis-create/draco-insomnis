@@ -4862,3 +4862,11 @@ msgstr ""
 #: src/Login/CoSign.php
 msgid "Go to the site"
 msgstr ""
+
+#: src/Firewall/Uploads.php
+msgid "File not accepted"
+msgstr ""
+
+#: src/Firewall/Uploads.php
+msgid "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:"
+msgstr ""

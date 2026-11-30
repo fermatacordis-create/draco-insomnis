@@ -1172,5 +1172,7 @@ return array (
     'Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail.' => '管理者のみ：別の管理者がここに自分の情報を入力するか、ボタンを押してメールで承認を依頼してください。',
     'Log in again' => 'もう一度ログイン',
     'Go to the site' => 'サイトへ移動',
+    'File not accepted' => 'ファイルを受け付けませんでした',
+    'The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:' => 'このサーバーのウイルス対策ソフトが、送信されたファイルからマルウェアを検出したため、受け付けませんでした。誤りだと思う場合は、何を送ろうとしていたかをサイトの管理者に伝えてください:',
   ),
 );
