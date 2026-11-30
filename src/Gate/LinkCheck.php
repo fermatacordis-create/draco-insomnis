@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace DracoInsomnis\Gate;
 
+use DracoInsomnis\Gate\Feeds\LinkFeed;
+use DracoInsomnis\Gate\Feeds\Phishtank;
+use DracoInsomnis\Gate\Feeds\Tweetfeed;
+use DracoInsomnis\Gate\Feeds\Urlhaus;
 use DracoInsomnis\Input;
-use DracoInsomnis\Plugin;
 use DracoInsomnis\Shield\Guard;
 use DracoInsomnis\Shield\Store;
 
@@ -16,32 +19,39 @@ defined('ABSPATH') || exit;
  * Nothing a visitor writes is sent anywhere: the site downloads each list twice a day and looks links
  * up in its own copy (a sorted index of short hashes, searched without loading it).
  *
- * Two lists (docs/adr/0001), each one only where its terms allow it:
- * - URLhaus (abuse.ch), malware links: standalone plugin only, never when Draco is bundled in another
- *   product. Free use is non-profit; commercial use needs a Spamhaus subscription (abuse.ch terms of
- *   use, sections 3 and 4). The owner's own key, and the owner confirms the use before switching it on.
- * - PhishTank (Cisco Talos), verified phishing still online: everywhere. Its FAQ allows commercial and
- *   non-commercial use; a free key from the owner's account is optional (without one, a few downloads a day).
+ * Each list is a LinkFeed (docs/adr/0001, docs/adr/0007) that says where its terms let it run and whether
+ * its entries are verified:
+ * - URLhaus (abuse.ch), malware links: standalone plugin only; the owner's key and confirmation.
+ * - PhishTank (Cisco Talos), verified phishing still online: everywhere; a key is optional.
+ * - TweetFeed, links security researchers posted in the last 30 days: everywhere (CC0), not verified.
  *
- * Keys live in wp-config.php (DRACO_URLHAUS_KEY, DRACO_PHISHTANK_KEY), never in the database, on screen
- * or in a log. Exact URLs are matched, not whole domains: the lists hold many hacked legitimate sites.
- * Hosts that are bare IP addresses match as a whole, and so does a PhishTank entry for the front page of a
- * site (a site made for phishing), except on shared services where only the exact link counts.
+ * A verified list stops what it finds (comment to spam, contact message not delivered). A list that is not
+ * verified holds the comment for moderation and adds a warning to the contact message: nothing is lost
+ * through a mistake in it. Verified lists are always looked at first.
+ *
+ * Keys live in wp-config.php, never in the database, on screen or in a log. Exact URLs are matched, not
+ * whole domains: the lists hold many hacked legitimate sites. Hosts that are bare IP addresses match as a
+ * whole, and so does a front-page entry of a list of sites made for phishing, except on shared services
+ * where only the exact link counts.
  */
 final class LinkCheck
 {
-    public const OPTION_ENABLED = 'draco_urlhaus_enabled';
-    public const OPTION_CONFIRMED = 'draco_urlhaus_confirmed';
-    public const OPTION_STATE = 'draco_urlhaus_state';
+    // The names the screen, the tests and older code use; the lists themselves are in Feeds\.
+    public const OPTION_ENABLED = Urlhaus::OPTION_ENABLED;
+    public const OPTION_CONFIRMED = Urlhaus::OPTION_CONFIRMED;
+    public const OPTION_STATE = Urlhaus::OPTION_STATE;
+    public const KEY_CONSTANT = Urlhaus::KEY_CONSTANT;
+    public const DEFAULT_EXPORT = Urlhaus::DEFAULT_EXPORT;
     public const HOOK_UPDATE = 'draco_urlhaus_update';
-    public const KEY_CONSTANT = 'DRACO_URLHAUS_KEY';
-    public const URLHAUS = 'urlhaus';
-    public const PHISHTANK = 'phishtank';
-    public const PT_OPTION_ENABLED = 'draco_phishtank_enabled';
-    public const PT_OPTION_STATE = 'draco_phishtank_state';
-    public const PT_KEY_CONSTANT = 'DRACO_PHISHTANK_KEY';
-    public const PT_TERMS = 'https://phishtank.org/faq.php';
-    private const PT_BASE = 'https://data.phishtank.com/data/';
+    public const URLHAUS = Urlhaus::ID;
+    public const PHISHTANK = Phishtank::ID;
+    public const TWEETFEED = Tweetfeed::ID;
+    public const PT_OPTION_ENABLED = Phishtank::OPTION_ENABLED;
+    public const PT_OPTION_STATE = Phishtank::OPTION_STATE;
+    public const PT_KEY_CONSTANT = Phishtank::KEY_CONSTANT;
+    public const PT_TERMS = Phishtank::TERMS;
+    public const TERMS = 'https://abuse.ch/terms-of-use/';
+    public const SPAMHAUS = 'https://www.spamhaus.com/data-access/abusech-api/';
     /** A list that has not changed for this long is shown as stale. */
     public const STALE_AFTER = 7 * DAY_IN_SECONDS;
     /** Shared services: a front-page entry there never stands for the whole host. */
@@ -50,14 +60,13 @@ final class LinkCheck
         'dropbox.com', 'www.dropbox.com', 'onedrive.live.com', '1drv.ms', 'github.com', 'gist.github.com',
         't.me', 'bit.ly', 'tinyurl.com', 'linktr.ee', 'wa.me', 'facebook.com', 'www.facebook.com',
         'instagram.com', 'www.instagram.com', 'x.com', 'twitter.com', 'youtube.com', 'www.youtube.com',
+        'app.smartsheet.com', 'pastebin.com', 'discord.com', 'discord.gg',
     ];
-    /** The export file; the documented one by default. Another can be set with DRACO_URLHAUS_EXPORT. */
-    public const DEFAULT_EXPORT = 'recent.csv';
-    private const BASE = 'https://urlhaus-api.abuse.ch/v2/files/exports/';
     private const LINE = 17; // 16 hex characters of the hash + "\n"
     private const MAX_LINKS = 50;
-    public const TERMS = 'https://abuse.ch/terms-of-use/';
-    public const SPAMHAUS = 'https://www.spamhaus.com/data-access/abusech-api/';
+
+    /** @var array<string, LinkFeed>|null */
+    private static ?array $feeds = null;
 
     public static function register(): void
     {
@@ -67,6 +76,8 @@ final class LinkCheck
         }
         // Before the comment hold (99), so a malicious comment never gets a confirmation e-mail.
         add_filter('pre_comment_approved', [self::class, 'comment'], 98, 2);
+        // A warning from a list that is not verified is written into the message before it is held or sent.
+        add_filter('wp_mail', [self::class, 'warn'], 99);
         // Before the form hold (10): a malicious message is dropped without a trace for the sender.
         add_filter('pre_wp_mail', [self::class, 'mail'], 5, 2);
         if (!wp_next_scheduled(self::HOOK_UPDATE)) {
@@ -74,58 +85,77 @@ final class LinkCheck
         }
     }
 
-    /** Available here at all (the standalone plugin only). */
+    /**
+     * Every list, verified ones first: that is the order they are looked at.
+     *
+     * @return array<string, LinkFeed>
+     */
+    public static function feeds(): array
+    {
+        if (self::$feeds === null) {
+            self::$feeds = [];
+            foreach ([new Urlhaus(), new Phishtank(), new Tweetfeed()] as $feed) {
+                self::$feeds[$feed->id()] = $feed;
+            }
+        }
+
+        return self::$feeds;
+    }
+
+    public static function feed(string $id): ?LinkFeed
+    {
+        return self::feeds()[$id] ?? null;
+    }
+
+    public static function verified(string $id): bool
+    {
+        $feed = self::feed($id);
+
+        return $feed === null || $feed->verified();
+    }
+
+    /** URLhaus is available here at all (the standalone plugin only). */
     public static function available(): bool
     {
-        return !Plugin::bundled();
+        return (new Urlhaus())->allowedHere();
     }
 
     public static function hasKey(): bool
     {
-        return self::key() !== '';
+        return (new Urlhaus())->hasKey();
     }
 
-    private static function key(): string
-    {
-        $key = defined(self::KEY_CONSTANT) ? (string) constant(self::KEY_CONSTANT) : '';
-
-        return preg_match('/^[A-Za-z0-9_-]{16,128}$/', $key) === 1 ? $key : '';
-    }
-
+    /** URLhaus is on. */
     public static function active(): bool
     {
-        return self::available() && self::hasKey()
-            && get_option(self::OPTION_ENABLED, 'no') === 'yes'
-            && get_option(self::OPTION_CONFIRMED, 'no') === 'yes';
+        return self::isOn(self::URLHAUS);
     }
 
-    /** PhishTank: allowed everywhere, off until the owner switches it on. */
     public static function phishtankActive(): bool
     {
-        return get_option(self::PT_OPTION_ENABLED, 'no') === 'yes';
+        return self::isOn(self::PHISHTANK);
     }
 
     public static function phishtankHasKey(): bool
     {
-        return self::phishtankKey() !== '';
+        return (new Phishtank())->hasKey();
     }
 
-    private static function phishtankKey(): string
+    public static function isOn(string $id): bool
     {
-        $key = defined(self::PT_KEY_CONSTANT) ? (string) constant(self::PT_KEY_CONSTANT) : '';
+        $feed = self::feed($id);
 
-        return preg_match('/^[A-Za-z0-9]{16,128}$/', $key) === 1 ? $key : '';
+        return $feed !== null && $feed->active();
     }
 
-    /** @return list<string> the lists switched on here */
+    /** @return list<string> the lists switched on here, verified ones first */
     public static function activeFeeds(): array
     {
         $out = [];
-        if (self::active()) {
-            $out[] = self::URLHAUS;
-        }
-        if (self::phishtankActive()) {
-            $out[] = self::PHISHTANK;
+        foreach (self::feeds() as $id => $feed) {
+            if ($feed->active()) {
+                $out[] = $id;
+            }
         }
 
         return $out;
@@ -134,10 +164,15 @@ final class LinkCheck
     /** @return array{updated: int, count: int, error: string, changed: int} */
     public static function state(string $feed = self::URLHAUS): array
     {
-        $s = get_option($feed === self::PHISHTANK ? self::PT_OPTION_STATE : self::OPTION_STATE, []);
+        $s = get_option(self::stateOption($feed), []);
         $s = is_array($s) ? $s : [];
 
         return ['updated' => (int) ($s['updated'] ?? 0), 'count' => (int) ($s['count'] ?? 0), 'error' => (string) ($s['error'] ?? ''), 'changed' => (int) ($s['changed'] ?? 0)];
+    }
+
+    private static function stateOption(string $feed): string
+    {
+        return (self::feed($feed) ?? new Urlhaus())->stateOption();
     }
 
     /** Downloaded, but its content has not changed for a week: the list may no longer be kept. */
@@ -151,8 +186,9 @@ final class LinkCheck
     public static function indexFile(string $feed = self::URLHAUS): string
     {
         $up = wp_upload_dir(null, false);
+        $id = self::feed($feed) !== null ? $feed : self::URLHAUS;
 
-        return wp_normalize_path(trailingslashit((string) $up['basedir']) . 'draco-insomnis/' . ($feed === self::PHISHTANK ? 'phishtank' : 'urlhaus') . '.idx');
+        return wp_normalize_path(trailingslashit((string) $up['basedir']) . 'draco-insomnis/' . $id . '.idx');
     }
 
     /** One URL as it is compared: lower-case scheme and host, no default port, no fragment. */
@@ -179,8 +215,8 @@ final class LinkCheck
 
     /**
      * Keys to store or look up for one URL: the URL, and its host when it is an IP. When storing a list
-     * where a front-page entry means the whole site ($rootIsHost, PhishTank), that entry also stores its
-     * host, unless the host is a shared service. Looking up always tries the host key too.
+     * where a front-page entry means the whole site ($rootIsHost), that entry also stores its host, unless
+     * the host is a shared service. Looking up always tries the host key too.
      *
      * @return list<string>
      */
@@ -234,7 +270,7 @@ final class LinkCheck
     /**
      * The first listed link in a text and the list that has it, or ['', ''].
      *
-     * @param list<string>|null $feeds the lists to look in; null = every list downloaded here
+     * @param list<string>|null $feeds the lists to look in, in this order; null = every list downloaded here
      * @return array{0: string, 1: string}
      */
     public static function find(string $text, ?array $feeds = null): array
@@ -243,7 +279,7 @@ final class LinkCheck
         if ($links === []) {
             return ['', ''];
         }
-        foreach ($feeds ?? [self::URLHAUS, self::PHISHTANK] as $feed) {
+        foreach ($feeds ?? array_keys(self::feeds()) as $feed) {
             $file = self::indexFile($feed);
             $fh = is_readable($file) ? fopen($file, 'rb') : false;
             if ($fh === false) {
@@ -333,52 +369,16 @@ final class LinkCheck
     /** Downloads one list and replaces its index. Returns '' or the error. */
     public static function update(string $feed = self::URLHAUS): string
     {
-        return $feed === self::PHISHTANK ? self::updatePhishtank() : self::updateUrlhaus();
-    }
-
-    /** PhishTank's verified phishing still online (CSV, gzip); the owner's key when there is one. */
-    private static function updatePhishtank(): string
-    {
-        $key = self::phishtankKey();
-        $url = self::PT_BASE . ($key !== '' ? rawurlencode($key) . '/' : '') . 'online-valid.csv.gz';
-        // PhishTank asks for a descriptive user agent that starts with «phishtank/».
-        $res = wp_remote_get($url, ['timeout' => 60, 'user-agent' => 'phishtank/draco-insomnis']);
-        if (is_wp_error($res)) {
-            return self::fail('no answer', self::PHISHTANK);
+        $list = self::feed($feed);
+        if ($list === null) {
+            return 'unknown list';
         }
-        $code = (int) wp_remote_retrieve_response_code($res);
-        if ($code !== 200) {
-            return self::fail($code === 509 ? 'too many downloads today (HTTP 509): a free PhishTank key lifts the limit' : 'HTTP ' . $code, self::PHISHTANK);
-        }
-        $body = (string) wp_remote_retrieve_body($res);
-        if (str_starts_with($body, "\x1f\x8b")) {
-            $body = (string) @gzdecode($body);
+        [$body, $error] = $list->download();
+        if ($error !== '') {
+            return self::fail($error, $feed);
         }
 
-        return self::store(self::PHISHTANK, self::buildIndex($body, true));
-    }
-
-    private static function updateUrlhaus(): string
-    {
-        if (!self::available() || !self::hasKey()) {
-            return self::fail('no key');
-        }
-        $export = defined('DRACO_URLHAUS_EXPORT') && preg_match('/^[a-z0-9_.-]{3,40}$/', (string) constant('DRACO_URLHAUS_EXPORT')) === 1
-            ? (string) constant('DRACO_URLHAUS_EXPORT') : self::DEFAULT_EXPORT;
-        $res = wp_remote_get(self::BASE . rawurlencode(self::key()) . '/' . $export, ['timeout' => 60, 'user-agent' => 'Draco-Insomnis']);
-        if (is_wp_error($res)) {
-            // Never the message itself: it could contain the address, and so the key.
-            return self::fail('no answer');
-        }
-        $code = (int) wp_remote_retrieve_response_code($res);
-        if ($code !== 200) {
-            return self::fail($code === 401 || $code === 403 ? 'key refused (HTTP ' . $code . ')' : 'HTTP ' . $code);
-        }
-        $body = (string) wp_remote_retrieve_body($res);
-        if (str_starts_with($body, 'PK')) {
-            $body = self::unzip($body);
-        }
-        return self::store(self::URLHAUS, self::buildIndex($body));
+        return self::store($feed, self::buildIndex($body, $list->rootIsHost()));
     }
 
     /**
@@ -403,11 +403,11 @@ final class LinkCheck
 
             return self::fail('folder', $feed);
         }
-        $old = get_option($feed === self::PHISHTANK ? self::PT_OPTION_STATE : self::OPTION_STATE, []);
+        $old = get_option(self::stateOption($feed), []);
         $old = is_array($old) ? $old : [];
         $sha = sha1($built['index']);
         $changed = ($old['sha'] ?? '') === $sha && (int) ($old['changed'] ?? 0) > 0 ? (int) $old['changed'] : time();
-        update_option($feed === self::PHISHTANK ? self::PT_OPTION_STATE : self::OPTION_STATE, ['updated' => time(), 'count' => $built['count'], 'error' => '', 'changed' => $changed, 'sha' => $sha], false);
+        update_option(self::stateOption($feed), ['updated' => time(), 'count' => $built['count'], 'error' => '', 'changed' => $changed, 'sha' => $sha], false);
 
         return '';
     }
@@ -418,28 +418,9 @@ final class LinkCheck
         wp_delete_file(self::indexFile($feed));
     }
 
-    private static function unzip(string $zip): string
-    {
-        if (!class_exists(\ZipArchive::class)) {
-            return '';
-        }
-        $tmp = wp_tempnam('draco-urlhaus');
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- temporary file
-        file_put_contents($tmp, $zip);
-        $z = new \ZipArchive();
-        $out = '';
-        if ($z->open($tmp) === true) {
-            $out = $z->numFiles > 0 ? (string) $z->getFromIndex(0) : '';
-            $z->close();
-        }
-        wp_delete_file($tmp);
-
-        return $out;
-    }
-
     private static function fail(string $error, string $feed = self::URLHAUS): string
     {
-        $option = $feed === self::PHISHTANK ? self::PT_OPTION_STATE : self::OPTION_STATE;
+        $option = self::stateOption($feed);
         $s = get_option($option, []);
         $s = is_array($s) ? $s : [];
         $s['error'] = $error;
@@ -463,12 +444,20 @@ final class LinkCheck
         if ($link === '') {
             return $approved;
         }
+        if (!self::verified($feed)) {
+            // Not verified: an administrator decides. The comment waits for moderation.
+            self::log($feed . ':comment', $link, $feed, false);
+
+            return 0;
+        }
         self::log($feed . ':comment', $link, $feed);
 
         return 'spam';
     }
 
     /**
+     * Verified lists: the message is not delivered.
+     *
      * @param null|bool $return
      * @param array<string, mixed> $atts
      * @return null|bool
@@ -478,8 +467,7 @@ final class LinkCheck
         if ($return !== null || is_user_logged_in() || MailHold::context() === '') {
             return $return;
         }
-        $message = is_array($atts['message'] ?? null) ? implode(' ', $atts['message']) : (string) ($atts['message'] ?? '');
-        [$link, $feed] = self::find((string) ($atts['subject'] ?? '') . ' ' . $message, self::activeFeedsOrAll());
+        [$link, $feed] = self::find(self::mailText($atts), self::split(true));
         if ($link === '') {
             return $return;
         }
@@ -487,6 +475,77 @@ final class LinkCheck
 
         // The sender sees the usual "sent": a script learns nothing. Nothing is delivered.
         return true;
+    }
+
+    /**
+     * Lists that are not verified: the message is delivered with a warning on top, once. A link that a
+     * verified list also has is left to mail(), which drops the message.
+     *
+     * @param array<string, mixed> $atts
+     * @return array<string, mixed>
+     */
+    public static function warn($atts)
+    {
+        if (!is_array($atts) || is_user_logged_in() || MailHold::context() === '' || is_array($atts['message'] ?? null)) {
+            return $atts;
+        }
+        $text = self::mailText($atts);
+        if (self::find($text, self::split(true))[0] !== '') {
+            return $atts;
+        }
+        [$link, $feed] = self::find($text, self::split(false));
+        if ($link === '') {
+            return $atts;
+        }
+        $list = self::feed($feed);
+        $name = $list !== null ? $list->name() : $feed;
+        /* translators: 1: name of the list, such as TweetFeed, 2: the link */
+        $notice = sprintf(__('Draco Insomnis: %1$s lists a link in this message as malicious (%2$s). That list is not verified, so the message was delivered: check the link before you open it.', 'draco-insomnis'), $name, self::defang($link));
+        $message = (string) ($atts['message'] ?? '');
+        if (str_contains($message, $notice) || str_contains($message, esc_html($notice))) {
+            return $atts; // held by the form check and sent again: warned already
+        }
+        $html = preg_match('~<(html|body|p|br|div|table)\b~i', $message) === 1;
+        $atts['message'] = $html
+            ? '<p style="padding:8px 12px;border-left:4px solid #b45309;background:#fffbeb">' . esc_html($notice) . '</p>' . $message
+            : $notice . "\n\n" . $message;
+        self::log($feed . ':form', $link, $feed, false);
+
+        return $atts;
+    }
+
+    /** A link that cannot be clicked by mistake in the warning: hxxp, and [.] before the last label. */
+    public static function defang(string $link): string
+    {
+        $link = (string) preg_replace('~^http~i', 'hxxp', $link);
+
+        return (string) preg_replace('~\.([a-z0-9-]+)(?=[:/]|$)~i', '[.]$1', $link, 1);
+    }
+
+    /** @param array<string, mixed> $atts */
+    private static function mailText(array $atts): string
+    {
+        $message = is_array($atts['message'] ?? null) ? implode(' ', $atts['message']) : (string) ($atts['message'] ?? '');
+
+        return (string) ($atts['subject'] ?? '') . ' ' . $message;
+    }
+
+    /**
+     * The lists to look in for one kind of action: verified or not, among those switched on (or, when
+     * none is, as the tests do by adding the filters by hand, among every list downloaded here).
+     *
+     * @return list<string>
+     */
+    private static function split(bool $verified): array
+    {
+        $out = [];
+        foreach (self::activeFeedsOrAll() ?? array_keys(self::feeds()) as $id) {
+            if (self::verified($id) === $verified) {
+                $out[] = $id;
+            }
+        }
+
+        return $out;
     }
 
     /**
@@ -502,10 +561,10 @@ final class LinkCheck
         return $feeds === [] ? null : $feeds;
     }
 
-    private static function log(string $endpoint, string $link, string $feed = self::URLHAUS): void
+    private static function log(string $endpoint, string $link, string $feed = self::URLHAUS, bool $stopped = true): void
     {
         $ip = Guard::clientIp();
-        Store::log($ip, $ip, $endpoint, ['score' => 100, 'verdict' => 'bot', 'reasons' => [strtoupper($feed)]], substr(Input::server('HTTP_USER_AGENT'), 0, 255), [
+        Store::log($ip, $ip, $endpoint, ['score' => $stopped ? 100 : 60, 'verdict' => $stopped ? 'bot' : 'doubtful', 'reasons' => [strtoupper($feed)]], substr(Input::server('HTTP_USER_AGENT'), 0, 255), [
             'url' => substr(self::normalize($link), 0, 500),
         ]);
     }

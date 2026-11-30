@@ -6,6 +6,10 @@ namespace DracoInsomnis\Gate;
 
 use DracoInsomnis\Input;
 use DracoInsomnis\Admin\Brand;
+use DracoInsomnis\Gate\Feeds\LinkFeed;
+use DracoInsomnis\Gate\Feeds\Phishtank;
+use DracoInsomnis\Gate\Feeds\Tweetfeed;
+use DracoInsomnis\Gate\Feeds\Urlhaus;
 use DracoInsomnis\Mail\Template;
 use DracoInsomnis\Mail\Transport;
 use DracoInsomnis\Shield\Store as Blocks;
@@ -41,6 +45,8 @@ final class Admin
         check_admin_referer(self::ACTION);
         $do = sanitize_key((string) ($_POST['do'] ?? ''));
         $result = 'ok';
+        $feed = LinkCheck::feed(sanitize_key((string) ($_POST['feed'] ?? '')));
+        $feedId = $feed !== null ? $feed->id() : '';
         if ($do === 'settings') {
             $wanted = !empty($_POST['enabled']);
             $wasOn = get_option(Gate::OPTION_ENABLED, 'no') === 'yes';
@@ -90,42 +96,35 @@ final class Admin
             }
             update_option(LinkCheck::OPTION_ENABLED, $wanted ? 'yes' : 'no');
             if ($wanted) {
-                $result = LinkCheck::update() === '' ? 'urlhaus_on' : 'urlhaus_failed';
+                $result = LinkCheck::update(LinkCheck::URLHAUS) === '' ? 'feed_on' : 'feed_failed';
             } else {
-                wp_clear_scheduled_hook(LinkCheck::HOOK_UPDATE);
+                LinkCheck::forget(LinkCheck::URLHAUS);
             }
-        } elseif ($do === 'urlhaus_update' && LinkCheck::active()) {
-            $result = LinkCheck::update() === '' ? 'urlhaus_updated' : 'urlhaus_failed';
-        } elseif ($do === 'phishtank') {
-            $wanted = !empty($_POST['phishtank']);
-            update_option(LinkCheck::PT_OPTION_ENABLED, $wanted ? 'yes' : 'no');
+            $feedId = LinkCheck::URLHAUS;
+        } elseif ($do === 'feed' && $feed !== null && $feed->id() !== LinkCheck::URLHAUS && $feed->allowedHere()) {
+            // Every list with one switch: PhishTank, TweetFeed. URLhaus has its own form (key + confirmation).
+            $wanted = !empty($_POST['feed_on']);
+            update_option($feed->enabledOption(), $wanted ? 'yes' : 'no');
             if ($wanted) {
-                $result = LinkCheck::update(LinkCheck::PHISHTANK) === '' ? 'phishtank_on' : 'phishtank_failed';
+                $result = LinkCheck::update($feed->id()) === '' ? 'feed_on' : 'feed_failed';
             } else {
-                LinkCheck::forget(LinkCheck::PHISHTANK);
-                $result = 'phishtank_off';
+                LinkCheck::forget($feed->id());
+                $result = 'feed_off';
             }
-            if (LinkCheck::activeFeeds() === []) {
-                wp_clear_scheduled_hook(LinkCheck::HOOK_UPDATE);
-            }
-        } elseif ($do === 'phishtank_update' && LinkCheck::phishtankActive()) {
-            $result = LinkCheck::update(LinkCheck::PHISHTANK) === '' ? 'phishtank_on' : 'phishtank_failed';
+        } elseif ($do === 'feed_update' && $feed !== null && $feed->active()) {
+            $result = LinkCheck::update($feed->id()) === '' ? 'feed_on' : 'feed_failed';
         }
-        wp_safe_redirect(admin_url('admin.php?page=' . self::SLUG . '&result=' . $result));
+        if (in_array($do, ['urlhaus', 'feed'], true) && LinkCheck::activeFeeds() === []) {
+            wp_clear_scheduled_hook(LinkCheck::HOOK_UPDATE);
+        }
+        wp_safe_redirect(admin_url('admin.php?page=' . self::SLUG . '&result=' . $result . ($feedId !== '' ? '&feed=' . $feedId : '')));
         exit;
     }
 
-    /** Phishing links (PhishTank): off by default; allowed for commercial use; a key is optional. */
-    private static function phishtankCard(): void
+    /** What every list shows the same way: last download, last error, and a list that stopped changing. */
+    private static function feedStatus(LinkFeed $feed, bool $on): void
     {
-        $on = LinkCheck::phishtankActive();
-        $state = LinkCheck::state(LinkCheck::PHISHTANK);
-        $stale = $on && LinkCheck::stale(LinkCheck::PHISHTANK);
-        Brand::card('shield-alt', __('Phishing links (PhishTank)', 'draco-insomnis'), __('Links in comments and contact forms are checked against PhishTank, the list of verified phishing pages that are still online, kept by Cisco Talos. The list is downloaded twice a day and checked on this server: nothing your visitors write is sent anywhere. A comment with a listed link goes to spam; a contact message with one is not delivered.', 'draco-insomnis'), Brand::pill(Brand::stateLabel($on ? 'on' : 'off'), $on ? 'on' : 'off'));
-        echo '<p class="description">' . esc_html__('PhishTank allows commercial and non-commercial use.', 'draco-insomnis') . ' <a href="' . esc_url(LinkCheck::PT_TERMS) . '" target="_blank" rel="noopener">' . esc_html__('PhishTank FAQ', 'draco-insomnis') . '</a></p>';
-        if (!LinkCheck::phishtankHasKey()) {
-            echo '<p class="description">' . esc_html__('Without a key PhishTank allows only a few downloads a day from the same server. If the download fails, create a free account at phishtank.org and add your application key to wp-config.php:', 'draco-insomnis') . ' <code>define( \'' . esc_html(LinkCheck::PT_KEY_CONSTANT) . '\', \'' . esc_html__('your-key', 'draco-insomnis') . '\' );</code></p>';
-        }
+        $state = LinkCheck::state($feed->id());
         if ($state['updated'] > 0) {
             /* translators: 1: date and time, 2: number of entries */
             echo '<p>' . esc_html(sprintf(__('Last download: %1$s, %2$d entries.', 'draco-insomnis'), wp_date('Y-m-d H:i', $state['updated']), $state['count']));
@@ -135,28 +134,64 @@ final class Admin
             }
             echo '</p>';
         }
-        if ($stale) {
-            /* translators: %s: date */
-            echo '<p class="draco-callout is-warn"><span class="dashicons dashicons-warning" aria-hidden="true"></span><span>' . esc_html(sprintf(__('The list has not changed since %s: PhishTank may have stopped updating it. Links are still checked against the last copy.', 'draco-insomnis'), wp_date('Y-m-d', $state['changed']))) . '</span></p>';
+        if ($on && LinkCheck::stale($feed->id())) {
+            /* translators: 1: name of the list, such as PhishTank, 2: date */
+            echo '<p class="draco-callout is-warn"><span class="dashicons dashicons-warning" aria-hidden="true"></span><span>' . esc_html(sprintf(__('The %1$s list has not changed since %2$s: it may no longer be kept. Links are still checked against the last copy.', 'draco-insomnis'), $feed->name(), wp_date('Y-m-d', $state['changed']))) . '</span></p>';
         }
-        echo self::open('phishtank'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-        Brand::toggle('phishtank', $on, __('Check links in comments and contact forms against PhishTank', 'draco-insomnis'));
+    }
+
+    /** The switch of a list with one switch, and «Download the list now» when it is on. */
+    private static function feedForms(LinkFeed $feed, bool $on, string $label): void
+    {
+        echo self::open('feed') . '<input type="hidden" name="feed" value="' . esc_attr($feed->id()) . '">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        Brand::toggle('feed_on', $on, $label);
         echo '<p style="margin-top:12px">';
         submit_button(__('Save', 'draco-insomnis'), 'primary', 'submit', false);
         echo '</p></form>';
+        self::updateForm($feed, $on);
+    }
+
+    private static function updateForm(LinkFeed $feed, bool $on): void
+    {
         if ($on) {
-            echo self::open('phishtank_update'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+            echo self::open('feed_update') . '<input type="hidden" name="feed" value="' . esc_attr($feed->id()) . '">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
             submit_button(__('Download the list now', 'draco-insomnis'), 'secondary', 'submit', false);
             echo '</form>';
         }
+    }
+
+    /** Links security researchers posted (TweetFeed): off by default; public domain; not verified. */
+    private static function tweetfeedCard(): void
+    {
+        $feed = new Tweetfeed();
+        $on = $feed->active();
+        Brand::card('megaphone', __('Suspicious links (TweetFeed)', 'draco-insomnis'), __('Links in comments and contact forms are also checked against TweetFeed: the phishing and malware links that security researchers posted in the last 30 days. The list is downloaded twice a day and checked on this server: nothing your visitors write is sent anywhere.', 'draco-insomnis'), Brand::pill(Brand::stateLabel($on ? 'on' : 'off'), $on ? 'on' : 'off'));
+        echo '<p class="description">' . esc_html__('Nobody checks these links before they are listed, so a listed link does not delete anything: a comment waits for your moderation, and a contact message is delivered with a warning at the top. The list is in the public domain (CC0): commercial use is allowed.', 'draco-insomnis') . ' <a href="' . esc_url(Tweetfeed::TERMS) . '" target="_blank" rel="noopener">' . esc_html__('TweetFeed terms', 'draco-insomnis') . '</a></p>';
+        self::feedStatus($feed, $on);
+        self::feedForms($feed, $on, __('Check links in comments and contact forms against TweetFeed', 'draco-insomnis'));
+        Brand::cardEnd();
+    }
+
+    /** Phishing links (PhishTank): off by default; allowed for commercial use; a key is optional. */
+    private static function phishtankCard(): void
+    {
+        $feed = new Phishtank();
+        $on = $feed->active();
+        Brand::card('shield-alt', __('Phishing links (PhishTank)', 'draco-insomnis'), __('Links in comments and contact forms are checked against PhishTank, the list of verified phishing pages that are still online, kept by Cisco Talos. The list is downloaded twice a day and checked on this server: nothing your visitors write is sent anywhere. A comment with a listed link goes to spam; a contact message with one is not delivered.', 'draco-insomnis'), Brand::pill(Brand::stateLabel($on ? 'on' : 'off'), $on ? 'on' : 'off'));
+        echo '<p class="description">' . esc_html__('PhishTank allows commercial and non-commercial use.', 'draco-insomnis') . ' <a href="' . esc_url(LinkCheck::PT_TERMS) . '" target="_blank" rel="noopener">' . esc_html__('PhishTank FAQ', 'draco-insomnis') . '</a></p>';
+        if (!LinkCheck::phishtankHasKey()) {
+            echo '<p class="description">' . esc_html__('Without a key PhishTank allows only a few downloads a day from the same server. If the download fails, create a free account at phishtank.org and add your application key to wp-config.php:', 'draco-insomnis') . ' <code>define( \'' . esc_html(LinkCheck::PT_KEY_CONSTANT) . '\', \'' . esc_html__('your-key', 'draco-insomnis') . '\' );</code></p>';
+        }
+        self::feedStatus($feed, $on);
+        self::feedForms($feed, $on, __('Check links in comments and contact forms against PhishTank', 'draco-insomnis'));
         Brand::cardEnd();
     }
 
     /** Malicious links (URLhaus): off by default; the owner's own key; non-profit use only for free. */
     private static function urlhausCard(): void
     {
-        $on = LinkCheck::active();
-        $state = LinkCheck::state();
+        $feed = new Urlhaus();
+        $on = $feed->active();
         Brand::card('shield', __('Malicious links (URLhaus)', 'draco-insomnis'), __('Links in comments and contact forms are checked against URLhaus, the list of malware sites kept by abuse.ch. The list is downloaded twice a day with your own key and checked on this server: nothing your visitors write is sent anywhere. A comment with a listed link goes to spam; a contact message with one is not delivered.', 'draco-insomnis'), Brand::pill(Brand::stateLabel($on ? 'on' : 'off'), $on ? 'on' : 'off'));
         echo '<div class="notice notice-warning inline" style="margin:0 0 12px"><p><strong>' . esc_html__('Free use only for non-profit websites; for commercial use, a Spamhaus subscription.', 'draco-insomnis') . '</strong> '
             . esc_html__('That is what the abuse.ch terms of use say for URLhaus.', 'draco-insomnis') . ' '
@@ -166,16 +201,8 @@ final class Admin
             echo '<p>' . esc_html__('To use it, create a free account at auth.abuse.ch, copy your Auth-Key and add this line to wp-config.php. The key stays there: it is never saved in the database or shown on any screen.', 'draco-insomnis') . '</p>';
             echo '<p><code>define( \'' . esc_html(LinkCheck::KEY_CONSTANT) . '\', \'' . esc_html__('your-key', 'draco-insomnis') . '\' );</code></p>';
         } else {
-            echo '<p>' . esc_html__('Key found in wp-config.php.', 'draco-insomnis') . ' ';
-            if ($state['updated'] > 0) {
-                /* translators: 1: date and time, 2: number of entries */
-                echo esc_html(sprintf(__('Last download: %1$s, %2$d entries.', 'draco-insomnis'), wp_date('Y-m-d H:i', $state['updated']), $state['count']));
-            }
-            if ($state['error'] !== '') {
-                /* translators: %s: short reason */
-                echo ' <strong>' . esc_html(sprintf(__('Last attempt failed: %s.', 'draco-insomnis'), $state['error'])) . '</strong>';
-            }
-            echo '</p>';
+            echo '<p>' . esc_html__('Key found in wp-config.php.', 'draco-insomnis') . '</p>';
+            self::feedStatus($feed, $on);
         }
         echo self::open('urlhaus'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
         Brand::toggle('urlhaus_confirm', get_option(LinkCheck::OPTION_CONFIRMED, 'no') === 'yes', __('I confirm this website is non-profit, or has a Spamhaus subscription', 'draco-insomnis'));
@@ -183,11 +210,7 @@ final class Admin
         echo '<p style="margin-top:12px">';
         submit_button(__('Save', 'draco-insomnis'), 'primary', 'submit', false);
         echo '</p></form>';
-        if ($on) {
-            echo self::open('urlhaus_update'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-            submit_button(__('Download the list now', 'draco-insomnis'), 'secondary', 'submit', false);
-            echo '</form>';
-        }
+        self::updateForm($feed, $on);
         Brand::cardEnd();
     }
 
@@ -202,6 +225,7 @@ final class Admin
     {
         $enabled = get_option(Gate::OPTION_ENABLED, 'no') === 'yes';
         $result = sanitize_key((string) ($_GET['result'] ?? '')); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only
+        $shown = LinkCheck::feed(sanitize_key((string) ($_GET['feed'] ?? ''))); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only
         $blockId = Input::getInt('block');
 
         Brand::open(__('Forms and sign-ups', 'draco-insomnis'), __('Holds every contact message, comment and new account until the sender confirms from their e-mail. Bots do not confirm, so their spam never reaches you. Payments in the shop are never held.', 'draco-insomnis'));
@@ -217,20 +241,15 @@ final class Admin
             Brand::notice('error', __('Malicious links were not switched on: add your abuse.ch key to wp-config.php first.', 'draco-insomnis'));
         } elseif ($result === 'urlhaus_confirm') {
             Brand::notice('error', __('Malicious links were not switched on: confirm first that the site is non-profit or has a Spamhaus subscription.', 'draco-insomnis'));
-        } elseif ($result === 'urlhaus_on' || $result === 'urlhaus_updated') {
-            /* translators: %d: number of entries in the list */
-            Brand::notice('success', sprintf(__('URLhaus list downloaded: %d entries.', 'draco-insomnis'), LinkCheck::state()['count']));
-        } elseif ($result === 'urlhaus_failed') {
-            /* translators: %s: short reason, such as "HTTP 403" */
-            Brand::notice('error', sprintf(__('The URLhaus list could not be downloaded (%s). Links are not checked until it is.', 'draco-insomnis'), LinkCheck::state()['error']));
-        } elseif ($result === 'phishtank_on') {
-            /* translators: %d: number of entries in the list */
-            Brand::notice('success', sprintf(__('PhishTank list downloaded: %d entries.', 'draco-insomnis'), LinkCheck::state(LinkCheck::PHISHTANK)['count']));
-        } elseif ($result === 'phishtank_failed') {
-            /* translators: %s: short reason, such as "HTTP 509" */
-            Brand::notice('error', sprintf(__('The PhishTank list could not be downloaded (%s). Links are not checked against it until it is.', 'draco-insomnis'), LinkCheck::state(LinkCheck::PHISHTANK)['error']));
-        } elseif ($result === 'phishtank_off') {
-            Brand::notice('success', __('Phishing links are no longer checked.', 'draco-insomnis'));
+        } elseif ($shown !== null && $result === 'feed_on') {
+            /* translators: 1: name of the list, such as PhishTank, 2: number of entries in the list */
+            Brand::notice('success', sprintf(__('%1$s list downloaded: %2$d entries.', 'draco-insomnis'), $shown->name(), LinkCheck::state($shown->id())['count']));
+        } elseif ($shown !== null && $result === 'feed_failed') {
+            /* translators: 1: name of the list, such as PhishTank, 2: short reason, such as "HTTP 509" */
+            Brand::notice('error', sprintf(__('The %1$s list could not be downloaded (%2$s). Links are not checked against it until it is.', 'draco-insomnis'), $shown->name(), LinkCheck::state($shown->id())['error']));
+        } elseif ($shown !== null && $result === 'feed_off') {
+            /* translators: %s: name of the list, such as PhishTank */
+            Brand::notice('success', sprintf(__('Links are no longer checked against %s.', 'draco-insomnis'), $shown->name()));
         } elseif ($result === 'ok') {
             Brand::toast(__('Changes saved.', 'draco-insomnis'));
         }
@@ -263,8 +282,9 @@ final class Admin
         submit_button(__('Save', 'draco-insomnis'), 'primary', 'submit', false);
         echo '</p></form>';
         Brand::cardEnd();
-        // Phishing links (PhishTank) everywhere; malware links (URLhaus) only where its terms allow it.
+        // Phishing links (PhishTank) and TweetFeed everywhere; malware links (URLhaus) only where its terms allow it.
         self::phishtankCard();
+        self::tweetfeedCard();
         if (LinkCheck::available()) {
             self::urlhausCard();
         }

@@ -128,6 +128,74 @@ CSV;
         update_option(LinkCheck::PT_OPTION_ENABLED, 'no');
     }
 
+    private const TWEETFEED = <<<'TXT'
+# TweetFeed blocklist - full URL list (proxy / IDS / enrichment)
+# Window: 30 days
+http://truenorthworks.fun
+https://docusign-eab.pages.dev/sign/abc
+http://bad.example/payload/loader.exe
+https://github.com
+TXT;
+
+    public function test_tweetfeed_holds_comments_and_warns_in_forms_without_losing_them(): void
+    {
+        $built = LinkCheck::buildIndex(self::TWEETFEED, true);
+        file_put_contents(LinkCheck::indexFile(LinkCheck::TWEETFEED), $built['index']);
+        try {
+            $this->assertFalse(LinkCheck::verified(LinkCheck::TWEETFEED));
+            $this->assertTrue(LinkCheck::verified(LinkCheck::PHISHTANK));
+            // A front-page entry stands for the site; a shared service never does.
+            $this->assertSame(['http://truenorthworks.fun/login', LinkCheck::TWEETFEED], LinkCheck::find('http://truenorthworks.fun/login', [LinkCheck::TWEETFEED]));
+            $this->assertSame('', LinkCheck::listed('https://github.com/WordPress/WordPress', [LinkCheck::TWEETFEED]));
+            // Comment: waits for moderation instead of going to spam.
+            $this->assertSame(0, LinkCheck::comment(1, ['comment_content' => 'see http://truenorthworks.fun/', 'comment_author_url' => '']));
+            // Listed by a verified list too (URLhaus in setUp): the verified one decides.
+            $this->assertSame('spam', LinkCheck::comment(1, ['comment_content' => 'http://bad.example/payload/loader.exe', 'comment_author_url' => '']));
+
+            $_POST['_wpcf7'] = '12';
+            $atts = ['to' => 'owner@example.org', 'subject' => 'Hello', 'message' => 'Sign here https://docusign-eab.pages.dev/sign/abc', 'headers' => '', 'attachments' => []];
+            // Delivered: pre_wp_mail does not stop it...
+            $this->assertNull(LinkCheck::mail(null, $atts));
+            // ...and it carries a warning on top, with the link that cannot be clicked.
+            $warned = LinkCheck::warn($atts);
+            $this->assertStringStartsWith('Draco Insomnis: TweetFeed', $warned['message']);
+            $this->assertStringContainsString('hxxps://docusign-eab.pages[.]dev/sign/abc', $warned['message']);
+            $this->assertStringEndsWith($atts['message'], $warned['message']);
+            // Held by the form check and sent again later: one warning only.
+            $this->assertSame($warned['message'], LinkCheck::warn($warned)['message']);
+            // HTML messages get an HTML warning.
+            $html = LinkCheck::warn(['message' => '<p>Sign https://docusign-eab.pages.dev/sign/abc</p>'] + $atts);
+            $this->assertStringStartsWith('<p style=', $html['message']);
+            // A link a verified list has is left to mail(), which drops the message: no warning.
+            $bad = ['message' => 'http://bad.example/payload/loader.exe'] + $atts;
+            $this->assertSame($bad, LinkCheck::warn($bad));
+            $this->assertTrue(LinkCheck::mail(null, $bad));
+            unset($_POST['_wpcf7']);
+            // Mail that is not a form submission is never touched.
+            $this->assertSame($atts, LinkCheck::warn($atts));
+        } finally {
+            @unlink(LinkCheck::indexFile(LinkCheck::TWEETFEED));
+            unset($_POST['_wpcf7']);
+        }
+    }
+
+    public function test_every_list_goes_through_the_same_interface(): void
+    {
+        $this->assertSame([LinkCheck::URLHAUS, LinkCheck::PHISHTANK, LinkCheck::TWEETFEED], array_keys(LinkCheck::feeds()), 'verified lists first');
+        $this->assertNull(LinkCheck::feed('nope'));
+        $this->assertSame('unknown list', LinkCheck::update('nope'));
+        $this->assertStringEndsWith('/draco-insomnis/tweetfeed.idx', LinkCheck::indexFile(LinkCheck::TWEETFEED));
+        update_option('draco_tweetfeed_enabled', 'yes');
+        update_option(LinkCheck::PT_OPTION_ENABLED, 'yes');
+        try {
+            $this->assertSame([LinkCheck::PHISHTANK, LinkCheck::TWEETFEED], LinkCheck::activeFeeds());
+        } finally {
+            delete_option('draco_tweetfeed_enabled');
+            update_option(LinkCheck::PT_OPTION_ENABLED, 'no');
+        }
+        $this->assertSame('hxxp://203.0.113[.]66/x', LinkCheck::defang('http://203.0.113.66/x'));
+    }
+
     public function test_off_without_key_or_confirmation(): void
     {
         update_option(LinkCheck::OPTION_ENABLED, 'yes');
