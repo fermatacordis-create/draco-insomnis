@@ -1,0 +1,20 @@
+{
+  "id": "qnpYkQH597X5PxV9qvDZi1BZU7ic-3bYZUjGz9Xm3No",
+  "create": {
+    "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoial8yaUJKVVlkNHEwYWRfbDY4V201VmZLV05Rb252VDVJTGtjSl9tV0VKbyIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6MzMxNTkiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+    "attestationObject": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YVikSZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2NFAAAAAQECAwQFBgcIAQIDBAUGBwgAIKp6WJEB-fe1-T8Vfarw2YtQWVO4nPt22GVIxs_V5tzapQECAyYgASFYIAWWkSc5gRPmoKIxvWV8js-CIqGqyXTkIwX7Eh31e3LfIlggvEHascgrvTQdG-VuNcZ2-O9Tok-57jpetELy46fNl2o"
+  },
+  "get": {
+    "id": "qnpYkQH597X5PxV9qvDZi1BZU7ic-3bYZUjGz9Xm3No",
+    "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiUzhvdl9rWkRDdVhJVFJHaENGV2lCdDBSQTVZYW43WXg1WmZGbzlITUJBUSIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6MzMxNTkiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+    "authenticatorData": "SZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2MFAAAAAg",
+    "signature": "MEUCIDFPKpvLp81DLKI8XY0pF47FeqDcu4PFg5w_Sx2V2yY0AiEAjD3iQ7qMdhbbS7Ash2K5pYu1ecbq-NQ9xWyJh3f8x7c",
+    "userHandle": "K-3x37ugcDTaMFEcMFF9dhjZavsM2-LzJA278Juwpn4"
+  },
+  "rpId": "localhost",
+  "origin": "http://localhost:33159",
+  "challengeCreate": "j_2iBJUYd4q0ad_l68Wm5VfKWNQonvT5ILkcJ_mWEJo",
+  "challengeGet": "S8ov_kZDCuXITRGhCFWiBt0RA5Yan7Yx5ZfFo9HMBAQ",
+  "userHandle": "K-3x37ugcDTaMFEcMFF9dhjZavsM2-LzJA278Juwpn4",
+  "note": "Recorded from Chromium's virtual authenticator (ctap2, internal, user verified) by wporg-draco/clean/pk-capture.py."
+}
