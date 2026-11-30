@@ -53,6 +53,16 @@ final class GuardiaExposureTest extends TestCase
         $this->assertFalse(E::backup(200, ''));
     }
 
+    public function test_copies_with_the_site_secrets(): void
+    {
+        foreach (['wp-config.php.bak', 'wp-config.php.bak-opnv-cron-20260901T054110Z', 'wp-config.php.pre-smtp-20261103T223053Z', 'db.sql', 'dump.sql.gz'] as $n) {
+            $this->assertTrue(E::secretCopy($n), $n);
+        }
+        foreach (['opnv-release-38532.zip', 'error_log-20261015-1792027864.gz', 'site.tar.gz', 'wp-config.php'] as $n) {
+            $this->assertFalse(E::secretCopy($n), $n);
+        }
+    }
+
     public function test_folder_lists_user_names_and_versions(): void
     {
         $this->assertTrue(E::listing(200, '<html><head><title>Index of /wp-content/uploads</title></head>'));

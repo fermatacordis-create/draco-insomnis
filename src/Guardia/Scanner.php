@@ -227,6 +227,7 @@ final class Scanner
             update_option(Store::OPTION_EXPOSURE, gmdate('Y-m-d H:i'), false);
         }
         update_option(Store::OPTION_LAST, $summary, false);
+        PostureFacts::remember(); // docs/adr/0006: the score after this scan, for the trend
 
         return $summary;
     }

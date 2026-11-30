@@ -80,6 +80,16 @@ final class Exposure
         return preg_match('/\.(sql|sql\.gz|sql\.zip|zip|tar|tar\.gz|tgz|gz|rar|7z|bak|old|orig|save|swp)$|~$/i', $name) === 1;
     }
 
+    /**
+     * A copy that holds the site's secrets: of wp-config.php (database password, keys) or a database
+     * dump. Other copies (a plugin ZIP, a log archive) matter less (docs/adr/0006, after the run on the
+     * owner's sites).
+     */
+    public static function secretCopy(string $name): bool
+    {
+        return preg_match('/^wp-config\.php./i', $name) === 1 || preg_match('/\.(sql|sql\.gz|sql\.zip)$/i', $name) === 1;
+    }
+
     /** The answer for a copy is the copy itself: an archive header, SQL, or PHP source shown as text. */
     public static function backup(int $code, string $head): bool
     {
