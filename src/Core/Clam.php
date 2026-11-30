@@ -12,6 +12,7 @@ namespace DracoInsomnis\Core;
  * clamd must already run here: Draco never installs it. On shared hosting there is none, and every call
  * says so ('error' / 'no clamd') instead of failing. A request never waits more than the time given.
  */
+// phpcs:disable WordPress.WP.AlternativeFunctions -- a socket to clamd and the file streamed to it: WP_Filesystem has no sockets, and this engine runs outside WordPress too.
 final class Clam
 {
     public const CLEAN = 'clean';

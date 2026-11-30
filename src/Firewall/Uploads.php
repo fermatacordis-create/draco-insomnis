@@ -33,6 +33,7 @@ final class Uploads
 
     public static function boot(): void
     {
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- runs before any handler: only the temporary files PHP made (is_uploaded_file) are read, each handler checks its own nonce
         if (self::mode() === 'off' || empty($_FILES) || (defined('WP_CLI') && WP_CLI)) {
             return;
         }
@@ -40,17 +41,19 @@ final class Uploads
         if (self::check(self::mode(), $socket, UploadScan::files($_FILES)) === null) {
             return;
         }
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
         WpHost::earlyTranslations();
         nocache_headers();
         status_header(403);
         header('Content-Type: text/html; charset=UTF-8');
         header('X-Robots-Tag: noindex, nofollow');
-        echo Firewall::page( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every text is escaped inside Firewall::page()
+        $page = Firewall::page(
             __('File not accepted', 'draco-insomnis'),
             __('The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:', 'draco-insomnis'),
             'clam',
             Review::form('clam')
         );
+        echo $page; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every text is escaped inside Firewall::page()
         exit;
     }
 
