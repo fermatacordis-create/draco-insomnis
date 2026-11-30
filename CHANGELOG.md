@@ -2,6 +2,12 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## 0.2.8
+
+* Integrity — the question before an action and its result (marked as expected, blocked, moved to quarantine…) show in a panel in the middle of the screen, instead of the browser's own box and a line at the top of the page.
+* Integrity — several findings at once: mark rows in Findings or in the baseline list and choose «This is expected», «No longer expected», «Block access», «Lift the block», «Move to quarantine» or «Replace with the official copy». Each goes through the same checks as its own button; the panel then says on how many it was done and which could not be.
+* Python edition — uploads through ClamAV in the ASGI and WSGI adapters, and `python -m draco_insomnis.clam` with `scan <folder>`, the same as in the PHP editions (ADR 0008). Off by default; nothing leaves the server.
+
 ## 0.2.7
 
 * Integrity — one «Save» for the four switches of the Scan card (scan by itself, e-mail alerts, automatic block, another administrator) instead of three. Each switch keeps its rule: automatic block still asks for the e-mail code, and switching «another administrator» off still waits for one; when both answer, both notices are shown. Only what changed acts, so saving no longer writes «automatic block off» to the log each time.

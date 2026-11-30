@@ -4,7 +4,7 @@ Tags: security, firewall, anti-spam, login, smtp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.2.7
+Stable tag: 0.2.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -263,6 +263,11 @@ Service: the mail provider the administrator has an account with, under the term
 
 == Changelog ==
 
+= 0.2.8 =
+* Integrity — the question before an action and its result (marked as expected, blocked, moved to quarantine…) show in a panel in the middle of the screen, instead of the browser's own box and a line at the top of the page.
+* Integrity — several findings at once: mark rows in Findings or in the baseline list and choose «This is expected», «No longer expected», «Block access», «Lift the block», «Move to quarantine» or «Replace with the official copy». Each goes through the same checks as its own button; the panel then says on how many it was done and which could not be.
+* Python edition — uploads through ClamAV in the ASGI and WSGI adapters, and `python -m draco_insomnis.clam` with `scan <folder>`, the same as in the PHP editions (ADR 0008). Off by default; nothing leaves the server.
+
 = 0.2.7 =
 * Integrity — one «Save» for the four switches of the Scan card (scan by itself, e-mail alerts, automatic block, another administrator) instead of three. Each switch keeps its rule: automatic block still asks for the e-mail code, and switching «another administrator» off still waits for one; when both answer, both notices are shown. Only what changed acts, so saving no longer writes «automatic block off» to the log each time.
 
@@ -283,12 +288,6 @@ Service: the mail provider the administrator has an account with, under the term
 = 0.2.4 =
 * Integrity — security posture score (ADR 0006): from 100 down, from what Draco already knows (two-step login, open Guardia findings, what the site shows to the web, PHP support, WordPress updates, critical known vulnerabilities, HTTPS); each cause with its points and a link to fix it, the last scores, and no grade until Guardia has its baseline. An open critical problem (a readable .env or .git, a downloadable copy of wp-config.php or of the database, a critical finding or vulnerability) keeps it at D. In Overview and Integrity; nothing is sent anywhere.
 * Integrity — «This is expected» for a finding you know is legitimate (your hosting's default page, an administrator you made): it stops counting and is a finding again if it changes or comes back.
-* Translations of the new texts in all 27 languages.
-
-= 0.2.3 =
-* Integrity — what the site shows to the web (ADR 0005): Guardia asks the site itself for .env, the .git folder, copies left in the WordPress folder or wp-content (.sql, .zip, wp-config.php backups…), folder lists, user names (?author=1 and the users route) and versions (generator tag, X-Powered-By, readme.html). Each check decides by what comes back, never by the status code alone.
-* Integrity — «Fix»: block access with a rule in Draco's section of .htaccess (copies can also go to quarantine), «Options -Indexes» for folder lists, hide user names, hide versions. Each fix is checked by asking again, undone at once if it does not work, and can be undone later.
-* Hide versions also removes the X-Powered-By header. The firewall and the anti-copy pace limit do not log or count Guardia's own signed checks.
 * Translations of the new texts in all 27 languages.
 
 Full history: [CHANGELOG.md](https://github.com/fermatacordis-create/draco-insomnis/blob/main/CHANGELOG.md).
