@@ -177,7 +177,86 @@ final class Brand
 
     public static function close(): void
     {
+        self::panels();
         echo '<p class="draco-foot">Draco Insomnis ' . esc_html(DRACO_INSOMNIS_VERSION) . ' · Made in Menorca. · <a href="' . esc_url(self::URL_CODE) . '" target="_blank" rel="noopener">' . esc_html__('Open source (GPL)', 'draco-insomnis') . '</a></p></div>';
+    }
+
+    /** @var list<array{0: string, 1: string, 2: string, 3: string}> Notices waiting for the panel. */
+    private static array $panelItems = [];
+    private static bool $intoPanel = false;
+
+    /**
+     * Notices printed by $fn (the result of what was just done) go to the panel in the middle of the
+     * screen, the same as OPNV's, instead of a line at the top of the page.
+     */
+    public static function intoPanel(callable $fn): void
+    {
+        self::$intoPanel = true;
+        try {
+            $fn();
+        } finally {
+            self::$intoPanel = false;
+        }
+    }
+
+    /**
+     * Attributes for a submit button that asks first, in the panel in the middle of the screen (the
+     * browser's own box when JavaScript is off). $title: the panel's heading; the button's text if ''.
+     */
+    public static function ask(string $question, string $title = ''): string
+    {
+        return ' data-draco-ask="' . esc_attr($question) . '"' . ($title !== '' ? ' data-draco-title="' . esc_attr($title) . '"' : '')
+            . ' onclick="return window.dracoAsk?window.dracoAsk(this):confirm(this.getAttribute(\'data-draco-ask\'))"';
+    }
+
+    /** The result panel (when something was just done) and the hidden question panel, with their script. */
+    private static function panels(): void
+    {
+        $items = self::$panelItems;
+        self::$panelItems = [];
+        if ($items !== []) {
+            $rank = ['success' => 0, 'info' => 1, 'warning' => 2, 'error' => 3];
+            $worst = 'success';
+            foreach ($items as $i) {
+                if (($rank[$i[0]] ?? 1) > $rank[$worst]) {
+                    $worst = isset($rank[$i[0]]) ? $i[0] : 'info';
+                }
+            }
+            $titles = [
+                'success' => __('Done', 'draco-insomnis'),
+                'info' => __('Note', 'draco-insomnis'),
+                'warning' => __('Look at this', 'draco-insomnis'),
+                'error' => __('It could not be done', 'draco-insomnis'),
+            ];
+            $icons = ['success' => 'yes-alt', 'info' => 'info', 'warning' => 'info', 'error' => 'warning'];
+            echo '<div class="draco-panel" data-draco-result hidden><div class="draco-panel__backdrop" data-draco-close></div>'
+                . '<div class="draco-panel__box draco-panel__box--' . esc_attr($worst) . '" role="dialog" aria-modal="true" aria-labelledby="draco-result-title">'
+                . '<h2 id="draco-result-title"><span class="dashicons dashicons-' . esc_attr($icons[$worst]) . '" aria-hidden="true"></span>' . esc_html($titles[$worst]) . '</h2>';
+            foreach ($items as [$type, $text, $link, $linkText]) {
+                echo '<p class="draco-panel__line draco-panel__line--' . esc_attr($type) . '">' . esc_html($text)
+                    . ($link !== '' ? ' <a href="' . esc_url($link) . '">' . esc_html($linkText) . '</a>' : '') . '</p>';
+            }
+            echo '<div class="draco-panel__actions"><button type="button" class="button button-primary" data-draco-close>' . esc_html__('OK', 'draco-insomnis') . '</button></div></div></div>';
+        }
+        echo '<div class="draco-panel" id="draco-ask" hidden><div class="draco-panel__backdrop" data-draco-cancel></div>'
+            . '<div class="draco-panel__box draco-panel__box--ask" role="dialog" aria-modal="true" aria-labelledby="draco-ask-title">'
+            . '<h2 id="draco-ask-title"></h2><p class="draco-panel__line" id="draco-ask-text"></p>'
+            . '<div class="draco-panel__actions"><button type="button" class="button" data-draco-cancel>' . esc_html__('Cancel', 'draco-insomnis') . '</button>'
+            . '<button type="button" class="button button-primary" id="draco-ask-ok">' . esc_html__('Continue', 'draco-insomnis') . '</button></div></div></div>';
+        // Inline, like the toast: these screens load no script file of their own.
+        echo '<script>(function(){'
+            . 'function show(p,f){document.body.appendChild(p);p.hidden=false;document.body.classList.add("draco-panel-open");(f||p.querySelector(".button-primary")).focus();}'
+            . 'function hide(p){p.hidden=true;if(!document.querySelector(".draco-panel:not([hidden])")){document.body.classList.remove("draco-panel-open");}}'
+            . 'document.querySelectorAll("[data-draco-result]").forEach(function(p){p.querySelectorAll("[data-draco-close]").forEach(function(b){b.addEventListener("click",function(){hide(p);});});show(p);});'
+            . 'try{var u=new URL(location.href),c=false;["result","extra","bulk"].forEach(function(k){if(u.searchParams.has(k)){u.searchParams.delete(k);c=true;}});if(c){history.replaceState(null,"",u.toString());}}catch(x){}'
+            . 'var a=document.getElementById("draco-ask"),ok=document.getElementById("draco-ask-ok"),go=null;'
+            . 'a.querySelectorAll("[data-draco-cancel]").forEach(function(b){b.addEventListener("click",function(){go=null;hide(a);});});'
+            . 'ok.addEventListener("click",function(){var b=go;go=null;hide(a);if(b){b.setAttribute("data-draco-ok","1");b.click();}});'
+            . 'document.addEventListener("keydown",function(e){if(e.key!=="Escape"){return;}document.querySelectorAll(".draco-panel:not([hidden])").forEach(function(p){go=null;hide(p);});});'
+            . 'window.dracoAsk=function(b){if(b.getAttribute("data-draco-ok")==="1"){b.removeAttribute("data-draco-ok");return true;}'
+            . 'document.getElementById("draco-ask-title").textContent=b.getAttribute("data-draco-title")||b.textContent.trim();'
+            . 'document.getElementById("draco-ask-text").textContent=b.getAttribute("data-draco-ask");go=b;show(a,ok);return false;};'
+            . '})();</script>';
     }
 
     public static function header(string $title): void
@@ -295,6 +374,11 @@ final class Brand
     /** A WordPress notice that stays below the header. $type: success, error, warning or info. */
     public static function notice(string $type, string $text, string $link = '', string $linkText = ''): void
     {
+        if (self::$intoPanel) {
+            self::$panelItems[] = [$type, $text, $link, $linkText];
+
+            return;
+        }
         echo '<div class="notice notice-' . esc_attr($type) . '"><p>' . esc_html($text);
         if ($link !== '') {
             echo ' <a href="' . esc_url($link) . '">' . esc_html($linkText) . '</a>';
