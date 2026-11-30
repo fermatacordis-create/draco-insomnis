@@ -1167,5 +1167,10 @@ return array (
     'looking for a back door' => 'دنبال یک در پشتی',
     'Kept for 90 days. "Evidence" downloads everything from that address for an abuse report. In log-only mode they appear as "Would block". Rows from an administrator\'s address (your own tests) are marked, cannot be reported and do not count in the summary.' => '۹۰ روز نگهداری می‌شود. «مدرک» همه‌چیز آن نشانی را برای گزارش سوءاستفاده دانلود می‌کند. در حالت فقط ثبت به‌صورت «مسدود می‌کرد» نمایش داده می‌شوند. ردیف‌هایی که از نشانی یک مدیر می‌آیند (آزمایش‌های خودتان) علامت می‌خورند، گزارش‌شدنی نیستند و در خلاصه شمرده نمی‌شوند.',
     'Your address (administrator)' => 'نشانی شما (مدیر)',
+    'This is the account that is signing in. Another administrator has to co-sign with their own account.' => 'این همان حسابی است که در حال ورود است. مدیر دیگری باید با حساب خودش امضای دوم را بزند.',
+    'Second administrator (co-signature)' => 'مدیر دوم (امضای دوم)',
+    'Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail.' => 'فقط برای مدیران: مدیر دیگری اطلاعات خودش را اینجا وارد می‌کند، یا دکمه را بزنید تا تأیید از راه ایمیل درخواست شود.',
+    'Log in again' => 'ورود دوباره',
+    'Go to the site' => 'رفتن به سایت',
   ),
 );

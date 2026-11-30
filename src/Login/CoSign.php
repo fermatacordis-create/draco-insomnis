@@ -51,6 +51,55 @@ final class CoSign
         add_filter('authenticate', [self::class, 'atAuthenticate'], self::PRIORITY, 3);
         add_action('login_form_' . self::ACTION, [self::class, 'page']);
         add_action('login_form_' . self::APPROVE, [self::class, 'approvePage']);
+        add_action('login_form', [self::class, 'loginFields']);
+    }
+
+    /**
+     * The co-signature on the login screen itself: the second administrator's details (direct)
+     * and the approval e-mail button (remote), next to the account's own. Left empty, the
+     * separate co-signature page follows as before.
+     */
+    public static function loginFields(): void
+    {
+        /**
+         * Whether the login screen shows the co-signature fields and the approval button.
+         *
+         * @param bool $show Default true.
+         */
+        if (!(bool) apply_filters('draco_insomnis_cosign_on_login_form', true)) {
+            return;
+        }
+        echo '<fieldset class="draco-cosign-inline" style="margin:0 0 16px;padding:8px 12px 0;border:1px solid #dcdcde;border-radius:4px">';
+        // Enter keeps logging in: the browser presses the first submit button of the form.
+        echo '<input type="submit" name="wp-submit" value="" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">';
+        echo '<legend style="padding:0 4px;font-weight:600">' . esc_html__('Second administrator (co-signature)', 'draco-insomnis') . '</legend>';
+        echo '<p class="description" style="margin-bottom:8px">' . esc_html__('Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail.', 'draco-insomnis') . '</p>';
+        echo '<p><label for="draco_cosign_log">' . esc_html__('Co-signer username or e-mail', 'draco-insomnis') . '</label>'
+            . '<input type="text" name="draco_cosign_log" id="draco_cosign_log" class="input" autocomplete="off" autocapitalize="off" spellcheck="false"></p>';
+        echo '<p><label for="draco_cosign_pwd">' . esc_html__('Co-signer password', 'draco-insomnis') . '</label>'
+            . '<input type="password" name="draco_cosign_pwd" id="draco_cosign_pwd" class="input" autocomplete="off"></p>';
+        echo '<p style="margin-bottom:12px"><button type="submit" name="draco_cosign_do" value="mail" class="button button-secondary">' . esc_html__('Send the approval link', 'draco-insomnis') . '</button></p>';
+        echo '</fieldset>';
+    }
+
+    /**
+     * What the login screen brought for the co-signature, or null when nothing was filled in.
+     *
+     * @return array{log: string, pwd: string, mail: bool}|null
+     */
+    private static function inlineInput(): ?array
+    {
+        if (Input::method() !== 'POST') {
+            return null;
+        }
+        $mail = Input::post('draco_cosign_do') === 'mail';
+        $log = sanitize_text_field(wp_unslash((string) ($_POST['draco_cosign_log'] ?? ''))); // phpcs:ignore WordPress.Security.NonceVerification -- the login form has no nonce; checked like the password
+        $pwd = (string) wp_unslash($_POST['draco_cosign_pwd'] ?? ''); // phpcs:ignore WordPress.Security.NonceVerification,WordPress.Security.ValidatedSanitizedInput -- checked with wp_check_password
+        if (!$mail && $log === '' && $pwd === '') {
+            return null;
+        }
+
+        return ['log' => $log, 'pwd' => $pwd, 'mail' => $mail];
     }
 
     /**
@@ -100,11 +149,47 @@ final class CoSign
             return new \WP_Error('draco_cosign_page', sprintf(__('This account needs a second administrator to co-sign. Log in from %s.', 'draco-insomnis'), wp_login_url()));
         }
         $token = self::createChallenge($user);
+        $inline = self::inlineInput();
+        $row = $inline !== null ? self::getChallenge($token) : null;
+        if ($inline !== null && $row !== null && !$inline['mail']) {
+            if (self::blocked()) {
+                self::destroy($token);
+
+                return new \WP_Error('draco_cosign_locked', __('Too many attempts. Try again later.', 'draco-insomnis'));
+            }
+            $result = self::verify($token, $row, $inline['log'], $inline['pwd']);
+            self::destroy($token);
+            if ($result === 'ok') {
+                // Granted for this request: the e-mail code (MFA) and the session follow as usual.
+                return $user;
+            }
+            self::recordFail();
+
+            return $result === 'same'
+                ? new \WP_Error('draco_cosign_same', __('This is the account that is signing in. Another administrator has to co-sign with their own account.', 'draco-insomnis'))
+                : new \WP_Error(self::NEUTRAL, __('The co-signature could not be verified.', 'draco-insomnis'));
+        }
         self::setCookie($token, time() + self::TTL);
         $to = isset($_REQUEST['redirect_to']) && is_string($_REQUEST['redirect_to']) ? esc_url_raw(wp_unslash($_REQUEST['redirect_to'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification
         Challenge::setRedirect((int) $user->ID, $to);
-        wp_safe_redirect(add_query_arg('action', self::ACTION, wp_login_url()));
+        $args = ['action' => self::ACTION];
+        if ($inline !== null && $row !== null && $inline['mail'] && !self::requestApproval($token, $row, !empty($_POST['rememberme']))) { // phpcs:ignore WordPress.Security.NonceVerification
+            $args['mail'] = 'failed';
+        }
+        wp_safe_redirect(add_query_arg($args, wp_login_url()));
         exit;
+    }
+
+    /**
+     * The way out of a login step, as two buttons inside the panel: «Log in again» and «Go to the site».
+     * Not #backtoblog, which login skins often hide. $ended: the step expired or was rejected, so
+     * logging in again is the main action.
+     */
+    public static function exitLinks(bool $ended): string
+    {
+        return '<p class="draco-login-exit" style="display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0">'
+            . '<a class="button ' . ($ended ? 'button-primary' : 'button-secondary') . '" href="' . esc_url(wp_login_url()) . '">' . esc_html__('Log in again', 'draco-insomnis') . '</a>'
+            . '<a class="button button-secondary" href="' . esc_url(home_url('/')) . '">' . esc_html__('Go to the site', 'draco-insomnis') . '</a></p>';
     }
 
     public static function createChallenge(\WP_User $primary): string
@@ -175,12 +260,20 @@ final class CoSign
             } else {
                 $login = sanitize_text_field(wp_unslash((string) ($_POST['log'] ?? '')));
                 $password = (string) wp_unslash($_POST['pwd'] ?? ''); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- checked with wp_check_password
-                if (self::verify($token, $row, $login, $password) === 'ok') {
+                $result = self::verify($token, $row, $login, $password);
+                if ($result === 'ok') {
                     self::proceed($token, $row, !empty($_POST['rememberme'])); // exits
                 }
                 self::recordFail();
-                $errors->add(self::NEUTRAL, __('The co-signature could not be verified.', 'draco-insomnis'));
+                if ($result === 'same') {
+                    $errors->add('same', __('This is the account that is signing in. Another administrator has to co-sign with their own account.', 'draco-insomnis'));
+                } else {
+                    $errors->add(self::NEUTRAL, __('The co-signature could not be verified.', 'draco-insomnis'));
+                }
             }
+        }
+        if (Input::method() !== 'POST' && $row !== null && Input::get('mail') === 'failed' && self::mailState($token) === null) {
+            $errors->add('mail', __('The approval e-mail could not be sent. Wait a few minutes and try again.', 'draco-insomnis'));
         }
         $mail = $row !== null ? self::mailState($token) : null;
         if ($row !== null && $mail !== null && !$errors->has_errors()) {
@@ -246,7 +339,7 @@ final class CoSign
                 echo '<div id="login_error" class="notice notice-error">' . esc_html__('Nobody can co-sign this account: there is no other administrator and no recovery e-mail 2 or 3. Add define(\'DRACO_COSIGN_OFF\', true); to wp-config.php, log in, add the e-mails and remove the line.', 'draco-insomnis') . '</div>';
             }
         }
-        echo '<p id="backtoblog"><a href="' . esc_url(wp_login_url()) . '">' . esc_html__('← Back to log in', 'draco-insomnis') . '</a></p>';
+        echo self::exitLinks($row === null); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside
         login_footer();
         exit;
     }
@@ -280,7 +373,8 @@ final class CoSign
         if ((int) $cosigner->ID === (int) $primary->ID) {
             self::auditFailure('COSIGNER_EQUALS_PRIMARY', $row['primary_user_id'], $cosigner, $authId);
 
-            return 'bad';
+            // Said plainly: whoever is here already passed this account's password, so it gives nothing away.
+            return 'same';
         }
         // Interactive password only — never Application Password / API token / service credential.
         if (self::isApplicationPassword($cosigner, $password)) {

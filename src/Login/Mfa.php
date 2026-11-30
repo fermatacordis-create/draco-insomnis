@@ -346,7 +346,7 @@ final class Mfa
             }
             echo '</form>';
         }
-        echo '<p id="backtoblog"><a href="' . esc_url(wp_login_url()) . '">' . esc_html__('← Back to log in', 'draco-insomnis') . '</a></p>';
+        echo CoSign::exitLinks($row === null); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside
         login_footer();
         exit;
     }

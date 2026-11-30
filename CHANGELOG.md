@@ -2,6 +2,12 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## Unreleased
+
+* Co-signature: when someone types the account that is signing in as the co-signer, the page now says so (another administrator has to co-sign with their own account) instead of the neutral «could not be verified». The attempt still counts towards the lock-out and is still logged as COSIGNER_EQUALS_PRIMARY. Translated into all 27 languages.
+* Co-signature on the login screen: the second administrator's username and password, and «Send the approval link», sit next to the account's own, so a direct or a remote co-signature takes one step. Left empty, the separate co-signature page follows as before. Enter still logs in. Filter draco_insomnis_cosign_on_login_form (default true) hides them.
+* The co-signature and login code pages end with «Log in again» and «Go to the site» buttons inside the panel, instead of the «← Back to log in» link that login skins often hide.
+
 ## 0.2.5
 
 * Forms and sign-ups — TweetFeed as a third list of malicious links (ADR 0007): the links security researchers posted in the last 30 days, public domain (CC0), off by default, also when Draco is bundled. It is not verified, so a listed link never deletes anything: the comment waits for moderation, and the contact message is delivered with one warning at the top (the link written so it cannot be clicked). PhishTank and URLhaus still stop what they find, and are looked at first.

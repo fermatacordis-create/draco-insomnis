@@ -1167,5 +1167,10 @@ return array (
     'looking for a back door' => 'กำลังหาประตูหลัง',
     'Kept for 90 days. "Evidence" downloads everything from that address for an abuse report. In log-only mode they appear as "Would block". Rows from an administrator\'s address (your own tests) are marked, cannot be reported and do not count in the summary.' => 'เก็บไว้ 90 วัน "หลักฐาน" จะดาวน์โหลดทุกอย่างจากที่อยู่นั้นเพื่อใช้รายงานการละเมิด ในโหมดบันทึกอย่างเดียวจะแสดงเป็น "จะบล็อก" แถวที่มาจากที่อยู่ของผู้ดูแล (การทดสอบของคุณเอง) จะถูกทำเครื่องหมาย รายงานไม่ได้ และไม่นับรวมในสรุป',
     'Your address (administrator)' => 'ที่อยู่ของคุณ (ผู้ดูแล)',
+    'This is the account that is signing in. Another administrator has to co-sign with their own account.' => 'นี่คือบัญชีที่กำลังเข้าสู่ระบบ ผู้ดูแลอีกคนต้องลงนามร่วมด้วยบัญชีของตนเอง',
+    'Second administrator (co-signature)' => 'ผู้ดูแลคนที่สอง (ลงนามร่วม)',
+    'Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail.' => 'สำหรับผู้ดูแลเท่านั้น: ผู้ดูแลอีกคนกรอกข้อมูลของตนเองที่นี่ หรือกดปุ่มเพื่อขออนุมัติทางอีเมล',
+    'Log in again' => 'เข้าสู่ระบบอีกครั้ง',
+    'Go to the site' => 'ไปที่เว็บไซต์',
   ),
 );

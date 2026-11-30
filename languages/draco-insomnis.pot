@@ -4842,3 +4842,23 @@ msgstr ""
 #: src/Gate/Admin.php
 msgid "Links are no longer checked against %s."
 msgstr ""
+
+#: src/Login/CoSign.php
+msgid "This is the account that is signing in. Another administrator has to co-sign with their own account."
+msgstr ""
+
+#: src/Login/CoSign.php
+msgid "Second administrator (co-signature)"
+msgstr ""
+
+#: src/Login/CoSign.php
+msgid "Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail."
+msgstr ""
+
+#: src/Login/CoSign.php
+msgid "Log in again"
+msgstr ""
+
+#: src/Login/CoSign.php
+msgid "Go to the site"
+msgstr ""

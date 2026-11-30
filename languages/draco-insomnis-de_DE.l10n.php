@@ -1167,5 +1167,10 @@ return array (
     'looking for a back door' => 'sucht eine Hintertür',
     'Kept for 90 days. "Evidence" downloads everything from that address for an abuse report. In log-only mode they appear as "Would block". Rows from an administrator\'s address (your own tests) are marked, cannot be reported and do not count in the summary.' => 'Werden 90 Tage aufbewahrt. „Beweise“ lädt alles von dieser Adresse für eine Missbrauchsmeldung herunter. Im Modus „Nur protokollieren“ erscheinen sie als „Würde blockieren“. Zeilen von einer Administrator-Adresse (Ihre eigenen Tests) sind markiert, können nicht gemeldet werden und zählen nicht in der Übersicht.',
     'Your address (administrator)' => 'Ihre Adresse (Administrator)',
+    'This is the account that is signing in. Another administrator has to co-sign with their own account.' => 'Mit diesem Konto wird gerade angemeldet. Ein anderer Administrator muss mit seinem eigenen Konto gegenzeichnen.',
+    'Second administrator (co-signature)' => 'Zweiter Administrator (Gegenzeichnung)',
+    'Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail.' => 'Nur für Administratoren: Ein anderer Administrator gibt hier seine eigenen Daten ein, oder fordern Sie mit der Schaltfläche die Freigabe per E-Mail an.',
+    'Log in again' => 'Erneut anmelden',
+    'Go to the site' => 'Zur Website',
   ),
 );

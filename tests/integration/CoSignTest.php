@@ -191,7 +191,8 @@ final class CoSignTest extends TestCase
     public function test_cosigner_must_be_different_user(): void
     {
         $c = $this->challenge();
-        $this->assertSame('bad', $this->verify($c['token'], $c, $this->adminA->user_login, 'Long-Pass-123!'));
+        $this->assertSame('same', $this->verify($c['token'], $c, $this->adminA->user_login, 'Long-Pass-123!'));
+        $this->assertSame('same', $this->verify($c['token'], $c, $this->adminA->user_email, 'wrong'));
         $this->assertSame('COSIGNER_EQUALS_PRIMARY', $this->fields('login:cosign_failure')['reason'] ?? '');
         $this->assertNoSession();
     }
@@ -351,6 +352,77 @@ final class CoSignTest extends TestCase
         $this->assertFalse(CoSign::satisfiedFor($this->adminA->ID));
         $this->assertNull(Challenge::get($challenge['id']));
         $this->assertNoSession();
+    }
+
+    /** The account's password plus the co-signature fields of the login screen, in one request. */
+    private function inlineLogin(array $post): \WP_User|\WP_Error
+    {
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+        $_POST = $post;
+        try {
+            $m = new \ReflectionMethod(CoSign::class, 'afterPrimaryPassword');
+
+            return $m->invoke(null, $this->adminA, 'Long-Pass-123!');
+        } finally {
+            $_POST = [];
+            $_SERVER['REQUEST_METHOD'] = 'GET';
+        }
+    }
+
+    public function test_login_screen_cosigns_directly_in_the_same_request(): void
+    {
+        $result = $this->inlineLogin(['draco_cosign_log' => $this->adminB->user_login, 'draco_cosign_pwd' => 'Long-Pass-123!']);
+        $this->assertInstanceOf(\WP_User::class, $result);
+        $this->assertSame($this->adminA->ID, $result->ID);
+        $this->assertTrue(CoSign::satisfiedFor($this->adminA->ID));
+        $this->assertSame((string) $this->adminB->ID, (string) ($this->fields('login:cosign_success')['cosigner_user_id'] ?? ''));
+        $this->assertNoSession();
+    }
+
+    public function test_login_screen_says_when_the_cosigner_is_the_same_account(): void
+    {
+        $result = $this->inlineLogin(['draco_cosign_log' => $this->adminA->user_email, 'draco_cosign_pwd' => 'Long-Pass-123!']);
+        $this->assertInstanceOf(\WP_Error::class, $result);
+        $this->assertSame('draco_cosign_same', $result->get_error_code());
+        $this->assertFalse(CoSign::satisfiedFor($this->adminA->ID));
+        $this->assertSame('COSIGNER_EQUALS_PRIMARY', $this->fields('login:cosign_failure')['reason'] ?? '');
+        $this->assertNoSession();
+    }
+
+    public function test_login_screen_rejects_a_wrong_cosigner_password(): void
+    {
+        $result = $this->inlineLogin(['draco_cosign_log' => $this->adminB->user_login, 'draco_cosign_pwd' => 'wrong-password']);
+        $this->assertInstanceOf(\WP_Error::class, $result);
+        $this->assertSame('draco_cosign_fail', $result->get_error_code());
+        $this->assertFalse(CoSign::satisfiedFor($this->adminA->ID));
+        $this->assertSame('COSIGNER_INVALID_PASSWORD', $this->fields('login:cosign_failure')['reason'] ?? '');
+        $this->assertNoSession();
+    }
+
+    public function test_login_screen_shows_direct_and_remote_cosignature(): void
+    {
+        ob_start();
+        CoSign::loginFields();
+        $html = (string) ob_get_clean();
+        $this->assertStringContainsString('name="draco_cosign_log"', $html);
+        $this->assertStringContainsString('name="draco_cosign_pwd"', $html);
+        $this->assertStringContainsString('name="draco_cosign_do" value="mail"', $html);
+        // Enter still logs in: the first submit button of the block is the login one.
+        $this->assertLessThan(strpos($html, 'draco_cosign_do'), strpos($html, 'name="wp-submit"'));
+        add_filter('draco_insomnis_cosign_on_login_form', '__return_false');
+        ob_start();
+        CoSign::loginFields();
+        $this->assertSame('', (string) ob_get_clean());
+        remove_filter('draco_insomnis_cosign_on_login_form', '__return_false');
+    }
+
+    public function test_a_finished_step_offers_log_in_again_and_the_site(): void
+    {
+        $html = CoSign::exitLinks(true);
+        $this->assertStringContainsString('button-primary" href="' . esc_url(wp_login_url()) . '"', $html);
+        $this->assertStringContainsString('href="' . esc_url(home_url('/')) . '"', $html);
+        $this->assertStringNotContainsString('backtoblog', $html);
+        $this->assertStringContainsString('button-secondary" href="' . esc_url(wp_login_url()) . '"', CoSign::exitLinks(false));
     }
 
     public function test_wrong_password_does_not_satisfy(): void

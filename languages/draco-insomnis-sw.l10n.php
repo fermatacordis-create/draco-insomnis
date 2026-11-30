@@ -1167,5 +1167,10 @@ return array (
     'looking for a back door' => 'inatafuta mlango wa nyuma',
     'Kept for 90 days. "Evidence" downloads everything from that address for an abuse report. In log-only mode they appear as "Would block". Rows from an administrator\'s address (your own tests) are marked, cannot be reported and do not count in the summary.' => 'Huhifadhiwa siku 90. "Ushahidi" hupakua kila kitu kutoka kwa anwani hiyo kwa ajili ya ripoti ya matumizi mabaya. Katika hali ya kurekodi tu yanaonekana kama "Ingezuia". Safu kutoka anwani ya msimamizi (majaribio yako mwenyewe) huwekwa alama, haziwezi kuripotiwa na hazihesabiwi kwenye muhtasari.',
     'Your address (administrator)' => 'Anwani yako (msimamizi)',
+    'This is the account that is signing in. Another administrator has to co-sign with their own account.' => 'Hii ndiyo akaunti inayoingia. Msimamizi mwingine anapaswa kutia sahihi ya pili kwa akaunti yake mwenyewe.',
+    'Second administrator (co-signature)' => 'Msimamizi wa pili (sahihi ya pili)',
+    'Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail.' => 'Kwa wasimamizi tu: msimamizi mwingine anaandika taarifa zake mwenyewe hapa, au bonyeza kitufe kuomba idhini kwa barua pepe.',
+    'Log in again' => 'Ingia tena',
+    'Go to the site' => 'Nenda kwenye tovuti',
   ),
 );

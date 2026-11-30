@@ -1167,5 +1167,10 @@ return array (
     'looking for a back door' => 'ищет бэкдор',
     'Kept for 90 days. "Evidence" downloads everything from that address for an abuse report. In log-only mode they appear as "Would block". Rows from an administrator\'s address (your own tests) are marked, cannot be reported and do not count in the summary.' => 'Хранятся 90 дней. «Доказательства» скачивает всё по этому адресу для жалобы о злоупотреблении. В режиме «Только журнал» они отображаются как «Заблокировал бы». Строки с адреса администратора (ваши собственные проверки) отмечены, на них нельзя пожаловаться, и они не учитываются в сводке.',
     'Your address (administrator)' => 'Ваш адрес (администратор)',
+    'This is the account that is signing in. Another administrator has to co-sign with their own account.' => 'Это та учётная запись, которая сейчас входит. Подтвердить вход должен другой администратор со своей учётной записью.',
+    'Second administrator (co-signature)' => 'Второй администратор (подтверждение)',
+    'Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail.' => 'Только для администраторов: другой администратор вводит здесь свои данные, или нажмите кнопку, чтобы запросить подтверждение по электронной почте.',
+    'Log in again' => 'Войти снова',
+    'Go to the site' => 'Перейти на сайт',
   ),
 );

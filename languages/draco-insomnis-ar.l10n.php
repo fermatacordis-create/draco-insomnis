@@ -1167,5 +1167,10 @@ return array (
     'looking for a back door' => 'يبحث عن باب خلفي',
     'Kept for 90 days. "Evidence" downloads everything from that address for an abuse report. In log-only mode they appear as "Would block". Rows from an administrator\'s address (your own tests) are marked, cannot be reported and do not count in the summary.' => 'تُحفظ لمدة 90 يومًا. يقوم «الأدلة» بتنزيل كل ما يخص ذلك العنوان لبلاغ إساءة استخدام. في وضع «تسجيل فقط» تظهر بعبارة «كان سيُحظر». الصفوف القادمة من عنوان مسؤول (اختباراتك أنت) مميَّزة، ولا يمكن الإبلاغ عنها، ولا تُحتسب في الملخص.',
     'Your address (administrator)' => 'عنوانك (مسؤول)',
+    'This is the account that is signing in. Another administrator has to co-sign with their own account.' => 'هذا هو الحساب الذي يسجّل الدخول. يجب أن يوقّع مسؤول آخر بحسابه الخاص.',
+    'Second administrator (co-signature)' => 'مسؤول ثانٍ (توقيع مشترك)',
+    'Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail.' => 'للمسؤولين فقط: يكتب مسؤول آخر بياناته هنا، أو اضغط الزر لطلب الموافقة بالبريد الإلكتروني.',
+    'Log in again' => 'تسجيل الدخول من جديد',
+    'Go to the site' => 'الذهاب إلى الموقع',
   ),
 );
