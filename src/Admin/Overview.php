@@ -27,6 +27,8 @@ final class Overview
     {
         $since = gmdate('Y-m-d H:i:s', time() - self::WEEK);
         Brand::open(__('Overview', 'draco-insomnis'), __('Everything Draco Insomnis protects on this site, at a glance. Each module can be switched on and off on its own screen.', 'draco-insomnis'));
+        \DracoInsomnis\Guardia\Store::ensure();
+        \DracoInsomnis\Guardia\PostureCard::render(); // docs/adr/0006
 
         $bots = self::bots($since);
         $attacks = self::events('waf:', $since);

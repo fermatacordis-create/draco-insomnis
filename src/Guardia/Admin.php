@@ -92,6 +92,9 @@ final class Admin
         } elseif (in_array($do, [Remediation::BLOCK, Remediation::UNBLOCK, Remediation::FIX, Remediation::UNFIX], true) && self::isExposure(absint($_POST['item'] ?? 0))) {
             Store::ensure();
             $result = 'e_' . ExposureFix::run(absint($_POST['item'] ?? 0), $do, get_current_user_id());
+        } elseif ($do === Remediation::ACCEPT || $do === Remediation::UNACCEPT) {
+            Store::ensure();
+            $result = Store::remediate(absint($_POST['item'] ?? 0), $do, get_current_user_id()) ? 'k_' . $do : 'k_no';
         } elseif ($do === Remediation::REVOKE_ADMIN && Requests::needed(Remediation::REVOKE_ADMIN)) {
             Store::ensure();
             $item = Store::item(absint($_POST['item'] ?? 0));
@@ -177,7 +180,7 @@ final class Admin
             $result = 'd_' . (Package::needsCode($user) && $code === '' ? Package::sendCode($name, $user) : Package::delete($name, $user, $code));
             $entry = in_array(substr($result, 2), [Package::CODE_SENT, Package::CODE_WRONG], true) ? $name : '';
         }
-        $anchor = str_starts_with($result, 'g_') ? '#draco-requests' : ($result === 'advisories' ? '#draco-advisories' : (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') || str_starts_with($result, 'c_') || str_starts_with($result, 'p_') || str_starts_with($result, 'x_') || str_starts_with($result, 'd_') ? '#draco-quarantine' : (str_starts_with($result, 'b_') || str_starts_with($result, 'u_') || str_starts_with($result, 'w_') || str_starts_with($result, 'e_') ? '#draco-findings' : (str_starts_with($result, 'a_') ? '#draco-autoblock' : ''))));
+        $anchor = str_starts_with($result, 'g_') ? '#draco-requests' : ($result === 'advisories' ? '#draco-advisories' : (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') || str_starts_with($result, 'c_') || str_starts_with($result, 'p_') || str_starts_with($result, 'x_') || str_starts_with($result, 'd_') ? '#draco-quarantine' : (str_starts_with($result, 'b_') || str_starts_with($result, 'u_') || str_starts_with($result, 'w_') || str_starts_with($result, 'e_') || str_starts_with($result, 'k_') ? '#draco-findings' : (str_starts_with($result, 'a_') ? '#draco-autoblock' : ''))));
         wp_safe_redirect(admin_url('admin.php?page=' . self::SLUG . '&result=' . $result . (($entry ?? '') !== '' ? '&entry=' . $entry : '')) . $anchor);
         exit;
     }
@@ -214,6 +217,13 @@ final class Admin
             self::switchNotice($result);
         } elseif (str_starts_with($result, 'e_')) {
             self::exposureNotice($result);
+        } elseif (str_starts_with($result, 'k_')) {
+            $texts = [
+                'k_' . Remediation::ACCEPT => ['success', __('Marked as expected: it no longer counts in the security posture. If it changes or comes back, it is a finding again.', 'draco-insomnis')],
+                'k_' . Remediation::UNACCEPT => ['success', __('It counts as a finding again.', 'draco-insomnis')],
+            ];
+            [$type, $text] = $texts[$result] ?? ['error', __('That is not possible for this finding now (or it was already done).', 'draco-insomnis')];
+            Brand::notice($type, $text);
         } elseif (str_starts_with($result, 'g_')) {
             self::requestNotice($result);
         } elseif (str_starts_with($result, 'b_') || str_starts_with($result, 'u_')) {
@@ -303,6 +313,9 @@ final class Admin
         self::twoAdminsForm();
         Brand::cardEnd();
         self::requestsCard($result);
+        if ($last !== null) {
+            PostureCard::render(); // docs/adr/0006
+        }
 
         self::advisoriesCard();
         if ($last !== null && get_option(Store::OPTION_REVIEWED, '') === '') {
@@ -438,9 +451,13 @@ final class Admin
             return Brand::pill(__('Deleted', 'draco-insomnis'), 'off');
         }
         $allowed = Remediation::allowed($kind, (string) ($r['fingerprint'] ?? ''), (string) ($r['state'] ?? ''), $rem);
+        $accept = Remediation::acceptance($kind, (string) ($r['fingerprint'] ?? ''), (string) ($r['state'] ?? ''), $rem);
         $id = (int) ($r['item_id'] ?? 0);
-        if ($id === 0 || $allowed === []) {
+        if ($id === 0 || ($allowed === [] && $accept === [])) {
             return '';
+        }
+        if ($accept !== [] && $allowed === []) {
+            return self::acceptButtons($accept, $id, $rem);
         }
         $out = $rem === Remediation::BLOCKED ? Brand::pill(__('Blocked', 'draco-insomnis'), 'warn') . ' ' : '';
         if ($kind === Diff::EXPOSURE) {
@@ -453,6 +470,7 @@ final class Admin
             $out .= self::button(Remediation::UNBLOCK, $id, __('Lift the block', 'draco-insomnis'), __('The file can be opened from the web again. Lift the block?', 'draco-insomnis')) . ' ';
         }
         $out .= self::switchButtons($allowed, $id, (string) ($r['item_key'] ?? ''));
+        $out .= self::acceptButtons($accept, $id, $rem);
         if (in_array(Remediation::CLEAN_DB, $allowed, true)) {
             $out .= self::cleanButton($id, (string) ($r['item_key'] ?? ''));
         }
@@ -650,6 +668,24 @@ final class Admin
         }
         if (in_array(Remediation::UNFIX, $allowed, true)) {
             $out .= self::button(Remediation::UNFIX, $id, __('Undo the fix', 'draco-insomnis'), __('The setting or rule goes back to what it was before the fix. Undo it?', 'draco-insomnis')) . ' ';
+        }
+
+        return $out;
+    }
+
+    /**
+     * «This is expected» / «No longer expected» (docs/adr/0006).
+     *
+     * @param list<string> $accept
+     */
+    private static function acceptButtons(array $accept, int $id, string $rem): string
+    {
+        $out = $rem === Remediation::ACCEPTED ? Brand::pill(__('Expected', 'draco-insomnis'), 'off') . ' ' : '';
+        if (in_array(Remediation::ACCEPT, $accept, true)) {
+            $out .= self::button(Remediation::ACCEPT, $id, __('This is expected', 'draco-insomnis'), __('You know this is legitimate (your hosting, a plugin, an administrator you made): it stops counting in the security posture and stays in the history. If it changes or comes back, it is a finding again. Mark it as expected?', 'draco-insomnis')) . ' ';
+        }
+        if (in_array(Remediation::UNACCEPT, $accept, true)) {
+            $out .= self::button(Remediation::UNACCEPT, $id, __('No longer expected', 'draco-insomnis'), __('It counts as a finding again. Go on?', 'draco-insomnis')) . ' ';
         }
 
         return $out;
@@ -965,6 +1001,8 @@ final class Admin
             Remediation::RESCHEDULE => __('Task scheduled again', 'draco-insomnis'),
             Remediation::FIX => __('Fixed', 'draco-insomnis'),
             Remediation::UNFIX => __('Fix undone', 'draco-insomnis'),
+            Remediation::ACCEPT => __('Marked as expected', 'draco-insomnis'),
+            Remediation::UNACCEPT => __('No longer expected', 'draco-insomnis'),
         ];
 
         return $labels[$event] ?? $event;

@@ -42,7 +42,7 @@ final class GuardiaPostureTest extends TestCase
         $this->assertSame(10, $points[P::MEDIUM]);
         $this->assertSame(45, $points[P::VULN_CRITICAL]);
         $this->assertSame(9, array_column($s['causes'], 'count', 'key')[P::CRITICAL]);
-        $all = P::score(['mfa' => false, 'new_admins' => 2, 'findings' => ['critical' => 3, 'high' => 4, 'medium' => 5], 'exposure' => [E::ENV, E::GIT, E::BACKUP, E::LISTING, E::USERS, E::VERSION], 'php_eol' => true, 'core_update' => true, 'vuln_critical' => 3, 'https' => false] + self::CLEAN);
+        $all = P::score(['mfa' => false, 'new_admins' => 2, 'findings' => ['critical' => 3, 'high' => 4, 'medium' => 5], 'exposure' => [E::ENV, E::GIT, P::SECRET_COPY, E::BACKUP, E::LISTING, E::USERS, E::VERSION], 'php_eol' => true, 'core_update' => true, 'vuln_critical' => 3, 'https' => false] + self::CLEAN);
         $this->assertSame(0, $all['score']);
         $this->assertSame('F', $all['grade']);
         $this->assertSame('critical', $all['risk']);
@@ -50,19 +50,26 @@ final class GuardiaPostureTest extends TestCase
 
     public function test_an_open_critical_problem_caps_the_grade_at_d(): void
     {
-        foreach ([['findings' => ['critical' => 1]], ['exposure' => [E::ENV]], ['exposure' => [E::GIT]], ['exposure' => [E::BACKUP]], ['vuln_critical' => 1]] as $f) {
+        foreach ([['findings' => ['critical' => 1]], ['exposure' => [E::ENV]], ['exposure' => [E::GIT]], ['exposure' => [P::SECRET_COPY]], ['vuln_critical' => 1]] as $f) {
             $s = P::score($f + self::CLEAN);
             $this->assertLessThanOrEqual(P::CAP, $s['score'], json_encode($f));
             $this->assertSame('D', $s['grade'], json_encode($f));
             $this->assertTrue($s['capped'], json_encode($f));
         }
         $this->assertFalse(P::score(['exposure' => [E::LISTING]] + self::CLEAN)['capped']);
+        // A plugin ZIP or a log archive that can be downloaded is not a copy of the site's secrets.
+        $other = P::score(['exposure' => [E::BACKUP]] + self::CLEAN);
+        $this->assertSame(90, $other['score']);
+        $this->assertSame('A', $other['grade']);
     }
 
     public function test_what_could_not_be_checked_is_listed_and_changes_nothing(): void
     {
         $s = P::score(['findings' => null, 'exposure' => null, 'core_update' => null, 'vuln_critical' => null] + self::CLEAN);
         $this->assertSame(100, $s['score']);
+        $this->assertSame('', $s['grade'], 'without Guardia\'s baseline there is no grade');
+        $this->assertSame('unknown', $s['risk']);
+        $this->assertSame('A+', P::score(['exposure' => null] + self::CLEAN)['grade'], 'other things unchecked still give a grade');
         $this->assertSame([P::UNCHECKED_GUARDIA, P::UNCHECKED_EXPOSURE, P::UNCHECKED_CORE, P::UNCHECKED_VULNS], $s['unchecked']);
     }
 

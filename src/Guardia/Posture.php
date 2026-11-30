@@ -24,6 +24,8 @@ final class Posture
     public const CORE_UPDATE = 'core_update';
     public const VULN_CRITICAL = 'vuln_critical';
     public const NO_HTTPS = 'no_https';
+    /** A downloadable copy of wp-config.php or of the database (Exposure::BACKUP is any other copy). */
+    public const SECRET_COPY = 'secret_copy';
 
     /** Facts that could not be checked (listed as «not checked»). */
     public const UNCHECKED_GUARDIA = 'guardia';
@@ -32,7 +34,7 @@ final class Posture
     public const UNCHECKED_CORE = 'core';
 
     /** Points of each exposure check (Exposure::*). */
-    public const EXPOSURE_POINTS = [Exposure::ENV => 25, Exposure::GIT => 25, Exposure::BACKUP => 20, Exposure::LISTING => 10, Exposure::USERS => 10, Exposure::VERSION => 5];
+    public const EXPOSURE_POINTS = [Exposure::ENV => 25, Exposure::GIT => 25, self::SECRET_COPY => 20, Exposure::BACKUP => 10, Exposure::LISTING => 10, Exposure::USERS => 10, Exposure::VERSION => 5];
 
     /** The highest score a site with an open critical problem can show (grade D). */
     public const CAP = 64;
@@ -46,6 +48,7 @@ final class Posture
      * } $f mfa: whether Draco's two-step login applies to administrators; findings null: Guardia has no
      *   baseline; exposure: the checks open now (null: not checked); vuln_critical null: that check is off
      * @return array{score: int, raw: int, grade: string, risk: string, capped: bool, causes: list<array{key: string, points: int, count: int}>, unchecked: list<string>}
+     *   grade '' and risk 'unknown' while Guardia has no baseline
      */
     public static function score(array $f): array
     {
@@ -111,12 +114,15 @@ final class Posture
         }
 
         $raw = max(0, 100 - array_sum(array_column($causes, 'points')));
-        $critical = $crit > 0 || (int) $vulns > 0 || array_intersect([Exposure::ENV, Exposure::GIT, Exposure::BACKUP], $open) !== [];
+        $critical = $crit > 0 || (int) $vulns > 0 || array_intersect([Exposure::ENV, Exposure::GIT, self::SECRET_COPY], $open) !== [];
         $score = $critical ? min($raw, self::CAP) : $raw;
         usort($causes, static fn (array $a, array $b): int => $b['points'] <=> $a['points']);
+        // Without Guardia's baseline most of the site was not looked at: no grade, only the points
+        // (on the owner's sites, one with nothing checked came out «A+»).
+        $incomplete = in_array(self::UNCHECKED_GUARDIA, $unchecked, true);
 
         return [
-            'score' => $score, 'raw' => $raw, 'grade' => self::grade($score), 'risk' => self::risk($score),
+            'score' => $score, 'raw' => $raw, 'grade' => $incomplete ? '' : self::grade($score), 'risk' => $incomplete ? 'unknown' : self::risk($score),
             'capped' => $critical && $raw > self::CAP, 'causes' => $causes, 'unchecked' => $unchecked,
         ];
     }
