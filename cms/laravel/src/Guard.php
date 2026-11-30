@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace DracoInsomnis\Laravel;
 
+use DracoInsomnis\Core\Clam;
 use DracoInsomnis\Core\Firewall;
 use DracoInsomnis\Core\Gatekeeper;
 use DracoInsomnis\Core\Review;
 use DracoInsomnis\Core\TestProbe;
 use DracoInsomnis\Core\SecurityHeaders;
 use DracoInsomnis\Core\Shield;
+use DracoInsomnis\Core\UploadScan;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/** Firewall, pace limit and the sign-up stamp for one request. */
+/** Firewall, pace limit, uploads through ClamAV (docs/adr/0008) and the sign-up stamp for one request. */
 final class Guard
 {
     public static function host(): LaravelHost
@@ -43,7 +46,7 @@ final class Guard
         }
         $answer = (new Gatekeeper($host))->decide($request, $waf, LaravelHost::mode('pace_mode'), ['/login', '/register', '/password'], $pages);
         if ($answer === null) {
-            return null;
+            return self::uploads($http);
         }
         if ($answer['status'] === 429) {
             return new Response('Too many requests. Please wait a minute.', 429, [
@@ -55,6 +58,39 @@ final class Guard
         }
 
         return self::deny($answer['why'], $request);
+    }
+
+    /** Uploaded files through clamd; in "block" mode an infected one refuses the request (403). */
+    public static function uploads(Request $http): ?Response
+    {
+        $mode = LaravelHost::mode('clam_mode');
+        if ($mode === 'off' || $http->allFiles() === []) {
+            return null;
+        }
+        $files = [];
+        $walk = static function (array $items, string $prefix) use (&$walk, &$files): void {
+            foreach ($items as $key => $file) {
+                $field = $prefix === '' ? (string) $key : $prefix . '[' . $key . ']';
+                if (is_array($file)) {
+                    $walk($file, $field);
+                } elseif ($file instanceof UploadedFile && $file->isValid()) {
+                    $files[] = ['field' => $field, 'name' => substr(basename($file->getClientOriginalName()), 0, 190), 'tmp' => $file->getPathname(), 'size' => (int) $file->getSize()];
+                }
+            }
+        };
+        $walk($http->allFiles(), '');
+        $request = LaravelHost::request($http);
+        $stop = (new UploadScan(self::host(), new Clam((string) config('draco.clam_socket', ''))))->check($request, $mode, $files);
+        if ($stop === null) {
+            return null;
+        }
+        $form = (new Review(self::host()))->form($request, 'clam', time(), [
+            'email' => (string) __('draco::messages.review_email'),
+            'message' => (string) __('draco::messages.review_message'),
+            'button' => (string) __('draco::messages.review_button'),
+        ]);
+
+        return self::page((string) __('draco::messages.upload_title'), (string) __('draco::messages.upload_text'), 'clam', $form, 403);
     }
 
     /** Security headers on the answer, when switched on; never one the app already set. */

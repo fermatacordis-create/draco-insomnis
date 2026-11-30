@@ -37,6 +37,8 @@ final class Config
         'crowdsec_lapi_url' => '',
         'crowdsec_api_key' => '',
         'crowdsec_log' => '0',
+        'clam_mode' => 'off',
+        'clam_socket' => '',
         'state_dir' => '',
     ];
 

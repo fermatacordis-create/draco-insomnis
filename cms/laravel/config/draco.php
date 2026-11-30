@@ -42,6 +42,13 @@ return [
     'geo_action' => env('DRACO_GEO_ACTION', 'log'),
     'geo_file' => env('DRACO_GEO_FILE', ''),
 
+    // Uploaded files through ClamAV before the app sees them: 'off', 'log' or 'block'. Needs clamd on
+    // the server or in another container (Draco never installs it). DRACO_CLAM_SOCKET: '' finds it
+    // (/var/run/clamav/clamd.ctl, 127.0.0.1:3310…), or a path or tcp://host:port. Every upload is checked,
+    // also those of users with the bypass ability. If clamd does not answer, uploads go through.
+    'clam_mode' => env('DRACO_CLAM_MODE', 'off'),
+    'clam_socket' => env('DRACO_CLAM_SOCKET', ''),
+
     // Security headers on answers (nosniff, SAMEORIGIN, Referrer-Policy, Permissions-Policy), and HSTS
     // over HTTPS for 6 months. Both off by default; never one the app already set.
     'headers' => (bool) env('DRACO_HEADERS', false),

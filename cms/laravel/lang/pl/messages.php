@@ -16,4 +16,6 @@ return [
     'review_button' => 'Poproś o sprawdzenie',
     'pwd_short' => 'Hasło musi mieć co najmniej :min znaków.',
     'pwd_breached' => 'To hasło występuje w znanych wyciekach danych, więc atakujący próbują go najpierw. Wybierz, proszę, inne.',
+    'upload_title' => 'Plik nie został przyjęty',
+    'upload_text' => 'Program antywirusowy tego serwera wykrył złośliwe oprogramowanie w wysłanym pliku, więc go nie przyjęto. Jeśli uważasz, że to błąd, napisz właścicielowi witryny, co wysyłałeś:',
 ];

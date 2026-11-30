@@ -16,4 +16,6 @@ return [
     'review_button' => 'Humiling ng pagsusuri',
     'pwd_short' => 'Dapat may hindi bababa sa :min karakter ang password.',
     'pwd_breached' => 'Lumalabas ang password na ito sa mga kilalang data breach, kaya ito ang unang sinusubukan ng mga umaatake. Pumili ng iba, pakiusap.',
+    'upload_title' => 'Hindi tinanggap ang file',
+    'upload_text' => 'Nakakita ang antivirus ng server na ito ng malware sa file na ipinadala mo, kaya hindi ito tinanggap. Kung sa tingin mo ay pagkakamali ito, sabihin sa may-ari ng site kung ano ang ipinapadala mo:',
 ];

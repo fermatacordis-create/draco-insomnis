@@ -16,4 +16,6 @@ return [
     'review_button' => 'Überprüfung anfordern',
     'pwd_short' => 'Das Passwort muss mindestens :min Zeichen haben.',
     'pwd_breached' => 'Dieses Passwort taucht in bekannten Datenlecks auf, deshalb probieren Angreifer es zuerst. Bitte wähle ein anderes.',
+    'upload_title' => 'Datei nicht angenommen',
+    'upload_text' => 'Der Virenscanner dieses Servers hat in einer Datei, die du gesendet hast, Schadsoftware gefunden, daher wurde sie nicht angenommen. Wenn du denkst, dass es ein Fehler ist, sag dem Betreiber der Website, was du senden wolltest:',
 ];

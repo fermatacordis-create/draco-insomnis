@@ -16,4 +16,6 @@ return [
     'review_button' => 'Omba ukaguzi',
     'pwd_short' => 'Nywila lazima iwe na angalau herufi :min.',
     'pwd_breached' => 'Nenosiri hili linaonekana katika uvujaji wa data unaojulikana, kwa hivyo washambulizi hulijaribu kwanza. Tafadhali chagua jingine.',
+    'upload_title' => 'Faili halikukubaliwa',
+    'upload_text' => 'Kingavirusi cha seva hii kimepata programu hasidi katika faili ulilotuma, kwa hiyo halikukubaliwa. Ukidhani ni kosa, mweleze mmiliki wa tovuti ulichokuwa ukituma:',
 ];

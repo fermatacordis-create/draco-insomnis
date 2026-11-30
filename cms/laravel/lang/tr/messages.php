@@ -16,4 +16,6 @@ return [
     'review_button' => 'İnceleme iste',
     'pwd_short' => 'Parola en az :min karakter olmalıdır.',
     'pwd_breached' => 'Bu parola bilinen veri sızıntılarında geçiyor, bu yüzden saldırganlar önce onu dener. Lütfen başka bir parola seçin.',
+    'upload_title' => 'Dosya kabul edilmedi',
+    'upload_text' => 'Bu sunucunun virüs tarayıcısı gönderdiğiniz bir dosyada kötü amaçlı yazılım buldu, bu yüzden dosya kabul edilmedi. Bunun bir hata olduğunu düşünüyorsanız, site sahibine ne gönderdiğinizi anlatın:',
 ];

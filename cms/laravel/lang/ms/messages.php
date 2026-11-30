@@ -16,4 +16,6 @@ return [
     'review_button' => 'Minta semakan',
     'pwd_short' => 'Kata laluan mesti mempunyai sekurang-kurangnya :min aksara.',
     'pwd_breached' => 'Kata laluan ini muncul dalam kebocoran data yang diketahui, jadi penyerang mencubanya dahulu. Sila pilih yang lain.',
+    'upload_title' => 'Fail tidak diterima',
+    'upload_text' => 'Antivirus pelayan ini menemui perisian hasad dalam fail yang anda hantar, jadi ia tidak diterima. Jika anda rasa ini satu kesilapan, beritahu pemilik laman apa yang anda hantar:',
 ];

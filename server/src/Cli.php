@@ -6,6 +6,7 @@ namespace DracoInsomnis\Server;
 
 use DracoInsomnis\Core\Abuse;
 use DracoInsomnis\Core\AbuseLookup;
+use DracoInsomnis\Core\Clam;
 use DracoInsomnis\Core\Geo;
 use DracoInsomnis\Core\GeoUpdate;
 use DracoInsomnis\Core\Summary;
@@ -55,6 +56,8 @@ final class Cli
                 'crowdsec' => $cli->crowdsec(),
                 'report' => $cli->report(),
                 'audit' => $cli->audit(),
+                'clam' => $cli->clam(),
+                'scan' => $cli->scan(),
                 'version' => $cli->out(DRACO_SERVER_VERSION),
                 default => $cli->help(),
             };
@@ -98,6 +101,8 @@ final class Cli
               draco crowdsec [sync]             CrowdSec bans copied in, Draco's attacks shared (see draco.ini)
               draco report <ip> [--to=addr] [--send]   Abuse report to the network: draft first, sent only with --send
               draco audit <https://your-site> --mine [--json]   Asks your own site for files that must never be public
+              draco clam                        ClamAV: is clamd there, how old its signatures are, what uploads it stopped
+              draco scan <folder|file> [--json] [--max-mb=25]   Every file through clamd; exit 1 if something is found
 
             Options: --user=<php user> picks whose evidence (default: the only one there is).
             TXT);
@@ -157,6 +162,7 @@ final class Cli
         echo 'Loaded in: ', $loaded === [] ? 'nowhere (draco enable)' : implode(', ', $loaded), "\n";
         echo 'Settings: ', Config::file(), (is_readable(Config::file()) ? '' : ' (missing: defaults)'), "\n";
         printf("Firewall: %s · pace limit: %s · country filter: %s · headers: %s\n", $s['waf_mode'], $s['pace_mode'], $s['geo_mode'], $s['headers'] === '1' ? 'on' : 'off');
+        echo 'Uploads through ClamAV: ', $s['clam_mode'], $s['clam_mode'] === 'off' ? '' : ' (' . $this->clamState($s['clam_socket']) . ')', "\n";
         $built = Geo::built((new ServerHost($s, $this->base()))->setting('geo_file'));
         echo 'Country list: ', $built === '' ? 'not downloaded' : $built, "\n";
         foreach ($this->dirs() as $dir => $user) {
@@ -562,6 +568,97 @@ final class Cli
         }
 
         return 0;
+    }
+
+    /** One line on clamd: where, which engine, how old the signatures are; or why there is none. */
+    private function clamState(string $socket): string
+    {
+        $clam = new Clam($socket, 5.0);
+        if ($clam->address() === '') {
+            return 'no clamd found: apt install clamav-daemon, or set clam_socket';
+        }
+        $v = $clam->version();
+        if ($v === null) {
+            return 'clamd at ' . $clam->address() . ' does not answer';
+        }
+        $age = $v['date'] > 0 ? intdiv(time() - $v['date'], 86400) : -1;
+
+        if ($v['signatures'] === '') {
+            return 'ClamAV ' . $v['engine'] . ' at ' . $clam->address() . ', without the official signatures (only local ones): is freshclam running?';
+        }
+
+        return 'ClamAV ' . $v['engine'] . ' at ' . $clam->address() . ', signatures ' . $v['signatures']
+            . ($age < 0 ? '' : ' of ' . gmdate('Y-m-d', $v['date']) . ($age > 3 ? ' — ' . $age . ' days old: is freshclam running?' : ''));
+    }
+
+    private function clam(): int
+    {
+        $s = Config::forHost('');
+        echo 'Mode: ', $s['clam_mode'], $s['clam_mode'] === 'off' ? ' (draco set clam_mode log, then block)' : '', "\n";
+        echo 'clamd: ', $this->clamState($s['clam_socket']), "\n";
+        foreach ($this->dirs() as $dir => $user) {
+            $store = (new ServerHost($s, $dir))->store();
+            $rows = $store->rows('SELECT created_at, ip, verdict, reasons, fields FROM events WHERE endpoint = ? ORDER BY id DESC LIMIT 10', ['clam:upload']);
+            $n = (int) ($store->rows('SELECT COUNT(*) AS n FROM events WHERE endpoint = ? AND created_at > ?', ['clam:upload', time() - 30 * 86400])[0]['n'] ?? 0);
+            printf("  %-14s %d infected uploads in 30 days\n", $user, $n);
+            foreach ($rows as $r) {
+                $f = json_decode((string) $r['fields'], true);
+                printf("    %s  %-15s %-8s %s  %s\n", gmdate('Y-m-d H:i', (int) $r['created_at']), $r['ip'], $r['verdict'] === 'bot' ? 'refused' : 'logged', (string) ($f['signature'] ?? ''), (string) ($f['file'] ?? ''));
+            }
+        }
+
+        return 0;
+    }
+
+    /** Every regular file under a folder through clamd. Read-only: it reports, it moves nothing. */
+    private function scan(): int
+    {
+        $path = $this->args[0] ?? '';
+        if ($path === '' || !file_exists($path)) {
+            return $this->fail('draco scan <folder|file> [--json] [--max-mb=25]');
+        }
+        $max = max(1, (int) ($this->opt['max-mb'] ?? 25)) * 1048576;
+        $clam = new Clam(Config::forHost('')['clam_socket'], 30.0, $max);
+        if (!$clam->ping()) {
+            fwrite(STDERR, 'clamd: ' . $this->clamState(Config::forHost('')['clam_socket']) . "\n");
+
+            return 2;
+        }
+        $json = isset($this->opt['json']);
+        $count = ['files' => 0, 'clean' => 0, Clam::INFECTED => 0, Clam::SKIPPED => 0, Clam::ERROR => 0];
+        $found = [];
+        $start = microtime(true);
+        $walk = is_dir($path)
+            ? new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::LEAVES_ONLY, \RecursiveIteratorIterator::CATCH_GET_CHILD)
+            : [new \SplFileInfo($path)];
+        foreach ($walk as $file) {
+            if ($file->isLink() || !$file->isFile()) {
+                continue;
+            }
+            $count['files']++;
+            $res = $clam->scanFile($file->getPathname());
+            $count[$res['status']] = ($count[$res['status']] ?? 0) + 1;
+            if ($res['status'] === Clam::INFECTED) {
+                $found[] = ['path' => $file->getPathname(), 'signature' => $res['signature']];
+                if (!$json) {
+                    printf("FOUND  %s  %s\n", $res['signature'], $file->getPathname());
+                }
+            } elseif ($res['status'] === Clam::ERROR && !$json) {
+                printf("ERROR  %s  %s\n", $res['detail'], $file->getPathname());
+            }
+        }
+        $secs = round(microtime(true) - $start, 1);
+        if ($json) {
+            echo json_encode(['path' => $path, 'scanned_at' => gmdate('c'), 'seconds' => $secs, 'counts' => $count, 'found' => $found], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), "\n";
+        } else {
+            printf("\n%d files in %ss: %d clean, %d infected, %d skipped (links are not followed; over %d MB not scanned), %d errors\n",
+                $count['files'], $secs, $count['clean'], $count[Clam::INFECTED], $count[Clam::SKIPPED], intdiv($max, 1048576), $count[Clam::ERROR]);
+            if ($found !== []) {
+                echo 'Nothing was moved or deleted. Look at each file before you remove it: ClamAV can be wrong.', "\n";
+            }
+        }
+
+        return $found === [] ? 0 : 1;
     }
 
     private function geoUpdate(): int
