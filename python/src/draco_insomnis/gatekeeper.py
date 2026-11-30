@@ -3,7 +3,9 @@ js/src/core/gatekeeper.ts:
   1. blocked addresses may read, but not post or open sensitive pages;
   2. countries (where the platform says it, Cloudflare, or a GeoFile lookup);
   3. firewall signatures (log or block; 5 hits in 10 minutes block the address for 7 days);
-  4. anti-copy pace (pages a minute per address and per /24 or /64).
+  4. anti-copy pace (pages a minute per address and per /24 or /64);
+  5. then, for a request that passed, its uploaded files through ClamAV when clam mode is on (the
+     adapters call uploads(); docs/adr/0008).
 """
 from __future__ import annotations
 
@@ -16,6 +18,8 @@ from collections import deque
 from dataclasses import dataclass
 from typing import Callable, Dict, Iterable, Optional
 
+from . import uploads as _uploads
+from .clam import Clam
 from .crawler import SystemResolver, claimed, resolves_back
 from .crowdsec import CrowdSec
 from .net import network, parse
@@ -40,7 +44,13 @@ TEXTS = {
     "review_button": "Ask for a review",
     "review_sent_title": "Request sent",
     "review_sent_text": "Thank you. The owner of the site will look at it and, if it was a mistake, let you through.",
+    "upload_title": "File not accepted",
+    "upload_text": "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, contact the site owner.",
+    "upload_text_with_review": "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:",
 }
+
+_CLAM_MODES = ("off", "log", "block")
+_REFIND_CLAMD = 300
 
 _HITS_TO_BLOCK = 5
 _HIT_WINDOW = 600
@@ -84,6 +94,7 @@ class Gatekeeper:
         on_event: Optional[Callable[[DracoEvent], None]] = None,
         review: Optional[dict] = None,
         crowdsec: Optional[dict] = None,
+        clam: Optional[dict] = None,
         texts: Optional[Dict[str, str]] = None,
         now: Callable[[], float] = time.time,
     ):
@@ -92,6 +103,8 @@ class Gatekeeper:
         from trusted proxies. geo: {"mode": "off|block|allow", "countries": [...], "action": "log|block",
         "scope": "sensitive|site", "lookup": GeoFile(...)}. review: {"secret": "16+ characters",
         "on_request": callable}. crowdsec: {"url": ..., "api_key": ..., "timeout": 2}.
+        clam: {"mode": "off|log|block", "socket": "" (found by itself) or "tcp://clamd:3310",
+        "timeout": 10, "max_body": 128 MB} — uploads through ClamAV (docs/adr/0008).
         """
         self.waf, self.pace = waf, pace
         self.rate_ip, self.rate_net = rate_ip, rate_net
@@ -113,6 +126,14 @@ class Gatekeeper:
         cs = crowdsec or {}
         self.crowdsec = CrowdSec(cs["url"], cs["api_key"], self.store, lambda: self.admin_ips, cs.get("timeout", 2), now) \
             if cs.get("url") and cs.get("api_key") else None
+        cl = clam or {}
+        mode = str(cl.get("mode", "off")).lower()
+        self.clam_mode = mode if mode in _CLAM_MODES else "off"
+        self.clam_max_body = int(cl.get("max_body") or _uploads.MAX_BODY)
+        self._clam_socket = str(cl.get("socket") or "")
+        self._clam_timeout = float(cl.get("timeout") or 10)
+        self._clam: Optional[Clam] = None
+        self._clam_found_at = 0.0
 
     # The decision
 
@@ -253,6 +274,51 @@ class Gatekeeper:
             except Exception:  # noqa: BLE001 - a broken log sink must never break the site
                 pass
 
+    # Uploads through ClamAV (docs/adr/0008)
+
+    def upload_boundary(self, path: str, content_type: str) -> Optional[bytes]:
+        """The multipart boundary when this request's files are to go through clamd; else None.
+        Everyone is checked, admin_ips too (a stolen account uploads too); except_paths are not."""
+        if self.clam_mode == "off" or self._excepted(path):
+            return None
+        return _uploads.boundary_of(content_type)
+
+    def clam(self) -> Clam:
+        """The clamd client; when none was found, it looks again every 5 minutes."""
+        mono = time.monotonic()
+        if self._clam is None or (not self._clam.address and mono - self._clam_found_at > _REFIND_CLAMD):
+            self._clam = Clam(self._clam_socket, self._clam_timeout)
+            self._clam_found_at = mono
+        return self._clam
+
+    def uploads(self, r: DracoRequest, body, boundary: bytes) -> Optional[Answer]:
+        """The files of a multipart body (a file object, read from the start) through clamd. Writes down
+        what it finds; in "block" mode an infected file refuses the request (403). Fails open."""
+        if self.clam_mode == "off":
+            return None
+        parts = _uploads.file_parts(body, boundary)
+        if not parts:
+            return None
+        out = _uploads.scan(self.clam(), body, parts)
+        if out.no_clamd:
+            return None
+        ip = self.ip(r)
+        where = r.path + (f"?{r.query}" if r.query else "")
+        if out.error is not None and self.store.bump("draco:clam:error", 3600) == 1:
+            # Once an hour, so a clamd that is down does not fill the log.
+            self._log(r, ip, "clam:error", "error", [_reason(out.error.signature)], f"{out.error.name} {where}")
+        blocking = self.clam_mode == "block"
+        for f in out.found:
+            self._log(r, ip, _uploads.ENDPOINT, "bot" if blocking else "doubtful", [_reason(f.signature)], f"{f.name} {where}")
+        if blocking and out.found:
+            answer = Answer(403, "clam")
+            if self._reviewing():
+                t = self.texts
+                answer.form = review_form(self.review["secret"], ip, "clam", self.now(),
+                                          {"email": t["review_email"], "message": t["review_message"], "button": t["review_button"]})
+            return answer
+        return None
+
     # The answer
 
     def security_headers(self, https: bool) -> Dict[str, str]:
@@ -278,9 +344,18 @@ class Gatekeeper:
         h = {"Content-Type": "text/html; charset=UTF-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow"}
         if answer.status == 200:
             return 200, h, page(t["review_sent_title"], t["review_sent_text"])
+        if answer.why == "clam":
+            if answer.form is not None:
+                return 403, h, page(t["upload_title"], t["upload_text_with_review"], answer.form)
+            return 403, h, page(t["upload_title"], t["upload_text"])
         if answer.form is not None:
             return 403, h, page(t["title"], t["text_with_review"], answer.form)
         return 403, h, page(t["title"], t["text"])
+
+
+def _reason(what: str) -> str:
+    """"clam_Win.Test.EICAR_HDB-1", as UploadScan.php writes it."""
+    return ("clam_" + re.sub(r"[^A-Za-z0-9._-]+", "_", what))[:120]
 
 
 def page(title: str, text: str, extra_html: str = "") -> str:

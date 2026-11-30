@@ -1,9 +1,9 @@
 # ADR 0008 — ClamAV: uploads checked before the application, and «draco scan»
 
-- **Status:** implemented in 0.2.6, 2026-11-30 (#153; translations in the release); accepted by the owner the same day, who chose the scope and the machines; step 6 of the plan agreed on 2026-11-29
+- **Status:** implemented in 0.2.6, 2026-11-30 (#153; translations in the release); accepted by the owner the same day, who chose the scope and the machines; step 6 of the plan agreed on 2026-11-29. The Python edition followed the same day, at the owner's request (see «Python edition» below).
 - **Scope:**
   - The PHP editions that share `src/Core`: the server edition, WordPress and Laravel.
-  - The Python edition (MiniPC) comes in a later step.
+  - The Python edition (ASGI and WSGI; the MiniPC console runs on it).
 
 ## Context
 
@@ -82,8 +82,24 @@ The plan said: «ClamAV for the server edition and the MiniPC, not on shared hos
     - `--json` counts it.
     - `draco status` shows the mode.
 
+## Python edition
+
+The same rules, in `python/src/draco_insomnis` with no dependency:
+
+- **`clam.py`** is `Core\Clam` in Python: the same sockets, `INSTREAM`, the 25 MB limit, the answers, and the `VERSIONCOMMANDS` fallback of clamd 1.5.
+- **Where the files come from.** PHP gets `$_FILES` from the web server; ASGI bodies arrive as a stream, and nothing has read the multipart body yet. So the adapters do it:
+  - The check runs only when the firewall let the request through, the mode is not `off`, the path is not in `except_paths`, and the body is `multipart/form-data`.
+  - The body goes into a temporary file, in memory up to 1 MB and then on disk, up to `max_body` (128 MB by default). A larger body, or a visitor who leaves halfway, is handed on unchecked.
+  - `uploads.py` finds where each file part starts and ends in that file, without copying it, and streams each part to `clamd`.
+  - The application then reads exactly the same bytes (ASGI: the same `http.request` messages; WSGI: the file as `wsgi.input`, closed with the response).
+- **Same limits and answers:** 20 files and 20 seconds a request, everyone checked including `admin_ips`, `clam:upload` (`bot` or `doubtful`), `clam:error` once an hour, nothing written down without a `clamd`. The 403 page says the antivirus refused a file, with the review form when reviews are on.
+- **`python -m draco_insomnis.clam`** gives the status, and **`… scan <folder> [--json]`** works like `draco scan`: same exit codes, no links followed, nothing moved.
+- **Tests:**
+  - `python/tests/test_clam.py`, 21 tests, against a stand-in `clamd` in Python (`fake_clamd.py`), so the Python CI needs no PHP.
+  - `tests/e2e_frameworks.py`: real FastAPI, Flask and Django. A clean 300 KB upload reaches the app unchanged, and an infected one gets 403 before the app.
+  - `tests/e2e_clam.py`: the real `clamd` of the `clamav` CI job, with ASGI, WSGI and the command, 20 checks.
+
 ## Not done (later steps)
 
-- **Python edition (MiniPC):** later. ASGI bodies arrive as a stream, so the check belongs where the multipart body is read.
 - **Scheduled scans of the sites' folders:** `draco scan` from a timer is the owner's choice per server.
 - **Quarantine from `draco scan`:** Guardia already has quarantine for WordPress. For other sites a person decides, because ClamAV's PHP signatures have false positives.

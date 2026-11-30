@@ -31,6 +31,8 @@ Draco checks requests in this order:
 4. **Anti-copy pace**: pages a minute per address (default 120) and per /24 or /64 network (600),
    429 over the limit. Only HTML pages count. Google, Bing, Apple and Yandex may go faster once the
    reverse DNS proves who they are.
+5. **Uploads through ClamAV**, off by default: on a server that runs `clamd`, the files of a request
+   that passed are checked before your app sees them (see below).
 
 The visitor's address is the connection's own unless you choose `proxy="xff"` or `proxy="cf"`, and
 even then the header is only believed from a trusted proxy (local and private networks by default,
@@ -73,6 +75,7 @@ application = DracoWSGI(get_wsgi_application(), waf="block")    # Django, wsgi.p
 | `geo` | off | `{"mode": "block" or "allow", "countries": [...], "action": "log" or "block", "scope": "sensitive" or "site", "lookup": GeoFile(...)}` |
 | `review` | off | `{"secret": "16+ characters", "on_request": callable}` |
 | `crowdsec` | off | `{"url": "http://127.0.0.1:8080", "api_key": "..."}` |
+| `clam` | off | `{"mode": "log" or "block", "socket": "" (found by itself) or "tcp://clamd:3310", "timeout": 10, "max_body": 134217728}` (see below) |
 | `store` | memory | anything with `bump`, `get`, `set`, `delete` (see below) |
 | `on_event` | none | every line of evidence, as it is written |
 | `texts` | English | the texts of the pages |
@@ -115,6 +118,50 @@ background thread at most once a minute. Ranges wider than /16 or /32 and `admin
 imported; blocks you set yourself are never lifted by it. The other way, `crowdsec_line(event)` writes
 evidence lines for the parser and scenario in `server/crowdsec`.
 
+## Uploads through ClamAV
+
+On a server that runs ClamAV's daemon (`clamd`), Draco can check every uploaded file before your app
+sees it. It is the same check as in the server, WordPress and Laravel editions
+([ADR 0008](../docs/adr/0008-clamav-uploads-and-scan.md)). Draco never installs ClamAV, and nothing
+leaves the server: each file is streamed to `clamd`.
+
+```python
+app.add_middleware(DracoASGI, waf="block", clam={"mode": "block"})                      # FastAPI
+app.wsgi_app = DracoWSGI(app.wsgi_app, waf="block", clam={"mode": "block"})              # Flask
+application = DracoWSGI(get_wsgi_application(), clam={"mode": "log", "socket": "tcp://clamd:3310"})
+```
+
+- **What is checked.** The files of a `multipart/form-data` request (POST, PUT or PATCH), after the
+  firewall has let it through: at most 20 files and 20 seconds a request, each file up to 25 MB
+  (`clamd`'s own limit). ClamAV also looks inside ZIP files.
+  - Draco keeps the body in a temporary file, in memory up to 1 MB and then on disk. It hands the
+    files to `clamd` from there and gives your app exactly the same bytes afterwards.
+  - Bodies over `max_body` (128 MB by default) are not kept, and go through unchecked.
+- **Who is checked.** Everyone, `admin_ips` included, because a stolen account uploads too. Paths in
+  `except_paths` are not checked.
+- **Modes.** `log` writes down what ClamAV finds (`clam:upload`, verdict `doubtful`) and lets it
+  through. `block` refuses the request with a 403 page that says the antivirus refused a file (with
+  the review form, when reviews are on) and writes down `bot`.
+- **It fails open.**
+  - With no `clamd`, uploads pass and nothing is written down.
+  - With a `clamd` that does not answer, uploads pass and Draco writes down `clam:error` once an hour.
+- **Where it looks for `clamd`.** `/var/run/clamav/clamd.ctl` (Debian, Ubuntu), the RHEL sockets,
+  then `127.0.0.1:3310`. Give `socket` for anything else. Your app's user needs permission to open
+  the socket: if `python -m draco_insomnis.clam`, run as that user, says `clamd` does not answer,
+  look at `LocalSocketMode` and `LocalSocketGroup` in `clamd.conf`.
+
+The same client from the command line:
+
+```sh
+python -m draco_insomnis.clam                          # where clamd is, its engine, how old its signatures are
+python -m draco_insomnis.clam scan /srv/app            # every regular file through clamd; moves nothing
+python -m draco_insomnis.clam scan /srv/app --json --socket tcp://127.0.0.1:3310
+```
+
+`scan` does not follow symbolic links and skips files over 25 MB. It exits with 1 when something is
+found and 2 when there is no `clamd`. ClamAV's PHP signatures have false positives, so a person
+decides what to do with what it finds.
+
 ## Several processes
 
 The default `MemoryStore` serves one process. With several workers or servers, give every one the
@@ -129,4 +176,6 @@ cd python
 PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"   # the engine, shared vectors
 pip install fastapi uvicorn python-multipart flask django
 PYTHONPATH=src python tests/e2e_frameworks.py                         # real FastAPI, Flask and Django
+docker build -t draco-clamd:test ../tests/e2e/clamd && docker run -d -p 127.0.0.1:3310:3310 draco-clamd:test
+PYTHONPATH=src python tests/e2e_clam.py tcp://127.0.0.1:3310          # a real clamd with test signatures
 ```

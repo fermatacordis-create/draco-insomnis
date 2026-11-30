@@ -1,5 +1,6 @@
 """The adapters inside real frameworks: FastAPI (ASGI, served by uvicorn), Flask and Django (WSGI).
 Needs: pip install fastapi uvicorn flask django. Run: python tests/e2e_frameworks.py"""
+import hashlib
 import http.client
 import re
 import socket
@@ -10,7 +11,10 @@ import urllib.parse
 
 from draco_insomnis.asgi import DracoASGI
 from draco_insomnis.wsgi import DracoWSGI
+from fake_clamd import MARKER, FakeClamd  # tests/, next to this file
 
+CLAMD = FakeClamd()
+SHELL = b"<?php /* " + MARKER + b" */ echo 1;\n"
 ATTACK = "/search?q=1%27%20union%20select%20password%20from%20users--%20"
 UA = {"User-Agent": "Mozilla/5.0 Chrome/131.0"}
 fails = 0
@@ -64,10 +68,28 @@ def suite(name, port, asked):
     status, _, thanks = call(port, ATTACK, "POST", urllib.parse.urlencode(fields), {"Content-Type": "application/x-www-form-urlencoded"})
     check(f"{name}: the review request is thanked", status == 200 and "Request sent" in thanks)
     check(f"{name}: and reaches the owner", [a.email for a in asked] == ["ana@example.org"])
+    # Uploads through ClamAV (docs/adr/0008), with the stand-in clamd.
+    clean = b"a harmless file\r\n--looks-like-a-boundary\r\n" + b"k" * 300_000
+    kind, body = multipart([("note", None, b"hi"), ("doc", "clean.bin", clean)])
+    status, _, text = call(port, "/upload", "POST", body, {"Content-Type": kind})
+    check(f"{name}: a clean upload reaches the app unchanged", status == 200 and text == "clean.bin " + hashlib.sha256(clean).hexdigest())
+    kind, body = multipart([("doc", "x.php", SHELL)])
+    status, _, text = call(port, "/upload", "POST", body, {"Content-Type": kind})
+    check(f"{name}: an infected upload gets 403 before the app", status == 403 and "antivirus" in text and "x.php " not in text)
+
+
+def multipart(fields, boundary="----DracoE2EBoundaryQ1w2E3r4"):
+    out = b""
+    for field, filename, data in fields:
+        out += b"--" + boundary.encode() + b"\r\nContent-Disposition: form-data; name=\"" + field.encode() + b"\""
+        out += (b"; filename=\"" + filename.encode() + b"\"\r\nContent-Type: application/octet-stream" if filename else b"") + b"\r\n\r\n"
+        out += data + b"\r\n"
+    return "multipart/form-data; boundary=" + boundary, out + b"--" + boundary.encode() + b"--\r\n"
 
 
 def options(asked):
-    return dict(waf="block", headers=True, review={"secret": "owner-secret-0123456789", "on_request": asked.append})
+    return dict(waf="block", headers=True, review={"secret": "owner-secret-0123456789", "on_request": asked.append},
+                clam={"mode": "block", "socket": CLAMD.address})
 
 
 def fastapi_app(asked):
@@ -87,6 +109,11 @@ def fastapi_app(asked):
     @app.post("/echo")
     async def echo(request: Request):
         return PlainTextResponse((await request.form()).get("name", ""))
+
+    @app.post("/upload")
+    async def upload(request: Request):
+        f = (await request.form())["doc"]
+        return PlainTextResponse(f.filename + " " + hashlib.sha256(await f.read()).hexdigest())
 
     app.add_middleware(DracoASGI, **options(asked))
     return app
@@ -109,6 +136,11 @@ def flask_app(asked):
     def echo():
         return request.form.get("name", "")
 
+    @app.post("/upload")
+    def upload():
+        f = request.files["doc"]
+        return f.filename + " " + hashlib.sha256(f.read()).hexdigest()
+
     app.wsgi_app = DracoWSGI(app.wsgi_app, **options(asked))
     return app
 
@@ -129,8 +161,12 @@ def django_app(asked):
     def echo(request):
         return HttpResponse(request.POST.get("name", ""))
 
+    def upload(request):
+        f = request.FILES["doc"]
+        return HttpResponse(f.name + " " + hashlib.sha256(f.read()).hexdigest())
+
     settings.configure(DEBUG=False, ALLOWED_HOSTS=["*"], ROOT_URLCONF=__name__, SECRET_KEY="test", MIDDLEWARE=[])
-    globals()["urlpatterns"] = [path("", home), path("own", own), path("echo", echo)]
+    globals()["urlpatterns"] = [path("", home), path("own", own), path("echo", echo), path("upload", upload)]
     import django
     from django.core.wsgi import get_wsgi_application
 
