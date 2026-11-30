@@ -255,5 +255,7 @@
     "[@site] Someone asks you to review a firewall block": "[@site] มีคนขอให้คุณตรวจสอบการบล็อกของไฟร์วอลล์",
     "[{$a}] Someone asks you to review a firewall block": "[{$a}] มีคนขอให้คุณตรวจสอบการบล็อกของไฟร์วอลล์",
     "nosniff, SAMEORIGIN, Referrer-Policy and Permissions-Policy. Draco never replaces a header the shop already sends.": "nosniff, SAMEORIGIN, Referrer-Policy และ Permissions-Policy โดย Draco จะไม่แทนที่ส่วนหัวที่ร้านค้าส่งอยู่แล้ว",
-    "{$a->total} attacks seen, {$a->blocked} blocked.": "พบการโจมตี {$a->total} ครั้ง บล็อก {$a->blocked} ครั้ง"
+    "{$a->total} attacks seen, {$a->blocked} blocked.": "พบการโจมตี {$a->total} ครั้ง บล็อก {$a->blocked} ครั้ง",
+    "File not accepted": "ไม่รับไฟล์",
+    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "แอนติไวรัสของเซิร์ฟเวอร์นี้พบมัลแวร์ในไฟล์ที่คุณส่ง จึงไม่รับไฟล์นั้น หากคุณคิดว่าผิดพลาด บอกเจ้าของเว็บไซต์ว่าคุณกำลังส่งอะไร:"
 }

@@ -255,5 +255,7 @@
     "[@site] Someone asks you to review a firewall block": "[@site] ファイアウォールのブロックの確認を依頼されています",
     "[{$a}] Someone asks you to review a firewall block": "[{$a}] ファイアウォールのブロックの確認を依頼されています",
     "nosniff, SAMEORIGIN, Referrer-Policy and Permissions-Policy. Draco never replaces a header the shop already sends.": "nosniff、SAMEORIGIN、Referrer-Policy、Permissions-Policy。ショップがすでに送っているヘッダーを Draco が置き換えることはありません。",
-    "{$a->total} attacks seen, {$a->blocked} blocked.": "攻撃 {$a->total} 件を検出、{$a->blocked} 件をブロック。"
+    "{$a->total} attacks seen, {$a->blocked} blocked.": "攻撃 {$a->total} 件を検出、{$a->blocked} 件をブロック。",
+    "File not accepted": "ファイルを受け付けませんでした",
+    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "このサーバーのウイルス対策ソフトが、送信されたファイルからマルウェアを検出したため、受け付けませんでした。誤りだと思う場合は、何を送ろうとしていたかをサイトの管理者に伝えてください:"
 }

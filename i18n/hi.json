@@ -255,5 +255,7 @@
     "[@site] Someone asks you to review a firewall block": "[@site] कोई आपसे फ़ायरवॉल के एक ब्लॉक की समीक्षा करने को कह रहा है",
     "[{$a}] Someone asks you to review a firewall block": "[{$a}] कोई आपसे फ़ायरवॉल के एक ब्लॉक की समीक्षा करने को कह रहा है",
     "nosniff, SAMEORIGIN, Referrer-Policy and Permissions-Policy. Draco never replaces a header the shop already sends.": "nosniff, SAMEORIGIN, Referrer-Policy और Permissions-Policy। Draco कभी वह हेडर नहीं बदलता जो दुकान पहले से भेजती है।",
-    "{$a->total} attacks seen, {$a->blocked} blocked.": "{$a->total} हमले दिखे, {$a->blocked} ब्लॉक किए गए।"
+    "{$a->total} attacks seen, {$a->blocked} blocked.": "{$a->total} हमले दिखे, {$a->blocked} ब्लॉक किए गए।",
+    "File not accepted": "फ़ाइल स्वीकार नहीं हुई",
+    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "इस सर्वर के एंटीवायरस को आपकी भेजी फ़ाइल में मैलवेयर मिला, इसलिए उसे स्वीकार नहीं किया गया। अगर आपको लगता है कि यह गलती है, तो साइट के मालिक को बताएँ कि आप क्या भेज रहे थे:"
 }

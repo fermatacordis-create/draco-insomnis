@@ -255,5 +255,7 @@
     "[@site] Someone asks you to review a firewall block": "[@site] Alguém pede que você revise um bloqueio do firewall",
     "[{$a}] Someone asks you to review a firewall block": "[{$a}] Alguém pede que você revise um bloqueio do firewall",
     "nosniff, SAMEORIGIN, Referrer-Policy and Permissions-Policy. Draco never replaces a header the shop already sends.": "nosniff, SAMEORIGIN, Referrer-Policy e Permissions-Policy. O Draco nunca substitui um cabeçalho que a loja já envia.",
-    "{$a->total} attacks seen, {$a->blocked} blocked.": "{$a->total} ataques vistos, {$a->blocked} bloqueados."
+    "{$a->total} attacks seen, {$a->blocked} blocked.": "{$a->total} ataques vistos, {$a->blocked} bloqueados.",
+    "File not accepted": "Arquivo não aceito",
+    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "O antivírus deste servidor encontrou malware em um arquivo que você enviou, então ele não foi aceito. Se você acha que é um erro, conte ao responsável pelo site o que estava enviando:"
 }

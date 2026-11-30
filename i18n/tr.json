@@ -255,5 +255,7 @@
     "[@site] Someone asks you to review a firewall block": "[@site] Birisi bir güvenlik duvarı engelini incelemenizi istiyor",
     "[{$a}] Someone asks you to review a firewall block": "[{$a}] Birisi bir güvenlik duvarı engelini incelemenizi istiyor",
     "nosniff, SAMEORIGIN, Referrer-Policy and Permissions-Policy. Draco never replaces a header the shop already sends.": "nosniff, SAMEORIGIN, Referrer-Policy ve Permissions-Policy. Draco, mağazanın zaten gönderdiği bir başlığı asla değiştirmez.",
-    "{$a->total} attacks seen, {$a->blocked} blocked.": "{$a->total} saldırı görüldü, {$a->blocked} engellendi."
+    "{$a->total} attacks seen, {$a->blocked} blocked.": "{$a->total} saldırı görüldü, {$a->blocked} engellendi.",
+    "File not accepted": "Dosya kabul edilmedi",
+    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "Bu sunucunun virüs tarayıcısı gönderdiğiniz bir dosyada kötü amaçlı yazılım buldu, bu yüzden dosya kabul edilmedi. Bunun bir hata olduğunu düşünüyorsanız, site sahibine ne gönderdiğinizi anlatın:"
 }

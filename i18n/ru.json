@@ -255,5 +255,7 @@
     "[@site] Someone asks you to review a firewall block": "[@site] Вас просят проверить блокировку брандмауэра",
     "[{$a}] Someone asks you to review a firewall block": "[{$a}] Вас просят проверить блокировку брандмауэра",
     "nosniff, SAMEORIGIN, Referrer-Policy and Permissions-Policy. Draco never replaces a header the shop already sends.": "nosniff, SAMEORIGIN, Referrer-Policy и Permissions-Policy. Draco никогда не заменяет заголовок, который магазин уже отправляет.",
-    "{$a->total} attacks seen, {$a->blocked} blocked.": "Атак замечено: {$a->total}, заблокировано: {$a->blocked}."
+    "{$a->total} attacks seen, {$a->blocked} blocked.": "Атак замечено: {$a->total}, заблокировано: {$a->blocked}.",
+    "File not accepted": "Файл не принят",
+    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "Антивирус этого сервера нашёл вредоносную программу в отправленном вами файле, поэтому он не принят. Если вы считаете это ошибкой, напишите владельцу сайта, что вы отправляли:"
 }

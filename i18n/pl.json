@@ -255,5 +255,7 @@
     "[@site] Someone asks you to review a firewall block": "[@site] Ktoś prosi Cię o sprawdzenie blokady zapory",
     "[{$a}] Someone asks you to review a firewall block": "[{$a}] Ktoś prosi Cię o sprawdzenie blokady zapory",
     "nosniff, SAMEORIGIN, Referrer-Policy and Permissions-Policy. Draco never replaces a header the shop already sends.": "nosniff, SAMEORIGIN, Referrer-Policy i Permissions-Policy. Draco nigdy nie zastępuje nagłówka, który sklep już wysyła.",
-    "{$a->total} attacks seen, {$a->blocked} blocked.": "Wykryte ataki: {$a->total}, zablokowane: {$a->blocked}."
+    "{$a->total} attacks seen, {$a->blocked} blocked.": "Wykryte ataki: {$a->total}, zablokowane: {$a->blocked}.",
+    "File not accepted": "Plik nie został przyjęty",
+    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "Program antywirusowy tego serwera wykrył złośliwe oprogramowanie w wysłanym pliku, więc go nie przyjęto. Jeśli uważasz, że to błąd, napisz właścicielowi witryny, co wysyłałeś:"
 }

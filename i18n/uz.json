@@ -255,5 +255,7 @@
     "[@site] Someone asks you to review a firewall block": "[@site] Kimdir firewall blokini koʻrib chiqishingizni soʻraydi",
     "[{$a}] Someone asks you to review a firewall block": "[{$a}] Kimdir firewall blokini koʻrib chiqishingizni soʻraydi",
     "nosniff, SAMEORIGIN, Referrer-Policy and Permissions-Policy. Draco never replaces a header the shop already sends.": "nosniff, SAMEORIGIN, Referrer-Policy va Permissions-Policy. Draco doʻkon allaqachon yuboradigan headerni hech qachon almashtirmaydi.",
-    "{$a->total} attacks seen, {$a->blocked} blocked.": "{$a->total} ta hujum aniqlandi, {$a->blocked} tasi bloklandi."
+    "{$a->total} attacks seen, {$a->blocked} blocked.": "{$a->total} ta hujum aniqlandi, {$a->blocked} tasi bloklandi.",
+    "File not accepted": "Fayl qabul qilinmadi",
+    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "Bu serverning antivirusi siz yuborgan faylda zararli dastur topdi, shuning uchun u qabul qilinmadi. Agar xato deb oʻylasangiz, sayt egasiga nima yuborayotganingizni ayting:"
 }
