@@ -1167,5 +1167,6 @@ return array (
     'looking for a back door' => '백도어를 찾는 중',
     'Kept for 90 days. "Evidence" downloads everything from that address for an abuse report. In log-only mode they appear as "Would block". Rows from an administrator\'s address (your own tests) are marked, cannot be reported and do not count in the summary.' => '90일간 보관됩니다. "증거"를 누르면 악용 신고용으로 그 주소의 기록을 모두 내려받습니다. "기록만" 모드에서는 "차단 예정"으로 표시됩니다. 관리자 주소에서 온 행(직접 한 테스트)은 표시되며, 신고할 수 없고 요약에 포함되지 않습니다.',
     'Your address (administrator)' => '내 주소(관리자)',
+    'This is the account that is signing in. Another administrator has to co-sign with their own account.' => '지금 로그인하려는 계정입니다. 다른 관리자가 자신의 계정으로 공동 서명해야 합니다.',
   ),
 );

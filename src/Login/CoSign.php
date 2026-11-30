@@ -175,11 +175,16 @@ final class CoSign
             } else {
                 $login = sanitize_text_field(wp_unslash((string) ($_POST['log'] ?? '')));
                 $password = (string) wp_unslash($_POST['pwd'] ?? ''); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- checked with wp_check_password
-                if (self::verify($token, $row, $login, $password) === 'ok') {
+                $result = self::verify($token, $row, $login, $password);
+                if ($result === 'ok') {
                     self::proceed($token, $row, !empty($_POST['rememberme'])); // exits
                 }
                 self::recordFail();
-                $errors->add(self::NEUTRAL, __('The co-signature could not be verified.', 'draco-insomnis'));
+                if ($result === 'same') {
+                    $errors->add('same', __('This is the account that is signing in. Another administrator has to co-sign with their own account.', 'draco-insomnis'));
+                } else {
+                    $errors->add(self::NEUTRAL, __('The co-signature could not be verified.', 'draco-insomnis'));
+                }
             }
         }
         $mail = $row !== null ? self::mailState($token) : null;
@@ -280,7 +285,8 @@ final class CoSign
         if ((int) $cosigner->ID === (int) $primary->ID) {
             self::auditFailure('COSIGNER_EQUALS_PRIMARY', $row['primary_user_id'], $cosigner, $authId);
 
-            return 'bad';
+            // Said plainly: whoever is here already passed this account's password, so it gives nothing away.
+            return 'same';
         }
         // Interactive password only — never Application Password / API token / service credential.
         if (self::isApplicationPassword($cosigner, $password)) {

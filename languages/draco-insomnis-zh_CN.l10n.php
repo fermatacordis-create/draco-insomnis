@@ -1167,5 +1167,6 @@ return array (
     'looking for a back door' => '寻找后门',
     'Kept for 90 days. "Evidence" downloads everything from that address for an abuse report. In log-only mode they appear as "Would block". Rows from an administrator\'s address (your own tests) are marked, cannot be reported and do not count in the summary.' => '保留 90 天。“证据”可下载该地址的全部记录，用于滥用举报。在“仅记录”模式下显示为“本会拦截”。 来自管理员地址的记录（你自己的测试）会被标出，不能举报，也不计入摘要。',
     'Your address (administrator)' => '你的地址（管理员）',
+    'This is the account that is signing in. Another administrator has to co-sign with their own account.' => '这是正在登录的账户。必须由另一位管理员用自己的账户共同签署。',
   ),
 );

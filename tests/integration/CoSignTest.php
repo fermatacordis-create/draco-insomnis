@@ -191,7 +191,8 @@ final class CoSignTest extends TestCase
     public function test_cosigner_must_be_different_user(): void
     {
         $c = $this->challenge();
-        $this->assertSame('bad', $this->verify($c['token'], $c, $this->adminA->user_login, 'Long-Pass-123!'));
+        $this->assertSame('same', $this->verify($c['token'], $c, $this->adminA->user_login, 'Long-Pass-123!'));
+        $this->assertSame('same', $this->verify($c['token'], $c, $this->adminA->user_email, 'wrong'));
         $this->assertSame('COSIGNER_EQUALS_PRIMARY', $this->fields('login:cosign_failure')['reason'] ?? '');
         $this->assertNoSession();
     }

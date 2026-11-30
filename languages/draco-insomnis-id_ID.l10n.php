@@ -1167,5 +1167,6 @@ return array (
     'looking for a back door' => 'mencari pintu belakang',
     'Kept for 90 days. "Evidence" downloads everything from that address for an abuse report. In log-only mode they appear as "Would block". Rows from an administrator\'s address (your own tests) are marked, cannot be reported and do not count in the summary.' => 'Disimpan selama 90 hari. "Bukti" mengunduh semua catatan dari alamat itu untuk laporan penyalahgunaan. Dalam mode "Hanya catat" tampil sebagai "Akan diblokir". Baris dari alamat administrator (uji coba Anda sendiri) ditandai, tidak bisa dilaporkan, dan tidak dihitung dalam ringkasan.',
     'Your address (administrator)' => 'Alamat Anda (administrator)',
+    'This is the account that is signing in. Another administrator has to co-sign with their own account.' => 'Ini adalah akun yang sedang masuk. Administrator lain harus ikut menandatangani dengan akunnya sendiri.',
   ),
 );

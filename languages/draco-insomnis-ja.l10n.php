@@ -1167,5 +1167,6 @@ return array (
     'looking for a back door' => 'バックドアを探している',
     'Kept for 90 days. "Evidence" downloads everything from that address for an abuse report. In log-only mode they appear as "Would block". Rows from an administrator\'s address (your own tests) are marked, cannot be reported and do not count in the summary.' => '90日間保存されます。「証拠」でそのアドレスの記録をすべてダウンロードし、不正利用の報告に使えます。「記録のみ」モードでは「ブロック対象」と表示されます。 管理者のアドレスからの行（ご自身のテスト）は印が付き、通報できず、概要にも数えません。',
     'Your address (administrator)' => 'あなたのアドレス（管理者）',
+    'This is the account that is signing in. Another administrator has to co-sign with their own account.' => 'これはいまログインしようとしているアカウントです。別の管理者が自分のアカウントで連署する必要があります。',
   ),
 );

@@ -1167,5 +1167,6 @@ return array (
     'looking for a back door' => 'پچھلا دروازہ تلاش کر رہا ہے',
     'Kept for 90 days. "Evidence" downloads everything from that address for an abuse report. In log-only mode they appear as "Would block". Rows from an administrator\'s address (your own tests) are marked, cannot be reported and do not count in the summary.' => '90 دن رکھے جاتے ہیں۔ "ثبوت" بدسلوکی کی رپورٹ کے لیے اس پتے کی ہر چیز ڈاؤن لوڈ کرتا ہے۔ صرف ریکارڈ موڈ میں یہ "بلاک کرتا" کے طور پر دکھتے ہیں۔ منتظم کے پتے سے آنے والی قطاریں (آپ کے اپنے ٹیسٹ) نشان زد ہوتی ہیں، ان کی شکایت نہیں ہو سکتی اور وہ خلاصے میں شمار نہیں ہوتیں۔',
     'Your address (administrator)' => 'آپ کا پتہ (منتظم)',
+    'This is the account that is signing in. Another administrator has to co-sign with their own account.' => 'یہی وہ اکاؤنٹ ہے جو لاگ اِن ہو رہا ہے۔ کسی دوسرے منتظم کو اپنے اکاؤنٹ سے شریک دستخط کرنے ہوں گے۔',
   ),
 );

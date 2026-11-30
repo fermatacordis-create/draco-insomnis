@@ -1167,5 +1167,6 @@ return array (
     'looking for a back door' => 'பின்வாசலைத் தேடுகிறது',
     'Kept for 90 days. "Evidence" downloads everything from that address for an abuse report. In log-only mode they appear as "Would block". Rows from an administrator\'s address (your own tests) are marked, cannot be reported and do not count in the summary.' => '90 நாட்கள் வைக்கப்படும். "சான்று" தவறான பயன்பாட்டு அறிக்கைக்காக அந்த முகவரியின் அனைத்தையும் பதிவிறக்கும். பதிவு மட்டும் முறையில் இவை "தடுத்திருக்கும்" எனக் காட்டப்படும். நிர்வாகியின் முகவரியிலிருந்து வரும் வரிகள் (உங்கள் சொந்தச் சோதனைகள்) குறிக்கப்படும், அவற்றைப் புகாரளிக்க முடியாது, சுருக்கத்தில் எண்ணப்படாது.',
     'Your address (administrator)' => 'உங்கள் முகவரி (நிர்வாகி)',
+    'This is the account that is signing in. Another administrator has to co-sign with their own account.' => 'இதுதான் உள்நுழையும் கணக்கு. வேறொரு நிர்வாகி தன் சொந்தக் கணக்கில் இணைக் கையொப்பமிட வேண்டும்.',
   ),
 );

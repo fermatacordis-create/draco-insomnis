@@ -1167,5 +1167,6 @@ return array (
     'looking for a back door' => 'naghahanap ng backdoor',
     'Kept for 90 days. "Evidence" downloads everything from that address for an abuse report. In log-only mode they appear as "Would block". Rows from an administrator\'s address (your own tests) are marked, cannot be reported and do not count in the summary.' => 'Itinatago nang 90 araw. Dina-download ng "Ebidensya" ang lahat mula sa address na iyon para sa ulat ng pang-aabuso. Sa mode na itala lang, lumalabas ang mga ito bilang "Haharangin sana". Ang mga hanay mula sa address ng administrator (sarili mong pagsubok) ay may marka, hindi maiuulat at hindi binibilang sa buod.',
     'Your address (administrator)' => 'Ang iyong address (administrator)',
+    'This is the account that is signing in. Another administrator has to co-sign with their own account.' => 'Ito ang account na nagla-log in. Ibang administrator ang dapat pumirma gamit ang sarili niyang account.',
   ),
 );

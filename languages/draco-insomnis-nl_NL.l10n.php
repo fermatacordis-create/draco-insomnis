@@ -1167,5 +1167,6 @@ return array (
     'looking for a back door' => 'zoekt een achterdeur',
     'Kept for 90 days. "Evidence" downloads everything from that address for an abuse report. In log-only mode they appear as "Would block". Rows from an administrator\'s address (your own tests) are marked, cannot be reported and do not count in the summary.' => 'Worden 90 dagen bewaard. ‘Bewijs’ downloadt alles van dat adres voor een misbruikmelding. In de modus ‘Alleen loggen’ verschijnen ze als ‘Zou blokkeren’. Regels van een beheerdersadres (je eigen tests) zijn gemarkeerd, kunnen niet gemeld worden en tellen niet mee in de samenvatting.',
     'Your address (administrator)' => 'Jouw adres (beheerder)',
+    'This is the account that is signing in. Another administrator has to co-sign with their own account.' => 'Dit is het account dat aan het inloggen is. Een andere beheerder moet medeondertekenen met een eigen account.',
   ),
 );

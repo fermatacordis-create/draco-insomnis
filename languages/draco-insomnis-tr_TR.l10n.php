@@ -1167,5 +1167,6 @@ return array (
     'looking for a back door' => 'arka kapı arıyor',
     'Kept for 90 days. "Evidence" downloads everything from that address for an abuse report. In log-only mode they appear as "Would block". Rows from an administrator\'s address (your own tests) are marked, cannot be reported and do not count in the summary.' => '90 gün saklanır. “Kanıtlar”, kötüye kullanım bildirimi için o adrese ait her şeyi indirir. “Yalnızca kaydet” modunda “Engellerdi” olarak görünürler. Bir yönetici adresinden gelen satırlar (kendi testleriniz) işaretlenir, şikâyet edilemez ve özete sayılmaz.',
     'Your address (administrator)' => 'Adresiniz (yönetici)',
+    'This is the account that is signing in. Another administrator has to co-sign with their own account.' => 'Oturum açan hesap bu. Başka bir yönetici kendi hesabıyla ortak imza atmalı.',
   ),
 );
