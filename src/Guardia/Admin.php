@@ -54,11 +54,16 @@ final class Admin
         $result = 'ok';
         if ($do === 'scan') {
             $result = Scanner::run() === null ? 'busy' : 'scanned';
-        } elseif ($do === 'alerts') {
+        } elseif ($do === 'settings') {
+            // The four switches of the Scan card under one «Save». Each keeps its own rule: automatic block
+            // asks for the e-mail code, switching off «another administrator» waits for one. Only what
+            // changed acts; when both of those answer, both notices are shown (result, then extra).
             update_option(Alerts::OPTION, empty($_POST['alerts']) ? 'no' : 'yes', false);
             update_option(Scanner::OPTION_AUTO, empty($_POST['auto']) ? 'no' : 'yes', false);
             Scanner::schedule();
-            $result = 'ok';
+            $codes = array_values(array_filter([self::saveAutoBlock(), self::saveTwoAdmins()], static fn (string $r): bool => $r !== 'ok'));
+            $result = $codes[0] ?? 'ok';
+            $extra = $codes[1] ?? '';
         } elseif ($do === 'advisories') {
             $on = !empty($_POST['advisories']);
             $src = sanitize_key((string) ($_POST['advisories_source'] ?? ''));
@@ -117,28 +122,6 @@ final class Admin
             Store::ensure();
             $name = (string) preg_replace('/[^0-9a-f-]/', '', (string) wp_unslash($_POST['entry'] ?? '')); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- reduced to digits, hex and dashes
             $result = 'r_' . Quarantine::restore($name, get_current_user_id());
-        } elseif ($do === 'autoblock') {
-            $user = wp_get_current_user();
-            $code = (string) preg_replace('/\D/', '', (string) wp_unslash($_POST['code'] ?? '')); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- digits only
-            $on = !empty($_POST['autoblock']);
-            if (!$on) {
-                update_option(AutoBlock::OPTION, 'no', false);
-                $result = 'a_off';
-            } elseif (AutoBlock::enabled()) {
-                $result = 'ok';
-            } elseif (Confirm::needed($user) && $code === '') {
-                $result = 'a_' . Confirm::send($user, 'guardia_autoblock');
-            } else {
-                $checked = Confirm::needed($user) ? Confirm::check($user, 'guardia_autoblock', '', $code) : Confirm::OK;
-                if ($checked === Confirm::OK) {
-                    update_option(AutoBlock::OPTION, 'yes', false);
-                }
-                $result = $checked === Confirm::OK ? 'a_on' : 'a_' . $checked;
-            }
-            if ($result === 'a_on' || $result === 'a_off') {
-                \DracoInsomnis\Shield\Store::ensureTables();
-                \DracoInsomnis\Shield\Store::log('0.0.0.0', '0.0.0.0', 'guardia:autoblock', ['score' => 0, 'verdict' => 'human', 'reasons' => ['guardia']], '', ['on' => $result === 'a_on', 'user' => (int) $user->ID]);
-            }
         } elseif ($do === Remediation::DELETE && Requests::needed(Remediation::DELETE)) {
             Store::ensure();
             $name = (string) preg_replace('/[^0-9a-f-]/', '', (string) wp_unslash($_POST['entry'] ?? '')); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- reduced to digits, hex and dashes
@@ -146,25 +129,6 @@ final class Admin
             $user = wp_get_current_user();
             $result = $entry === null ? 'd_' . Quarantine::MISSING : (!Package::downloaded($name, (int) $user->ID) ? 'd_' . Package::NOT_DOWNLOADED : 'g_' . Requests::ask(Remediation::DELETE, $name, (string) $entry['key'], $user));
             $entry = '';
-        } elseif ($do === 'two_admins') {
-            $user = wp_get_current_user();
-            if (!empty($_POST['two_admins'])) {
-                $result = Requests::on() ? 'ok' : (Approval::canSwitchOn(Requests::admins()) ? 'g_on' : 'g_one_admin');
-                if ($result === 'g_on') {
-                    update_option(Requests::OPTION_ON, 'yes', false);
-                }
-            } elseif (!Requests::on()) {
-                $result = 'ok';
-            } elseif (Requests::needed(Approval::SWITCH_OFF)) {
-                $result = 'g_' . Requests::ask(Approval::SWITCH_OFF, '', '', $user);
-            } else {
-                update_option(Requests::OPTION_ON, 'no', false);
-                $result = 'g_off';
-            }
-            if ($result === 'g_on' || $result === 'g_off') {
-                \DracoInsomnis\Shield\Store::ensureTables();
-                \DracoInsomnis\Shield\Store::log('0.0.0.0', '0.0.0.0', 'guardia:two_admins', ['score' => 0, 'verdict' => 'human', 'reasons' => ['guardia']], '', ['on' => $result === 'g_on', 'user' => (int) $user->ID]);
-            }
         } elseif ($do === 'approve' || $do === 'withdraw') {
             Store::ensure();
             $req = sanitize_key((string) ($_POST['request'] ?? ''));
@@ -180,9 +144,65 @@ final class Admin
             $result = 'd_' . (Package::needsCode($user) && $code === '' ? Package::sendCode($name, $user) : Package::delete($name, $user, $code));
             $entry = in_array(substr($result, 2), [Package::CODE_SENT, Package::CODE_WRONG], true) ? $name : '';
         }
-        $anchor = str_starts_with($result, 'g_') ? '#draco-requests' : ($result === 'advisories' ? '#draco-advisories' : (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') || str_starts_with($result, 'c_') || str_starts_with($result, 'p_') || str_starts_with($result, 'x_') || str_starts_with($result, 'd_') ? '#draco-quarantine' : (str_starts_with($result, 'b_') || str_starts_with($result, 'u_') || str_starts_with($result, 'w_') || str_starts_with($result, 'e_') || str_starts_with($result, 'k_') ? '#draco-findings' : (str_starts_with($result, 'a_') ? '#draco-autoblock' : ''))));
-        wp_safe_redirect(admin_url('admin.php?page=' . self::SLUG . '&result=' . $result . (($entry ?? '') !== '' ? '&entry=' . $entry : '')) . $anchor);
+        $anchor = $result === 'a_' . Confirm::SENT || $result === 'a_' . Confirm::WRONG ? '#draco-autoblock' : (str_starts_with($result, 'g_') ? '#draco-requests' : ($result === 'advisories' ? '#draco-advisories' : (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') || str_starts_with($result, 'c_') || str_starts_with($result, 'p_') || str_starts_with($result, 'x_') || str_starts_with($result, 'd_') ? '#draco-quarantine' : (str_starts_with($result, 'b_') || str_starts_with($result, 'u_') || str_starts_with($result, 'w_') || str_starts_with($result, 'e_') || str_starts_with($result, 'k_') ? '#draco-findings' : (str_starts_with($result, 'a_') ? '#draco-autoblock' : '')))));
+        wp_safe_redirect(admin_url('admin.php?page=' . self::SLUG . '&result=' . $result . (($extra ?? '') !== '' ? '&extra=' . $extra : '') . (($entry ?? '') !== '' ? '&entry=' . $entry : '')) . $anchor);
         exit;
+    }
+
+    /** Automatic block, from the Scan card: acts only when the switch changed. Returns 'ok' or an a_ code. */
+    private static function saveAutoBlock(): string
+    {
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- save() checked the nonce
+        $user = wp_get_current_user();
+        $code = (string) preg_replace('/\D/', '', (string) wp_unslash($_POST['code'] ?? '')); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- digits only
+        $on = !empty($_POST['autoblock']);
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
+        if ($on === AutoBlock::enabled()) {
+            return 'ok';
+        }
+        if (!$on) {
+            update_option(AutoBlock::OPTION, 'no', false);
+            $result = 'a_off';
+        } elseif (Confirm::needed($user) && $code === '') {
+            return 'a_' . Confirm::send($user, 'guardia_autoblock');
+        } else {
+            $checked = Confirm::needed($user) ? Confirm::check($user, 'guardia_autoblock', '', $code) : Confirm::OK;
+            if ($checked !== Confirm::OK) {
+                return 'a_' . $checked;
+            }
+            update_option(AutoBlock::OPTION, 'yes', false);
+            $result = 'a_on';
+        }
+        \DracoInsomnis\Shield\Store::ensureTables();
+        \DracoInsomnis\Shield\Store::log('0.0.0.0', '0.0.0.0', 'guardia:autoblock', ['score' => 0, 'verdict' => 'human', 'reasons' => ['guardia']], '', ['on' => $result === 'a_on', 'user' => (int) $user->ID]);
+
+        return $result;
+    }
+
+    /** «Ask another administrator», from the Scan card: acts only when the switch changed. Returns 'ok' or a g_ code. */
+    private static function saveTwoAdmins(): string
+    {
+        $user = wp_get_current_user();
+        $on = !empty($_POST['two_admins']); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- save() checked the nonce
+        if ($on === Requests::on()) {
+            return 'ok';
+        }
+        if ($on) {
+            if (!Approval::canSwitchOn(Requests::admins())) {
+                return 'g_one_admin';
+            }
+            update_option(Requests::OPTION_ON, 'yes', false);
+            $result = 'g_on';
+        } elseif (Requests::needed(Approval::SWITCH_OFF)) {
+            return 'g_' . Requests::ask(Approval::SWITCH_OFF, '', '', $user);
+        } else {
+            update_option(Requests::OPTION_ON, 'no', false);
+            $result = 'g_off';
+        }
+        \DracoInsomnis\Shield\Store::ensureTables();
+        \DracoInsomnis\Shield\Store::log('0.0.0.0', '0.0.0.0', 'guardia:two_admins', ['score' => 0, 'verdict' => 'human', 'reasons' => ['guardia']], '', ['on' => $result === 'g_on', 'user' => (int) $user->ID]);
+
+        return $result;
     }
 
     public static function render(): void
@@ -190,57 +210,10 @@ final class Admin
         $result = sanitize_key((string) ($_GET['result'] ?? '')); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only
         $last = Scanner::last();
         Brand::open(__('Integrity', 'draco-insomnis'), __('Watches administrators, plugins, configuration files, PHP files in uploads and scheduled tasks. The first scan is the baseline, which you review once; after that only what is new, changes or comes back after being removed is shown. Guardia changes nothing by itself unless you switch on automatic block: from the lists below you can block a suspicious file, move it to quarantine, where it cannot run, and put it back.', 'draco-insomnis') . ' ' . __('WordPress core files and the files of plugins from wordpress.org are compared with the official checksums.', 'draco-insomnis'));
-        if ($result === 'busy') {
-            Brand::notice('warning', __('A scan is already running. Try again in a few minutes.', 'draco-insomnis'));
-        } elseif ($result === 'scanned' && $last !== null) {
-            $mailed = (int) ($last['mailed'] ?? 0);
-            $auto = (array) ($last['autoblocked'] ?? []);
-            if ($auto !== []) {
-                /* translators: %s: files */
-                Brand::notice('warning', sprintf(__('Blocked by itself (looks like a known web shell): %s. Look at it in Findings: move it to quarantine, or lift the block.', 'draco-insomnis'), implode(', ', array_map(static fn ($id): string => Diff::keyOf((string) $id), $auto))));
-            }
-            /* translators: %d: number of addresses */
-            Brand::notice($last['worst'] === Diff::HIGH || $last['worst'] === Diff::CRITICAL_LEVEL ? 'error' : 'success', self::summary($last) . ($mailed > 0 ? ' ' . sprintf(__('An e-mail went to %d addresses.', 'draco-insomnis'), $mailed) : ''));
-        } elseif ($result === 'ok') {
-            Brand::notice('success', __('Changes saved.', 'draco-insomnis'));
-        } elseif ($result === 'advisories') {
-            Brand::notice('success', __('Known vulnerabilities checked.', 'draco-insomnis'));
-        } elseif ($result === 'reviewed') {
-            Brand::notice('success', __('Baseline marked as reviewed.', 'draco-insomnis'));
-        } elseif ($result === 'reset') {
-            Brand::notice('success', __('Guardia was emptied. The next scan takes a new baseline.', 'draco-insomnis'));
-        } elseif (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') || str_starts_with($result, 'c_') || str_starts_with($result, 'p_')) {
-            self::remediationNotice($result);
-        } elseif (str_starts_with($result, 'x_')) {
-            self::cleanNotice($result);
-        } elseif (str_starts_with($result, 'w_')) {
-            self::switchNotice($result);
-        } elseif (str_starts_with($result, 'e_')) {
-            self::exposureNotice($result);
-        } elseif (str_starts_with($result, 'k_')) {
-            $texts = [
-                'k_' . Remediation::ACCEPT => ['success', __('Marked as expected: it no longer counts in the security posture. If it changes or comes back, it is a finding again.', 'draco-insomnis')],
-                'k_' . Remediation::UNACCEPT => ['success', __('It counts as a finding again.', 'draco-insomnis')],
-            ];
-            [$type, $text] = $texts[$result] ?? ['error', __('That is not possible for this finding now (or it was already done).', 'draco-insomnis')];
-            Brand::notice($type, $text);
-        } elseif (str_starts_with($result, 'g_')) {
-            self::requestNotice($result);
-        } elseif (str_starts_with($result, 'b_') || str_starts_with($result, 'u_')) {
-            self::blockNotice($result);
-        } elseif (str_starts_with($result, 'd_')) {
-            self::deleteNotice($result);
-        } elseif (str_starts_with($result, 'a_')) {
-            $texts = [
-                'a_on' => ['success', __('Automatic block is on: after each scan, a new PHP file in uploads that looks like a known web shell is blocked by itself.', 'draco-insomnis')],
-                'a_off' => ['success', __('Automatic block is off.', 'draco-insomnis')],
-                'a_' . Confirm::SENT => ['warning', __('A code was sent to your e-mail. Type it under the switch to turn automatic block on.', 'draco-insomnis')],
-                'a_' . Confirm::WRONG => ['error', __('That code is not right. Try again.', 'draco-insomnis')],
-                'a_' . Confirm::EXPIRED => ['error', __('The code expired or was tried too many times. Switch it on again for a new one.', 'draco-insomnis')],
-                'a_' . Confirm::NOT_SENT => ['error', __('The code could not be sent. Check Site mail (SMTP).', 'draco-insomnis')],
-            ];
-            [$type, $text] = $texts[$result] ?? ['error', __('Nothing changed.', 'draco-insomnis')];
-            Brand::notice($type, $text);
+        self::resultNotice($result, $last);
+        $extra = sanitize_key((string) ($_GET['extra'] ?? '')); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only
+        if (str_starts_with($extra, 'a_') || str_starts_with($extra, 'g_')) {
+            self::resultNotice($extra, $last);
         }
         if ($last !== null && isset($last['partial'][Diff::CORE])) {
             /* translators: %s: reason, such as «wordpress.org answered HTTP 503.» */
@@ -299,7 +272,7 @@ final class Admin
         }
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" style="margin-top:14px">';
         wp_nonce_field(self::ACTION);
-        echo '<input type="hidden" name="action" value="' . esc_attr(self::ACTION) . '"><input type="hidden" name="do" value="alerts">';
+        echo '<input type="hidden" name="action" value="' . esc_attr(self::ACTION) . '"><input type="hidden" name="do" value="settings">';
         $next = Scanner::next();
         Brand::toggle('auto', Scanner::autoEnabled(), __('Scan by itself twice a day', 'draco-insomnis'), $last === null ? __('Starts after you take the baseline.', 'draco-insomnis') : (Scanner::inProgress() ? __('A scan is going on now, a few seconds at a time.', 'draco-insomnis')
             /* translators: %s: date and time (UTC) */
@@ -307,10 +280,11 @@ final class Admin
         $to = Alerts::recipients();
         /* translators: %s: e-mail addresses */
         Brand::toggle('alerts', Alerts::enabled(), __('E-mail me when a scan finds something medium or worse', 'draco-insomnis'), $to !== [] ? sprintf(__('To %s: the site address and the administrators\' recovery e-mails. At most 6 a day.', 'draco-insomnis'), implode(', ', $to)) : '');
-        submit_button(__('Save', 'draco-insomnis'), 'secondary', 'submit', false);
-        echo '</form>';
-        self::autoBlockForm($result);
-        self::twoAdminsForm();
+        self::autoBlockSwitch($result);
+        self::twoAdminsSwitch();
+        echo '<p style="margin-top:12px">';
+        submit_button(__('Save', 'draco-insomnis'), 'primary', 'submit', false);
+        echo '</p></form>';
         Brand::cardEnd();
         self::requestsCard($result);
         if ($last !== null) {
@@ -490,20 +464,78 @@ final class Admin
         return $out . self::button(Remediation::QUARANTINE, $id, __('Move to quarantine', 'draco-insomnis'), $warn);
     }
 
+    /**
+     * The notice for one result code of save().
+     *
+     * @param array<string, mixed>|null $last
+     */
+    private static function resultNotice(string $result, ?array $last): void
+    {
+        if ($result === 'busy') {
+            Brand::notice('warning', __('A scan is already running. Try again in a few minutes.', 'draco-insomnis'));
+        } elseif ($result === 'scanned' && $last !== null) {
+            $mailed = (int) ($last['mailed'] ?? 0);
+            $auto = (array) ($last['autoblocked'] ?? []);
+            if ($auto !== []) {
+                /* translators: %s: files */
+                Brand::notice('warning', sprintf(__('Blocked by itself (looks like a known web shell): %s. Look at it in Findings: move it to quarantine, or lift the block.', 'draco-insomnis'), implode(', ', array_map(static fn ($id): string => Diff::keyOf((string) $id), $auto))));
+            }
+            /* translators: %d: number of addresses */
+            Brand::notice($last['worst'] === Diff::HIGH || $last['worst'] === Diff::CRITICAL_LEVEL ? 'error' : 'success', self::summary($last) . ($mailed > 0 ? ' ' . sprintf(__('An e-mail went to %d addresses.', 'draco-insomnis'), $mailed) : ''));
+        } elseif ($result === 'ok') {
+            Brand::notice('success', __('Changes saved.', 'draco-insomnis'));
+        } elseif ($result === 'advisories') {
+            Brand::notice('success', __('Known vulnerabilities checked.', 'draco-insomnis'));
+        } elseif ($result === 'reviewed') {
+            Brand::notice('success', __('Baseline marked as reviewed.', 'draco-insomnis'));
+        } elseif ($result === 'reset') {
+            Brand::notice('success', __('Guardia was emptied. The next scan takes a new baseline.', 'draco-insomnis'));
+        } elseif (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') || str_starts_with($result, 'c_') || str_starts_with($result, 'p_')) {
+            self::remediationNotice($result);
+        } elseif (str_starts_with($result, 'x_')) {
+            self::cleanNotice($result);
+        } elseif (str_starts_with($result, 'w_')) {
+            self::switchNotice($result);
+        } elseif (str_starts_with($result, 'e_')) {
+            self::exposureNotice($result);
+        } elseif (str_starts_with($result, 'k_')) {
+            $texts = [
+                'k_' . Remediation::ACCEPT => ['success', __('Marked as expected: it no longer counts in the security posture. If it changes or comes back, it is a finding again.', 'draco-insomnis')],
+                'k_' . Remediation::UNACCEPT => ['success', __('It counts as a finding again.', 'draco-insomnis')],
+            ];
+            [$type, $text] = $texts[$result] ?? ['error', __('That is not possible for this finding now (or it was already done).', 'draco-insomnis')];
+            Brand::notice($type, $text);
+        } elseif (str_starts_with($result, 'g_')) {
+            self::requestNotice($result);
+        } elseif (str_starts_with($result, 'b_') || str_starts_with($result, 'u_')) {
+            self::blockNotice($result);
+        } elseif (str_starts_with($result, 'd_')) {
+            self::deleteNotice($result);
+        } elseif (str_starts_with($result, 'a_')) {
+            $texts = [
+                'a_on' => ['success', __('Automatic block is on: after each scan, a new PHP file in uploads that looks like a known web shell is blocked by itself.', 'draco-insomnis')],
+                'a_off' => ['success', __('Automatic block is off.', 'draco-insomnis')],
+                'a_' . Confirm::SENT => ['warning', __('A code was sent to your e-mail. Type it under the switch to turn automatic block on.', 'draco-insomnis')],
+                'a_' . Confirm::WRONG => ['error', __('That code is not right. Try again.', 'draco-insomnis')],
+                'a_' . Confirm::EXPIRED => ['error', __('The code expired or was tried too many times. Switch it on again for a new one.', 'draco-insomnis')],
+                'a_' . Confirm::NOT_SENT => ['error', __('The code could not be sent. Check Site mail (SMTP).', 'draco-insomnis')],
+            ];
+            [$type, $text] = $texts[$result] ?? ['error', __('Nothing changed.', 'draco-insomnis')];
+            Brand::notice($type, $text);
+        }
+    }
+
     /** «Ask another administrator before what cannot be undone» (docs/adr/0004): off by default. */
-    private static function twoAdminsForm(): void
+    private static function twoAdminsSwitch(): void
     {
         $admins = Requests::admins();
-        echo '<form id="draco-two-admins" method="post" action="' . esc_url(admin_url('admin-post.php')) . '" style="margin-top:14px">';
-        wp_nonce_field(self::ACTION);
-        echo '<input type="hidden" name="action" value="' . esc_attr(self::ACTION) . '"><input type="hidden" name="do" value="two_admins">';
+        echo '<div id="draco-two-admins" class="draco-switch-group">';
         $help = __('Deleting a file for good, removing someone\'s administrator rights and switching this off wait until another administrator approves them in this screen. They get an e-mail; a request is gone after 24 hours.', 'draco-insomnis');
         if ($admins < 2) {
             $help .= ' ' . (Requests::on() ? __('The site has one administrator now, so this does not apply.', 'draco-insomnis') : __('Needs at least two administrators.', 'draco-insomnis'));
         }
         Brand::toggle('two_admins', Requests::on(), __('Ask another administrator before what cannot be undone', 'draco-insomnis'), $help);
-        submit_button(__('Save', 'draco-insomnis'), 'secondary', 'submit', false);
-        echo '</form>';
+        echo '</div>';
     }
 
     /** What waits for another administrator, with Approve / Reject (or Withdraw for the one who asked). */
@@ -559,18 +591,15 @@ final class Admin
     }
 
     /** Automatic block (docs/adr/0002): off by default; switching it on asks for the e-mail code when Draco's MFA applies. */
-    private static function autoBlockForm(string $result): void
+    private static function autoBlockSwitch(string $result): void
     {
         $waiting = in_array($result, ['a_' . Confirm::SENT, 'a_' . Confirm::WRONG], true);
-        echo '<form id="draco-autoblock" method="post" action="' . esc_url(admin_url('admin-post.php')) . '" style="margin-top:14px">';
-        wp_nonce_field(self::ACTION);
-        echo '<input type="hidden" name="action" value="' . esc_attr(self::ACTION) . '"><input type="hidden" name="do" value="autoblock">';
+        echo '<div id="draco-autoblock" class="draco-switch-group">';
         Brand::toggle('autoblock', AutoBlock::enabled() || $waiting, __('Block known web shells by themselves', 'draco-insomnis'), __('After each scan, a new PHP file in uploads with the name or the marks of a known web shell AND dangerous calls is blocked, checked by a request, as you would do it. Nothing is moved or deleted by itself. Off unless you switch it on.', 'draco-insomnis'));
         if ($waiting) {
-            echo '<p><input type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" size="7" required autocomplete="one-time-code" placeholder="' . esc_attr__('Code', 'draco-insomnis') . '"> ' . esc_html__('the code sent to your e-mail', 'draco-insomnis') . '</p>';
+            echo '<p><input type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" size="7" required autocomplete="one-time-code" placeholder="' . esc_attr__('Code', 'draco-insomnis') . '" aria-label="' . esc_attr__('the code sent to your e-mail', 'draco-insomnis') . '"> ' . esc_html__('the code sent to your e-mail', 'draco-insomnis') . '</p>';
         }
-        submit_button(__('Save', 'draco-insomnis'), 'secondary', 'submit', false);
-        echo '</form>';
+        echo '</div>';
     }
 
     /**
