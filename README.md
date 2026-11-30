@@ -20,8 +20,8 @@ one too, so you can see what they would stop before they stop anything.
   visitors or search engines.
 - **Integrity**: checks core and plugin files against WordPress.org, finds code injected into posts and
   what the site shows to the web (.env, .git, copies, folder lists, user names, versions), warns when
-  something comes back after you removed it, cleans up what it finds and, if you want, which installed
-  plugins have known vulnerabilities.
+  something comes back after you removed it, cleans up what it finds, scores the site's security posture
+  and, if you want, which installed plugins have known vulnerabilities.
 
 Free software (GPLv2 or later), made by [Notorius Vision](https://notoriusvision.com): the open-source
 security core of [OPNV Systems](https://opnv.systems) and OPNV SOLΞ. Install it from
@@ -98,7 +98,9 @@ On WordPress it installs from [WordPress.org](https://wordpress.org/plugins/drac
   `docs/adr/0004-guardia-p3-clean-up.md`. What the site shows to the web is asked from the site itself
   (`.env`, `.git`, copies, folder lists, user names, versions) and each finding has a checked, undoable
   «Fix»: a rule in Draco's `.htaccess` section, `Options -Indexes`, hide user names, hide versions
-  (`docs/adr/0005-guardia-exposure-and-fix.md`).
+  (`docs/adr/0005-guardia-exposure-and-fix.md`). A security posture score sums it all up — from 100 down,
+  only subtraction, each cause with its points and where to fix it, capped at D while a critical problem is
+  open, no grade before Guardia's baseline (`docs/adr/0006-security-posture-score.md`).
 - **Overview** — every module at a glance, a checklist, and whether the site's PHP version still gets
   security updates.
 

@@ -4634,3 +4634,171 @@ msgstr ""
 #: src/Guardia/ExposureCheck.php
 msgid "%s, anyone can download it"
 msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Marked as expected: it no longer counts in the security posture. If it changes or comes back, it is a finding again."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "It counts as a finding again."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Expected"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "This is expected"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "You know this is legitimate (your hosting, a plugin, an administrator you made): it stops counting in the security posture and stays in the history. If it changes or comes back, it is a finding again. Mark it as expected?"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "No longer expected"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "It counts as a finding again. Go on?"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Marked as expected"
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "Low risk"
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "Medium risk"
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "High risk"
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "Critical risk"
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "Incomplete"
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "Security posture"
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "How exposed this site is today, from what Draco knows about it. It starts at 100 and every problem takes points away; fix the largest first."
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "No grade yet: Guardia has not taken its baseline, so most of the site was not looked at. Take it in Integrity."
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "Limited to D while a critical problem is open (without it the score would be %d)."
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "Fix it"
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "Nothing takes points away."
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "Guardia has no baseline yet"
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "what the site shows to the web"
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "WordPress updates"
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "known vulnerabilities (switch the check on in Integrity)"
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "Not checked, so not counted: %s."
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "Last scores: %s"
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "Administrators log in with the password only"
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "Administrators who use the login app but have no backup codes left: %d"
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "New administrators nobody has looked at: %d"
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "Critical findings open: %d"
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "High findings open: %d"
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "Medium findings open: %d"
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "A .env file can be read from the web"
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "The .git folder can be read from the web"
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "A copy of wp-config.php or of the database can be downloaded: it holds the database password"
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "A copy or an archive can be downloaded"
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "A folder lists its files to anyone"
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "User names can be listed from outside"
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "The site says which versions it runs"
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "PHP %s no longer gets security updates: choose a newer one in your hosting panel"
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "A WordPress update is waiting"
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "Installed plugins or themes with a critical known vulnerability: %d"
+msgstr ""
+
+#: src/Guardia/PostureCard.php
+msgid "The site's address is not HTTPS"
+msgstr ""

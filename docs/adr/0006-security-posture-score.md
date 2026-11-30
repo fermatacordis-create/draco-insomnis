@@ -1,6 +1,6 @@
 # ADR 0006 — Security posture score (SPS)
 
-- **Status:** accepted by the owner, 2026-11-30 («sigue con la puntuación SPS»), step 4 of the plan agreed on 2026-11-29
+- **Status:** implemented in 0.2.4, 2026-11-30 (#148 core, #149 card, «This is expected» and calibration, translations in the release); accepted by the owner the same day
 - **Scope:** Draco Insomnis for WordPress (standalone and bundled in OPNV WP)
 - **Inputs:** two proposals from another assistant (a score with plus and minus points by area; then «ADR-0003 SPS», subtraction only, with exact weights), and the corrections agreed on 2026-11-29: subtraction only, the grade never alone, an open critical finding limits the grade to D, the weights checked on the owner's real sites before publishing.
 
@@ -82,3 +82,12 @@ Before the release, the score is computed **read-only** on the owner's real site
 2. Facts from WordPress, the card in Overview and Integrity, «This is expected», score history.
 3. Read-only run on the real sites; weights adjusted if needed.
 4. Release (texts in every language, readme, privacy page) and OPNV WP.
+
+## 5. Implementation notes (0.2.4) — the run on the owner's sites
+
+Read-only on the owner's ten WordPress sites (exposure estimated from the disk and the settings, since most ran Draco before 0.2.3 and asking them for `.env` or `.git` would have been logged as attacks):
+
+1. **Copies split.** Nine sites had copies in the public folder. A real check on the site already running 0.2.3 found three `wp-config.php` copies served with the database password (moved out, the password and the keys changed the same day); another site served a 160 MB debug log and two a plugin ZIP; on the rest the same names answered 403. A copy of `wp-config.php` or of the database now takes 20 points and caps the grade at D (`Posture::SECRET_COPY`, `Exposure::secretCopy()`); any other copy or archive takes 10, without the cap.
+2. **No grade without a baseline.** One site with no Guardia baseline came out «A+» with almost nothing checked. The card now shows the points with «Incomplete» and a link to take the baseline.
+3. **«This is expected» in use.** Five sites had the hosting's `default.php` in the root as a high finding: a legitimate file that an owner marks as expected once.
+4. The other weights matched what an expert would say: the site without two-step login for administrators came out B (85).

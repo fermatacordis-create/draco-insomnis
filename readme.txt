@@ -4,7 +4,7 @@ Tags: security, firewall, anti-spam, login, smtp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.2.3
+Stable tag: 0.2.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,7 +20,7 @@ Draco Insomnis brings together, in one plugin, the protections a WordPress site 
 * **Two-step login**: a stolen password alone is no longer enough.
 * **Site mail (SMTP)**: login codes, forms and orders actually arrive.
 * **Anti-copy**: makes it harder to copy the whole site in one go, without getting in the way of visitors or search engines.
-* **Integrity**: checks core and plugin files against WordPress.org, finds injected code and what the site exposes, and cleans up what it finds.
+* **Integrity**: checks core and plugin files against WordPress.org, finds injected code and what the site exposes, cleans up what it finds, and scores the site's security posture.
 
 Free software, made by Notorius Vision: the open-source security core of OPNV. *Ab insomni custodita dracone.*
 
@@ -44,7 +44,7 @@ Sends the mail of the site through a real mailbox instead of PHP mail(), so logi
 
 * **Test before it counts.** Nothing changes until a test message succeeds; changing any setting switches it off until you test again.
 * **Encrypted password.** Stored with AES-256-GCM using a key from the site's own security keys.
-* **Ready-made settings** for Hostinger, IONOS, OVHcloud, Arsys, GoDaddy, Zoho, Microsoft 365, Google, Brevo, Mailgun, SendGrid, Postmark, Mailjet, Amazon SES and more.
+* **Ready-made settings** for the usual hosts and mail services (Hostinger, IONOS, OVHcloud, Microsoft 365, Google, Brevo, Amazon SES…).
 * **Deliverability checks.** Warns when the sender is not on the site's domain or when the domain's DMARC policy will reject PHP mail().
 * **Sender that passes DMARC.** The mailbox becomes the visible sender; the original address goes to Reply-To.
 * **Log of the last 50 messages** (never their content) and extra addresses for WordPress recovery and password-change alerts.
@@ -90,7 +90,7 @@ Stops requests with the shape of an attack, and the scanners that look for weak 
 * **Hides the list of user names** from anonymous visitors (?author=1 and the users REST endpoint).
 * **Limits failed logins** and always refuses XML-RPC system.multicall (hundreds of passwords in one call) and pingbacks.
 * **Hide versions** (optional): pages stop saying which WordPress, theme and plugins they run; "?ver=" becomes a code that still changes on updates. Keep everything updated.
-* **security.txt** (optional): publishes /.well-known/security.txt (RFC 9116) with the contact you choose, so whoever finds a weakness knows how to tell you. Its expiry date renews itself.
+* **security.txt** (optional): publishes /.well-known/security.txt (RFC 9116) with your contact; its expiry date renews itself.
 * **Never inspects people who can edit the site** and never blocks an address an administrator used recently. Emergency exit: `define('DRACO_WAF_OFF', true);` in wp-config.php.
 
 The Overview screen shows every module at a glance, with a checklist of what makes the biggest difference. It also says whether the PHP version of the site still gets security updates from php.net, and warns 90 days before they end.
@@ -101,7 +101,7 @@ Makes it harder to copy the whole site in one go, without getting in the way of 
 
 * **Content API closed to anonymous visitors.** /wp-json/wp/v2/ lists every post, page and image as JSON; reads there need a login, except the routes you keep open. Pages stay public, and other APIs (forms, shop, embeds) are untouched.
 * **Pace limit.** More pages per minute than a person reads, from one address or from one network, get "429 Too many requests" until the minute ends.
-* **Search engines are verified, not trusted.** Google, Bing, Apple and Yandex pass after a reverse and forward DNS check, kept for a day; a program that only borrows their name does not.
+* **Search engines are verified, not trusted**: Google, Bing, Apple and Yandex pass a DNS check; a program that only borrows their name does not.
 * **Log first.** Both parts have a log-only mode; the log says the kind of route, the answer and the browser.
 
 = Integrity (Guardia) =
@@ -114,8 +114,9 @@ Shows what an intruder changed to stay, and what comes back after you removed it
 * **Baseline first**, reviewed once; then only what is new, changes or comes back, each return raising the level. Scans twice a day and e-mails what is medium or worse (optional).
 * **Clean up**: replace a modified file with the official copy, remove code injected into posts and widgets (the previous text is kept), remove an unknown administrator's rights, deactivate a plugin, unschedule a task. All undoable.
 * **Seen from the web**: checks .env, .git, copies, folder lists, user names and versions from outside; each has an undoable fix.
+* **Security posture**: a score from 100 down with its causes and where to fix each; an open critical problem keeps it at D.
 * **Sealed record**: entries chained by SHA-256, so edits show. Optionally, what cannot be undone waits for another administrator.
-* **Contain**: block access, quarantine outside the web folder, put back, or delete for good after downloading a copy. Optional automatic block of known web shells.
+* **Contain**: block, quarantine, put back, or delete for good after downloading a copy. Optional automatic block of known web shells.
 
 == Installation ==
 
@@ -248,6 +249,11 @@ Service: the mail provider the administrator has an account with, under the term
 
 == Changelog ==
 
+= 0.2.4 =
+* Integrity — security posture score (ADR 0006): from 100 down, from what Draco already knows (two-step login, open Guardia findings, what the site shows to the web, PHP support, WordPress updates, critical known vulnerabilities, HTTPS); each cause with its points and a link to fix it, the last scores, and no grade until Guardia has its baseline. An open critical problem (a readable .env or .git, a downloadable copy of wp-config.php or of the database, a critical finding or vulnerability) keeps it at D. In Overview and Integrity; nothing is sent anywhere.
+* Integrity — «This is expected» for a finding you know is legitimate (your hosting's default page, an administrator you made): it stops counting and is a finding again if it changes or comes back.
+* Translations of the new texts in all 27 languages.
+
 = 0.2.3 =
 * Integrity — what the site shows to the web (ADR 0005): Guardia asks the site itself for .env, the .git folder, copies left in the WordPress folder or wp-content (.sql, .zip, wp-config.php backups…), folder lists, user names (?author=1 and the users route) and versions (generator tag, X-Powered-By, readme.html). Each check decides by what comes back, never by the status code alone.
 * Integrity — «Fix»: block access with a rule in Draco's section of .htaccess (copies can also go to quarantine), «Options -Indexes» for folder lists, hide user names, hide versions. Each fix is checked by asking again, undone at once if it does not work, and can be undone later.
@@ -274,16 +280,5 @@ Service: the mail provider the administrator has an account with, under the term
 
 = 0.1.48 =
 * Integrity — «Review the baseline» lists only what is still on the site, with the levels of today's rules: what was removed after the first scan (a line says how many) and harmless files no longer show as high.
-
-= 0.1.47 =
-* Integrity — known vulnerabilities from both sources at once: «Both» searches the Wordfence list through OPNV here and asks WPVulnerability too; the same vulnerability is shown once, and each finding says where it comes from.
-
-= 0.1.46 =
-* Server edition — its engines now have a namespace of their own, so a Draco plugin, Laravel package or CMS module of another version on the same server keeps working next to it (before, that site could stop answering).
-
-= 0.1.45 =
-* Integrity — a PHP file in the root, wp-admin or wp-includes that holds no real code (static HTML such as a hosting's default page, an emptied leftover, Wordfence's firewall loader) is listed as a note, not an alarm. Anything with real code stays high.
-* Integrity — a scheduled task that no code handles cannot run anything: a note, never an e-mail.
-* Interface — the «Changes saved» notice appears in the middle of the screen, also on phones.
 
 Full history: [CHANGELOG.md](https://github.com/fermatacordis-create/draco-insomnis/blob/main/CHANGELOG.md).
