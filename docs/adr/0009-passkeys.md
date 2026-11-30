@@ -1,6 +1,6 @@
 # ADR 0009 — Passkeys (WebAuthn): a second step, and logging in without a password
 
-- **Status:** accepted by the owner on 2026-11-30. They chose both uses (second step and login without a password) and both editions at once (WordPress and Laravel). Step 7 of the plan agreed on 2026-11-29.
+- **Status:** implemented in 0.3.0, 2026-11-30 (#162 verifier, #163 WordPress, #164 Laravel; translations in the release). Accepted by the owner on 2026-11-30. They chose both uses (second step and login without a password) and both editions at once (WordPress and Laravel). Step 7 of the plan agreed on 2026-11-29.
 - **Scope:**
   - Draco Insomnis for WordPress, standalone and bundled in OPNV WP.
   - The Laravel edition (`cms/laravel`), which the Identity Hub can use.

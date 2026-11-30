@@ -18,4 +18,13 @@ return [
     'pwd_breached' => 'Dit wachtwoord komt voor in bekende datalekken, dus aanvallers proberen het als eerste. Kies alsjeblieft een ander.',
     'upload_title' => 'Bestand niet geaccepteerd',
     'upload_text' => 'De virusscanner van deze server heeft malware gevonden in een bestand dat je stuurde, dus het is niet geaccepteerd. Denk je dat het een vergissing is, vertel de beheerder van de site wat je wilde sturen:',
+    'passkey_title' => 'Bevestig met je passkey',
+    'passkey_text' => 'Gebruik je passkey om verder te gaan: je apparaat vraagt om je vingerafdruk, gezicht of pincode, of om je beveiligingssleutel.',
+    'passkey_button' => 'Mijn passkey gebruiken',
+    'passkey_cancelled' => 'De passkey is niet gebruikt. Probeer het opnieuw.',
+    'passkey_unsupported' => 'Deze browser kan geen passkeys gebruiken.',
+    'passkey_failed' => 'De passkey kon niet worden gecontroleerd. Probeer het opnieuw.',
+    'passkey_full' => 'Je hebt al het maximum aantal passkeys dat deze site bewaart. Verwijder er eerst een.',
+    'passkey_duplicate' => 'Die passkey staat al op deze site.',
+    'too_many' => 'Te veel pogingen. Probeer het later opnieuw.',
 ];

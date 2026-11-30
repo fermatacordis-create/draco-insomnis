@@ -2,6 +2,13 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## 0.3.0
+
+* Passkeys (ADR 0009) — Users → Passkeys: each person adds passkeys (phone, computer or security key), names them, sees when they were last used and removes them with the password; an administrator can remove someone's (lost phone). After the password the login asks for the passkey first, and the login app, backup codes and the e-mail code stay under it. A counter that goes back (a copied key) is refused and the person is told.
+* Passkeys — «Log in with a passkey» on the login page, without username or password: the passkey must check the person (fingerprint, face or PIN), so it counts as both steps. Blocked addresses and accounts the lock refuses stay out, and accounts that need a co-signature are sent to their password. A switch in Two-step login.
+* Passkeys are checked on this site with no library (ES256, RS256 and Ed25519 keys, attestation «none»): the site keeps only their public keys, and nothing is sent anywhere.
+* Laravel edition — passkeys: routes, two tables, the @dracoPasskeys script and the draco.passkey middleware (off by default: DRACO_PASSKEYS=true).
+
 ## 0.2.8
 
 * Integrity — the question before an action and its result (marked as expected, blocked, moved to quarantine…) show in a panel in the middle of the screen, instead of the browser's own box and a line at the top of the page.

@@ -257,5 +257,14 @@
     "nosniff, SAMEORIGIN, Referrer-Policy and Permissions-Policy. Draco never replaces a header the shop already sends.": "nosniff, SAMEORIGIN, Referrer-Policy en Permissions-Policy. Draco vervangt nooit een header die de winkel al verstuurt.",
     "{$a->total} attacks seen, {$a->blocked} blocked.": "{$a->total} aanvallen gezien, {$a->blocked} geblokkeerd.",
     "File not accepted": "Bestand niet geaccepteerd",
-    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "De virusscanner van deze server heeft malware gevonden in een bestand dat je stuurde, dus het is niet geaccepteerd. Denk je dat het een vergissing is, vertel de beheerder van de site wat je wilde sturen:"
+    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "De virusscanner van deze server heeft malware gevonden in een bestand dat je stuurde, dus het is niet geaccepteerd. Denk je dat het een vergissing is, vertel de beheerder van de site wat je wilde sturen:",
+    "Use my passkey": "Mijn passkey gebruiken",
+    "This browser cannot use passkeys.": "Deze browser kan geen passkeys gebruiken.",
+    "The passkey could not be checked. Try again.": "De passkey kon niet worden gecontroleerd. Probeer het opnieuw.",
+    "You already have the most passkeys this site keeps. Remove one first.": "Je hebt al het maximum aantal passkeys dat deze site bewaart. Verwijder er eerst een.",
+    "That passkey is already on this site.": "Die passkey staat al op deze site.",
+    "Confirm with your passkey": "Bevestig met je passkey",
+    "Use your passkey to go on: your device asks for your fingerprint, face or PIN, or for your security key.": "Gebruik je passkey om verder te gaan: je apparaat vraagt om je vingerafdruk, gezicht of pincode, of om je beveiligingssleutel.",
+    "The passkey was not used. Try again.": "De passkey is niet gebruikt. Probeer het opnieuw.",
+    "Too many attempts. Try again later.": "Te veel pogingen. Probeer het later opnieuw."
 }

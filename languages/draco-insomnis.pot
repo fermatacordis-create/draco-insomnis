@@ -4958,3 +4958,215 @@ msgstr ""
 #: src/Guardia/Admin.php
 msgid "%d were not reached in time. Mark them and apply it again."
 msgstr ""
+
+#: src/Admin/Brand.php
+msgid "Passkeys"
+msgstr ""
+
+#: src/Login/Admin.php
+msgid "Show «Log in with a passkey» on the login page"
+msgstr ""
+
+#: src/Login/Admin.php
+msgid "People who added a passkey (Users → Passkeys) can log in with it alone: it checks their fingerprint, face or PIN, so it counts as both steps. Accounts that need a co-signature log in with their password."
+msgstr ""
+
+#: src/Login/Mfa.php
+msgid "The passkey could not be checked. Try again, or use another way below."
+msgstr ""
+
+#: src/Login/Mfa.php
+msgid "Use your passkey: your device asks for your fingerprint, face or PIN, or for your security key."
+msgstr ""
+
+#: src/Login/Mfa.php
+msgid "Use my passkey instead"
+msgstr ""
+
+#: src/Login/Mfa.php
+msgid "Use my passkey"
+msgstr ""
+
+#: src/Login/Mfa.php
+msgid "The passkey «%s» was refused at login: its counter went back, which happens when a key was copied. If you did not restore a device, remove that passkey and change your password."
+msgstr ""
+
+#: src/Login/PasskeyLogin.php
+msgid "Log in with a passkey"
+msgstr ""
+
+#: src/Login/PasskeyLogin.php
+msgid "The passkey could not be checked. Try again, or log in with your password."
+msgstr ""
+
+#: src/Login/PasskeyLogin.php
+msgid "This account can change the site, so it has to be approved by the site owner first. Log in with your password to ask for it."
+msgstr ""
+
+#: src/Login/PasskeyLogin.php
+msgid "This account needs another administrator to co-sign. Log in with your password: your passkey is asked for after the co-signature."
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "The passkey «%s» was removed from your account."
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "A passkey, «%s», was added to your account. It can be used to log in."
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "%s removed the passkeys of your account. You can add new ones in Users → Passkeys."
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "The passkeys were removed. The person was told by e-mail."
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "Passkeys: %d"
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "Remove all of this person's passkeys? They log in with their password and the other second steps until they add new ones."
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "Remove the passkeys (lost phone)"
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "No passkeys."
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "Passkey added. Next time, after your password, the login asks for it."
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "Name changed."
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "Passkey removed."
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "You already have the most passkeys this site keeps. Remove one first."
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "That passkey is already on this site."
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "It took too long. Try again."
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "The passkey could not be checked. Try again."
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "Wrong password. Nothing was removed."
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "That passkey is no longer there."
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "A passkey is a key kept by your phone, computer or a security key, unlocked with your fingerprint, face or PIN. It only works on this site, so a fake page cannot catch it, and this site keeps only its public half."
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "Passkeys need the site to be served over HTTPS."
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "Your passkeys"
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "Name"
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "Added"
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "Last used"
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "Kind"
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "Not yet"
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "Synced (on your other devices too)"
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "On this device or key only"
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "Rename"
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "Your password"
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "Remove this passkey"
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "No passkeys yet. Your second step is the login app or a code by e-mail."
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "A name for it (optional)"
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "For example: my phone"
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "Add a passkey"
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "Add one on each device you log in from, or use a synced one: your phone's passkeys follow you to your other devices of the same make."
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "With a passkey you can also log in without typing your password: «Log in with a passkey» on the login page."
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "Your login app, backup codes and the code by e-mail keep working: the login offers them under the passkey."
+msgstr ""
+
+#: src/Login/PasskeyScreen.php
+msgid "Lost a phone? Remove its passkey here, or ask an administrator to remove your passkeys."
+msgstr ""
+
+#: src/Login/Passkeys.php
+msgid "Passkey %d"
+msgstr ""
+
+#: src/Login/Passkeys.php
+msgid "This browser cannot use passkeys."
+msgstr ""
+
+#: src/Login/Passkeys.php
+msgid "The passkey was not used. Try again, or use another way below."
+msgstr ""

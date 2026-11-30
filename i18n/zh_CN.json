@@ -257,5 +257,14 @@
     "nosniff, SAMEORIGIN, Referrer-Policy and Permissions-Policy. Draco never replaces a header the shop already sends.": "nosniff、SAMEORIGIN、Referrer-Policy 和 Permissions-Policy。Draco 从不替换商店已经发送的头。",
     "{$a->total} attacks seen, {$a->blocked} blocked.": "发现 {$a->total} 次攻击，封锁 {$a->blocked} 次。",
     "File not accepted": "文件未被接受",
-    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "本服务器的杀毒软件在你发送的文件中发现了恶意软件，因此未予接受。如果你认为是误判，请告诉网站负责人你当时发送的是什么："
+    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "本服务器的杀毒软件在你发送的文件中发现了恶意软件，因此未予接受。如果你认为是误判，请告诉网站负责人你当时发送的是什么：",
+    "Use my passkey": "使用我的通行密钥",
+    "This browser cannot use passkeys.": "此浏览器无法使用通行密钥。",
+    "The passkey could not be checked. Try again.": "无法核对通行密钥。请重试。",
+    "You already have the most passkeys this site keeps. Remove one first.": "你的通行密钥已达到本网站保存的上限。请先移除一个。",
+    "That passkey is already on this site.": "该通行密钥已在本网站上。",
+    "Confirm with your passkey": "用通行密钥确认",
+    "Use your passkey to go on: your device asks for your fingerprint, face or PIN, or for your security key.": "使用你的通行密钥继续：设备会要求你的指纹、面容或 PIN，或你的安全密钥。",
+    "The passkey was not used. Try again.": "未使用通行密钥。请重试。",
+    "Too many attempts. Try again later.": "尝试次数过多。请稍后再试。"
 }

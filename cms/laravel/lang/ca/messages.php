@@ -18,4 +18,13 @@ return [
     'pwd_breached' => 'Aquesta contrasenya apareix en filtracions de dades conegudes, i els atacants la proven primer. Tria\'n una altra, si us plau.',
     'upload_title' => 'Fitxer no acceptat',
     'upload_text' => 'L\'antivirus d\'aquest servidor ha trobat programari maliciós en un fitxer que has enviat, així que no s\'ha acceptat. Si creus que és un error, explica al responsable del lloc què estaves enviant:',
+    'passkey_title' => 'Confirma-ho amb la teva passkey',
+    'passkey_text' => 'Fes servir la teva passkey per continuar: el dispositiu et demana l’empremta, la cara o el PIN, o la teva clau de seguretat.',
+    'passkey_button' => 'Fes servir la meva passkey',
+    'passkey_cancelled' => 'No s’ha fet servir la passkey. Torna-ho a provar.',
+    'passkey_unsupported' => 'Aquest navegador no pot fer servir passkeys.',
+    'passkey_failed' => 'No s’ha pogut comprovar la passkey. Torna-ho a provar.',
+    'passkey_full' => 'Ja tens el màxim de passkeys que guarda aquest lloc. Primer treu-ne una.',
+    'passkey_duplicate' => 'Aquesta passkey ja és en aquest lloc.',
+    'too_many' => 'Massa intents. Torna-ho a provar més tard.',
 ];

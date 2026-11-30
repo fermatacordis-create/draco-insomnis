@@ -257,5 +257,14 @@
     "nosniff, SAMEORIGIN, Referrer-Policy and Permissions-Policy. Draco never replaces a header the shop already sends.": "nosniff, SAMEORIGIN, Referrer-Policy እና Permissions-Policy። Draco ሱቁ አስቀድሞ የሚልከውን Header በጭራሽ አይተካም።",
     "{$a->total} attacks seen, {$a->blocked} blocked.": "{$a->total} ጥቃቶች ታይተዋል፣ {$a->blocked} ታግደዋል።",
     "File not accepted": "ፋይሉ አልተቀበለም",
-    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "የዚህ አገልጋይ ጸረ-ቫይረስ በላኩት ፋይል ውስጥ ተንኮል-አዘል ሶፍትዌር አግኝቷል፣ ስለዚህ አልተቀበለም። ስህተት እንደሆነ ካሰቡ፣ ምን እየላኩ እንደነበሩ ለጣቢያው ባለቤት ይንገሩት፡"
+    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "የዚህ አገልጋይ ጸረ-ቫይረስ በላኩት ፋይል ውስጥ ተንኮል-አዘል ሶፍትዌር አግኝቷል፣ ስለዚህ አልተቀበለም። ስህተት እንደሆነ ካሰቡ፣ ምን እየላኩ እንደነበሩ ለጣቢያው ባለቤት ይንገሩት፡",
+    "Use my passkey": "የእኔን የይለፍ ቁልፍ ተጠቀም",
+    "This browser cannot use passkeys.": "ይህ አሳሽ የይለፍ ቁልፎችን መጠቀም አይችልም።",
+    "The passkey could not be checked. Try again.": "የይለፍ ቁልፉ ሊረጋገጥ አልቻለም። እንደገና ይሞክሩ።",
+    "You already have the most passkeys this site keeps. Remove one first.": "ይህ ጣቢያ የሚያስቀምጠውን ከፍተኛ የይለፍ ቁልፎች ብዛት አስቀድመው አለዎት። መጀመሪያ አንዱን ያስወግዱ።",
+    "That passkey is already on this site.": "ያ የይለፍ ቁልፍ አስቀድሞ በዚህ ጣቢያ ላይ አለ።",
+    "Confirm with your passkey": "በይለፍ ቁልፍዎ ያረጋግጡ",
+    "Use your passkey to go on: your device asks for your fingerprint, face or PIN, or for your security key.": "ለመቀጠል የይለፍ ቁልፍዎን ይጠቀሙ፦ መሣሪያዎ የጣት አሻራ፣ ፊት ወይም PIN፣ ወይም የደህንነት ቁልፍዎን ይጠይቃል።",
+    "The passkey was not used. Try again.": "የይለፍ ቁልፉ ጥቅም ላይ አልዋለም። እንደገና ይሞክሩ።",
+    "Too many attempts. Try again later.": "በጣም ብዙ ሙከራዎች። ቆይተው እንደገና ይሞክሩ።"
 }

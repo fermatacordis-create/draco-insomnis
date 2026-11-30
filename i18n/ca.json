@@ -257,5 +257,14 @@
     "nosniff, SAMEORIGIN, Referrer-Policy and Permissions-Policy. Draco never replaces a header the shop already sends.": "nosniff, SAMEORIGIN, Referrer-Policy i Permissions-Policy. Draco no substitueix mai una capçalera que la botiga ja envia.",
     "{$a->total} attacks seen, {$a->blocked} blocked.": "{$a->total} atacs vistos, {$a->blocked} bloquejats.",
     "File not accepted": "Fitxer no acceptat",
-    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "L'antivirus d'aquest servidor ha trobat programari maliciós en un fitxer que has enviat, així que no s'ha acceptat. Si creus que és un error, explica al responsable del lloc què estaves enviant:"
+    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "L'antivirus d'aquest servidor ha trobat programari maliciós en un fitxer que has enviat, així que no s'ha acceptat. Si creus que és un error, explica al responsable del lloc què estaves enviant:",
+    "Use my passkey": "Fes servir la meva passkey",
+    "This browser cannot use passkeys.": "Aquest navegador no pot fer servir passkeys.",
+    "The passkey could not be checked. Try again.": "No s’ha pogut comprovar la passkey. Torna-ho a provar.",
+    "You already have the most passkeys this site keeps. Remove one first.": "Ja tens el màxim de passkeys que guarda aquest lloc. Primer treu-ne una.",
+    "That passkey is already on this site.": "Aquesta passkey ja és en aquest lloc.",
+    "Confirm with your passkey": "Confirma-ho amb la teva passkey",
+    "Use your passkey to go on: your device asks for your fingerprint, face or PIN, or for your security key.": "Fes servir la teva passkey per continuar: el dispositiu et demana l’empremta, la cara o el PIN, o la teva clau de seguretat.",
+    "The passkey was not used. Try again.": "No s’ha fet servir la passkey. Torna-ho a provar.",
+    "Too many attempts. Try again later.": "Massa intents. Torna-ho a provar més tard."
 }

@@ -18,4 +18,13 @@ return [
     'pwd_breached' => 'Lumalabas ang password na ito sa mga kilalang data breach, kaya ito ang unang sinusubukan ng mga umaatake. Pumili ng iba, pakiusap.',
     'upload_title' => 'Hindi tinanggap ang file',
     'upload_text' => 'Nakakita ang antivirus ng server na ito ng malware sa file na ipinadala mo, kaya hindi ito tinanggap. Kung sa tingin mo ay pagkakamali ito, sabihin sa may-ari ng site kung ano ang ipinapadala mo:',
+    'passkey_title' => 'Kumpirmahin gamit ang passkey mo',
+    'passkey_text' => 'Gamitin ang passkey mo para magpatuloy: hihingin ng device mo ang fingerprint, mukha o PIN, o ang security key mo.',
+    'passkey_button' => 'Gamitin ang passkey ko',
+    'passkey_cancelled' => 'Hindi nagamit ang passkey. Subukan ulit.',
+    'passkey_unsupported' => 'Hindi makagamit ng passkey ang browser na ito.',
+    'passkey_failed' => 'Hindi nasuri ang passkey. Subukan ulit.',
+    'passkey_full' => 'Nasa pinakamaraming passkey ka na na itinatago ng site na ito. Mag-alis muna ng isa.',
+    'passkey_duplicate' => 'Nasa site na ito na ang passkey na iyon.',
+    'too_many' => 'Masyadong maraming subok. Subukan ulit mamaya.',
 ];

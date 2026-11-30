@@ -18,4 +18,13 @@ return [
     'pwd_breached' => '此密码出现在已知的数据泄露中，攻击者会最先尝试。请换一个。',
     'upload_title' => '文件未被接受',
     'upload_text' => '本服务器的杀毒软件在你发送的文件中发现了恶意软件，因此未予接受。如果你认为是误判，请告诉网站负责人你当时发送的是什么：',
+    'passkey_title' => '用通行密钥确认',
+    'passkey_text' => '使用你的通行密钥继续：设备会要求你的指纹、面容或 PIN，或你的安全密钥。',
+    'passkey_button' => '使用我的通行密钥',
+    'passkey_cancelled' => '未使用通行密钥。请重试。',
+    'passkey_unsupported' => '此浏览器无法使用通行密钥。',
+    'passkey_failed' => '无法核对通行密钥。请重试。',
+    'passkey_full' => '你的通行密钥已达到本网站保存的上限。请先移除一个。',
+    'passkey_duplicate' => '该通行密钥已在本网站上。',
+    'too_many' => '尝试次数过多。请稍后再试。',
 ];

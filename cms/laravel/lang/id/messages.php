@@ -18,4 +18,13 @@ return [
     'pwd_breached' => 'Kata sandi ini muncul di kebocoran data yang diketahui, jadi penyerang mencobanya lebih dulu. Silakan pilih yang lain.',
     'upload_title' => 'Berkas tidak diterima',
     'upload_text' => 'Antivirus server ini menemukan malware dalam berkas yang Anda kirim, jadi berkas itu tidak diterima. Jika Anda merasa ini kesalahan, beri tahu pemilik situs apa yang Anda kirim:',
+    'passkey_title' => 'Konfirmasi dengan kunci sandi Anda',
+    'passkey_text' => 'Gunakan kunci sandi untuk melanjutkan: perangkat akan meminta sidik jari, wajah, atau PIN, atau kunci keamanan Anda.',
+    'passkey_button' => 'Gunakan kunci sandi saya',
+    'passkey_cancelled' => 'Kunci sandi tidak dipakai. Coba lagi.',
+    'passkey_unsupported' => 'Browser ini tidak dapat menggunakan kunci sandi.',
+    'passkey_failed' => 'Kunci sandi tidak dapat diperiksa. Coba lagi.',
+    'passkey_full' => 'Anda sudah punya jumlah kunci sandi terbanyak yang disimpan situs ini. Hapus satu dulu.',
+    'passkey_duplicate' => 'Kunci sandi itu sudah ada di situs ini.',
+    'too_many' => 'Terlalu banyak percobaan. Coba lagi nanti.',
 ];

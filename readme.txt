@@ -4,7 +4,7 @@ Tags: security, firewall, anti-spam, login, smtp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.2.8
+Stable tag: 0.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -65,13 +65,13 @@ Needs working site mail: it only switches on when SMTP is set up.
 
 = Two-step login =
 
-After the right password, WordPress asks for a 6-digit code from an authenticator app or sent by e-mail. A stolen password alone is no longer enough.
+After the right password, WordPress asks for a passkey, or a 6-digit code from an authenticator app or sent by e-mail. A stolen password alone is no longer enough.
 
 * **For administrators by default**, or for everyone who can edit, or for every user.
 * **The code is only sent after the right password**, expires in 10 minutes and allows 5 tries. Repeated failures block the address for 15 minutes.
 * **Login app and backup codes** (per person): any authenticator app, set up from a QR code drawn on the page, plus ten one-time backup codes.
-* **Trust this device for 7 days** (optional). Changing the password or e-mail of an account revokes its trusted devices.
-* **Code did not arrive?** Send it again after 30 seconds, and check the spam folder.
+* **Passkeys** (per person): a fingerprint, face or PIN instead of a code; they also log in without a password.
+* **Trust this device for 7 days** (optional); a new password or e-mail revokes it.
 * **Administrator co-sign** (optional): a second approval, by another administrator's password or a one-time link to recovery e-mails 2 and 3. Emergency exit: `define('DRACO_COSIGN_OFF', true);`.
 * **No lock-outs from missing mail.** It only switches on with SMTP working and switches itself off if that connection is forgotten.
 * **Recovery e-mails, like a phone's PUK.** Up to three confirmed mailboxes: the code can go there, "Lost your password?" accepts them, and changing one needs codes from both.
@@ -169,9 +169,13 @@ With the login app on, the app's secret is kept encrypted with a key from wp-con
 
 Yes, if your server runs ClamAV (clamd), as a VPS or your own server can; shared hosting usually cannot. Add `define('DRACO_CLAM_MODE', 'log');` to wp-config.php, and `'block'` once the log looks right: every uploaded file goes to ClamAV on your own server before WordPress or a plugin handles it, and an infected one is refused. If clamd does not answer, uploads go through. Nothing is sent outside your server.
 
+= Can I use passkeys? =
+
+Yes, with Two-step login on: each person adds them in Users → Passkeys (the site must use HTTPS). After the password the login asks for the passkey; «Log in with a passkey» on the login page needs no password at all. Passkeys only work on your site, so a fake login page cannot catch them, and the site keeps only their public keys.
+
 = I lost the phone with my login app =
 
-Log in with one of your backup codes, or choose "Send the code by e-mail instead", then set the app up again in Users → Login app. If you have neither, another administrator can switch your app off from your profile; you are told by e-mail.
+Log in with one of your backup codes, or choose "Send the code by e-mail instead", then set the app up again in Users → Login app (and remove that phone's passkey in Users → Passkeys). If you have neither, another administrator can switch your app off from your profile; you are told by e-mail.
 
 == External services ==
 
@@ -263,6 +267,12 @@ Service: the mail provider the administrator has an account with, under the term
 
 == Changelog ==
 
+= 0.3.0 =
+* Passkeys (ADR 0009) — Users → Passkeys: each person adds passkeys (phone, computer or security key), names them, sees when they were last used and removes them with the password; an administrator can remove someone's (lost phone). After the password the login asks for the passkey first, and the login app, backup codes and the e-mail code stay under it. A counter that goes back (a copied key) is refused and the person is told.
+* Passkeys — «Log in with a passkey» on the login page, without username or password: the passkey must check the person (fingerprint, face or PIN), so it counts as both steps. Blocked addresses and accounts the lock refuses stay out, and accounts that need a co-signature are sent to their password. A switch in Two-step login.
+* Passkeys are checked on this site with no library (ES256, RS256 and Ed25519 keys, attestation «none»): the site keeps only their public keys, and nothing is sent anywhere.
+* Laravel edition — passkeys: routes, two tables, the @dracoPasskeys script and the draco.passkey middleware (off by default: DRACO_PASSKEYS=true).
+
 = 0.2.8 =
 * Integrity — the question before an action and its result (marked as expected, blocked, moved to quarantine…) show in a panel in the middle of the screen, instead of the browser's own box and a line at the top of the page.
 * Integrity — several findings at once: mark rows in Findings or in the baseline list and choose «This is expected», «No longer expected», «Block access», «Lift the block», «Move to quarantine» or «Replace with the official copy». Each goes through the same checks as its own button; the panel then says on how many it was done and which could not be.
@@ -277,17 +287,6 @@ Service: the mail provider the administrator has an account with, under the term
 * Server edition: «draco clam» and «draco status» read the version of clamd 1.5, which can switch VERSION off (as Ubuntu does), and tell «answers, but does not say its version» from «does not answer».
 * Co-signature on the login screen: the second administrator's username and password, and «Send the approval link», next to the account's own, so a direct or a remote co-signature takes one step. Left empty, the co-signature page follows as before.
 * Co-signature: typing the account that is signing in as the co-signer now says so, instead of «could not be verified». The co-signature and login code pages end with «Log in again» and «Go to the site» buttons that login skins cannot hide.
-* Translations of the new texts in all 27 languages.
-
-= 0.2.5 =
-* Forms and sign-ups — TweetFeed as a third list of malicious links (ADR 0007): the links security researchers posted in the last 30 days, public domain (CC0), off by default, also when Draco is bundled. It is not verified, so a listed link never deletes anything: the comment waits for moderation, and the contact message is delivered with one warning at the top (the link written so it cannot be clicked). PhishTank and URLhaus still stop what they find, and are looked at first.
-* The three lists behind one interface: the same status, «Download the list now», stale-list warning and notices for each.
-* Fixed: uninstalling left PhishTank's settings and list behind; switching URLhaus off also stopped PhishTank's twice-daily download.
-* Translations of the new texts in all 27 languages.
-
-= 0.2.4 =
-* Integrity — security posture score (ADR 0006): from 100 down, from what Draco already knows (two-step login, open Guardia findings, what the site shows to the web, PHP support, WordPress updates, critical known vulnerabilities, HTTPS); each cause with its points and a link to fix it, the last scores, and no grade until Guardia has its baseline. An open critical problem (a readable .env or .git, a downloadable copy of wp-config.php or of the database, a critical finding or vulnerability) keeps it at D. In Overview and Integrity; nothing is sent anywhere.
-* Integrity — «This is expected» for a finding you know is legitimate (your hosting's default page, an administrator you made): it stops counting and is a finding again if it changes or comes back.
 * Translations of the new texts in all 27 languages.
 
 Full history: [CHANGELOG.md](https://github.com/fermatacordis-create/draco-insomnis/blob/main/CHANGELOG.md).

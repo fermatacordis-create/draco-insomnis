@@ -257,5 +257,14 @@
     "nosniff, SAMEORIGIN, Referrer-Policy and Permissions-Policy. Draco never replaces a header the shop already sends.": "nosniff, SAMEORIGIN, Referrer-Policy மற்றும் Permissions-Policy. கடை ஏற்கெனவே அனுப்பும் தலைப்பை Draco ஒருபோதும் மாற்றாது.",
     "{$a->total} attacks seen, {$a->blocked} blocked.": "{$a->total} தாக்குதல்கள் காணப்பட்டன, {$a->blocked} தடுக்கப்பட்டன.",
     "File not accepted": "கோப்பு ஏற்கப்படவில்லை",
-    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "நீங்கள் அனுப்பிய கோப்பில் இந்தச் சேவையகத்தின் வைரஸ் தடுப்பு தீம்பொருளைக் கண்டது, எனவே அது ஏற்கப்படவில்லை. இது தவறு என நினைத்தால், நீங்கள் என்ன அனுப்பினீர்கள் என்று தள உரிமையாளரிடம் சொல்லுங்கள்:"
+    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "நீங்கள் அனுப்பிய கோப்பில் இந்தச் சேவையகத்தின் வைரஸ் தடுப்பு தீம்பொருளைக் கண்டது, எனவே அது ஏற்கப்படவில்லை. இது தவறு என நினைத்தால், நீங்கள் என்ன அனுப்பினீர்கள் என்று தள உரிமையாளரிடம் சொல்லுங்கள்:",
+    "Use my passkey": "என் கடவுச்சாவியைப் பயன்படுத்து",
+    "This browser cannot use passkeys.": "இந்த உலாவி கடவுச்சாவிகளைப் பயன்படுத்த முடியாது.",
+    "The passkey could not be checked. Try again.": "கடவுச்சாவியைச் சரிபார்க்க முடியவில்லை. மீண்டும் முயலவும்.",
+    "You already have the most passkeys this site keeps. Remove one first.": "இந்தத் தளம் வைத்திருக்கும் அதிகபட்சக் கடவுச்சாவிகள் ஏற்கெனவே உங்களிடம் உள்ளன. முதலில் ஒன்றை நீக்குங்கள்.",
+    "That passkey is already on this site.": "அந்தக் கடவுச்சாவி ஏற்கெனவே இந்தத் தளத்தில் உள்ளது.",
+    "Confirm with your passkey": "உங்கள் கடவுச்சாவியால் உறுதிசெய்யுங்கள்",
+    "Use your passkey to go on: your device asks for your fingerprint, face or PIN, or for your security key.": "தொடர உங்கள் கடவுச்சாவியைப் பயன்படுத்துங்கள்: உங்கள் சாதனம் கைரேகை, முகம் அல்லது PIN அல்லது பாதுகாப்புச் சாவியைக் கேட்கும்.",
+    "The passkey was not used. Try again.": "கடவுச்சாவி பயன்படுத்தப்படவில்லை. மீண்டும் முயலவும்.",
+    "Too many attempts. Try again later.": "அதிக முயற்சிகள். பிறகு மீண்டும் முயலவும்."
 }

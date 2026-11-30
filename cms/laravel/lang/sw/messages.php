@@ -18,4 +18,13 @@ return [
     'pwd_breached' => 'Nenosiri hili linaonekana katika uvujaji wa data unaojulikana, kwa hivyo washambulizi hulijaribu kwanza. Tafadhali chagua jingine.',
     'upload_title' => 'Faili halikukubaliwa',
     'upload_text' => 'Kingavirusi cha seva hii kimepata programu hasidi katika faili ulilotuma, kwa hiyo halikukubaliwa. Ukidhani ni kosa, mweleze mmiliki wa tovuti ulichokuwa ukituma:',
+    'passkey_title' => 'Thibitisha kwa ufunguo wako wa siri',
+    'passkey_text' => 'Tumia ufunguo wako wa siri ili kuendelea: kifaa chako kinaomba alama ya kidole, uso au PIN, au ufunguo wako wa usalama.',
+    'passkey_button' => 'Tumia ufunguo wangu wa siri',
+    'passkey_cancelled' => 'Ufunguo wa siri haukutumika. Jaribu tena.',
+    'passkey_unsupported' => 'Kivinjari hiki hakiwezi kutumia funguo za siri.',
+    'passkey_failed' => 'Ufunguo wa siri haukuweza kukaguliwa. Jaribu tena.',
+    'passkey_full' => 'Tayari una idadi ya juu ya funguo za siri ambazo tovuti hii huhifadhi. Ondoa mmoja kwanza.',
+    'passkey_duplicate' => 'Ufunguo huo wa siri tayari uko kwenye tovuti hii.',
+    'too_many' => 'Majaribio mengi mno. Jaribu tena baadaye.',
 ];

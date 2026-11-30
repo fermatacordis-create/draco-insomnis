@@ -257,5 +257,14 @@
     "nosniff, SAMEORIGIN, Referrer-Policy and Permissions-Policy. Draco never replaces a header the shop already sends.": "nosniff وSAMEORIGIN وReferrer-Policy وPermissions-Policy. لا يستبدل Draco أبدًا ترويسة يرسلها المتجر بالفعل.",
     "{$a->total} attacks seen, {$a->blocked} blocked.": "رُصدت {$a->total} هجمات، حُظرت {$a->blocked}.",
     "File not accepted": "لم يُقبل الملف",
-    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "وجد مضاد الفيروسات في هذا الخادم برمجية ضارة في ملف أرسلته، لذا لم يُقبل. إن كنت تعتقد أنه خطأ، فأخبر مالك الموقع بما كنت ترسله:"
+    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "وجد مضاد الفيروسات في هذا الخادم برمجية ضارة في ملف أرسلته، لذا لم يُقبل. إن كنت تعتقد أنه خطأ، فأخبر مالك الموقع بما كنت ترسله:",
+    "Use my passkey": "استخدام مفتاح المرور",
+    "This browser cannot use passkeys.": "لا يمكن لهذا المتصفح استخدام مفاتيح المرور.",
+    "The passkey could not be checked. Try again.": "تعذّر التحقق من مفتاح المرور. حاول مرة أخرى.",
+    "You already have the most passkeys this site keeps. Remove one first.": "لديك أقصى عدد من مفاتيح المرور يحفظه هذا الموقع. أزل واحدًا أولًا.",
+    "That passkey is already on this site.": "مفتاح المرور هذا موجود في هذا الموقع بالفعل.",
+    "Confirm with your passkey": "التأكيد بمفتاح المرور",
+    "Use your passkey to go on: your device asks for your fingerprint, face or PIN, or for your security key.": "استخدم مفتاح المرور للمتابعة: سيطلب جهازك بصمتك أو وجهك أو رمز PIN، أو مفتاح الأمان.",
+    "The passkey was not used. Try again.": "لم يُستخدم مفتاح المرور. حاول مرة أخرى.",
+    "Too many attempts. Try again later.": "محاولات كثيرة جدًا. حاول لاحقًا."
 }
