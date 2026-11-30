@@ -2,6 +2,12 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## 0.2.4
+
+* Integrity — security posture score (ADR 0006): from 100 down, from what Draco already knows (two-step login, open Guardia findings, what the site shows to the web, PHP support, WordPress updates, critical known vulnerabilities, HTTPS); each cause with its points and a link to fix it, the last scores, and no grade until Guardia has its baseline. An open critical problem (a readable .env or .git, a downloadable copy of wp-config.php or of the database, a critical finding or vulnerability) keeps it at D. In Overview and Integrity; nothing is sent anywhere.
+* Integrity — «This is expected» for a finding you know is legitimate (your hosting's default page, an administrator you made): it stops counting and is a finding again if it changes or comes back.
+* Translations of the new texts in all 27 languages.
+
 ## 0.2.3
 
 * Integrity — what the site shows to the web (ADR 0005): Guardia asks the site itself for .env, the .git folder, copies left in the WordPress folder or wp-content (.sql, .zip, wp-config.php backups…), folder lists, user names (?author=1 and the users route) and versions (generator tag, X-Powered-By, readme.html). Each check decides by what comes back, never by the status code alone.
