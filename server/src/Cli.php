@@ -579,7 +579,7 @@ final class Cli
         }
         $v = $clam->version();
         if ($v === null) {
-            return 'clamd at ' . $clam->address() . ' does not answer';
+            return $clam->ping() ? 'clamd at ' . $clam->address() . ' answers, but does not say its version' : 'clamd at ' . $clam->address() . ' does not answer';
         }
         $age = $v['date'] > 0 ? intdiv(time() - $v['date'], 86400) : -1;
 

@@ -24,8 +24,13 @@ while ($left-- > 0 && ($c = @stream_socket_accept($server, 30)) !== false) {
     $cmd = rtrim($cmd, "\0");
     if ($cmd === 'zPING') {
         fwrite($c, "PONG\0");
+    } elseif ($cmd === 'zVERSION' && ($argv[2] ?? '') === 'no-version') {
+        // clamd 1.5 with EnableVersionCommand off (Ubuntu's default).
+        fwrite($c, "COMMAND UNAVAILABLE\0");
     } elseif ($cmd === 'zVERSION') {
         fwrite($c, "ClamAV 1.4.6/27843/Mon Nov 30 08:23:01 2026\0");
+    } elseif ($cmd === 'zVERSIONCOMMANDS') {
+        fwrite($c, "ClamAV 1.5.4/28197/Mon Nov 30 07:27:54 2026| COMMANDS: SCAN QUIT RELOAD PING CONTSCAN VERSIONCOMMANDS VERSION END INSTREAM\0");
     } elseif ($cmd === 'zINSTREAM') {
         $data = '';
         while (true) {
