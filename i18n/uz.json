@@ -257,5 +257,14 @@
     "nosniff, SAMEORIGIN, Referrer-Policy and Permissions-Policy. Draco never replaces a header the shop already sends.": "nosniff, SAMEORIGIN, Referrer-Policy va Permissions-Policy. Draco doʻkon allaqachon yuboradigan headerni hech qachon almashtirmaydi.",
     "{$a->total} attacks seen, {$a->blocked} blocked.": "{$a->total} ta hujum aniqlandi, {$a->blocked} tasi bloklandi.",
     "File not accepted": "Fayl qabul qilinmadi",
-    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "Bu serverning antivirusi siz yuborgan faylda zararli dastur topdi, shuning uchun u qabul qilinmadi. Agar xato deb oʻylasangiz, sayt egasiga nima yuborayotganingizni ayting:"
+    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "Bu serverning antivirusi siz yuborgan faylda zararli dastur topdi, shuning uchun u qabul qilinmadi. Agar xato deb oʻylasangiz, sayt egasiga nima yuborayotganingizni ayting:",
+    "Use my passkey": "Kirish kalitimdan foydalanish",
+    "This browser cannot use passkeys.": "Bu brauzer kirish kalitlaridan foydalana olmaydi.",
+    "The passkey could not be checked. Try again.": "Kirish kalitini tekshirib bo‘lmadi. Qaytadan urinib ko‘ring.",
+    "You already have the most passkeys this site keeps. Remove one first.": "Bu sayt saqlaydigan eng ko‘p kirish kalitlari sizda allaqachon bor. Avval bittasini olib tashlang.",
+    "That passkey is already on this site.": "Bu kirish kaliti allaqachon ushbu saytda bor.",
+    "Confirm with your passkey": "Kirish kalitingiz bilan tasdiqlang",
+    "Use your passkey to go on: your device asks for your fingerprint, face or PIN, or for your security key.": "Davom etish uchun kirish kalitingizdan foydalaning: qurilmangiz barmoq izi, yuz yoki PIN kodni yoki xavfsizlik kalitingizni so‘raydi.",
+    "The passkey was not used. Try again.": "Kirish kalitidan foydalanilmadi. Qaytadan urinib ko‘ring.",
+    "Too many attempts. Try again later.": "Juda ko‘p urinish. Keyinroq qaytadan urinib ko‘ring."
 }

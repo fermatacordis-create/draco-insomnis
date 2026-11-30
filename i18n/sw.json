@@ -257,5 +257,14 @@
     "nosniff, SAMEORIGIN, Referrer-Policy and Permissions-Policy. Draco never replaces a header the shop already sends.": "nosniff, SAMEORIGIN, Referrer-Policy na Permissions-Policy. Draco haibadilishi kamwe kichwa ambacho duka linatuma tayari.",
     "{$a->total} attacks seen, {$a->blocked} blocked.": "Mashambulio {$a->total} yameonekana, {$a->blocked} yamezuiwa.",
     "File not accepted": "Faili halikukubaliwa",
-    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "Kingavirusi cha seva hii kimepata programu hasidi katika faili ulilotuma, kwa hiyo halikukubaliwa. Ukidhani ni kosa, mweleze mmiliki wa tovuti ulichokuwa ukituma:"
+    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "Kingavirusi cha seva hii kimepata programu hasidi katika faili ulilotuma, kwa hiyo halikukubaliwa. Ukidhani ni kosa, mweleze mmiliki wa tovuti ulichokuwa ukituma:",
+    "Use my passkey": "Tumia ufunguo wangu wa siri",
+    "This browser cannot use passkeys.": "Kivinjari hiki hakiwezi kutumia funguo za siri.",
+    "The passkey could not be checked. Try again.": "Ufunguo wa siri haukuweza kukaguliwa. Jaribu tena.",
+    "You already have the most passkeys this site keeps. Remove one first.": "Tayari una idadi ya juu ya funguo za siri ambazo tovuti hii huhifadhi. Ondoa mmoja kwanza.",
+    "That passkey is already on this site.": "Ufunguo huo wa siri tayari uko kwenye tovuti hii.",
+    "Confirm with your passkey": "Thibitisha kwa ufunguo wako wa siri",
+    "Use your passkey to go on: your device asks for your fingerprint, face or PIN, or for your security key.": "Tumia ufunguo wako wa siri ili kuendelea: kifaa chako kinaomba alama ya kidole, uso au PIN, au ufunguo wako wa usalama.",
+    "The passkey was not used. Try again.": "Ufunguo wa siri haukutumika. Jaribu tena.",
+    "Too many attempts. Try again later.": "Majaribio mengi mno. Jaribu tena baadaye."
 }

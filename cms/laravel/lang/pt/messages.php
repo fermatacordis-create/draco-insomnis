@@ -18,4 +18,13 @@ return [
     'pwd_breached' => 'Esta palavra-passe aparece em fugas de dados conhecidas, por isso os atacantes experimentam-na primeiro. Escolha outra, por favor.',
     'upload_title' => 'Ficheiro não aceite',
     'upload_text' => 'O antivírus deste servidor encontrou malware num ficheiro que enviou, por isso não foi aceite. Se acha que é um erro, diga ao responsável do site o que estava a enviar:',
+    'passkey_title' => 'Confirme com a sua chave de acesso',
+    'passkey_text' => 'Use a sua chave de acesso para continuar: o dispositivo pede a impressão digital, o rosto ou o PIN, ou a sua chave de segurança.',
+    'passkey_button' => 'Usar a minha chave de acesso',
+    'passkey_cancelled' => 'A chave de acesso não foi usada. Tente de novo.',
+    'passkey_unsupported' => 'Este navegador não pode usar chaves de acesso.',
+    'passkey_failed' => 'Não foi possível verificar a chave de acesso. Tente de novo.',
+    'passkey_full' => 'Já tem o máximo de chaves de acesso que este site guarda. Remova uma primeiro.',
+    'passkey_duplicate' => 'Essa chave de acesso já está neste site.',
+    'too_many' => 'Demasiadas tentativas. Tente mais tarde.',
 ];

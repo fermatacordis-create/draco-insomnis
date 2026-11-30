@@ -257,5 +257,14 @@
     "nosniff, SAMEORIGIN, Referrer-Policy and Permissions-Policy. Draco never replaces a header the shop already sends.": "nosniff, SAMEORIGIN, Referrer-Policy ও Permissions-Policy। দোকান আগে থেকেই যে হেডার পাঠায়, Draco কখনো তা বদলায় না।",
     "{$a->total} attacks seen, {$a->blocked} blocked.": "{$a->total}টি আক্রমণ দেখা গেছে, {$a->blocked}টি ব্লক করা হয়েছে।",
     "File not accepted": "ফাইল গ্রহণ করা হয়নি",
-    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "এই সার্ভারের অ্যান্টিভাইরাস আপনার পাঠানো একটি ফাইলে ম্যালওয়্যার পেয়েছে, তাই সেটি গ্রহণ করা হয়নি। এটি ভুল মনে হলে সাইটের মালিককে জানান আপনি কী পাঠাচ্ছিলেন:"
+    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "এই সার্ভারের অ্যান্টিভাইরাস আপনার পাঠানো একটি ফাইলে ম্যালওয়্যার পেয়েছে, তাই সেটি গ্রহণ করা হয়নি। এটি ভুল মনে হলে সাইটের মালিককে জানান আপনি কী পাঠাচ্ছিলেন:",
+    "Use my passkey": "আমার পাসকি ব্যবহার করুন",
+    "This browser cannot use passkeys.": "এই ব্রাউজার পাসকি ব্যবহার করতে পারে না।",
+    "The passkey could not be checked. Try again.": "পাসকি যাচাই করা যায়নি। আবার চেষ্টা করুন।",
+    "You already have the most passkeys this site keeps. Remove one first.": "এই সাইট যত পাসকি রাখে আপনার ততগুলো ইতিমধ্যেই আছে। আগে একটি সরান।",
+    "That passkey is already on this site.": "এই পাসকি ইতিমধ্যেই এই সাইটে আছে।",
+    "Confirm with your passkey": "আপনার পাসকি দিয়ে নিশ্চিত করুন",
+    "Use your passkey to go on: your device asks for your fingerprint, face or PIN, or for your security key.": "এগোতে আপনার পাসকি ব্যবহার করুন: আপনার ডিভাইস আঙুলের ছাপ, মুখ বা PIN, বা আপনার নিরাপত্তা কি চাইবে।",
+    "The passkey was not used. Try again.": "পাসকি ব্যবহার করা হয়নি। আবার চেষ্টা করুন।",
+    "Too many attempts. Try again later.": "অনেক বেশি চেষ্টা। পরে আবার চেষ্টা করুন।"
 }

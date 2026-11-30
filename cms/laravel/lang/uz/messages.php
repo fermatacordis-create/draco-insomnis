@@ -18,4 +18,13 @@ return [
     'pwd_breached' => 'Bu password maʻlumotlar sizib chiqishi maʻlum boʻlgan holatlarda uchraydi, shuning uchun hujumchilar uni birinchi sinaydi. Iltimos, boshqasini tanlang.',
     'upload_title' => 'Fayl qabul qilinmadi',
     'upload_text' => 'Bu serverning antivirusi siz yuborgan faylda zararli dastur topdi, shuning uchun u qabul qilinmadi. Agar xato deb oʻylasangiz, sayt egasiga nima yuborayotganingizni ayting:',
+    'passkey_title' => 'Kirish kalitingiz bilan tasdiqlang',
+    'passkey_text' => 'Davom etish uchun kirish kalitingizdan foydalaning: qurilmangiz barmoq izi, yuz yoki PIN kodni yoki xavfsizlik kalitingizni so‘raydi.',
+    'passkey_button' => 'Kirish kalitimdan foydalanish',
+    'passkey_cancelled' => 'Kirish kalitidan foydalanilmadi. Qaytadan urinib ko‘ring.',
+    'passkey_unsupported' => 'Bu brauzer kirish kalitlaridan foydalana olmaydi.',
+    'passkey_failed' => 'Kirish kalitini tekshirib bo‘lmadi. Qaytadan urinib ko‘ring.',
+    'passkey_full' => 'Bu sayt saqlaydigan eng ko‘p kirish kalitlari sizda allaqachon bor. Avval bittasini olib tashlang.',
+    'passkey_duplicate' => 'Bu kirish kaliti allaqachon ushbu saytda bor.',
+    'too_many' => 'Juda ko‘p urinish. Keyinroq qaytadan urinib ko‘ring.',
 ];

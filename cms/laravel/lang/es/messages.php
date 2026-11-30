@@ -19,7 +19,7 @@ return [
     'upload_title' => 'Archivo no aceptado',
     'upload_text' => 'El antivirus de este servidor ha encontrado malware en un archivo que has enviado, así que no se ha aceptado. Si crees que es un error, cuéntale al responsable del sitio qué estabas enviando:',
     'passkey_title' => 'Confirma con tu passkey',
-    'passkey_text' => 'Usa tu passkey para seguir: tu dispositivo te pedirá la huella, la cara o el PIN, o tu llave de seguridad.',
+    'passkey_text' => 'Usa tu passkey para seguir: tu dispositivo te pide la huella, la cara o el PIN, o tu llave de seguridad.',
     'passkey_button' => 'Usar mi passkey',
     'passkey_cancelled' => 'No se ha usado la passkey. Inténtalo de nuevo.',
     'passkey_unsupported' => 'Este navegador no puede usar passkeys.',

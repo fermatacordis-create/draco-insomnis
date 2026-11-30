@@ -18,4 +18,13 @@ return [
     'pwd_breached' => 'Mật khẩu này có trong các vụ rò rỉ dữ liệu đã biết, nên kẻ tấn công thử nó trước tiên. Vui lòng chọn mật khẩu khác.',
     'upload_title' => 'Tệp không được chấp nhận',
     'upload_text' => 'Phần mềm diệt virus của máy chủ này tìm thấy mã độc trong tệp bạn gửi nên tệp không được chấp nhận. Nếu bạn nghĩ đây là nhầm lẫn, hãy cho chủ trang biết bạn đang gửi gì:',
+    'passkey_title' => 'Xác nhận bằng khóa truy cập',
+    'passkey_text' => 'Dùng khóa truy cập để tiếp tục: thiết bị sẽ hỏi vân tay, khuôn mặt hoặc mã PIN, hoặc khóa bảo mật của bạn.',
+    'passkey_button' => 'Dùng khóa truy cập của tôi',
+    'passkey_cancelled' => 'Chưa dùng khóa truy cập. Hãy thử lại.',
+    'passkey_unsupported' => 'Trình duyệt này không dùng được khóa truy cập.',
+    'passkey_failed' => 'Không kiểm tra được khóa truy cập. Hãy thử lại.',
+    'passkey_full' => 'Bạn đã có số khóa truy cập tối đa mà trang này lưu. Hãy gỡ một khóa trước.',
+    'passkey_duplicate' => 'Khóa truy cập đó đã có trên trang này.',
+    'too_many' => 'Quá nhiều lần thử. Hãy thử lại sau.',
 ];

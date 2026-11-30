@@ -257,5 +257,14 @@
     "nosniff, SAMEORIGIN, Referrer-Policy and Permissions-Policy. Draco never replaces a header the shop already sends.": "nosniff، SAMEORIGIN، Referrer-Policy و Permissions-Policy. Draco هرگز سرآیندی را که فروشگاه از قبل می‌فرستد جایگزین نمی‌کند.",
     "{$a->total} attacks seen, {$a->blocked} blocked.": "{$a->total} حمله دیده شد، {$a->blocked} مسدود شد.",
     "File not accepted": "فایل پذیرفته نشد",
-    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "ضدویروس این سرور در فایلی که فرستادید بدافزار پیدا کرد، پس پذیرفته نشد. اگر فکر می‌کنید اشتباه است، به صاحب سایت بگویید چه چیزی می‌فرستادید:"
+    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "ضدویروس این سرور در فایلی که فرستادید بدافزار پیدا کرد، پس پذیرفته نشد. اگر فکر می‌کنید اشتباه است، به صاحب سایت بگویید چه چیزی می‌فرستادید:",
+    "Use my passkey": "استفاده از کلید عبورم",
+    "This browser cannot use passkeys.": "این مرورگر نمی‌تواند از کلیدهای عبور استفاده کند.",
+    "The passkey could not be checked. Try again.": "کلید عبور بررسی نشد. دوباره امتحان کنید.",
+    "You already have the most passkeys this site keeps. Remove one first.": "بیشترین تعداد کلید عبوری را که این سایت نگه می‌دارد دارید. اول یکی را حذف کنید.",
+    "That passkey is already on this site.": "این کلید عبور از قبل در این سایت هست.",
+    "Confirm with your passkey": "تأیید با کلید عبور",
+    "Use your passkey to go on: your device asks for your fingerprint, face or PIN, or for your security key.": "برای ادامه از کلید عبور خود استفاده کنید: دستگاه اثر انگشت، چهره یا PIN یا کلید امنیتی شما را می‌خواهد.",
+    "The passkey was not used. Try again.": "از کلید عبور استفاده نشد. دوباره امتحان کنید.",
+    "Too many attempts. Try again later.": "تلاش‌ها بیش از حد است. بعداً دوباره امتحان کنید."
 }

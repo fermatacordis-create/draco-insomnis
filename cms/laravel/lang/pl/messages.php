@@ -18,4 +18,13 @@ return [
     'pwd_breached' => 'To hasło występuje w znanych wyciekach danych, więc atakujący próbują go najpierw. Wybierz, proszę, inne.',
     'upload_title' => 'Plik nie został przyjęty',
     'upload_text' => 'Program antywirusowy tego serwera wykrył złośliwe oprogramowanie w wysłanym pliku, więc go nie przyjęto. Jeśli uważasz, że to błąd, napisz właścicielowi witryny, co wysyłałeś:',
+    'passkey_title' => 'Potwierdź kluczem dostępu',
+    'passkey_text' => 'Użyj klucza dostępu, aby kontynuować: urządzenie poprosi o odcisk palca, twarz lub PIN albo o klucz bezpieczeństwa.',
+    'passkey_button' => 'Użyj mojego klucza dostępu',
+    'passkey_cancelled' => 'Klucz dostępu nie został użyty. Spróbuj ponownie.',
+    'passkey_unsupported' => 'Ta przeglądarka nie obsługuje kluczy dostępu.',
+    'passkey_failed' => 'Nie udało się sprawdzić klucza dostępu. Spróbuj ponownie.',
+    'passkey_full' => 'Masz już najwięcej kluczy dostępu, ile ta witryna przechowuje. Najpierw usuń jeden.',
+    'passkey_duplicate' => 'Ten klucz dostępu jest już w tej witrynie.',
+    'too_many' => 'Zbyt wiele prób. Spróbuj później.',
 ];

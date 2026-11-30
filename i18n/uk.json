@@ -257,5 +257,14 @@
     "nosniff, SAMEORIGIN, Referrer-Policy and Permissions-Policy. Draco never replaces a header the shop already sends.": "nosniff, SAMEORIGIN, Referrer-Policy і Permissions-Policy. Draco ніколи не замінює заголовок, який магазин уже надсилає.",
     "{$a->total} attacks seen, {$a->blocked} blocked.": "Атак помічено: {$a->total}, заблоковано: {$a->blocked}.",
     "File not accepted": "Файл не прийнято",
-    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "Антивірус цього сервера знайшов шкідливу програму у файлі, який ви надіслали, тому його не прийнято. Якщо ви вважаєте, що це помилка, розкажіть власникові сайту, що ви надсилали:"
+    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "Антивірус цього сервера знайшов шкідливу програму у файлі, який ви надіслали, тому його не прийнято. Якщо ви вважаєте, що це помилка, розкажіть власникові сайту, що ви надсилали:",
+    "Use my passkey": "Використати мій ключ доступу",
+    "This browser cannot use passkeys.": "Цей браузер не підтримує ключі доступу.",
+    "The passkey could not be checked. Try again.": "Не вдалося перевірити ключ доступу. Спробуйте ще раз.",
+    "You already have the most passkeys this site keeps. Remove one first.": "У вас уже стільки ключів доступу, скільки зберігає цей сайт. Спершу видаліть один.",
+    "That passkey is already on this site.": "Цей ключ доступу вже є на сайті.",
+    "Confirm with your passkey": "Підтвердьте ключем доступу",
+    "Use your passkey to go on: your device asks for your fingerprint, face or PIN, or for your security key.": "Скористайтеся ключем доступу, щоб продовжити: пристрій попросить відбиток пальця, обличчя або PIN-код чи ключ безпеки.",
+    "The passkey was not used. Try again.": "Ключ доступу не використано. Спробуйте ще раз.",
+    "Too many attempts. Try again later.": "Забагато спроб. Спробуйте пізніше."
 }

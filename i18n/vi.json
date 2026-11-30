@@ -257,5 +257,14 @@
     "nosniff, SAMEORIGIN, Referrer-Policy and Permissions-Policy. Draco never replaces a header the shop already sends.": "nosniff, SAMEORIGIN, Referrer-Policy và Permissions-Policy. Draco không bao giờ thay một tiêu đề mà cửa hàng đã gửi.",
     "{$a->total} attacks seen, {$a->blocked} blocked.": "Thấy {$a->total} cuộc tấn công, đã chặn {$a->blocked}.",
     "File not accepted": "Tệp không được chấp nhận",
-    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "Phần mềm diệt virus của máy chủ này tìm thấy mã độc trong tệp bạn gửi nên tệp không được chấp nhận. Nếu bạn nghĩ đây là nhầm lẫn, hãy cho chủ trang biết bạn đang gửi gì:"
+    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "Phần mềm diệt virus của máy chủ này tìm thấy mã độc trong tệp bạn gửi nên tệp không được chấp nhận. Nếu bạn nghĩ đây là nhầm lẫn, hãy cho chủ trang biết bạn đang gửi gì:",
+    "Use my passkey": "Dùng khóa truy cập của tôi",
+    "This browser cannot use passkeys.": "Trình duyệt này không dùng được khóa truy cập.",
+    "The passkey could not be checked. Try again.": "Không kiểm tra được khóa truy cập. Hãy thử lại.",
+    "You already have the most passkeys this site keeps. Remove one first.": "Bạn đã có số khóa truy cập tối đa mà trang này lưu. Hãy gỡ một khóa trước.",
+    "That passkey is already on this site.": "Khóa truy cập đó đã có trên trang này.",
+    "Confirm with your passkey": "Xác nhận bằng khóa truy cập",
+    "Use your passkey to go on: your device asks for your fingerprint, face or PIN, or for your security key.": "Dùng khóa truy cập để tiếp tục: thiết bị sẽ hỏi vân tay, khuôn mặt hoặc mã PIN, hoặc khóa bảo mật của bạn.",
+    "The passkey was not used. Try again.": "Chưa dùng khóa truy cập. Hãy thử lại.",
+    "Too many attempts. Try again later.": "Quá nhiều lần thử. Hãy thử lại sau."
 }

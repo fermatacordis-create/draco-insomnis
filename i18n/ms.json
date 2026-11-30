@@ -257,5 +257,14 @@
     "nosniff, SAMEORIGIN, Referrer-Policy and Permissions-Policy. Draco never replaces a header the shop already sends.": "nosniff, SAMEORIGIN, Referrer-Policy dan Permissions-Policy. Draco tidak pernah menggantikan pengepala yang sudah dihantar oleh kedai.",
     "{$a->total} attacks seen, {$a->blocked} blocked.": "{$a->total} serangan dilihat, {$a->blocked} disekat.",
     "File not accepted": "Fail tidak diterima",
-    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "Antivirus pelayan ini menemui perisian hasad dalam fail yang anda hantar, jadi ia tidak diterima. Jika anda rasa ini satu kesilapan, beritahu pemilik laman apa yang anda hantar:"
+    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "Antivirus pelayan ini menemui perisian hasad dalam fail yang anda hantar, jadi ia tidak diterima. Jika anda rasa ini satu kesilapan, beritahu pemilik laman apa yang anda hantar:",
+    "Use my passkey": "Gunakan kunci laluan saya",
+    "This browser cannot use passkeys.": "Pelayar ini tidak boleh menggunakan kunci laluan.",
+    "The passkey could not be checked. Try again.": "Kunci laluan tidak dapat disemak. Cuba lagi.",
+    "You already have the most passkeys this site keeps. Remove one first.": "Anda sudah mempunyai jumlah kunci laluan maksimum yang disimpan laman ini. Buang satu dahulu.",
+    "That passkey is already on this site.": "Kunci laluan itu sudah ada di laman ini.",
+    "Confirm with your passkey": "Sahkan dengan kunci laluan anda",
+    "Use your passkey to go on: your device asks for your fingerprint, face or PIN, or for your security key.": "Gunakan kunci laluan anda untuk meneruskan: peranti anda meminta cap jari, wajah atau PIN, atau kunci keselamatan anda.",
+    "The passkey was not used. Try again.": "Kunci laluan tidak digunakan. Cuba lagi.",
+    "Too many attempts. Try again later.": "Terlalu banyak cubaan. Cuba lagi kemudian."
 }

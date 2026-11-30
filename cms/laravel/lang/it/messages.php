@@ -18,4 +18,13 @@ return [
     'pwd_breached' => 'Questa password compare in fughe di dati note, quindi gli attaccanti la provano per prima. Scegline un’altra, per favore.',
     'upload_title' => 'File non accettato',
     'upload_text' => 'L\'antivirus di questo server ha trovato malware in un file che hai inviato, quindi non è stato accettato. Se pensi che sia un errore, di\' al responsabile del sito cosa stavi inviando:',
+    'passkey_title' => 'Conferma con la tua passkey',
+    'passkey_text' => 'Usa la tua passkey per continuare: il dispositivo chiede impronta, volto o PIN, oppure la tua chiave di sicurezza.',
+    'passkey_button' => 'Usa la mia passkey',
+    'passkey_cancelled' => 'La passkey non è stata usata. Riprova.',
+    'passkey_unsupported' => 'Questo browser non può usare le passkey.',
+    'passkey_failed' => 'Non è stato possibile verificare la passkey. Riprova.',
+    'passkey_full' => 'Hai già il numero massimo di passkey che questo sito conserva. Rimuovine prima una.',
+    'passkey_duplicate' => 'Questa passkey è già su questo sito.',
+    'too_many' => 'Troppi tentativi. Riprova più tardi.',
 ];

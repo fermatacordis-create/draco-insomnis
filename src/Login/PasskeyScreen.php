@@ -145,7 +145,7 @@ final class PasskeyScreen
         $n = count(Passkeys::all($id));
         if ($n > 0) {
             /* translators: %d: number of passkeys */
-            echo '<p>' . esc_html(sprintf(_n('Has %d passkey.', 'Has %d passkeys.', $n, 'draco-insomnis'), $n)) . '</p>';
+            echo '<p>' . esc_html(sprintf(__('Passkeys: %d', 'draco-insomnis'), $n)) . '</p>';
             $url = wp_nonce_url(add_query_arg(['action' => self::RESET, 'user' => $id], admin_url('admin-post.php')), self::RESET . '_' . $id);
             echo '<p><a class="button" href="' . esc_url($url) . '" onclick="return confirm(' . esc_attr((string) wp_json_encode(__('Remove all of this person\'s passkeys? They log in with their password and the other second steps until they add new ones.', 'draco-insomnis'))) . ')">' . esc_html__('Remove the passkeys (lost phone)', 'draco-insomnis') . '</a></p>';
         } else {

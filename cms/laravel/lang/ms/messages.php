@@ -18,4 +18,13 @@ return [
     'pwd_breached' => 'Kata laluan ini muncul dalam kebocoran data yang diketahui, jadi penyerang mencubanya dahulu. Sila pilih yang lain.',
     'upload_title' => 'Fail tidak diterima',
     'upload_text' => 'Antivirus pelayan ini menemui perisian hasad dalam fail yang anda hantar, jadi ia tidak diterima. Jika anda rasa ini satu kesilapan, beritahu pemilik laman apa yang anda hantar:',
+    'passkey_title' => 'Sahkan dengan kunci laluan anda',
+    'passkey_text' => 'Gunakan kunci laluan anda untuk meneruskan: peranti anda meminta cap jari, wajah atau PIN, atau kunci keselamatan anda.',
+    'passkey_button' => 'Gunakan kunci laluan saya',
+    'passkey_cancelled' => 'Kunci laluan tidak digunakan. Cuba lagi.',
+    'passkey_unsupported' => 'Pelayar ini tidak boleh menggunakan kunci laluan.',
+    'passkey_failed' => 'Kunci laluan tidak dapat disemak. Cuba lagi.',
+    'passkey_full' => 'Anda sudah mempunyai jumlah kunci laluan maksimum yang disimpan laman ini. Buang satu dahulu.',
+    'passkey_duplicate' => 'Kunci laluan itu sudah ada di laman ini.',
+    'too_many' => 'Terlalu banyak cubaan. Cuba lagi kemudian.',
 ];

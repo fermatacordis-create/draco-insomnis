@@ -18,4 +18,13 @@ return [
     'pwd_breached' => 'Dieses Passwort taucht in bekannten Datenlecks auf, deshalb probieren Angreifer es zuerst. Bitte wähle ein anderes.',
     'upload_title' => 'Datei nicht angenommen',
     'upload_text' => 'Der Virenscanner dieses Servers hat in einer Datei, die du gesendet hast, Schadsoftware gefunden, daher wurde sie nicht angenommen. Wenn du denkst, dass es ein Fehler ist, sag dem Betreiber der Website, was du senden wolltest:',
+    'passkey_title' => 'Mit deinem Passkey bestätigen',
+    'passkey_text' => 'Nutze deinen Passkey, um weiterzumachen: Dein Gerät fragt nach Fingerabdruck, Gesicht oder PIN oder nach deinem Sicherheitsschlüssel.',
+    'passkey_button' => 'Meinen Passkey nutzen',
+    'passkey_cancelled' => 'Der Passkey wurde nicht genutzt. Versuche es noch einmal.',
+    'passkey_unsupported' => 'Dieser Browser kann keine Passkeys nutzen.',
+    'passkey_failed' => 'Der Passkey konnte nicht geprüft werden. Versuche es noch einmal.',
+    'passkey_full' => 'Du hast schon die meisten Passkeys, die diese Website speichert. Entferne zuerst einen.',
+    'passkey_duplicate' => 'Dieser Passkey ist schon auf dieser Website.',
+    'too_many' => 'Zu viele Versuche. Versuche es später noch einmal.',
 ];

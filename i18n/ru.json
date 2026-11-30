@@ -257,5 +257,14 @@
     "nosniff, SAMEORIGIN, Referrer-Policy and Permissions-Policy. Draco never replaces a header the shop already sends.": "nosniff, SAMEORIGIN, Referrer-Policy и Permissions-Policy. Draco никогда не заменяет заголовок, который магазин уже отправляет.",
     "{$a->total} attacks seen, {$a->blocked} blocked.": "Атак замечено: {$a->total}, заблокировано: {$a->blocked}.",
     "File not accepted": "Файл не принят",
-    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "Антивирус этого сервера нашёл вредоносную программу в отправленном вами файле, поэтому он не принят. Если вы считаете это ошибкой, напишите владельцу сайта, что вы отправляли:"
+    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "Антивирус этого сервера нашёл вредоносную программу в отправленном вами файле, поэтому он не принят. Если вы считаете это ошибкой, напишите владельцу сайта, что вы отправляли:",
+    "Use my passkey": "Использовать мой ключ доступа",
+    "This browser cannot use passkeys.": "Этот браузер не поддерживает ключи доступа.",
+    "The passkey could not be checked. Try again.": "Не удалось проверить ключ доступа. Попробуйте ещё раз.",
+    "You already have the most passkeys this site keeps. Remove one first.": "У вас уже столько ключей доступа, сколько хранит этот сайт. Сначала удалите один.",
+    "That passkey is already on this site.": "Этот ключ доступа уже есть на сайте.",
+    "Confirm with your passkey": "Подтвердите ключом доступа",
+    "Use your passkey to go on: your device asks for your fingerprint, face or PIN, or for your security key.": "Используйте ключ доступа, чтобы продолжить: устройство попросит отпечаток пальца, лицо или PIN-код либо ключ безопасности.",
+    "The passkey was not used. Try again.": "Ключ доступа не был использован. Попробуйте ещё раз.",
+    "Too many attempts. Try again later.": "Слишком много попыток. Попробуйте позже."
 }

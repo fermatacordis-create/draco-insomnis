@@ -257,5 +257,14 @@
     "nosniff, SAMEORIGIN, Referrer-Policy and Permissions-Policy. Draco never replaces a header the shop already sends.": "nosniff, SAMEORIGIN, Referrer-Policy e Permissions-Policy. O Draco nunca substitui um cabeçalho que a loja já envia.",
     "{$a->total} attacks seen, {$a->blocked} blocked.": "{$a->total} ataques vistos, {$a->blocked} bloqueados.",
     "File not accepted": "Ficheiro não aceite",
-    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "O antivírus deste servidor encontrou malware num ficheiro que enviou, por isso não foi aceite. Se acha que é um erro, diga ao responsável do site o que estava a enviar:"
+    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "O antivírus deste servidor encontrou malware num ficheiro que enviou, por isso não foi aceite. Se acha que é um erro, diga ao responsável do site o que estava a enviar:",
+    "Use my passkey": "Usar a minha chave de acesso",
+    "This browser cannot use passkeys.": "Este navegador não pode usar chaves de acesso.",
+    "The passkey could not be checked. Try again.": "Não foi possível verificar a chave de acesso. Tente de novo.",
+    "You already have the most passkeys this site keeps. Remove one first.": "Já tem o máximo de chaves de acesso que este site guarda. Remova uma primeiro.",
+    "That passkey is already on this site.": "Essa chave de acesso já está neste site.",
+    "Confirm with your passkey": "Confirme com a sua chave de acesso",
+    "Use your passkey to go on: your device asks for your fingerprint, face or PIN, or for your security key.": "Use a sua chave de acesso para continuar: o dispositivo pede a impressão digital, o rosto ou o PIN, ou a sua chave de segurança.",
+    "The passkey was not used. Try again.": "A chave de acesso não foi usada. Tente de novo.",
+    "Too many attempts. Try again later.": "Demasiadas tentativas. Tente mais tarde."
 }

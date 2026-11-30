@@ -18,4 +18,13 @@ return [
     'pwd_breached' => 'Bu parola bilinen veri sızıntılarında geçiyor, bu yüzden saldırganlar önce onu dener. Lütfen başka bir parola seçin.',
     'upload_title' => 'Dosya kabul edilmedi',
     'upload_text' => 'Bu sunucunun virüs tarayıcısı gönderdiğiniz bir dosyada kötü amaçlı yazılım buldu, bu yüzden dosya kabul edilmedi. Bunun bir hata olduğunu düşünüyorsanız, site sahibine ne gönderdiğinizi anlatın:',
+    'passkey_title' => 'Geçiş anahtarınızla onaylayın',
+    'passkey_text' => 'Devam etmek için geçiş anahtarınızı kullanın: cihazınız parmak izinizi, yüzünüzü ya da PIN\'inizi veya güvenlik anahtarınızı ister.',
+    'passkey_button' => 'Geçiş anahtarımı kullan',
+    'passkey_cancelled' => 'Geçiş anahtarı kullanılmadı. Yeniden deneyin.',
+    'passkey_unsupported' => 'Bu tarayıcı geçiş anahtarlarını kullanamıyor.',
+    'passkey_failed' => 'Geçiş anahtarı doğrulanamadı. Yeniden deneyin.',
+    'passkey_full' => 'Bu sitenin sakladığı en fazla geçiş anahtarına zaten sahipsiniz. Önce birini kaldırın.',
+    'passkey_duplicate' => 'Bu geçiş anahtarı zaten bu sitede.',
+    'too_many' => 'Çok fazla deneme. Daha sonra yeniden deneyin.',
 ];

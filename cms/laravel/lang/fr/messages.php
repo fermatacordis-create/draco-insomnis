@@ -18,4 +18,13 @@ return [
     'pwd_breached' => 'Ce mot de passe figure dans des fuites de données connues, les attaquants l’essaient donc en premier. Choisissez-en un autre, s’il vous plaît.',
     'upload_title' => 'Fichier refusé',
     'upload_text' => 'L\'antivirus de ce serveur a trouvé un logiciel malveillant dans un fichier que vous avez envoyé ; il n\'a donc pas été accepté. Si vous pensez que c\'est une erreur, dites au responsable du site ce que vous envoyiez :',
+    'passkey_title' => 'Confirmer avec votre clé d’accès',
+    'passkey_text' => 'Utilisez votre clé d’accès pour continuer : votre appareil demande votre empreinte, votre visage ou votre code PIN, ou votre clé de sécurité.',
+    'passkey_button' => 'Utiliser ma clé d’accès',
+    'passkey_cancelled' => 'La clé d’accès n’a pas été utilisée. Réessayez.',
+    'passkey_unsupported' => 'Ce navigateur ne peut pas utiliser de clés d’accès.',
+    'passkey_failed' => 'La clé d’accès n’a pas pu être vérifiée. Réessayez.',
+    'passkey_full' => 'Vous avez déjà le nombre maximal de clés d’accès que garde ce site. Retirez-en une d’abord.',
+    'passkey_duplicate' => 'Cette clé d’accès est déjà sur ce site.',
+    'too_many' => 'Trop de tentatives. Réessayez plus tard.',
 ];

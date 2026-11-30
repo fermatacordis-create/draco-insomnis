@@ -257,5 +257,14 @@
     "nosniff, SAMEORIGIN, Referrer-Policy and Permissions-Policy. Draco never replaces a header the shop already sends.": "nosniff, SAMEORIGIN, Referrer-Policy, Permissions-Policy. Draco는 상점이 이미 보내는 헤더를 절대 바꾸지 않습니다.",
     "{$a->total} attacks seen, {$a->blocked} blocked.": "공격 {$a->total}건 확인, {$a->blocked}건 차단.",
     "File not accepted": "파일을 받지 않았습니다",
-    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "이 서버의 백신이 보내신 파일에서 악성코드를 찾아 받지 않았습니다. 실수라고 생각되면 무엇을 보내려 했는지 사이트 관리자에게 알려 주세요:"
+    "The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:": "이 서버의 백신이 보내신 파일에서 악성코드를 찾아 받지 않았습니다. 실수라고 생각되면 무엇을 보내려 했는지 사이트 관리자에게 알려 주세요:",
+    "Use my passkey": "내 패스키 사용",
+    "This browser cannot use passkeys.": "이 브라우저는 패스키를 사용할 수 없습니다.",
+    "The passkey could not be checked. Try again.": "패스키를 확인하지 못했습니다. 다시 시도하세요.",
+    "You already have the most passkeys this site keeps. Remove one first.": "이 사이트가 보관하는 최대 개수의 패스키가 이미 있습니다. 먼저 하나를 삭제하세요.",
+    "That passkey is already on this site.": "그 패스키는 이미 이 사이트에 있습니다.",
+    "Confirm with your passkey": "패스키로 확인",
+    "Use your passkey to go on: your device asks for your fingerprint, face or PIN, or for your security key.": "계속하려면 패스키를 사용하세요. 기기가 지문, 얼굴 또는 PIN이나 보안 키를 요청합니다.",
+    "The passkey was not used. Try again.": "패스키를 사용하지 않았습니다. 다시 시도하세요.",
+    "Too many attempts. Try again later.": "시도 횟수가 너무 많습니다. 나중에 다시 시도하세요."
 }
