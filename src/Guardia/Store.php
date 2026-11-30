@@ -130,9 +130,9 @@ final class Store
                 $itemId = (int) $wpdb->insert_id;
             } else {
                 $row = ['state' => $e['state'], 'back_count' => $e['back'], 'fingerprint' => $e['fp'], 'label' => $label];
-                if ($e['event'] === Diff::BACK) {
+                if ($e['event'] === Diff::BACK || $e['event'] === Diff::CHANGED) {
                     $was = (string) $wpdb->get_var($wpdb->prepare('SELECT remediation FROM %i WHERE id = %d', self::items(), $itemId));
-                    $row['remediation'] = Remediation::afterScan($was, Diff::BACK, $kind);
+                    $row['remediation'] = Remediation::afterScan($was, $e['event'], $kind);
                 }
                 if ($e['event'] === Diff::GONE) {
                     $row['missing_since'] = $now;
@@ -159,7 +159,7 @@ final class Store
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Guardia's own tables
         return (array) $wpdb->get_results($wpdb->prepare(
             "SELECT o.id, o.event, o.severity, o.observed_at, o.details, o.back_count, i.id item_id, i.kind, i.item_key, i.state, i.fingerprint, i.remediation FROM %i o JOIN %i i ON i.id = o.item_id
-             WHERE o.event NOT IN ('baseline', 'gone', 'block', 'unblock', 'quarantine', 'restore_file', 'replace_core', 'delete', 'replace_file', 'clean_db', 'revoke_admin', 'restore_role', 'deactivate', 'activate', 'unschedule', 'reschedule', 'fix', 'unfix') ORDER BY o.id DESC LIMIT %d",
+             WHERE o.event NOT IN ('baseline', 'gone', 'block', 'unblock', 'quarantine', 'restore_file', 'replace_core', 'delete', 'replace_file', 'clean_db', 'revoke_admin', 'restore_role', 'deactivate', 'activate', 'unschedule', 'reschedule', 'fix', 'unfix', 'accept', 'unaccept') ORDER BY o.id DESC LIMIT %d",
             self::observations(),
             self::items(),
             $limit
@@ -192,7 +192,8 @@ final class Store
         }
         $from = Remediation::normalise((string) $item['remediation']);
         $to = Remediation::after($from, $action);
-        if ($to === null || !in_array($action, Remediation::allowed((string) $item['kind'], (string) $item['fingerprint'], (string) $item['state'], $from), true)) {
+        $offered = array_merge(Remediation::allowed((string) $item['kind'], (string) $item['fingerprint'], (string) $item['state'], $from), Remediation::acceptance((string) $item['kind'], (string) $item['fingerprint'], (string) $item['state'], $from));
+        if ($to === null || !in_array($action, $offered, true)) {
             return false;
         }
         global $wpdb;
@@ -363,7 +364,7 @@ final class Store
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Guardia's own tables
         return (array) $wpdb->get_results($wpdb->prepare(
             "SELECT o.event, o.observed_at, o.details, i.kind, i.item_key, i.remediation, i.remediated_by FROM %i o JOIN %i i ON i.id = o.item_id
-             WHERE o.event IN ('block', 'unblock', 'quarantine', 'restore_file', 'replace_core', 'delete', 'replace_file', 'clean_db', 'revoke_admin', 'restore_role', 'deactivate', 'activate', 'unschedule', 'reschedule', 'fix', 'unfix') ORDER BY o.id DESC LIMIT %d",
+             WHERE o.event IN ('block', 'unblock', 'quarantine', 'restore_file', 'replace_core', 'delete', 'replace_file', 'clean_db', 'revoke_admin', 'restore_role', 'deactivate', 'activate', 'unschedule', 'reschedule', 'fix', 'unfix', 'accept', 'unaccept') ORDER BY o.id DESC LIMIT %d",
             self::observations(),
             self::items(),
             $limit
