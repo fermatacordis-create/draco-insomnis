@@ -15,6 +15,19 @@ final class Admin
     private const ACTION = 'draco_guardia_admin';
     /** Rows of the baseline shown at most (a hacked uploads folder can hold thousands). */
     private const BASELINE_ROWS = 500;
+    /** Several findings at once: at most this many per press, and this many seconds. */
+    private const BULK_MAX = 200;
+    private const BULK_SECONDS = 20;
+    /** What can be done to several at once: what needs no code, no second administrator and no choice per item. */
+    private const BULK_ACTIONS = [
+        Remediation::ACCEPT,
+        Remediation::UNACCEPT,
+        Remediation::BLOCK,
+        Remediation::UNBLOCK,
+        Remediation::QUARANTINE,
+        Remediation::REPLACE_PLUGIN,
+        Remediation::REPLACE_CORE,
+    ];
 
     public static function register(): void
     {
@@ -88,18 +101,15 @@ final class Admin
             Store::ensure();
             Store::reset();
             $result = 'reset';
-        } elseif ($do === Remediation::QUARANTINE) {
+        } elseif ($do === 'bulk') {
             Store::ensure();
-            $result = 'q_' . Quarantine::put(absint($_POST['item'] ?? 0), get_current_user_id());
-        } elseif ($do === Remediation::REPLACE_CORE) {
+            $result = self::bulk(sanitize_key((string) ($_POST['bulk'] ?? '')), array_map('absint', (array) wp_unslash($_POST['items'] ?? []))); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- absint on every value
+        } elseif ($do === Remediation::QUARANTINE || $do === Remediation::REPLACE_CORE || (in_array($do, [Remediation::ACCEPT, Remediation::UNACCEPT], true))) {
             Store::ensure();
-            $result = 'c_' . CoreReplace::run(absint($_POST['item'] ?? 0), get_current_user_id());
+            $result = self::act($do, absint($_POST['item'] ?? 0));
         } elseif (in_array($do, [Remediation::BLOCK, Remediation::UNBLOCK, Remediation::FIX, Remediation::UNFIX], true) && self::isExposure(absint($_POST['item'] ?? 0))) {
             Store::ensure();
             $result = 'e_' . ExposureFix::run(absint($_POST['item'] ?? 0), $do, get_current_user_id());
-        } elseif ($do === Remediation::ACCEPT || $do === Remediation::UNACCEPT) {
-            Store::ensure();
-            $result = Store::remediate(absint($_POST['item'] ?? 0), $do, get_current_user_id()) ? 'k_' . $do : 'k_no';
         } elseif ($do === Remediation::REVOKE_ADMIN && Requests::needed(Remediation::REVOKE_ADMIN)) {
             Store::ensure();
             $item = Store::item(absint($_POST['item'] ?? 0));
@@ -111,13 +121,9 @@ final class Admin
         } elseif ($do === Remediation::CLEAN_DB) {
             Store::ensure();
             $result = 'x_' . DbClean::run(absint($_POST['item'] ?? 0), get_current_user_id());
-        } elseif ($do === Remediation::REPLACE_PLUGIN) {
+        } elseif ($do === Remediation::REPLACE_PLUGIN || $do === Remediation::BLOCK || $do === Remediation::UNBLOCK) {
             Store::ensure();
-            $result = 'p_' . PluginReplace::run(absint($_POST['item'] ?? 0), get_current_user_id());
-        } elseif ($do === Remediation::BLOCK || $do === Remediation::UNBLOCK) {
-            Store::ensure();
-            $item = absint($_POST['item'] ?? 0);
-            $result = ($do === Remediation::BLOCK ? 'b_' : 'u_') . ($do === Remediation::BLOCK ? Block::add($item, get_current_user_id()) : Block::remove($item, get_current_user_id()));
+            $result = self::act($do, absint($_POST['item'] ?? 0));
         } elseif ($do === Remediation::RESTORE) {
             Store::ensure();
             $name = (string) preg_replace('/[^0-9a-f-]/', '', (string) wp_unslash($_POST['entry'] ?? '')); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- reduced to digits, hex and dashes
@@ -144,9 +150,177 @@ final class Admin
             $result = 'd_' . (Package::needsCode($user) && $code === '' ? Package::sendCode($name, $user) : Package::delete($name, $user, $code));
             $entry = in_array(substr($result, 2), [Package::CODE_SENT, Package::CODE_WRONG], true) ? $name : '';
         }
-        $anchor = $result === 'a_' . Confirm::SENT || $result === 'a_' . Confirm::WRONG ? '#draco-autoblock' : (str_starts_with($result, 'g_') ? '#draco-requests' : ($result === 'advisories' ? '#draco-advisories' : (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') || str_starts_with($result, 'c_') || str_starts_with($result, 'p_') || str_starts_with($result, 'x_') || str_starts_with($result, 'd_') ? '#draco-quarantine' : (str_starts_with($result, 'b_') || str_starts_with($result, 'u_') || str_starts_with($result, 'w_') || str_starts_with($result, 'e_') || str_starts_with($result, 'k_') ? '#draco-findings' : (str_starts_with($result, 'a_') ? '#draco-autoblock' : '')))));
+        $anchor = $result === 'a_' . Confirm::SENT || $result === 'a_' . Confirm::WRONG ? '#draco-autoblock' : (str_starts_with($result, 'g_') ? '#draco-requests' : ($result === 'advisories' ? '#draco-advisories' : (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') || str_starts_with($result, 'c_') || str_starts_with($result, 'p_') || str_starts_with($result, 'x_') || str_starts_with($result, 'd_') ? '#draco-quarantine' : (str_starts_with($result, 'b_') || str_starts_with($result, 'u_') || str_starts_with($result, 'w_') || str_starts_with($result, 'e_') || str_starts_with($result, 'k_') || str_starts_with($result, 'm_') ? '#draco-findings' : (str_starts_with($result, 'a_') ? '#draco-autoblock' : '')))));
         wp_safe_redirect(admin_url('admin.php?page=' . self::SLUG . '&result=' . $result . (($extra ?? '') !== '' ? '&extra=' . $extra : '') . (($entry ?? '') !== '' ? '&entry=' . $entry : '')) . $anchor);
         exit;
+    }
+
+    /** One action on one finding, the same as its own button: the result code save() redirects with. */
+    private static function act(string $do, int $item): string
+    {
+        $user = get_current_user_id();
+        switch ($do) {
+            case Remediation::QUARANTINE:
+                return 'q_' . Quarantine::put($item, $user);
+            case Remediation::REPLACE_CORE:
+                return 'c_' . CoreReplace::run($item, $user);
+            case Remediation::REPLACE_PLUGIN:
+                return 'p_' . PluginReplace::run($item, $user);
+            case Remediation::BLOCK:
+                return 'b_' . Block::add($item, $user);
+            case Remediation::UNBLOCK:
+                return 'u_' . Block::remove($item, $user);
+            case Remediation::ACCEPT:
+            case Remediation::UNACCEPT:
+                return Store::remediate($item, $do, $user) ? 'k_' . $do : 'k_no';
+        }
+
+        return 'k_no';
+    }
+
+    /**
+     * One action on every marked finding, each with the same checks as its own button. What could not be
+     * done is listed afterwards; past BULK_SECONDS the rest is left for another press.
+     *
+     * @param list<int> $ids
+     */
+    private static function bulk(string $what, array $ids): string
+    {
+        $ids = array_slice(array_values(array_unique(array_filter($ids))), 0, self::BULK_MAX);
+        if (!in_array($what, self::BULK_ACTIONS, true) || $what === Remediation::REPLACE_CORE || $ids === []) {
+            return 'm_none';
+        }
+        $until = microtime(true) + self::BULK_SECONDS;
+        $done = 0;
+        $failed = [];
+        $left = 0;
+        foreach ($ids as $i => $id) {
+            if (microtime(true) > $until) {
+                $left = count($ids) - $i;
+                break;
+            }
+            $item = Store::item($id);
+            $kind = $item !== null ? (string) $item['kind'] : '';
+            // «Replace with the official copy» is one choice: WordPress files and plugin files each go their own way.
+            $do = $what === Remediation::REPLACE_PLUGIN && $kind === Diff::CORE ? Remediation::REPLACE_CORE : $what;
+            $code = $item === null || $kind === Diff::EXPOSURE ? 'k_no' : self::act($do, $id);
+            if ($code === 'k_' . $do || substr($code, 2) === 'ok') {
+                $done++;
+            } else {
+                $failed[] = $item !== null ? (string) ($item['label'] !== '' ? $item['label'] : $item['item_key']) : '#' . $id;
+            }
+        }
+        set_transient(self::bulkKey(), ['what' => $what, 'done' => $done, 'failed' => array_slice($failed, 0, 12), 'more' => max(0, count($failed) - 12), 'left' => $left], 600);
+
+        return 'm_' . $what;
+    }
+
+    private static function bulkKey(): string
+    {
+        return 'draco_guardia_bulk_' . get_current_user_id();
+    }
+
+    /** @return array<string, array{0: string, 1: string}> action => [label, question] */
+    private static function bulkChoices(): array
+    {
+        return [
+            Remediation::ACCEPT => [__('This is expected', 'draco-insomnis'), __('Each marked finding stops counting in the security posture and stays in the history. If one changes or comes back, it is a finding again.', 'draco-insomnis')],
+            Remediation::UNACCEPT => [__('No longer expected', 'draco-insomnis'), __('Each marked finding counts as a finding again.', 'draco-insomnis')],
+            Remediation::BLOCK => [__('Block access', 'draco-insomnis'), __('Nobody will be able to open the marked files from the web; they stay where they are, so nothing that includes them breaks. Draco checks that the server obeys, file by file.', 'draco-insomnis')],
+            Remediation::UNBLOCK => [__('Lift the block', 'draco-insomnis'), __('The marked files can be opened from the web again.', 'draco-insomnis')],
+            Remediation::QUARANTINE => [__('Move to quarantine', 'draco-insomnis'), __('The marked files leave their folders and can no longer run. You can put each one back from Quarantine.', 'draco-insomnis')],
+            Remediation::REPLACE_PLUGIN => [__('Replace with the official copy', 'draco-insomnis'), __('Draco downloads each marked file from wordpress.org, checks it against the official checksum and puts it in place. The modified files are kept in Quarantine, so they can be put back.', 'draco-insomnis')],
+        ];
+    }
+
+    /** Whether a row gets a box: it offers something that can be done to several at once. @param array<string, mixed> $r */
+    private static function bulkable(array $r): bool
+    {
+        $kind = (string) ($r['kind'] ?? '');
+        $rem = Remediation::normalise((string) ($r['remediation'] ?? ''));
+        if ((int) ($r['item_id'] ?? 0) === 0 || $kind === Diff::EXPOSURE || in_array($rem, [Remediation::QUARANTINED, Remediation::DELETED], true)) {
+            return false;
+        }
+        $fp = (string) ($r['fingerprint'] ?? '');
+        $state = (string) ($r['state'] ?? '');
+        $can = array_merge(Remediation::allowed($kind, $fp, $state, $rem), Remediation::acceptance($kind, $fp, $state, $rem));
+
+        return array_intersect($can, self::BULK_ACTIONS) !== [];
+    }
+
+    /** The bar above a table: what to do with the marked rows. Its boxes join it through form="…". */
+    private static function bulkBar(string $form): void
+    {
+        /* translators: %d: number of marked rows */
+        echo '<form id="' . esc_attr($form) . '" class="draco-bulk" method="post" action="' . esc_url(admin_url('admin-post.php')) . '" data-count-text="' . esc_attr__('%d marked', 'draco-insomnis') . '">';
+        wp_nonce_field(self::ACTION, '_wpnonce', true);
+        echo '<input type="hidden" name="action" value="' . esc_attr(self::ACTION) . '"><input type="hidden" name="do" value="bulk">';
+        echo '<label class="screen-reader-text" for="' . esc_attr($form) . '-what">' . esc_html__('What to do with the marked ones', 'draco-insomnis') . '</label>';
+        echo '<select name="bulk" id="' . esc_attr($form) . '-what"><option value="">' . esc_html__('With the marked ones…', 'draco-insomnis') . '</option>';
+        foreach (self::bulkChoices() as $value => [$label, $question]) {
+            echo '<option value="' . esc_attr($value) . '" data-question="' . esc_attr($question) . '">' . esc_html($label) . '</option>';
+        }
+        echo '</select> <button type="submit" class="button" disabled data-draco-bulk-apply' . Brand::ask('') . '>' . esc_html__('Apply', 'draco-insomnis') . '</button>' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Brand::ask escapes
+            . '<span class="draco-bulk__count" aria-live="polite"></span></form>';
+    }
+
+    private static function bulkHeadCell(string $form): string
+    {
+        return '<th class="draco-check"><input type="checkbox" data-draco-all="' . esc_attr($form) . '" aria-label="' . esc_attr__('Mark all', 'draco-insomnis') . '"></th>';
+    }
+
+    /** @param array<string, mixed> $r */
+    private static function bulkCell(string $form, array $r, bool $box): string
+    {
+        if (!$box) {
+            return '<td class="draco-check"></td>';
+        }
+        $what = (string) (($r['label'] ?? '') !== '' ? $r['label'] : ($r['item_key'] ?? ''));
+
+        /* translators: %s: the file or item */
+        return '<td class="draco-check"><input type="checkbox" name="items[]" value="' . (int) $r['item_id'] . '" form="' . esc_attr($form) . '" aria-label="' . esc_attr(sprintf(__('Mark %s', 'draco-insomnis'), $what)) . '"></td>';
+    }
+
+    /** The bars' script: counts the marked rows, «Mark all», and the question for the chosen action. */
+    private static function bulkScript(): void
+    {
+        echo '<script>(function(){document.querySelectorAll("form.draco-bulk").forEach(function(f){'
+            . 'var id=f.id,sel=f.querySelector("select"),btn=f.querySelector("[data-draco-bulk-apply]"),cnt=f.querySelector(".draco-bulk__count");'
+            . 'function boxes(){return document.querySelectorAll("input[type=checkbox][form=\""+id+"\"]");}'
+            . 'function upd(){var n=0;boxes().forEach(function(b){if(b.checked){n++;}});var c=n?f.getAttribute("data-count-text").replace("%d",n):"";cnt.textContent=c;'
+            . 'var o=sel.options[sel.selectedIndex];btn.disabled=!n||!sel.value;btn.setAttribute("data-draco-ask",(o&&o.getAttribute("data-question"))||"");btn.setAttribute("data-draco-title",(o&&sel.value?o.text+" · ":"")+c);}'
+            . 'document.addEventListener("change",function(e){var t=e.target;if(t.getAttribute("data-draco-all")===id){boxes().forEach(function(b){b.checked=t.checked;});}'
+            . 'if(t===sel||t.getAttribute("data-draco-all")===id||t.getAttribute("form")===id){upd();}});upd();});})();</script>';
+    }
+
+    private static function bulkNotice(string $result): void
+    {
+        $s = get_transient(self::bulkKey());
+        delete_transient(self::bulkKey());
+        $choices = self::bulkChoices();
+        $what = substr($result, 2);
+        if ($result === 'm_none' || !is_array($s) || !isset($choices[$what])) {
+            Brand::notice('error', __('Mark at least one finding and choose what to do with them.', 'draco-insomnis'));
+
+            return;
+        }
+        $failed = array_map('strval', (array) ($s['failed'] ?? []));
+        $more = (int) ($s['more'] ?? 0);
+        $left = (int) ($s['left'] ?? 0);
+        $done = (int) ($s['done'] ?? 0);
+        $total = $done + count($failed) + $more + $left;
+        /* translators: 1: action, such as «Move to quarantine», 2: how many were done, 3: how many were marked */
+        Brand::notice($done > 0 ? 'success' : 'error', sprintf(__('«%1$s»: done on %2$d of %3$d.', 'draco-insomnis'), $choices[$what][0], $done, $total));
+        if ($failed !== []) {
+            /* translators: %d: number of other items */
+            $list = implode(', ', $failed) . ($more > 0 ? ' ' . sprintf(__('and %d more', 'draco-insomnis'), $more) : '');
+            /* translators: %s: list of files or items */
+            Brand::notice('warning', sprintf(__('Not possible on: %s. It was already done, the file is no longer there, or it cannot be done to that kind of finding; its own buttons say what can.', 'draco-insomnis'), $list));
+        }
+        if ($left > 0) {
+            /* translators: %d: number of items */
+            Brand::notice('warning', sprintf(__('%d were not reached in time. Mark them and apply it again.', 'draco-insomnis'), $left));
+        }
     }
 
     /** Automatic block, from the Scan card: acts only when the switch changed. Returns 'ok' or an a_ code. */
@@ -210,11 +384,14 @@ final class Admin
         $result = sanitize_key((string) ($_GET['result'] ?? '')); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only
         $last = Scanner::last();
         Brand::open(__('Integrity', 'draco-insomnis'), __('Watches administrators, plugins, configuration files, PHP files in uploads and scheduled tasks. The first scan is the baseline, which you review once; after that only what is new, changes or comes back after being removed is shown. Guardia changes nothing by itself unless you switch on automatic block: from the lists below you can block a suspicious file, move it to quarantine, where it cannot run, and put it back.', 'draco-insomnis') . ' ' . __('WordPress core files and the files of plugins from wordpress.org are compared with the official checksums.', 'draco-insomnis'));
-        self::resultNotice($result, $last);
         $extra = sanitize_key((string) ($_GET['extra'] ?? '')); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only
-        if (str_starts_with($extra, 'a_') || str_starts_with($extra, 'g_')) {
-            self::resultNotice($extra, $last);
-        }
+        // What was just done: in the panel in the middle of the screen, not a line at the top.
+        Brand::intoPanel(static function () use ($result, $extra, $last): void {
+            self::resultNotice($result, $last);
+            if (str_starts_with($extra, 'a_') || str_starts_with($extra, 'g_')) {
+                self::resultNotice($extra, $last);
+            }
+        });
         if ($last !== null && isset($last['partial'][Diff::CORE])) {
             /* translators: %s: reason, such as «wordpress.org answered HTTP 503.» */
             Brand::notice('warning', sprintf(__('WordPress core files were not checked in the last scan: %s They are checked again on the next one.', 'draco-insomnis'), (string) $last['partial'][Diff::CORE]));
@@ -297,6 +474,7 @@ final class Admin
         }
         if ($last !== null) {
             self::findingsCard();
+            self::bulkScript();
         }
         self::quarantineCard();
         self::switchedOffCard();
@@ -338,7 +516,6 @@ final class Admin
     {
         $rows = Store::baseline();
         Brand::card('list-view', __('Review the baseline', 'draco-insomnis'), __('What was already on the site at the first scan. Check that you know every administrator, must-use plugin and PHP file in uploads: one you do not recognise may be left over from an old intrusion.', 'draco-insomnis'), '', 'warn');
-        echo '<div class="draco-table-wrap"><table class="widefat striped draco-table"><thead><tr><th>' . esc_html__('Type', 'draco-insomnis') . '</th><th>' . esc_html__('Item', 'draco-insomnis') . '</th><th>' . esc_html__('Level', 'draco-insomnis') . '</th><th>' . esc_html__('Action', 'draco-insomnis') . '</th></tr></thead><tbody>';
         $kinds = self::kinds();
         $shown = 0;
         $gone = 0;
@@ -361,12 +538,18 @@ final class Admin
             $live[] = $r;
         }
         $rows = $live;
+        $form = 'draco-bulk-baseline';
+        $boxes = array_filter(array_slice($rows, 0, self::BASELINE_ROWS), static fn (array $r): bool => self::bulkable($r)) !== [];
+        if ($boxes) {
+            self::bulkBar($form);
+        }
+        echo '<div class="draco-table-wrap"><table class="widefat striped draco-table"><thead><tr>' . ($boxes ? self::bulkHeadCell($form) : '') . '<th>' . esc_html__('Type', 'draco-insomnis') . '</th><th>' . esc_html__('Item', 'draco-insomnis') . '</th><th>' . esc_html__('Level', 'draco-insomnis') . '</th><th>' . esc_html__('Action', 'draco-insomnis') . '</th></tr></thead><tbody>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- bulkHeadCell escapes
         foreach ($rows as $r) {
             if (++$shown > self::BASELINE_ROWS) {
                 break;
             }
             $sev = (string) ($r['severity'] ?? Diff::INFO);
-            echo '<tr><td>' . esc_html($kinds[(string) $r['kind']] ?? (string) $r['kind']) . '</td><td><code>' . esc_html((string) ($r['label'] !== '' ? $r['label'] : $r['item_key'])) . '</code></td><td>' . ($sev === Diff::INFO ? '' : self::severityPill($sev)) . '</td><td>' . self::actionCell($r) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pill and actionCell escape
+            echo '<tr>' . ($boxes ? self::bulkCell($form, $r, self::bulkable($r)) : '') . '<td>' . esc_html($kinds[(string) $r['kind']] ?? (string) $r['kind']) . '</td><td><code>' . esc_html((string) ($r['label'] !== '' ? $r['label'] : $r['item_key'])) . '</code></td><td>' . ($sev === Diff::INFO ? '' : self::severityPill($sev)) . '</td><td>' . self::actionCell($r) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pill and actionCell escape
         }
         if ($rows === []) {
             Brand::emptyRow(4, __('Nothing in the baseline.', 'draco-insomnis'));
@@ -391,15 +574,23 @@ final class Admin
         $rows = Store::findings();
         echo '<div id="draco-findings"></div>';
         Brand::card('warning', __('Findings', 'draco-insomnis'), __('What appeared, changed or came back after the baseline, newest first. Something that comes back after being removed rebuilds itself: each return raises the level.', 'draco-insomnis'));
-        echo '<div class="draco-table-wrap"><table class="widefat striped draco-table"><thead><tr><th>' . esc_html__('Date (UTC)', 'draco-insomnis') . '</th><th>' . esc_html__('What', 'draco-insomnis') . '</th><th>' . esc_html__('Type', 'draco-insomnis') . '</th><th>' . esc_html__('Item', 'draco-insomnis') . '</th><th>' . esc_html__('Level', 'draco-insomnis') . '</th><th>' . esc_html__('Action', 'draco-insomnis') . '</th></tr></thead><tbody>';
+        $form = 'draco-bulk-findings';
+        $boxes = array_filter($rows, static fn (array $r): bool => self::bulkable($r)) !== [];
+        if ($boxes) {
+            self::bulkBar($form);
+        }
+        $head = $boxes ? self::bulkHeadCell($form) : '';
+        echo '<div class="draco-table-wrap"><table class="widefat striped draco-table"><thead><tr>' . $head . '<th>' . esc_html__('Date (UTC)', 'draco-insomnis') . '</th><th>' . esc_html__('What', 'draco-insomnis') . '</th><th>' . esc_html__('Type', 'draco-insomnis') . '</th><th>' . esc_html__('Item', 'draco-insomnis') . '</th><th>' . esc_html__('Level', 'draco-insomnis') . '</th><th>' . esc_html__('Action', 'draco-insomnis') . '</th></tr></thead><tbody>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- bulkHeadCell escapes
         $kinds = self::kinds();
         $acted = [];
         foreach ($rows as $r) {
             // The buttons go on the newest row of each item: older rows are its history.
             $item = (int) ($r['item_id'] ?? 0);
-            $cell = isset($acted[$item]) ? '' : self::actionCell($r);
+            $newest = !isset($acted[$item]);
+            $cell = $newest ? self::actionCell($r) : '';
             $acted[$item] = true;
-            echo '<tr><td>' . esc_html(substr((string) $r['observed_at'], 0, 16)) . '</td><td>' . esc_html(self::eventLabel((string) $r['event'], (int) $r['back_count'])) . '</td><td>' . esc_html($kinds[(string) $r['kind']] ?? (string) $r['kind'])
+            echo '<tr>' . ($boxes ? self::bulkCell($form, $r, $newest && self::bulkable($r)) : ''); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- bulkCell escapes
+            echo '<td>' . esc_html(substr((string) $r['observed_at'], 0, 16)) . '</td><td>' . esc_html(self::eventLabel((string) $r['event'], (int) $r['back_count'])) . '</td><td>' . esc_html($kinds[(string) $r['kind']] ?? (string) $r['kind'])
                 . '</td><td><code>' . esc_html((string) ($r['details'] !== '' ? $r['details'] : $r['item_key'])) . '</code></td><td>' . self::severityPill((string) $r['severity']) . '</td><td>' . $cell . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pill and actionCell escape
         }
         if ($rows === []) {
@@ -505,6 +696,8 @@ final class Admin
             ];
             [$type, $text] = $texts[$result] ?? ['error', __('That is not possible for this finding now (or it was already done).', 'draco-insomnis')];
             Brand::notice($type, $text);
+        } elseif (str_starts_with($result, 'm_')) {
+            self::bulkNotice($result);
         } elseif (str_starts_with($result, 'g_')) {
             self::requestNotice($result);
         } elseif (str_starts_with($result, 'b_') || str_starts_with($result, 'u_')) {
@@ -558,7 +751,7 @@ final class Admin
             $cell = self::form('withdraw') . $hidden . '<button type="submit" class="button button-small">' . esc_html($own ? __('Withdraw', 'draco-insomnis') : __('Reject', 'draco-insomnis')) . '</button></form>';
             if (!$own) {
                 $code = $waiting === (string) $id ? '<input type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" size="7" required autocomplete="one-time-code" placeholder="' . esc_attr__('Code', 'draco-insomnis') . '" style="margin-right:4px"> ' : '';
-                $cell = self::form('approve') . $hidden . $code . '<button type="submit" class="button button-small button-primary" onclick="return confirm(\'' . esc_js(__('It runs now and cannot be undone. Approve it?', 'draco-insomnis')) . '\')">' . esc_html__('Approve', 'draco-insomnis') . '</button></form> ' . $cell;
+                $cell = self::form('approve') . $hidden . $code . '<button type="submit" class="button button-small button-primary"' . Brand::ask(__('It runs now and cannot be undone. Approve it?', 'draco-insomnis')) . '>' . esc_html__('Approve', 'draco-insomnis') . '</button></form> ' . $cell;
             }
             // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every part escaped here; form() escapes its own
             echo '<tr><td>' . esc_html(gmdate('Y-m-d H:i', (int) $r['at'])) . '</td><td>' . esc_html($who instanceof \WP_User ? (string) $who->display_name : '#' . (int) $r['by']) . '</td><td>' . esc_html(Requests::actionLabel((string) $r['action']) . ((string) $r['label'] !== '' ? ' · ' . (string) $r['label'] : '')) . '</td><td>' . $cell . '</td></tr>';
@@ -782,7 +975,7 @@ final class Admin
     private static function button(string $do, int $itemId, string $label, string $question): string
     {
         return self::form($do) . '<input type="hidden" name="item" value="' . $itemId . '">'
-            . '<button type="submit" class="button button-small" onclick="return confirm(\'' . esc_js($question) . '\')">' . esc_html($label) . '</button></form>';
+            . '<button type="submit" class="button button-small"' . Brand::ask($question, $label) . '>' . esc_html($label) . '</button></form>';
     }
 
     private static function blockNotice(string $result): void
@@ -836,12 +1029,12 @@ final class Admin
                 $question = $askCode
                     ? __('Draco will send a code to your e-mail; type it here to delete the file for good. Go on?', 'draco-insomnis')
                     : __('The file is deleted for good: only the copy you downloaded will be left. Delete it?', 'draco-insomnis');
-                $delete .= '<button type="submit" class="button button-small button-link-delete"' . ($got ? ' onclick="return confirm(\'' . esc_js($question) . '\')"' : ' disabled title="' . esc_attr__('Download the copy first.', 'draco-insomnis') . '"') . '>' . esc_html__('Delete for good', 'draco-insomnis') . '</button></form>';
+                $delete .= '<button type="submit" class="button button-small button-link-delete"' . ($got ? Brand::ask($question) :' disabled title="' . esc_attr__('Download the copy first.', 'draco-insomnis') . '"') . '>' . esc_html__('Delete for good', 'draco-insomnis') . '</button></form>';
             }
             // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- every part escaped here; form() escapes its own
             echo '<tr><td>' . esc_html(substr((string) $r['at'], 0, 16)) . '</td><td>' . esc_html($kinds[(string) $r['kind']] ?? (string) $r['kind']) . '</td><td><code>' . esc_html((string) $r['key']) . '</code></td><td>' . esc_html(size_format((int) $r['size'])) . '</td><td><code title="' . esc_attr((string) $r['sha256']) . '">' . esc_html(substr((string) $r['sha256'], 0, 12)) . '…</code></td><td>'
                 . self::form(Remediation::RESTORE) . '<input type="hidden" name="entry" value="' . esc_attr($name) . '">'
-                . '<button type="submit" class="button button-small" onclick="return confirm(\'' . esc_js((string) $r['kind'] === Diff::DB ? $warnDb : $warn) . '\')">' . esc_html__('Put back', 'draco-insomnis') . '</button></form> '
+                . '<button type="submit" class="button button-small"' . Brand::ask((string) $r['kind'] === Diff::DB ? $warnDb : $warn) . '>' . esc_html__('Put back', 'draco-insomnis') . '</button></form> '
                 . '<a class="button button-small" href="' . esc_url(Package::url($name)) . '">' . esc_html__('Download a copy', 'draco-insomnis') . '</a> '
                 . $delete . '</td></tr>';
             // phpcs:enable
@@ -971,10 +1164,10 @@ final class Admin
     private static function resetCard(): void
     {
         Brand::card('backup', __('Start again', 'draco-insomnis'), __('The next scan takes a new baseline. Only after cleaning the site, or if the baseline was taken on a site you did not trust.', 'draco-insomnis'));
-        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" onsubmit="return confirm(' . esc_attr(wp_json_encode(__('Empty Guardia and take a new baseline on the next scan?', 'draco-insomnis'))) . ')">';
+        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         wp_nonce_field(self::ACTION);
         echo '<input type="hidden" name="action" value="' . esc_attr(self::ACTION) . '"><input type="hidden" name="do" value="reset">';
-        submit_button(__('Empty Guardia', 'draco-insomnis'), 'secondary', 'submit', false);
+        echo '<button type="submit" class="button"' . Brand::ask(__('Empty Guardia and take a new baseline on the next scan?', 'draco-insomnis')) . '>' . esc_html__('Empty Guardia', 'draco-insomnis') . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Brand::ask escapes
         echo '</form>';
         Brand::cardEnd();
     }
