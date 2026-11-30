@@ -50,8 +50,13 @@ Browsers and phones have supported passkeys for years (WebAuthn Level 2/3, synce
 - **Second step:** for someone with a passkey, after the password the login screen asks for the passkey first. «Use the app», «Use a backup code» and «Send the code by e-mail» stay there, as ADR 0003 planned.
 - **Login without a password:** a «Log in with a passkey» button on the login screen.
   - The passkey must check the person (user verification: fingerprint, face or PIN), so it counts as both steps.
-  - Everything after the second step still applies: co-signature, the lock on privileged accounts, trusted devices, the record.
-  - It is off until the person has a passkey, and the site owner can switch the button off.
+  - It goes through WordPress's own login (the `authenticate` filter and `wp_signon`), so the session, «Remember me», the `wp_login` action and other plugins' checks work as usual.
+  - What Draco adds around the login still applies:
+    - an address blocked for failures is refused;
+    - an account the lock on privileged accounts refuses is refused;
+    - an account that needs a co-signature is sent to log in with its password, which then asks for the co-signature and for the passkey as the second step;
+    - the record notes each login with a passkey.
+  - It only works for people who have a passkey, and the site owner can switch the button off (Two-step login).
 - **Storage:** user meta, as the app secret. The public key is not secret, so it is not encrypted. A random user handle per person (not the user ID, which would tell the authenticator the account's number) finds the account when logging in without a password.
 - **Tries** count like the other second steps: 5 per login, and the address is blocked for 15 minutes after 8 failures in 5 minutes.
 - **Nothing leaves the server.** The browser talks only to the site.

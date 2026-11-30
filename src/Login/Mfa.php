@@ -63,6 +63,20 @@ final class Mfa
         add_action('clear_auth_cookie', [self::class, 'onLogout']);
         Recovery::register();
         AppScreen::register();
+        PasskeyScreen::register();
+        PasskeyLogin::boot();
+    }
+
+    /** This address failed too often lately (8 in 5 minutes): refused for 15 minutes. */
+    public static function blockedNow(): bool
+    {
+        return self::ipBlocked();
+    }
+
+    /** Someone who can use a passkey as the second step now (docs/adr/0009). */
+    private static function passkeyFor(int $userId): bool
+    {
+        return Passkeys::available() && Passkeys::has($userId);
     }
 
     public static function active(): bool
@@ -149,6 +163,10 @@ final class Mfa
     {
         if ($authId === '') {
             $authId = CoSign::authIdFor((int) $user->ID);
+        }
+        // A passkey first (docs/adr/0009), then the app; the e-mail code stays one click away.
+        if (self::passkeyFor((int) $user->ID)) {
+            self::toCodeStep($user, Challenge::create((int) $user->ID, Challenge::newCode(), $authId, 'passkey'), $authId);
         }
         if (AppFactor::enabled((int) $user->ID) && !AppFactor::loginBlocked((int) $user->ID)) {
             self::toCodeStep($user, Challenge::create((int) $user->ID, Challenge::newCode(), $authId, 'app'), $authId);
@@ -275,8 +293,13 @@ final class Mfa
                 } else {
                     $errors->add('app', __('The login app cannot be used right now. Use the code sent by e-mail.', 'draco-insomnis'));
                 }
+            } elseif (!empty($_POST['use_passkey'])) {
+                if (self::passkeyFor($row['user_id'])) {
+                    $row = Challenge::create($row['user_id'], Challenge::newCode(), $row['auth_id'], 'passkey');
+                    self::setCookie($row['id'], time() + Challenge::TTL);
+                }
             } else {
-                $result = $row['factor'] === 'app' ? self::checkAppCode($row) : Challenge::check($row['id'], Input::postDigits('code'));
+                $result = $row['factor'] === 'app' ? self::checkAppCode($row) : ($row['factor'] === 'passkey' ? self::checkPasskey($row) : Challenge::check($row['id'], Input::postDigits('code')));
                 if ($result === 'ok') {
                     Recovery::onCodeAccepted($row['user_id']);
                     self::finish($row['user_id'], !empty($_POST['trust']), !empty($_POST['remember']), (string) ($row['auth_id'] ?? ''));
@@ -292,6 +315,7 @@ final class Mfa
                 $messages = [
                     'locked' => __('Too many attempts. Log in again.', 'draco-insomnis'),
                     'app_locked' => __('Too many wrong codes from the app. Ask for the code by e-mail.', 'draco-insomnis'),
+                    'passkey_failed' => __('The passkey could not be checked. Try again, or use another way below.', 'draco-insomnis'),
                 ];
                 $errors->add($result, $messages[$result] ?? __('Wrong code.', 'draco-insomnis'));
                 $row = $result === 'locked' ? null : $row;
@@ -303,8 +327,19 @@ final class Mfa
         }
         $user = $row !== null ? get_userdata($row['user_id']) : null;
         $app = $row !== null && $row['factor'] === 'app';
+        $passkey = $row !== null && $row['factor'] === 'passkey';
         if ($info === '' && $app) {
             $info = __('Open your login app and type the six digits it shows.', 'draco-insomnis');
+        }
+        if ($info === '' && $passkey) {
+            $info = __('Use your passkey: your device asks for your fingerprint, face or PIN, or for your security key.', 'draco-insomnis');
+        }
+        if ($passkey && $row !== null && $user instanceof \WP_User) {
+            login_header(__('Login code', 'draco-insomnis'), '<p class="message">' . esc_html($info) . '</p>', $errors);
+            self::passkeyForms($row, $user, !$errors->has_errors());
+            echo CoSign::exitLinks(false); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside
+            login_footer();
+            exit;
         }
         /* translators: %s: masked e-mail address */
         $message = $info !== '' ? $info : ($user instanceof \WP_User ? sprintf(__('We have sent a 6-digit code to %s. Check your spam folder too.', 'draco-insomnis'), self::mask(Recovery::destination($user))) : '');
@@ -344,6 +379,9 @@ final class Mfa
                     echo '<br><button type="submit" name="use_app" value="1" class="button-link" style="margin-top:8px">' . esc_html__('Use my login app instead', 'draco-insomnis') . '</button>';
                 }
             }
+            if ($user instanceof \WP_User && self::passkeyFor((int) $user->ID)) {
+                echo '<br><button type="submit" name="use_passkey" value="1" class="button-link" style="margin-top:8px">' . esc_html__('Use my passkey instead', 'draco-insomnis') . '</button>';
+            }
             echo '</form>';
         }
         echo CoSign::exitLinks($row === null); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside
@@ -379,6 +417,69 @@ final class Mfa
             /* translators: %d: backup codes left */
             AppFactor::tell($user, 'backup_used', sprintf(__('A backup code was used to log in to your account. Backup codes left: %d.', 'draco-insomnis'), AppFactor::remaining($userId)));
         }
+
+        return 'ok';
+    }
+
+    /**
+     * The second step with a passkey: the button (started at once the first time), the usual check boxes,
+     * and the other ways in under it.
+     *
+     * @param array{id: string, user_id: int} $row
+     */
+    private static function passkeyForms(array $row, \WP_User $user, bool $auto): void
+    {
+        $action = esc_url(add_query_arg('action', self::ACTION, site_url('wp-login.php', 'login_post')));
+        $options = Passkeys::webauthn(false)->requestOptions(Passkeys::newChallenge('mfa_' . $row['id']), Passkeys::ids((int) $user->ID));
+        echo '<form name="dracopasskey" id="loginform" action="' . $action . '" method="post">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above
+        wp_nonce_field(self::ACTION);
+        if (get_option(self::OPTION_TRUST, 'yes') === 'yes') {
+            /* translators: %d: days */
+            echo '<p class="forgetmenot"><label><input type="checkbox" name="trust" value="1"> ' . esc_html(sprintf(__('Trust this device for %d days', 'draco-insomnis'), TrustedDevice::DAYS)) . '</label></p>';
+        }
+        echo '<p class="forgetmenot"><label><input type="checkbox" name="remember" value="1"> ' . esc_html__('Remember me', 'draco-insomnis') . '</label></p>';
+        echo '<div class="submit" style="clear:both;padding-top:8px">' . Passkeys::button('get', $options, __('Use my passkey', 'draco-insomnis'), 'button button-primary button-large', $auto) . '</div></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Passkeys::button escapes
+        echo '<form action="' . $action . '" method="post" style="margin-top:8px;padding:0 24px;background:none;box-shadow:none;border:0">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above
+        wp_nonce_field(self::ACTION);
+        if (AppFactor::enabled((int) $user->ID) && !AppFactor::loginBlocked((int) $user->ID)) {
+            echo '<button type="submit" name="use_app" value="1" class="button-link">' . esc_html__('Use my login app instead', 'draco-insomnis') . '</button><br>';
+        }
+        echo '<button type="submit" name="use_email" value="1" class="button-link" style="margin-top:8px">' . esc_html__('Send the code by e-mail instead', 'draco-insomnis') . '</button></form>';
+        echo '<script>' . Passkeys::script() . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed script
+    }
+
+    /**
+     * A passkey at the second step: 'ok', 'passkey_failed' or 'locked' (this login is over).
+     *
+     * @param array{id: string, user_id: int} $row
+     */
+    public static function checkPasskey(array $row): string
+    {
+        $userId = $row['user_id'];
+        if (!Challenge::countTry($row['id'])) {
+            return 'locked';
+        }
+        $challenge = Passkeys::takeChallenge('mfa_' . $row['id']);
+        $got = Passkeys::posted(false);
+        $pk = $got === null ? null : Passkeys::find($userId, $got['pk_id']);
+        if ($challenge === '' || $pk === null || $got === null) {
+            return 'passkey_failed';
+        }
+        $r = Passkeys::webauthn(false)->assert($got['pk_client'], $got['pk_auth'], $got['pk_sig'], $challenge, (string) $pk['key'], (int) $pk['count']);
+        $user = get_userdata($userId);
+        if ($r['result'] !== 'ok') {
+            if ($user instanceof \WP_User) {
+                CoSign::auditEndpoint('login:passkey_refused', $user, ['user_id' => $userId, 'reason' => $r['result'], 'timestamp' => time()]);
+                if ($r['result'] === 'counter') {
+                    /* translators: %s: name of the passkey */
+                    AppFactor::tell($user, 'passkey_copied', sprintf(__('The passkey «%s» was refused at login: its counter went back, which happens when a key was copied. If you did not restore a device, remove that passkey and change your password.', 'draco-insomnis'), (string) $pk['name']));
+                }
+            }
+
+            return 'passkey_failed';
+        }
+        Passkeys::used($userId, (string) $pk['id'], $r['count'], $r['bs']);
+        Challenge::delete($row['id']);
 
         return 'ok';
     }
