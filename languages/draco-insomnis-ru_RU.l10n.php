@@ -1172,5 +1172,7 @@ return array (
     'Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail.' => 'Только для администраторов: другой администратор вводит здесь свои данные, или нажмите кнопку, чтобы запросить подтверждение по электронной почте.',
     'Log in again' => 'Войти снова',
     'Go to the site' => 'Перейти на сайт',
+    'File not accepted' => 'Файл не принят',
+    'The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:' => 'Антивирус этого сервера нашёл вредоносную программу в отправленном вами файле, поэтому он не принят. Если вы считаете это ошибкой, напишите владельцу сайта, что вы отправляли:',
   ),
 );

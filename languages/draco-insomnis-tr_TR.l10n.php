@@ -1172,5 +1172,7 @@ return array (
     'Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail.' => 'Yalnızca yöneticiler için: başka bir yönetici kendi bilgilerini buraya yazar ya da e-postayla onay istemek için düğmeye basın.',
     'Log in again' => 'Yeniden oturum aç',
     'Go to the site' => 'Siteye git',
+    'File not accepted' => 'Dosya kabul edilmedi',
+    'The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:' => 'Bu sunucunun virüs tarayıcısı gönderdiğiniz bir dosyada kötü amaçlı yazılım buldu, bu yüzden dosya kabul edilmedi. Bunun bir hata olduğunu düşünüyorsanız, site sahibine ne gönderdiğinizi anlatın:',
   ),
 );

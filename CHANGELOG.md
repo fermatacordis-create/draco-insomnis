@@ -2,11 +2,15 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
-## Unreleased
+## 0.2.6
 
+* Uploads through ClamAV (ADR 0008), where the server runs clamd (a VPS or your own server; shared hosting usually cannot): `define('DRACO_CLAM_MODE', 'log');` in wp-config.php, then `'block'`. Every uploaded file goes to ClamAV on your own server before WordPress or a plugin handles it, also those of editors and administrators; an infected one is refused with a page that says so. If clamd does not answer, uploads go through. Nothing is sent outside the server.
+* Server edition and Laravel: the same check (`clam_mode`; `DRACO_CLAM_MODE`), plus `draco clam` and `draco scan <folder>` in the server edition.
+* Server edition: «draco clam» and «draco status» read the version of clamd 1.5, which can switch VERSION off (as Ubuntu does), and tell «answers, but does not say its version» from «does not answer».
 * Co-signature: when someone types the account that is signing in as the co-signer, the page now says so (another administrator has to co-sign with their own account) instead of the neutral «could not be verified». The attempt still counts towards the lock-out and is still logged as COSIGNER_EQUALS_PRIMARY. Translated into all 27 languages.
 * Co-signature on the login screen: the second administrator's username and password, and «Send the approval link», sit next to the account's own, so a direct or a remote co-signature takes one step. Left empty, the separate co-signature page follows as before. Enter still logs in. Filter draco_insomnis_cosign_on_login_form (default true) hides them.
 * The co-signature and login code pages end with «Log in again» and «Go to the site» buttons inside the panel, instead of the «← Back to log in» link that login skins often hide.
+* Translations of the new texts in all 27 languages.
 
 ## 0.2.5
 

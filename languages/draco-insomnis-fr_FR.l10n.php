@@ -1172,5 +1172,7 @@ return array (
     'Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail.' => 'Administrateurs uniquement : un autre administrateur saisit ici ses propres identifiants, ou appuyez sur le bouton pour demander l’approbation par e-mail.',
     'Log in again' => 'Se reconnecter',
     'Go to the site' => 'Aller sur le site',
+    'File not accepted' => 'Fichier refusé',
+    'The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:' => 'L\'antivirus de ce serveur a trouvé un logiciel malveillant dans un fichier que vous avez envoyé ; il n\'a donc pas été accepté. Si vous pensez que c\'est une erreur, dites au responsable du site ce que vous envoyiez :',
   ),
 );

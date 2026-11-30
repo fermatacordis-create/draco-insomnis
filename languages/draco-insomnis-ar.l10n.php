@@ -1172,5 +1172,7 @@ return array (
     'Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail.' => 'للمسؤولين فقط: يكتب مسؤول آخر بياناته هنا، أو اضغط الزر لطلب الموافقة بالبريد الإلكتروني.',
     'Log in again' => 'تسجيل الدخول من جديد',
     'Go to the site' => 'الذهاب إلى الموقع',
+    'File not accepted' => 'لم يُقبل الملف',
+    'The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:' => 'وجد مضاد الفيروسات في هذا الخادم برمجية ضارة في ملف أرسلته، لذا لم يُقبل. إن كنت تعتقد أنه خطأ، فأخبر مالك الموقع بما كنت ترسله:',
   ),
 );

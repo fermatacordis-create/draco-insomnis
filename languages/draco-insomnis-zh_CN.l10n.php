@@ -1172,5 +1172,7 @@ return array (
     'Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail.' => '仅限管理员：由另一位管理员在此输入自己的信息，或按下按钮通过电子邮件请求批准。',
     'Log in again' => '重新登录',
     'Go to the site' => '前往网站',
+    'File not accepted' => '文件未被接受',
+    'The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:' => '本服务器的杀毒软件在你发送的文件中发现了恶意软件，因此未予接受。如果你认为是误判，请告诉网站负责人你当时发送的是什么：',
   ),
 );

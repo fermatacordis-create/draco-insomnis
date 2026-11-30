@@ -1172,5 +1172,7 @@ return array (
     'Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail.' => 'สำหรับผู้ดูแลเท่านั้น: ผู้ดูแลอีกคนกรอกข้อมูลของตนเองที่นี่ หรือกดปุ่มเพื่อขออนุมัติทางอีเมล',
     'Log in again' => 'เข้าสู่ระบบอีกครั้ง',
     'Go to the site' => 'ไปที่เว็บไซต์',
+    'File not accepted' => 'ไม่รับไฟล์',
+    'The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:' => 'แอนติไวรัสของเซิร์ฟเวอร์นี้พบมัลแวร์ในไฟล์ที่คุณส่ง จึงไม่รับไฟล์นั้น หากคุณคิดว่าผิดพลาด บอกเจ้าของเว็บไซต์ว่าคุณกำลังส่งอะไร:',
   ),
 );

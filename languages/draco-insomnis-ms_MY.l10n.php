@@ -1172,5 +1172,7 @@ return array (
     'Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail.' => 'Untuk pentadbir sahaja: pentadbir lain menaip butirannya sendiri di sini, atau tekan butang untuk meminta kelulusan melalui e-mel.',
     'Log in again' => 'Log masuk semula',
     'Go to the site' => 'Pergi ke laman',
+    'File not accepted' => 'Fail tidak diterima',
+    'The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:' => 'Antivirus pelayan ini menemui perisian hasad dalam fail yang anda hantar, jadi ia tidak diterima. Jika anda rasa ini satu kesilapan, beritahu pemilik laman apa yang anda hantar:',
   ),
 );

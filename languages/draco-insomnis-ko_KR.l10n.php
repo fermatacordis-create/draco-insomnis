@@ -1172,5 +1172,7 @@ return array (
     'Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail.' => '관리자 전용: 다른 관리자가 여기에 자신의 정보를 입력하거나, 버튼을 눌러 이메일로 승인을 요청하세요.',
     'Log in again' => '다시 로그인',
     'Go to the site' => '사이트로 이동',
+    'File not accepted' => '파일을 받지 않았습니다',
+    'The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:' => '이 서버의 백신이 보내신 파일에서 악성코드를 찾아 받지 않았습니다. 실수라고 생각되면 무엇을 보내려 했는지 사이트 관리자에게 알려 주세요:',
   ),
 );

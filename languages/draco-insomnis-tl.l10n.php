@@ -1172,5 +1172,7 @@ return array (
     'Administrators only: another administrator types their own details here, or press the button to ask for approval by e-mail.' => 'Para lang sa mga administrator: ibang administrator ang magta-type ng sarili niyang detalye rito, o pindutin ang button para humingi ng pag-apruba sa e-mail.',
     'Log in again' => 'Mag-log in muli',
     'Go to the site' => 'Pumunta sa site',
+    'File not accepted' => 'Hindi tinanggap ang file',
+    'The antivirus of this server found malware in a file you sent, so it was not accepted. If you think this is a mistake, tell the owner of the site what you were sending:' => 'Nakakita ang antivirus ng server na ito ng malware sa file na ipinadala mo, kaya hindi ito tinanggap. Kung sa tingin mo ay pagkakamali ito, sabihin sa may-ari ng site kung ano ang ipinapadala mo:',
   ),
 );
