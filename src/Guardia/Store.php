@@ -25,6 +25,8 @@ final class Store
     public const OPTION_PLUGINS = 'draco_guardia_plugins_checked';
     /** When the database was first looked at for injected code (empty: never; docs/adr/0004). */
     public const OPTION_DB = 'draco_guardia_db_checked';
+    /** When what the site shows to the web was first checked (empty: never; docs/adr/0005). */
+    public const OPTION_EXPOSURE = 'draco_guardia_exposure_checked';
     /** The last seal of the record (docs/adr/0004), kept apart from the table it seals. */
     public const OPTION_SEAL = 'draco_guardia_seal';
     private const SEAL_LOCK = 'draco_guardia_seal_lock';
@@ -197,7 +199,7 @@ final class Store
         $now = current_time('mysql', true);
         $state = Remediation::stateAfter((string) $item['state'], $action, (string) $item['kind']);
         $row = ['remediation' => $to, 'remediated_at' => $now, 'remediated_by' => $userId, 'state' => $state];
-        if ($action === Remediation::BLOCK) {
+        if ($action === Remediation::BLOCK || $blockPath !== '') {
             $row['block_path'] = substr($blockPath, 0, 400);
         }
         if ($state === Diff::MISSING && (string) $item['state'] !== Diff::MISSING) {
@@ -324,7 +326,7 @@ final class Store
         global $wpdb;
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Guardia's own table
-        return array_map('strval', (array) $wpdb->get_col($wpdb->prepare("SELECT block_path FROM %i WHERE remediation = 'blocked' AND block_path <> '' ORDER BY id", self::items())));
+        return array_map('strval', (array) $wpdb->get_col($wpdb->prepare("SELECT block_path FROM %i WHERE remediation IN ('blocked', 'fixed') AND block_path <> '' ORDER BY id", self::items())));
     }
 
     /** @return list<array<string, mixed>> everything Guardia recorded about one item, oldest first */
@@ -336,14 +338,19 @@ final class Store
         return (array) $wpdb->get_results($wpdb->prepare('SELECT event, severity, back_count, observed_at, details FROM %i WHERE item_id = %d ORDER BY id', self::observations(), $itemId), ARRAY_A);
     }
 
-    /** @return list<array<string, mixed>> what Guardia switched off and can switch on again (docs/adr/0004), newest first */
+    /**
+     * What Guardia switched off and can switch on again (docs/adr/0004), and the exposures it blocked or
+     * fixed (docs/adr/0005): once fixed they are no longer seen, so their undo lives here. Newest first.
+     *
+     * @return list<array<string, mixed>>
+     */
     public static function switchedOff(): array
     {
         global $wpdb;
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Guardia's own table
         return (array) $wpdb->get_results($wpdb->prepare(
-            "SELECT id item_id, kind, item_key, label, state, fingerprint, remediation, remediated_at, remediated_by FROM %i WHERE remediation IN ('revoked', 'deactivated', 'unscheduled') ORDER BY remediated_at DESC, id DESC",
+            "SELECT id item_id, kind, item_key, label, state, fingerprint, remediation, remediated_at, remediated_by FROM %i WHERE remediation IN ('revoked', 'deactivated', 'unscheduled', 'fixed') OR (kind = 'exposure' AND remediation = 'blocked') ORDER BY remediated_at DESC, id DESC",
             self::items()
         ), ARRAY_A);
     }
@@ -371,7 +378,7 @@ final class Store
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Guardia's own tables
         return (array) $wpdb->get_results($wpdb->prepare(
             "SELECT i.id item_id, i.kind, i.item_key, i.label, i.state, i.fingerprint, i.remediation, o.severity FROM %i i LEFT JOIN %i o ON o.item_id = i.id AND o.event = 'baseline'
-             WHERE i.origin = 'baseline' ORDER BY FIELD(i.kind, 'core', 'db', 'admin', 'mu_plugin', 'dropin', 'upload_php', 'plugin_file', 'cron', 'critical', 'plugin'), i.item_key",
+             WHERE i.origin = 'baseline' ORDER BY FIELD(i.kind, 'exposure', 'core', 'db', 'admin', 'mu_plugin', 'dropin', 'upload_php', 'plugin_file', 'cron', 'critical', 'plugin'), i.item_key",
             self::items(),
             self::observations()
         ), ARRAY_A);
@@ -408,6 +415,7 @@ final class Store
         delete_option(self::OPTION_CORE);
         delete_option(self::OPTION_PLUGINS);
         delete_option(self::OPTION_DB);
+        delete_option(self::OPTION_EXPOSURE);
         delete_option(self::OPTION_REVIEWED);
     }
 }

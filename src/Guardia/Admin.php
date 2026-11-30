@@ -89,6 +89,9 @@ final class Admin
         } elseif ($do === Remediation::REPLACE_CORE) {
             Store::ensure();
             $result = 'c_' . CoreReplace::run(absint($_POST['item'] ?? 0), get_current_user_id());
+        } elseif (in_array($do, [Remediation::BLOCK, Remediation::UNBLOCK, Remediation::FIX, Remediation::UNFIX], true) && self::isExposure(absint($_POST['item'] ?? 0))) {
+            Store::ensure();
+            $result = 'e_' . ExposureFix::run(absint($_POST['item'] ?? 0), $do, get_current_user_id());
         } elseif ($do === Remediation::REVOKE_ADMIN && Requests::needed(Remediation::REVOKE_ADMIN)) {
             Store::ensure();
             $item = Store::item(absint($_POST['item'] ?? 0));
@@ -174,7 +177,7 @@ final class Admin
             $result = 'd_' . (Package::needsCode($user) && $code === '' ? Package::sendCode($name, $user) : Package::delete($name, $user, $code));
             $entry = in_array(substr($result, 2), [Package::CODE_SENT, Package::CODE_WRONG], true) ? $name : '';
         }
-        $anchor = str_starts_with($result, 'g_') ? '#draco-requests' : ($result === 'advisories' ? '#draco-advisories' : (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') || str_starts_with($result, 'c_') || str_starts_with($result, 'p_') || str_starts_with($result, 'x_') || str_starts_with($result, 'd_') ? '#draco-quarantine' : (str_starts_with($result, 'b_') || str_starts_with($result, 'u_') || str_starts_with($result, 'w_') ? '#draco-findings' : (str_starts_with($result, 'a_') ? '#draco-autoblock' : ''))));
+        $anchor = str_starts_with($result, 'g_') ? '#draco-requests' : ($result === 'advisories' ? '#draco-advisories' : (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') || str_starts_with($result, 'c_') || str_starts_with($result, 'p_') || str_starts_with($result, 'x_') || str_starts_with($result, 'd_') ? '#draco-quarantine' : (str_starts_with($result, 'b_') || str_starts_with($result, 'u_') || str_starts_with($result, 'w_') || str_starts_with($result, 'e_') ? '#draco-findings' : (str_starts_with($result, 'a_') ? '#draco-autoblock' : ''))));
         wp_safe_redirect(admin_url('admin.php?page=' . self::SLUG . '&result=' . $result . (($entry ?? '') !== '' ? '&entry=' . $entry : '')) . $anchor);
         exit;
     }
@@ -209,6 +212,8 @@ final class Admin
             self::cleanNotice($result);
         } elseif (str_starts_with($result, 'w_')) {
             self::switchNotice($result);
+        } elseif (str_starts_with($result, 'e_')) {
+            self::exposureNotice($result);
         } elseif (str_starts_with($result, 'g_')) {
             self::requestNotice($result);
         } elseif (str_starts_with($result, 'b_') || str_starts_with($result, 'u_')) {
@@ -234,6 +239,10 @@ final class Admin
         if ($last !== null && isset($last['partial'][Diff::PLUGIN_FILE]) && $last['partial'][Diff::PLUGIN_FILE] !== 'not_checked') {
             /* translators: %s: reason, such as «wordpress.org answered HTTP 503.» */
             Brand::notice('warning', sprintf(__('Some plugins were not compared with wordpress.org in the last scan: %s They are compared again on the next one.', 'draco-insomnis'), (string) $last['partial'][Diff::PLUGIN_FILE]));
+        }
+        if ($last !== null && isset($last['partial'][Diff::EXPOSURE]) && $last['partial'][Diff::EXPOSURE] !== 'not_checked') {
+            /* translators: %s: reason */
+            Brand::notice('warning', sprintf(__('What the site shows to the web was not checked in the last scan: %s It is checked again on the next one.', 'draco-insomnis'), (string) $last['partial'][Diff::EXPOSURE]));
         }
         if ($last !== null && $last['truncated']) {
             /* translators: %d: number of files */
@@ -434,6 +443,9 @@ final class Admin
             return '';
         }
         $out = $rem === Remediation::BLOCKED ? Brand::pill(__('Blocked', 'draco-insomnis'), 'warn') . ' ' : '';
+        if ($kind === Diff::EXPOSURE) {
+            return $out . self::exposureButtons($allowed, $id, (string) ($r['fingerprint'] ?? ''));
+        }
         if (in_array(Remediation::BLOCK, $allowed, true)) {
             $out .= self::button(Remediation::BLOCK, $id, __('Block access', 'draco-insomnis'), __('Nobody will be able to open this file from the web; it stays where it is, so nothing that includes it breaks. Draco checks that the server obeys. Block it?', 'draco-insomnis')) . ' ';
         }
@@ -585,9 +597,9 @@ final class Admin
             return;
         }
         $kinds = self::kinds();
-        $states = [Remediation::REVOKED => __('Rights removed', 'draco-insomnis'), Remediation::DEACTIVATED => __('Deactivated', 'draco-insomnis'), Remediation::UNSCHEDULED => __('Unscheduled', 'draco-insomnis')];
+        $states = [Remediation::REVOKED => __('Rights removed', 'draco-insomnis'), Remediation::DEACTIVATED => __('Deactivated', 'draco-insomnis'), Remediation::UNSCHEDULED => __('Unscheduled', 'draco-insomnis'), Remediation::FIXED => __('Fixed', 'draco-insomnis'), Remediation::BLOCKED => __('Blocked', 'draco-insomnis')];
         echo '<div id="draco-switched"></div>';
-        Brand::card('controls-pause', __('Switched off by Guardia', 'draco-insomnis'), __('Administrators without their rights, plugins deactivated and tasks taken off the schedule from this screen. Nothing was deleted: each one can be switched on again.', 'draco-insomnis'));
+        Brand::card('controls-pause', __('Switched off by Guardia', 'draco-insomnis'), __('Administrators without their rights, plugins deactivated and tasks taken off the schedule from this screen. Nothing was deleted: each one can be switched on again.', 'draco-insomnis') . ' ' . __('What the site showed to the web and was blocked or fixed is listed here too, with its undo.', 'draco-insomnis'));
         echo '<div class="draco-table-wrap"><table class="widefat striped draco-table"><thead><tr><th>' . esc_html__('Date (UTC)', 'draco-insomnis') . '</th><th>' . esc_html__('Type', 'draco-insomnis') . '</th><th>' . esc_html__('Item', 'draco-insomnis') . '</th><th>' . esc_html__('Action', 'draco-insomnis') . '</th></tr></thead><tbody>';
         foreach ($rows as $r) {
             echo '<tr><td>' . esc_html(substr((string) $r['remediated_at'], 0, 16)) . '</td><td>' . esc_html($kinds[(string) $r['kind']] ?? (string) $r['kind']) . '</td><td><code>' . esc_html((string) ($r['label'] !== '' ? $r['label'] : $r['item_key'])) . '</code></td><td>'
@@ -612,6 +624,59 @@ final class Admin
             Quarantine::MISSING => __('It is no longer there.', 'draco-insomnis'),
         ];
         Brand::notice($code === Switches::OK ? 'success' : 'error', $texts[$code] ?? __('Nothing changed.', 'draco-insomnis'));
+    }
+
+    /** @param list<string> $allowed */
+    private static function exposureButtons(array $allowed, int $id, string $fp): string
+    {
+        $check = Exposure::checkOf($fp);
+        $fixes = [
+            Exposure::LISTING => __('Draco adds «Options -Indexes» to its section of .htaccess, so folders without an index page no longer list their files, and checks it by asking again. Fix it?', 'draco-insomnis'),
+            Exposure::USERS => __('Draco switches on «Hide the list of user names» (and the firewall, in log-only mode, if it was off: that option lives in it), then checks it by asking again. Fix it?', 'draco-insomnis'),
+            Exposure::VERSION => __('Draco switches on «Hide versions»: generator tags, version numbers in style and script addresses and the X-Powered-By header leave the public pages. Fix it?', 'draco-insomnis'),
+        ];
+        $out = '';
+        if (in_array(Remediation::BLOCK, $allowed, true)) {
+            $out .= self::button(Remediation::BLOCK, $id, __('Block access', 'draco-insomnis'), __('Draco adds a rule for this path to its section of .htaccess and asks for it again: the rule stays only if it is no longer readable. The file stays where it is. Block it?', 'draco-insomnis')) . ' ';
+        }
+        if (in_array(Remediation::UNBLOCK, $allowed, true)) {
+            $out .= self::button(Remediation::UNBLOCK, $id, __('Lift the block', 'draco-insomnis'), __('It can be read from the web again. Lift the block?', 'draco-insomnis')) . ' ';
+        }
+        if (in_array(Remediation::QUARANTINE, $allowed, true)) {
+            $out .= self::button(Remediation::QUARANTINE, $id, __('Move to quarantine', 'draco-insomnis'), __('The copy leaves the web folder and can no longer be downloaded. You can put it back from Quarantine. Move it?', 'draco-insomnis')) . ' ';
+        }
+        if (in_array(Remediation::FIX, $allowed, true) && isset($fixes[$check])) {
+            $out .= self::button(Remediation::FIX, $id, __('Fix', 'draco-insomnis'), $fixes[$check]) . ' ';
+        }
+        if (in_array(Remediation::UNFIX, $allowed, true)) {
+            $out .= self::button(Remediation::UNFIX, $id, __('Undo the fix', 'draco-insomnis'), __('The setting or rule goes back to what it was before the fix. Undo it?', 'draco-insomnis')) . ' ';
+        }
+
+        return $out;
+    }
+
+    private static function isExposure(int $itemId): bool
+    {
+        $item = Store::item($itemId);
+
+        return $item !== null && (string) $item['kind'] === Diff::EXPOSURE;
+    }
+
+    private static function exposureNotice(string $result): void
+    {
+        $code = substr($result, 2);
+        $texts = [
+            ExposureFix::OK => ['success', __('Done, and checked by asking again: it is no longer seen from the web. It can be undone from the same row.', 'draco-insomnis')],
+            ExposureFix::STILL => ['error', __('The setting did not stop it (something else answers that request, such as a cache or another plugin), so it was put back as it was.', 'draco-insomnis')],
+            Block::NOT_EFFECTIVE => ['error', __('The rule did not stop it: this server does not read .htaccess (nginx) or something answers before it, so it was undone. On nginx, add to the site\'s configuration: location ~ /\.(env|git) { deny all; } and, for a copy, a deny for its exact path.', 'draco-insomnis')],
+            Block::NO_HTACCESS => ['error', __('Draco cannot write the .htaccess file next to wp-config.php. Nothing changed.', 'draco-insomnis')],
+            Block::SITE_DOWN => ['error', __('After writing the .htaccess the home page stopped answering, so the previous one was put back at once. Nothing changed.', 'draco-insomnis')],
+            Block::UNSUPPORTED => ['error', __('Draco does not write a rule for this path (an unusual name). Nothing changed.', 'draco-insomnis')],
+            Quarantine::NOT_ALLOWED => ['error', __('That is not possible for this finding now (or it was already done).', 'draco-insomnis')],
+            Quarantine::BUSY => ['error', __('Another administrator is acting on this right now. Look at the list again.', 'draco-insomnis')],
+        ];
+        [$type, $text] = $texts[$code] ?? ['error', __('Nothing changed.', 'draco-insomnis')];
+        Brand::notice($type, $text);
     }
 
     /** «Remove the injected code», with the fragments it takes out shown first (docs/adr/0004). */
@@ -870,6 +935,7 @@ final class Admin
             Diff::PLUGIN => __('Active plugin', 'draco-insomnis'),
             Diff::PLUGIN_FILE => __('Plugin file', 'draco-insomnis'),
             Diff::DB => __('Database', 'draco-insomnis'),
+            Diff::EXPOSURE => __('Seen from the web', 'draco-insomnis'),
         ];
     }
 
@@ -897,6 +963,8 @@ final class Admin
             Remediation::ACTIVATE_PLUGIN => __('Plugin activated again', 'draco-insomnis'),
             Remediation::UNSCHEDULE => __('Task unscheduled', 'draco-insomnis'),
             Remediation::RESCHEDULE => __('Task scheduled again', 'draco-insomnis'),
+            Remediation::FIX => __('Fixed', 'draco-insomnis'),
+            Remediation::UNFIX => __('Fix undone', 'draco-insomnis'),
         ];
 
         return $labels[$event] ?? $event;

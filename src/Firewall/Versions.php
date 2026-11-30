@@ -18,6 +18,8 @@ defined('ABSPATH') || exit;
  *   value with this site's secret key, so it still changes on every update (browsers and caches fetch
  *   the new file) but no longer says which version it is. Only on public pages, never in wp-admin.
  *
+ * - X-Powered-By, which says the PHP version, on the answers WordPress makes.
+ *
  * readme.html and license.txt are sent by the web server without WordPress: no plugin can refuse
  * them. The screen says so; the web server or Draco's rules generator must refuse them.
  */
@@ -47,12 +49,21 @@ final class Versions
             return;
         }
         remove_action('wp_head', 'wp_generator');
+        // The PHP version in X-Powered-By, on every answer WordPress makes (docs/adr/0005).
+        add_action('send_headers', [self::class, 'dropPoweredBy']);
         add_filter('the_generator', '__return_empty_string', 99);
         add_filter('style_loader_src', [self::class, 'filterSrc'], 30);
         add_filter('script_loader_src', [self::class, 'filterSrc'], 30);
         // Around everything else that prints into <head>, to take out the other generator tags.
         add_action('wp_head', [self::class, 'headStart'], PHP_INT_MIN);
         add_action('wp_head', [self::class, 'headEnd'], PHP_INT_MAX);
+    }
+
+    public static function dropPoweredBy(): void
+    {
+        if (!headers_sent()) {
+            header_remove('X-Powered-By');
+        }
     }
 
     public static function headStart(): void
