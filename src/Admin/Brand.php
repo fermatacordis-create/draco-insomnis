@@ -149,7 +149,7 @@ final class Brand
     public static function enqueue(): void
     {
         $page = self::currentPage();
-        if (isset(self::modules()[$page]) || in_array($page, [\DracoInsomnis\Login\Recovery::SLUG, \DracoInsomnis\Login\AppScreen::SLUG], true)) {
+        if (isset(self::modules()[$page]) || in_array($page, [\DracoInsomnis\Login\Recovery::SLUG, \DracoInsomnis\Login\AppScreen::SLUG, \DracoInsomnis\Login\PasskeyScreen::SLUG], true)) {
             wp_enqueue_style('draco-insomnis-admin', plugins_url('assets/admin.css', DRACO_INSOMNIS_FILE), [], DRACO_INSOMNIS_VERSION);
         }
     }
@@ -306,6 +306,10 @@ final class Brand
                 echo '<a href="' . esc_url(admin_url('users.php?page=' . \DracoInsomnis\Login\AppScreen::SLUG)) . '"' . ($page === \DracoInsomnis\Login\AppScreen::SLUG ? ' class="is-current" aria-current="page"' : '') . '>'
                     . '<span class="dashicons dashicons-smartphone" aria-hidden="true"></span>' . esc_html__('Login app', 'draco-insomnis')
                     . ' <span class="draco-nav__dot' . ($app === 'off' ? '' : ' is-on') . '" title="' . esc_attr(self::stateLabel($app)) . '"></span></a>';
+                $keys = \DracoInsomnis\Login\Passkeys::has($own) ? 'on' : 'off';
+                echo '<a href="' . esc_url(admin_url('users.php?page=' . \DracoInsomnis\Login\PasskeyScreen::SLUG)) . '"' . ($page === \DracoInsomnis\Login\PasskeyScreen::SLUG ? ' class="is-current" aria-current="page"' : '') . '>'
+                    . '<span class="dashicons dashicons-admin-network" aria-hidden="true"></span>' . esc_html__('Passkeys', 'draco-insomnis')
+                    . ' <span class="draco-nav__dot' . ($keys === 'off' ? '' : ' is-on') . '" title="' . esc_attr(self::stateLabel($keys)) . '"></span></a>';
             }
         }
         echo '</nav>';

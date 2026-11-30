@@ -29,15 +29,15 @@ final class Challenge
     }
 
     /**
-     * $factor 'email' (a code sent by mail) or 'app' (a code from the login app or a backup code,
-     * docs/adr/0003: then $code is never sent and only stands in for one).
+     * $factor 'email' (a code sent by mail), 'app' (a code from the login app or a backup code,
+     * docs/adr/0003) or 'passkey' (docs/adr/0009). For the last two $code is never sent and only stands in for one.
      *
      * @return array{id: string, user_id: int, hash: string, expires_at: int, attempts: int, auth_id: string, factor: string}
      */
     public static function create(int $userId, string $code, string $authId = '', string $factor = 'email'): array
     {
         self::forgetUser($userId);
-        $row = ['id' => bin2hex(random_bytes(16)), 'user_id' => $userId, 'hash' => self::hash($code), 'expires_at' => time() + self::TTL, 'attempts' => 0, 'auth_id' => $authId, 'factor' => $factor === 'app' ? 'app' : 'email'];
+        $row = ['id' => bin2hex(random_bytes(16)), 'user_id' => $userId, 'hash' => self::hash($code), 'expires_at' => time() + self::TTL, 'attempts' => 0, 'auth_id' => $authId, 'factor' => in_array($factor, ['app', 'passkey'], true) ? $factor : 'email'];
         set_transient(self::KEY . $row['id'], $row, self::TTL);
         set_transient(self::USER . $userId, $row['id'], self::TTL);
 

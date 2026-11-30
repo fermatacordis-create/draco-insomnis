@@ -14,6 +14,8 @@ final class FakeAuthenticator
 {
     public string $id;
     public int $count = 0;
+    /** The person's handle, when a test needs it. */
+    public ?string $handle = null;
     /** @var \OpenSSLAsymmetricKey|string */
     private $private;
     private string $cose;
