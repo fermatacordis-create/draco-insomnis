@@ -1,6 +1,6 @@
 # ADR 0005 — Guardia: what the site shows to the web (exposure checks) and «Fix»
 
-- **Status:** accepted by the owner, 2026-11-29 («sigue con Exposición y «Corregir»»), step 3 of the plan agreed the same day
+- **Status:** implemented in 0.2.3, 2026-11-30 (#145 core, #146 checks and «Fix», translations in the release); accepted by the owner on 2026-11-29
 - **Scope:** Draco Insomnis for WordPress (standalone and bundled in OPNV WP)
 - **Inputs:** the «exposure detectors» EXP-001 to EXP-007 proposed by another assistant, checked against Draco 0.2.2 (`Firewall\Waf`, `Firewall\Versions`, `Guardia\Block`, `Guardia\BlockRules`, `Guardia\Quarantine`, ADR 0002 and 0004). The security score (SPS) that would read these findings is a later ADR.
 
@@ -63,3 +63,12 @@ Every exposure finding offers the action that removes it, checked by asking agai
 2. The checks in the scan, the firewall pass and the screen.
 3. «Fix» and its undo.
 4. Release (texts in every language, readme, privacy page) and OPNV WP.
+
+## 5. Implementation notes (0.2.3)
+
+1. Steps 2 and 3 went in one pull request: the buttons need both.
+2. The home page is read up to 64 KB (other answers 8 KB): block themes print a lot of CSS in `<head>` before the generator tag.
+3. The anti-copy pace limit skips the signed checks too, but its closing of the content API does not: the users route answered 401 by anti-copy is correctly «not exposed».
+4. A fixed or blocked exposure is no longer seen, so its undo is listed under «Switched off by Guardia»; the baseline card shows only what is still there.
+5. One fix may clear several findings (`Options -Indexes` covers every folder; hiding user names covers both checks): the others are «gone» on the next scan, and seen again when the fix is undone.
+6. Tested on the official `wordpress:php8.3-apache` image with folder lists on and the firewall in block mode: all ten exposures found, all eight fixes checked, the server's own address never blocked.
