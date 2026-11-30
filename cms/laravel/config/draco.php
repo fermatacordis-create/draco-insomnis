@@ -92,4 +92,33 @@ return [
 
     // Database connection for the evidence and the block list (null = the default connection).
     'connection' => env('DRACO_DB_CONNECTION'),
+
+    // Passkeys (docs/adr/0009), off by default. Draco gives the routes, two tables, a script
+    // (@dracoPasskeys) and the 'draco.passkey' middleware; your login and settings pages put the
+    // buttons where they belong (see the README). The app must be served over HTTPS (or localhost).
+    'passkeys' => [
+        'enabled' => (bool) env('DRACO_PASSKEYS', false),
+        // The host name passkeys are bound to, and the addresses the pages are served from.
+        // Empty: the host of APP_URL, and APP_URL itself.
+        'rp_id' => env('DRACO_PASSKEY_RP_ID', ''),
+        'origins' => array_filter(array_map('trim', explode(',', (string) env('DRACO_PASSKEY_ORIGINS', '')))),
+        // The name the browser shows when a passkey is added. Empty: APP_NAME.
+        'rp_name' => env('DRACO_PASSKEY_RP_NAME', ''),
+        // Logging in without a password (the passkey must check the person: fingerprint, face or PIN).
+        'login' => (bool) env('DRACO_PASSKEY_LOGIN', true),
+        // Whether the authenticator must check the person when a passkey is added or confirmed:
+        // 'preferred' or 'required'. Logging in without a password always requires it.
+        'user_verification' => env('DRACO_PASSKEY_UV', 'preferred'),
+        // Where the routes live and what they run with.
+        'prefix' => 'draco/passkeys',
+        'middleware' => ['web'],
+        // The auth guard to log in with (null = the default guard).
+        'guard' => null,
+        // After logging in or confirming, when there is no intended URL.
+        'redirect' => '/',
+        // Where the 'draco.passkey' middleware sends people who have a passkey, once per session.
+        // null = Draco's own small page at {prefix}/confirm.
+        'confirm_url' => null,
+        'max' => 10,
+    ],
 ];
