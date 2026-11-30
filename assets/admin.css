@@ -110,6 +110,9 @@
 /* Switch */
 .draco-switch { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; cursor: pointer; }
 .draco-switch + .draco-switch { border-top: 1px dashed var(--d-line); }
+/* A switch inside a wrapper (an anchor, a code field under it) keeps the line between switches. */
+.draco-switch + .draco-switch-group > .draco-switch:first-child,
+.draco-switch-group + .draco-switch-group > .draco-switch:first-child { border-top: 1px dashed var(--d-line); }
 .draco .draco-switch input[type=checkbox] {
   appearance: none; -webkit-appearance: none; flex: none; position: relative;
   width: 38px; height: 22px; margin: 1px 0 0; border: 0; border-radius: 999px;
