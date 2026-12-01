@@ -99,7 +99,11 @@ final class DbClean
             $wpdb->esc_like('_transient') . '%',
             $wpdb->esc_like('_site_transient') . '%',
             $wpdb->esc_like('draco_') . '%',
-            ...[...$like, self::MAX_WIDE]
+            $like[0],
+            $like[1],
+            $like[2],
+            $like[3],
+            self::MAX_WIDE
         ), ARRAY_A);
         foreach ($options as $r) {
             $name = (string) $r['option_name'];
@@ -112,7 +116,11 @@ final class DbClean
         $meta = (array) $wpdb->get_results($wpdb->prepare(
             "SELECT meta_id, post_id, meta_key, meta_value FROM %i WHERE (meta_value LIKE %s OR meta_value LIKE %s OR meta_value LIKE %s OR meta_value LIKE %s) ORDER BY meta_id LIMIT %d",
             $wpdb->postmeta,
-            ...[...$like, self::MAX_WIDE]
+            $like[0],
+            $like[1],
+            $like[2],
+            $like[3],
+            self::MAX_WIDE
         ), ARRAY_A);
         foreach ($meta as $r) {
             /* translators: 1: meta key, 2: post ID */
@@ -304,7 +312,7 @@ final class DbClean
             return $ok;
         }
         if (preg_match('/^meta-(\d+)$/', $key, $m) === 1) {
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- only this value, without running the hooks of whatever injected it
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- one row by its primary key, without running the hooks of whatever injected it
             $ok = $wpdb->update($wpdb->postmeta, ['meta_value' => $raw], ['meta_id' => (int) $m[1]]) !== false;
             $post = (int) $wpdb->get_var($wpdb->prepare('SELECT post_id FROM %i WHERE meta_id = %d', $wpdb->postmeta, (int) $m[1])); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- to clear its cache
             wp_cache_delete($post, 'post_meta');
