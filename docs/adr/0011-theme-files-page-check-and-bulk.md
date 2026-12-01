@@ -56,6 +56,31 @@ Injected code often hides from logged-in administrators, so the database is not 
 - **What is kept:** only the findings.
 - **What can be done:** these findings can only be marked as expected. The fix is wherever the code comes from, and the other findings of the same scan usually point there: a modified theme file, an extra plugin, injected database content.
 
+### Every option and post meta (`db`)
+
+Added the same day, also with the owner's GO, as points 1 and 2 of the next steps.
+
+The database check read posts and the text and HTML widgets. It now also reads every other option and every post meta whose value holds `<script`, `<iframe`, `clipboard` or `eth_call` (500 of each at most, pre-selected in SQL). That covers:
+- «code in the header and footer» plugins;
+- theme settings;
+- Elementor's custom code;
+- builders' page data.
+
+Posts are also read when they hold code without a `<script>` tag (WPCode keeps its snippets as posts).
+
+- **What counts as a finding:** a value with fragments Inject takes out can be cleaned as before; the previous value is kept in quarantine and can be put back. A value with only ClickFix marks (`marks:…`) can be marked as expected.
+- **What is never read or written:** transients, Draco's own options, WordPress' own lists (`active_plugins`, `cron`, `rewrite_rules`, roles…) and the site's address.
+- **Sites updated from an older Draco:** the first wide scan on a site that already has a baseline is part of that baseline, not news.
+
+### A new administrator, at once
+
+When an account becomes an administrator (or a super admin), Draco does not wait for the next scan, which can be 12 hours away. It e-mails Guardia's usual addresses at once:
+- who the account is;
+- who did it: a logged-in user, WP-CLI, a scheduled task, or code with nobody logged in;
+- from which address.
+
+It is sent under the same switch as the scan e-mails, at most once per account in 10 minutes and 20 a day. It changes nothing; the rights can be removed from Integrity.
+
 ### Several findings at once
 
 Every row action that needs no e-mail code and no choice per item can be applied to several marked rows, as in WordPress' own lists:

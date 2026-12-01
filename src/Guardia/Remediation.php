@@ -261,8 +261,9 @@ final class Remediation
             return 'page';
         }
         if ($kind === Diff::DB) {
-            // The site's address options are reported only: Draco never rewrites them.
-            return str_starts_with($fp, 'address:') ? '' : 'db';
+            // The site's address options are reported only: Draco never rewrites them. A value with only
+            // ClickFix marks has no fragment to take out (docs/adr/0011): it can only be accepted.
+            return str_starts_with($fp, 'address:') ? '' : (str_starts_with($fp, DbClean::MARKS) ? 'page' : 'db');
         }
         if ($kind === Diff::EXPOSURE) {
             $check = Exposure::checkOf($fp);

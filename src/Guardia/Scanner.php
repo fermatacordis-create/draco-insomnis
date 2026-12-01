@@ -222,8 +222,12 @@ final class Scanner
                 $updated[] = Diff::THEME_FILE . '|' . $slug . '/';
             }
         }
-        $coreFirst = $first !== [];
-        $isFirst = static fn (string $id): bool => in_array(Diff::kindOf($id), $first, true);
+        // docs/adr/0011: the database scan now reads every option and post meta; what it finds the first
+        // time on a site with a baseline is part of that baseline.
+        $wideFirst = !$baseline && get_option(Store::OPTION_DB_WIDE, '') === '';
+        $coreFirst = $first !== [] || $wideFirst;
+        $isFirst = static fn (string $id): bool => in_array(Diff::kindOf($id), $first, true)
+            || ($wideFirst && Diff::kindOf($id) === Diff::DB && DbClean::isWide(Diff::keyOf($id)));
         $events = $coreFirst ? self::withFirstCheck($known, $seen, $isFirst) : Diff::compare($known, $seen, $baseline);
         $events = self::rebaseUpdated($events, $seen, $updated);
         $restore = !$baseline && Diff::looksLikeRestore($events);
@@ -255,6 +259,7 @@ final class Scanner
             update_option(Store::OPTION_PLUGINS, gmdate('Y-m-d H:i'), false);
         }
         update_option(Store::OPTION_DB, gmdate('Y-m-d H:i'), false);
+        update_option(Store::OPTION_DB_WIDE, gmdate('Y-m-d H:i'), false);
         if ($exposureChecked) {
             update_option(Store::OPTION_EXPOSURE, gmdate('Y-m-d H:i'), false);
         }

@@ -33,6 +33,8 @@ final class Store
     public const OPTION_THEME_VERSIONS = 'draco_guardia_theme_versions';
     /** When the pages were first read as a visitor (empty: never; docs/adr/0011). */
     public const OPTION_PAGE = 'draco_guardia_page_checked';
+    /** When other options and post meta were first looked at for injected code (empty: never; docs/adr/0011). */
+    public const OPTION_DB_WIDE = 'draco_guardia_db_wide_checked';
     /** The last seal of the record (docs/adr/0004), kept apart from the table it seals. */
     public const OPTION_SEAL = 'draco_guardia_seal';
     private const SEAL_LOCK = 'draco_guardia_seal_lock';
@@ -426,6 +428,7 @@ final class Store
         delete_option(self::OPTION_THEMES);
         delete_option(self::OPTION_THEME_VERSIONS);
         delete_option(self::OPTION_PAGE);
+        delete_option(self::OPTION_DB_WIDE);
         delete_option(self::OPTION_REVIEWED);
     }
 }

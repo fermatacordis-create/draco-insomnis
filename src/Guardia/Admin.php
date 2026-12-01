@@ -52,6 +52,7 @@ final class Admin
         Scanner::register();
         Package::register();
         Advisories\Advisories::register();
+        AdminAlert::register(); // docs/adr/0011: a new administrator is e-mailed at once
     }
 
     public static function menu(): void
