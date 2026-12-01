@@ -27,6 +27,14 @@ final class Store
     public const OPTION_DB = 'draco_guardia_db_checked';
     /** When what the site shows to the web was first checked (empty: never; docs/adr/0005). */
     public const OPTION_EXPOSURE = 'draco_guardia_exposure_checked';
+    /** When theme files were first checked (empty: never; docs/adr/0011). */
+    public const OPTION_THEMES = 'draco_guardia_themes_checked';
+    /** The version of each watched theme not on wordpress.org at the last scan: an update is a new baseline for it (docs/adr/0011). */
+    public const OPTION_THEME_VERSIONS = 'draco_guardia_theme_versions';
+    /** When the pages were first read as a visitor (empty: never; docs/adr/0011). */
+    public const OPTION_PAGE = 'draco_guardia_page_checked';
+    /** When other options and post meta were first looked at for injected code (empty: never; docs/adr/0011). */
+    public const OPTION_DB_WIDE = 'draco_guardia_db_wide_checked';
     /** The last seal of the record (docs/adr/0004), kept apart from the table it seals. */
     public const OPTION_SEAL = 'draco_guardia_seal';
     private const SEAL_LOCK = 'draco_guardia_seal_lock';
@@ -379,7 +387,7 @@ final class Store
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Guardia's own tables
         return (array) $wpdb->get_results($wpdb->prepare(
             "SELECT i.id item_id, i.kind, i.item_key, i.label, i.state, i.fingerprint, i.remediation, o.severity FROM %i i LEFT JOIN %i o ON o.item_id = i.id AND o.event = 'baseline'
-             WHERE i.origin = 'baseline' ORDER BY FIELD(i.kind, 'exposure', 'core', 'db', 'admin', 'mu_plugin', 'dropin', 'upload_php', 'plugin_file', 'cron', 'critical', 'plugin'), i.item_key",
+             WHERE i.origin = 'baseline' ORDER BY FIELD(i.kind, 'page', 'exposure', 'core', 'db', 'admin', 'mu_plugin', 'dropin', 'upload_php', 'plugin_file', 'theme_file', 'cron', 'critical', 'plugin'), i.item_key",
             self::items(),
             self::observations()
         ), ARRAY_A);
@@ -417,6 +425,10 @@ final class Store
         delete_option(self::OPTION_PLUGINS);
         delete_option(self::OPTION_DB);
         delete_option(self::OPTION_EXPOSURE);
+        delete_option(self::OPTION_THEMES);
+        delete_option(self::OPTION_THEME_VERSIONS);
+        delete_option(self::OPTION_PAGE);
+        delete_option(self::OPTION_DB_WIDE);
         delete_option(self::OPTION_REVIEWED);
     }
 }

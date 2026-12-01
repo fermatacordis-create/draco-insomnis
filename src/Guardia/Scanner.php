@@ -167,6 +167,12 @@ final class Scanner
         if (!isset($job['exposure'])) {
             $partial[Diff::EXPOSURE] = 'not_checked';
         }
+        if (!isset($job['themes'])) {
+            $partial[Diff::THEME_FILE] = 'not_checked'; // docs/adr/0011
+        }
+        if (!isset($job['page'])) {
+            $partial[Diff::PAGE] = 'not_checked';
+        }
         $known = Store::known();
         $baseline = $known === [];
         // A list this scan could not complete says nothing about what it did not reach.
@@ -193,8 +199,37 @@ final class Scanner
         if (!$baseline && $exposureChecked && get_option(Store::OPTION_EXPOSURE, '') === '') {
             $first[] = Diff::EXPOSURE;
         }
-        $coreFirst = $first !== [];
-        $events = $coreFirst ? self::withFirstCheck($known, $seen, $first) : Diff::compare($known, $seen, $baseline);
+        $themesChecked = !isset($partial[Diff::THEME_FILE]);
+        if (!$baseline && $themesChecked && get_option(Store::OPTION_THEMES, '') === '') {
+            $first[] = Diff::THEME_FILE;
+        }
+        $pageChecked = !isset($partial[Diff::PAGE]);
+        if (!$baseline && $pageChecked && get_option(Store::OPTION_PAGE, '') === '') {
+            $first[] = Diff::PAGE;
+        }
+        // docs/adr/0011: a theme not on wordpress.org that was updated has all its files changed at once;
+        // its new files are its new baseline, not news.
+        $versions = [];
+        foreach ((array) ($job['themes']['list'] ?? []) as $t) {
+            if (in_array($t['slug'], (array) ($job['themes']['unchecked'] ?? []), true)) {
+                $versions[(string) $t['slug']] = (string) $t['version'];
+            }
+        }
+        $before = (array) get_option(Store::OPTION_THEME_VERSIONS, []);
+        $updated = [];
+        foreach ($versions as $slug => $version) {
+            if (isset($before[$slug]) && (string) $before[$slug] !== $version) {
+                $updated[] = Diff::THEME_FILE . '|' . $slug . '/';
+            }
+        }
+        // docs/adr/0011: the database scan now reads every option and post meta; what it finds the first
+        // time on a site with a baseline is part of that baseline.
+        $wideFirst = !$baseline && get_option(Store::OPTION_DB_WIDE, '') === '';
+        $coreFirst = $first !== [] || $wideFirst;
+        $isFirst = static fn (string $id): bool => in_array(Diff::kindOf($id), $first, true)
+            || ($wideFirst && Diff::kindOf($id) === Diff::DB && DbClean::isWide(Diff::keyOf($id)));
+        $events = $coreFirst ? self::withFirstCheck($known, $seen, $isFirst) : Diff::compare($known, $seen, $baseline);
+        $events = self::rebaseUpdated($events, $seen, $updated);
         $restore = !$baseline && Diff::looksLikeRestore($events);
         Store::apply($events, $seen, $labels, $restore);
         $blocked = $baseline || $restore ? [] : AutoBlock::run($events);
@@ -212,6 +247,7 @@ final class Scanner
             'mailed' => $mailed,
             'autoblocked' => $blocked,
             'unchecked' => (array) ($job['plugins']['unchecked'] ?? []),
+            'unchecked_themes' => (array) ($job['themes']['unchecked'] ?? []),
         ];
         if ($baseline || ($coreFirst && in_array(Diff::BASELINE, array_column($events, 'event'), true))) {
             delete_option(Store::OPTION_REVIEWED);
@@ -223,8 +259,16 @@ final class Scanner
             update_option(Store::OPTION_PLUGINS, gmdate('Y-m-d H:i'), false);
         }
         update_option(Store::OPTION_DB, gmdate('Y-m-d H:i'), false);
+        update_option(Store::OPTION_DB_WIDE, gmdate('Y-m-d H:i'), false);
         if ($exposureChecked) {
             update_option(Store::OPTION_EXPOSURE, gmdate('Y-m-d H:i'), false);
+        }
+        if ($themesChecked) {
+            update_option(Store::OPTION_THEMES, gmdate('Y-m-d H:i'), false);
+            update_option(Store::OPTION_THEME_VERSIONS, $versions, false);
+        }
+        if ($pageChecked) {
+            update_option(Store::OPTION_PAGE, gmdate('Y-m-d H:i'), false);
         }
         update_option(Store::OPTION_LAST, $summary, false);
         PostureFacts::remember(); // docs/adr/0006: the score after this scan, for the trend
@@ -234,19 +278,49 @@ final class Scanner
 
     /**
      * Some kinds were never checked before (core files, plugin files: wordpress.org was out of reach, or
-     * Guardia predates the check): what they find now is their baseline, not news.
+     * Guardia predates the check), or a theme not on wordpress.org was updated: what they find now is
+     * their baseline, not news.
      *
      * @param array<string, array{state: string, fp: string, back: int}> $known
      * @param array<string, array{fp: string, danger?: bool}>             $seen
-     * @param list<string> $kinds
+     * @param callable(string): bool $isFirst which items take a new baseline
      * @return list<array{id: string, event: string, state: string, back: int, severity: string, fp: string}>
      */
-    private static function withFirstCheck(array $known, array $seen, array $kinds): array
+    private static function withFirstCheck(array $known, array $seen, callable $isFirst): array
     {
-        $isFirst = static fn (string $id): bool => in_array(Diff::kindOf($id), $kinds, true);
         $pick = static fn (array $a, bool $first): array => array_filter($a, static fn (string $id): bool => $isFirst($id) === $first, ARRAY_FILTER_USE_KEY);
 
         return array_merge(Diff::compare($pick($known, false), $pick($seen, false), false), Diff::compare($pick($known, true), $pick($seen, true), true));
+    }
+
+    /**
+     * The files of an updated theme not on wordpress.org (docs/adr/0011): what changed or is new in them
+     * is their new baseline, recorded but not alerted, unless it holds dangerous calls.
+     *
+     * @param list<array{id: string, event: string, state: string, back: int, severity: string, fp: string}> $events
+     * @param array<string, array{fp: string, danger?: bool}> $seen
+     * @param list<string> $prefixes «theme_file|<slug>/» of each updated theme
+     * @return list<array{id: string, event: string, state: string, back: int, severity: string, fp: string}>
+     */
+    public static function rebaseUpdated(array $events, array $seen, array $prefixes): array
+    {
+        if ($prefixes === []) {
+            return $events;
+        }
+        foreach ($events as $i => $e) {
+            if (!in_array($e['event'], [Diff::CHANGED, Diff::NEW], true)) {
+                continue;
+            }
+            foreach ($prefixes as $prefix) {
+                if (str_starts_with($e['id'], $prefix)) {
+                    $events[$i]['event'] = Diff::BASELINE;
+                    $events[$i]['severity'] = !empty($seen[$e['id']]['danger']) ? Diff::HIGH : Diff::INFO;
+                    break;
+                }
+            }
+        }
+
+        return $events;
     }
 
     /** @param list<string> $severities */

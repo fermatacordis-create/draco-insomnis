@@ -93,6 +93,8 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
         ]);
         $this->assertIsInt($id, 'could not create the test user');
         $this->users[] = $id;
+        // A test administrator is not news: drop Guardia's «new administrator» e-mail (docs/adr/0011) it caused.
+        $this->mails = array_values(array_filter($this->mails, static fn (array $m): bool => !str_contains((string) $m['subject'], 'A new administrator')));
 
         return new \WP_User($id);
     }

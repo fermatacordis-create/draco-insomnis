@@ -40,6 +40,9 @@ final class Inventory
         }
         // docs/adr/0004: every installed plugin in a folder, compared one at a time in advance().
         $job['plugins'] = ['list' => PluginCheck::plugins(), 'i' => 0, 'unchecked' => []];
+        // docs/adr/0011: the active theme and its parent, one at a time; then the pages as a visitor gets them.
+        $job['themes'] = ['list' => ThemeCheck::themes(), 'i' => 0, 'unchecked' => []];
+        $job['page'] = false;
         // docs/adr/0005: what the site shows to the web, asked once per scan, after the files.
         $job['exposure'] = false;
         self::listUploads($job);
@@ -76,6 +79,35 @@ final class Inventory
     }
 
     /**
+     * Theme files, one theme at a time (docs/adr/0011): against the release when wordpress.org has it,
+     * by their own content otherwise. A release that could not be read makes the kind partial.
+     *
+     * @param Job $job
+     */
+    private static function advanceThemes(array &$job, float $deadline): bool
+    {
+        $th = &$job['themes'];
+        $count = count($th['list']);
+        while ($th['i'] < $count) {
+            if (microtime(true) > $deadline) {
+                return false;
+            }
+            $t = $th['list'][$th['i']++];
+            $sums = ThemeCheck::sums($t['slug'], $t['version']);
+            if ($sums === ThemeCheck::UNKNOWN) {
+                $th['unchecked'][] = $t['slug'];
+                ThemeCheck::compare($t['slug'], null, $job['items'], $job['labels']);
+            } elseif (is_string($sums)) {
+                $job['partial'][Diff::THEME_FILE] = $sums;
+            } else {
+                ThemeCheck::compare($t['slug'], $sums, $job['items'], $job['labels']);
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * Reads files until $deadline (microtime). True when the job has nothing left to read.
      *
      * @param Job $job
@@ -88,6 +120,19 @@ final class Inventory
         // A job saved by an older version has no plugin list: it simply does not check plugins this time.
         if (isset($job['plugins']) && !self::advancePlugins($job, $deadline)) {
             return false;
+        }
+        if (isset($job['themes']) && !self::advanceThemes($job, $deadline)) {
+            return false;
+        }
+        if (isset($job['page']) && $job['page'] === false) {
+            if (microtime(true) > $deadline) {
+                return false;
+            }
+            $why = PageCheck::run($job['items'], $job['labels']);
+            if ($why !== '') {
+                $job['partial'][Diff::PAGE] = $why;
+            }
+            $job['page'] = true;
         }
         if (isset($job['exposure']) && $job['exposure'] === false) {
             if (microtime(true) > $deadline) {

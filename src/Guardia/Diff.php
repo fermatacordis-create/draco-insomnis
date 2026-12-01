@@ -28,6 +28,10 @@ final class Diff
     public const DB = 'db';
     /** docs/adr/0005: what the site shows to the web (.env, .git, backups, folder lists, user names, versions). */
     public const EXPOSURE = 'exposure';
+    /** docs/adr/0011: a file of the active theme (or its parent) that differs from the release, or changed since the baseline. */
+    public const THEME_FILE = 'theme_file';
+    /** docs/adr/0011: what the home page sends a visitor: where its code comes from, and the marks of ClickFix. */
+    public const PAGE = 'page';
 
     /** States. */
     public const PRESENT = 'present';
@@ -119,8 +123,9 @@ final class Diff
             return self::HIGH;
         }
 
-        // A scheduled hook that no code handles cannot run anything: only a note.
-        return in_array($kind, [self::UPLOAD_PHP, self::PLUGIN_FILE], true) ? self::MEDIUM : self::INFO;
+        // A scheduled hook that no code handles cannot run anything: only a note. A page that loads code
+        // from a site it did not use before is worth a look (docs/adr/0011).
+        return in_array($kind, [self::UPLOAD_PHP, self::PLUGIN_FILE, self::THEME_FILE, self::PAGE], true) ? self::MEDIUM : self::INFO;
     }
 
     /** Once medium, twice high, three times or more critical. */
@@ -135,7 +140,7 @@ final class Diff
             return self::HIGH;
         }
 
-        return in_array($kind, [self::CRITICAL, self::MU_PLUGIN, self::DROPIN, self::PLUGIN_FILE], true) ? self::MEDIUM : self::INFO;
+        return in_array($kind, [self::CRITICAL, self::MU_PLUGIN, self::DROPIN, self::PLUGIN_FILE, self::THEME_FILE], true) ? self::MEDIUM : self::INFO;
     }
 
     /** A plugin's version changes with every update; an administrator's e-mail is worth a note. */
