@@ -377,12 +377,12 @@ final class PluginShield
             return 'ok';
         }
         $section = self::BEGIN . "\n<IfModule mod_authz_core.c>\n<FilesMatch \"\\.(php|phtml|phar)$\">\nRequire all denied\n</FilesMatch>\n</IfModule>\n<IfModule !mod_authz_core.c>\n<FilesMatch \"\\.(php|phtml|phar)$\">\nOrder allow,deny\nDeny from all\n</FilesMatch>\n</IfModule>\n" . self::END . "\n";
-        if (@file_put_contents($file, rtrim($before) . ($before !== '' ? "\n\n" : '') . $section, LOCK_EX) === false) {
+        if (@file_put_contents($file, rtrim($before) . ($before !== '' ? "\n\n" : '') . $section, LOCK_EX) === false) { // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite -- the shield guards another plugin's folder on purpose; updating that plugin replaces the folder and lifts the shield.
             return 'no_write';
         }
         // A harmless PHP file, so the check never runs the plugin's own code if the rule does not work.
         $probe = $dir . '/draco-probe-' . wp_generate_password(12, false, false) . '.php';
-        if (@file_put_contents($probe, "<?php echo 'draco-probe';\n") === false) {
+        if (@file_put_contents($probe, "<?php echo 'draco-probe';\n") === false) { // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite -- a throwaway probe, deleted below.
             return 'ok';
         }
         $url = plugins_url($slug . '/' . basename($probe));
@@ -416,6 +416,11 @@ final class PluginShield
             return;
         }
         $left = trim((string) preg_replace('/' . preg_quote(self::BEGIN, '/') . '.*?' . preg_quote(self::END, '/') . '\n?/s', '', $content));
-        $left === '' ? wp_delete_file($file) : @file_put_contents($file, $left . "\n", LOCK_EX);
+        if ($left === '') {
+            wp_delete_file($file);
+
+            return;
+        }
+        @file_put_contents($file, $left . "\n", LOCK_EX); // phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite -- puts back the plugin's own .htaccess rules without Draco's section.
     }
 }
