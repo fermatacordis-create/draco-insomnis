@@ -108,6 +108,12 @@ final class Waf
         }
     }
 
+    /** The firewall's 403 page for another part of Draco (the plugin shield, docs/adr/0010). Exits. */
+    public static function refuse(string $why): void
+    {
+        self::deny($why);
+    }
+
     /** No details for the attacker: what matched stays in the log. */
     private static function deny(string $why): void
     {
