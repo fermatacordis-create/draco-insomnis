@@ -94,6 +94,10 @@ final class Remediation
         'loaded' => [self::QUARANTINE, self::RESTORE, self::DELETE],
         'core_modified' => [self::REPLACE_CORE, self::RESTORE, self::DELETE],
         'plugin_modified' => [self::REPLACE_PLUGIN, self::RESTORE, self::DELETE],
+        // docs/adr/0011: a modified file of a wordpress.org theme is replaced like a plugin's; what the
+        // pages send a visitor can only be accepted (it is fixed where it comes from).
+        'theme_modified' => [self::REPLACE_PLUGIN, self::RESTORE, self::DELETE],
+        'page' => [],
         'db' => [self::CLEAN_DB, self::RESTORE, self::DELETE],
         'account' => [self::REVOKE_ADMIN, self::RESTORE_ADMIN],
         'plugin' => [self::DEACTIVATE_PLUGIN, self::ACTIVATE_PLUGIN],
@@ -249,6 +253,12 @@ final class Remediation
         }
         if ($kind === Diff::PLUGIN_FILE) {
             return str_starts_with($fp, 'modified:') ? 'plugin_modified' : 'served';
+        }
+        if ($kind === Diff::THEME_FILE) {
+            return str_starts_with($fp, 'modified:') ? 'theme_modified' : 'served';
+        }
+        if ($kind === Diff::PAGE) {
+            return 'page';
         }
         if ($kind === Diff::DB) {
             // The site's address options are reported only: Draco never rewrites them.

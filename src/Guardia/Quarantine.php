@@ -45,6 +45,8 @@ final class Quarantine
             $root = ABSPATH; // docs/adr/0005: a copy left in the WordPress folder or wp-content, by its path
         } elseif ($kind === Diff::PLUGIN_FILE) {
             $root = WP_PLUGIN_DIR; // docs/adr/0004: keys are «<plugin folder>/<path>»
+        } elseif ($kind === Diff::THEME_FILE) {
+            $root = (string) get_theme_root(); // docs/adr/0011: keys are «<theme folder>/<path>»
         }
         $real = $root !== '' ? realpath($root) : false;
 
@@ -366,7 +368,8 @@ final class Quarantine
                 // A core or plugin file put back over the official copy that replaced it: the official one
                 // can always be downloaded again. Anything else at that path is not overwritten.
                 $official = ($rec['kind'] === Diff::CORE && CoreReplace::isOfficial($rec['key'], $to))
-                    || ($rec['kind'] === Diff::PLUGIN_FILE && PluginReplace::isOfficial($rec['key'], $to));
+                    || ($rec['kind'] === Diff::PLUGIN_FILE && PluginReplace::isOfficial($rec['key'], $to))
+                    || ($rec['kind'] === Diff::THEME_FILE && ThemeReplace::isOfficial($rec['key'], $to));
                 if (file_exists($to) && !$official) {
                     return self::TAKEN;
                 }

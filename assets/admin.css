@@ -391,5 +391,6 @@ body.draco-panel-open { overflow: hidden; }
 .draco-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; padding: 8px 10px; border: 1px solid var(--d-line); border-radius: 8px; background: var(--d-soft); }
 .draco-bulk select { min-width: 220px; }
 .draco-bulk__count { color: var(--d-muted); font-size: 13px; }
+.draco-bulk--bottom { margin: 10px 0 0; }
 .draco-table th.draco-check, .draco-table td.draco-check { width: 28px; padding-right: 0; text-align: center; }
 .draco-table td.draco-check input, .draco-table th.draco-check input { margin: 0; }

@@ -96,22 +96,24 @@ final class PluginFiles
      * @param array<string, string>       $actual  path => SHA-256 on disk, for the checked files of $files that exist
      * @param list<string>                $php     every PHP file in the plugin's folder, relative to it
      * @param array<string, bool>         $danger  path => dangerous calls found, for the extra PHP files
+     * @param string                      $kind    Diff::PLUGIN_FILE, or Diff::THEME_FILE for a theme (docs/adr/0011)
      * @return array<string, array{fp: string, danger: bool}> «plugin_file|<slug>/<path>» => «modified:<48 hex of sha256>» or «extra»
      */
-    public static function deviations(string $slug, array $files, array $actual, array $php, array $danger = []): array
+    public static function deviations(string $slug, array $files, array $actual, array $php, array $danger = [], string $kind = Diff::PLUGIN_FILE): array
     {
         $items = [];
         foreach ($files as $path => $sha) {
-            if (!self::checked($path) || !isset($actual[$path]) || in_array(strtolower($actual[$path]), $sha, true)) {
+            $code = $kind === Diff::THEME_FILE ? ThemeFiles::checked($path) : self::checked($path);
+            if (!$code || !isset($actual[$path]) || in_array(strtolower($actual[$path]), $sha, true)) {
                 continue;
             }
-            $items[Diff::PLUGIN_FILE . '|' . $slug . '/' . $path] = ['fp' => self::modified($actual[$path]), 'danger' => true];
+            $items[$kind . '|' . $slug . '/' . $path] = ['fp' => self::modified($actual[$path]), 'danger' => true];
         }
         foreach ($php as $path) {
             if (isset($files[$path]) || !self::isPhp($path)) {
                 continue;
             }
-            $items[Diff::PLUGIN_FILE . '|' . $slug . '/' . $path] = ['fp' => 'extra', 'danger' => (bool) ($danger[$path] ?? false)];
+            $items[$kind . '|' . $slug . '/' . $path] = ['fp' => 'extra', 'danger' => (bool) ($danger[$path] ?? false)];
         }
 
         return $items;
