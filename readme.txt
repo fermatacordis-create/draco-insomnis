@@ -4,7 +4,7 @@ Tags: security, firewall, anti-spam, login, smtp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.3.1
+Stable tag: 0.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,7 +20,7 @@ Draco Insomnis brings together, in one plugin, the protections a WordPress site 
 * **Two-step login**: a stolen password alone is no longer enough.
 * **Site mail (SMTP)**: login codes, forms and orders actually arrive.
 * **Anti-copy**: makes it harder to copy the whole site in one go, without getting in the way of visitors or search engines.
-* **Integrity**: checks core and plugin files against WordPress.org, finds injected code and what the site exposes, cleans up what it finds, and scores the site's security posture.
+* **Integrity**: checks core, plugin and theme files against WordPress.org, finds injected code, ClickFix lures and what the site exposes, cleans up what it finds, and scores the site's security posture.
 
 Free software, made by Notorius Vision: the open-source security core of OPNV. *Ab insomni custodita dracone.*
 
@@ -69,27 +69,27 @@ After the right password, WordPress asks for a passkey, or a 6-digit code from a
 
 * **For administrators by default**, or for everyone who can edit, or for every user.
 * **The code is only sent after the right password**, expires in 10 minutes and allows 5 tries. Repeated failures block the address for 15 minutes.
-* **Login app and backup codes** (per person): any authenticator app, set up from a QR code drawn on the page, plus ten one-time backup codes.
+* **Login app and backup codes** (per person): any authenticator app, set up from a QR code, plus ten backup codes.
 * **Passkeys** (per person): a fingerprint, face or PIN instead of a code; they also log in without a password.
 * **Trust this device for 7 days** (optional); a new password or e-mail revokes it.
-* **Administrator co-sign** (optional): a second approval, by another administrator's password or a one-time link to recovery e-mails 2 and 3. Emergency exit: `define('DRACO_COSIGN_OFF', true);`.
+* **Administrator co-sign** (optional): a second approval, by another administrator or a link to recovery e-mails 2 and 3. Emergency exit: `define('DRACO_COSIGN_OFF', true);`.
 * **No lock-outs from missing mail.** It only switches on with SMTP working and switches itself off if that connection is forgotten.
-* **Recovery e-mails, like a phone's PUK.** Up to three confirmed mailboxes: the code can go there, "Lost your password?" accepts them, and changing one needs codes from both.
-* **Emergency exit for the owner:** `define('DRACO_MFA_OFF', true);` in wp-config.php, which only someone with server access can use.
+* **Recovery e-mails, like a phone's PUK.** Up to three confirmed mailboxes for the code and "Lost your password?".
+* **Emergency exit:** `define('DRACO_MFA_OFF', true);` in wp-config.php, for whoever has server access.
 
 = Firewall =
 
 Stops requests with the shape of an attack, and the scanners that look for weak spots.
 
-* **Precise signatures, not word lists.** Database injection, reading server files, running code and scripts in links are matched by their shape, so ordinary messages with words like "select", "update" or "delete" go through.
+* **Precise signatures, not word lists.** Attacks are matched by their shape, so ordinary messages with words like "select" or "delete" go through.
 * **Scanners and probes.** Tools such as sqlmap, WPScan or Nikto, and requests for .env, .git, wp-config backups, phpinfo or known web shells.
-* **Files that must never be public.** phpMyAdmin, logs and backup or editor copies (.bak, .old, .swp). update.php is never refused; files that run without WordPress, such as install.php, must be refused in the web server.
+* **Files that must never be public.** phpMyAdmin, logs and backup or editor copies (.bak, .old, .swp). update.php is never refused; install.php must be refused in the web server.
 * **Starts in log-only mode**, so you can see what it would stop before it stops anything.
-* **Says what each attack was after**: backups, logs, server information pages, database tools, known exploits or back doors, with the name of well-known attacks (PHPUnit CVE-2017-9841, PHP-CGI, SPIP).
-* **Automatic blocks**: five attacks in 10 minutes put the address on the block list for 7 days. Blocked addresses can still read the site, but not log in, post forms or use XML-RPC.
+* **Says what each attack was after**, naming well-known ones (PHPUnit CVE-2017-9841, PHP-CGI, SPIP).
+* **Automatic blocks**: five attacks in 10 minutes block the address for 7 days; it can still read the site, but not log in, post forms or use XML-RPC.
 * **Hides the list of user names** from anonymous visitors (?author=1 and the users REST endpoint).
 * **Limits failed logins** and always refuses XML-RPC system.multicall (hundreds of passwords in one call) and pingbacks.
-* **Hide versions** (optional): pages stop saying which WordPress, theme and plugins they run; "?ver=" becomes a code that still changes on updates. Keep everything updated.
+* **Hide versions** (optional): pages stop saying which WordPress, theme and plugins they run. Keep everything updated.
 * **security.txt** (optional): publishes /.well-known/security.txt (RFC 9116) with your contact; its expiry date renews itself.
 * **Never inspects people who can edit the site** and never blocks an address an administrator used recently. Emergency exit: `define('DRACO_WAF_OFF', true);` in wp-config.php.
 
@@ -101,21 +101,22 @@ Makes it harder to copy the whole site in one go, without getting in the way of 
 
 * **Content API closed to anonymous visitors.** /wp-json/wp/v2/ lists every post, page and image as JSON; reads there need a login, except the routes you keep open. Pages stay public, and other APIs (forms, shop, embeds) are untouched.
 * **Pace limit.** More pages per minute than a person reads, from one address or from one network, get "429 Too many requests" until the minute ends.
-* **Search engines are verified, not trusted**: Google, Bing, Apple and Yandex pass a DNS check; a program that only borrows their name does not.
+* **Search engines are verified, not trusted**: Google, Bing, Apple and Yandex pass a DNS check, not just their name.
 * **Log first.** Both parts have a log-only mode; the log says the kind of route, the answer and the browser.
 
 = Integrity (Guardia) =
 
 Shows what an intruder changed to stay, and what comes back after you removed it. Nothing changes by itself unless you switch on automatic block.
 
-* **Core and plugin files against WordPress.org**: a modified core or plugin file, or PHP that WordPress or the plugin does not ship, is high from the first scan. Plugins not on WordPress.org are listed as not compared.
-* **Also watched**: administrators, plugins, must-use plugins, drop-ins, wp-config.php, .htaccess, PHP in uploads and scheduled tasks without code.
+* **Files against WordPress.org**: core, plugins and the active theme; a modified file, or PHP the release does not ship, is high. Themes not on WordPress.org are watched for changes.
+* **Seen by a visitor**: the home page and newest post, for code from new sites and ClickFix lures.
+* **Also watched**: administrators (an e-mail at once for a new one), plugins, must-use plugins, drop-ins, wp-config.php, .htaccess, PHP in uploads, tasks without code, and code injected into posts, widgets, options and post meta.
 * **Known vulnerabilities** (optional): Wordfence Intelligence (through OPNV), WPVulnerability or both.
-* **Baseline first**, reviewed once; then only what is new, changes or comes back, each return raising the level. Scans twice a day and e-mails what is medium or worse (optional).
-* **Clean up**: replace a modified file with the official copy, remove code injected into posts and widgets (the previous text is kept), remove an unknown administrator's rights, deactivate a plugin, unschedule a task. All undoable.
-* **Seen from the web**: checks .env, .git, copies, folder lists, user names and versions from outside; each has an undoable fix.
-* **Security posture**: a score from 100 down with its causes and where to fix each; an open critical problem keeps it at D.
-* **Sealed record**: entries chained by SHA-256, so edits show. Optionally, what cannot be undone waits for another administrator.
+* **Baseline first**, reviewed once; then only what is new, changes or comes back, each return raising the level. Scans twice a day; e-mails what is medium or worse (optional).
+* **Clean up**: official copies, injected code removed, an unknown administrator's rights removed, plugins deactivated, tasks unscheduled. All undoable.
+* **Seen from the web**: .env, .git, copies, folder lists, user names and versions, each with an undoable fix.
+* **Security posture**: a score from 100 down, with its causes.
+* **Sealed record** (a SHA-256 chain); optionally, what cannot be undone waits for another administrator.
 * **Contain**: block, quarantine, put back, or delete for good after downloading a copy. Optional automatic block of known web shells.
 
 == Installation ==
@@ -168,6 +169,10 @@ With the login app on, the app's secret is kept encrypted with a key from wp-con
 = Can it check uploads with an antivirus? =
 
 Yes, if your server runs ClamAV (clamd), as a VPS or your own server can; shared hosting usually cannot. Add `define('DRACO_CLAM_MODE', 'log');` to wp-config.php, and `'block'` once the log looks right: every uploaded file goes to ClamAV on your own server before WordPress or a plugin handles it, and an infected one is refused. If clamd does not answer, uploads go through. Nothing is sent outside your server.
+
+= Does Draco find ClickFix? =
+
+ClickFix is a fake «verify you are human» box on a hacked site that copies a command to the visitor's clipboard and asks them to paste it into Windows' Run box. Integrity finds it where it is usually hidden: in the theme's files (compared with WordPress.org), in posts, widgets, options and post meta, and in the home page and newest post read as a visitor gets them, including the scripts they load. A lure shown only to some visitors (by country, device or first visit) may not show to the scan, which reads the pages from the server. Two-step login and the firewall make the stolen-password break-in these campaigns rely on harder.
 
 = Does Draco patch vulnerable plugins? =
 
@@ -229,15 +234,21 @@ Data sent: a download request, with the administrator's optional key (DRACO_PHIS
 
 Service: PhishTank, by Cisco Talos. FAQ: https://phishtank.org/faq.php · Terms: https://www.cisco.com/c/en/us/about/legal/cloud-and-software/end_user_license_agreement.html · Privacy: https://www.cisco.com/c/en/us/about/legal/privacy-full.html
 
-= WordPress core and plugin checksums (WordPress.org) =
+= WordPress core, plugin and theme checksums (WordPress.org) =
 
-What and why: Integrity compares core files and the files of plugins from WordPress.org with the official checksums of the installed versions, and «Replace with the official copy» downloads one file.
+What and why: Integrity compares core files, the files of plugins from WordPress.org and the active theme with the official copies of the installed versions, and «Replace with the official copy» downloads one file.
 
 When: at the first scan after each WordPress update, once per version and language (then kept in uploads).
 
-Data sent: the WordPress version and language, to https://api.wordpress.org/core/checksums/1.0/; for a replacement, the version and that file's path, to https://core.svn.wordpress.org/. For plugins, each installed plugin's slug and version, to https://downloads.wordpress.org/plugin-checksums/; for a replacement, the plugin's slug, version and that file's path, to https://plugins.svn.wordpress.org/. Nothing about the site's files or users.
+Data sent: the WordPress version and language, to https://api.wordpress.org/core/checksums/1.0/; for a replacement, the version and that file's path, to https://core.svn.wordpress.org/. For plugins, each installed plugin's slug and version, to https://downloads.wordpress.org/plugin-checksums/; for a replacement, the plugin's slug, version and that file's path, to https://plugins.svn.wordpress.org/. For the active theme and its parent, slug and version, to download that release's ZIP from https://downloads.wordpress.org/theme/. Nothing about the site's files or users.
 
 Service: WordPress.org. Privacy policy: https://wordpress.org/about/privacy/
+
+= Scripts the site's own pages load =
+
+What and why: at each Integrity scan, up to 10 scripts that the home page and newest post load from other sites are read, to look for ClickFix lures.
+
+Data sent: an ordinary request to the site that already serves that script to every visitor (the server's IP address and a browser's user agent). Nothing about users.
 
 = Known vulnerabilities (Wordfence Intelligence through OPNV, WPVulnerability, or both) =
 
@@ -270,6 +281,13 @@ The list of common providers on that screen only fills in the form: nothing is d
 Service: the mail provider the administrator has an account with, under the terms and privacy policy the administrator accepted with that provider. Draco has no agreement with any of them.
 
 == Changelog ==
+
+= 0.3.2 =
+* Integrity — the active theme (and its parent) is compared with its release on WordPress.org, HTML templates of block themes included; a modified file can be replaced with the official copy. Themes not on WordPress.org are watched for changes, and their updates are not alerted file by file (ADR 0011).
+* Integrity — the home page and the newest post are read as a visitor gets them: a new site the pages load code from, code that builds its own code, and the marks of ClickFix (a fake «verify you are human» box that copies a command and tells the visitor to paste it into Win+R) are findings, also inside up to 10 scripts the pages load.
+* Integrity — the database check reads every option and post meta too (header and footer code plugins, theme settings, page builders, Elementor's custom code) and code saved without a <script> tag; injected fragments can be removed and put back.
+* Integrity — an e-mail at once when an account becomes an administrator, with who did it and from where, instead of waiting for the next scan.
+* Integrity — several findings at once, as in WordPress' own lists: the bar is above and below each table, «Mark all» in its header and footer, and every row action that needs no code can be applied to the marked rows (also in Switched off, Quarantine and Plugin shield).
 
 = 0.3.1 =
 * Plugin shield (ADR 0010) — while an active plugin has a known vulnerability that works without logging in (Integrity → Known vulnerabilities), visitors who are not logged in cannot reach its AJAX and form actions, its REST routes and, where the server reads .htaccess, its PHP files opened directly. Critical and high ones are blocked at once, medium ones only recorded; you can choose per plugin. It lifts when the plugin is updated or switched off, and the administrators get one e-mail when a plugin starts being blocked. A stopgap, not a fix: update the plugin.

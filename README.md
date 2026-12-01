@@ -18,7 +18,8 @@ one too, so you can see what they would stop before they stop anything.
 - **Site mail (SMTP)**: login codes, forms and orders actually arrive.
 - **Anti-copy**: makes it harder to copy the whole site in one go, without getting in the way of
   visitors or search engines.
-- **Integrity**: checks core and plugin files against WordPress.org, finds code injected into posts and
+- **Integrity**: checks core, plugin and theme files against WordPress.org, reads the home page as a
+  visitor gets it to find ClickFix lures, finds code injected into posts, options and post meta and
   what the site shows to the web (.env, .git, copies, folder lists, user names, versions), warns when
   something comes back after you removed it, cleans up what it finds, scores the site's security posture
   and, if you want, which installed plugins have known vulnerabilities — shielding them from visitors
@@ -85,6 +86,9 @@ On WordPress it installs from [WordPress.org](https://wordpress.org/plugins/drac
   changes on every update) and **security.txt** (`/.well-known/security.txt`, RFC 9116, with the
   contact you choose).
 - **Integrity (Guardia)** — WordPress core files against the official checksums from WordPress.org,
+  the active theme against its release ZIP (themes not on WordPress.org watched for changes), the home
+  page and newest post read as a visitor gets them (new script sites and the marks of ClickFix, also in
+  the scripts they load), an e-mail at once when an account becomes an administrator,
   plus administrators, plugins, must-use plugins, drop-ins, configuration files, PHP in uploads and
   scheduled tasks without code. A baseline first, reviewed once; then only what is new, changes or comes
   back after being removed (each return raises the level). Twice a day by itself, in slices of a few
@@ -94,8 +98,8 @@ On WordPress it installs from [WordPress.org](https://wordpress.org/plugins/drac
   quarantine outside the web root, put back, replace a modified core file with the official copy, or delete
   for good after downloading a ZIP copy (with the e-mail code when Draco's MFA applies). Optional automatic
   block of known web shells, off by default. Clean-up after an intrusion: plugin files against the
-  WordPress.org checksums (replace a modified one with the official copy), code injected into posts and
-  widgets removed fragment by fragment with the previous text kept, administrator rights removed and given
+  WordPress.org checksums (replace a modified one with the official copy), code injected into posts,
+  widgets, options and post meta removed fragment by fragment with the previous text kept, administrator rights removed and given
   back, plugins deactivated without their own code, tasks unscheduled — all undoable; a record sealed by a
   SHA-256 chain, and an optional second administrator for what cannot be undone. See
   `docs/adr/0001-guardia-p1-and-link-feeds.md`, `docs/adr/0002-guardia-p2-containment.md` and

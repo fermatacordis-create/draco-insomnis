@@ -2,6 +2,14 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## 0.3.2
+
+* Integrity — the active theme (and its parent) is compared with its release on WordPress.org, HTML templates of block themes included; a modified file can be replaced with the official copy. Themes not on WordPress.org are watched for changes, and their updates are not alerted file by file (ADR 0011).
+* Integrity — the home page and the newest post are read as a visitor gets them: a new site the pages load code from, code that builds its own code, and the marks of ClickFix (a fake «verify you are human» box that copies a command and tells the visitor to paste it into Win+R) are findings, also inside up to 10 scripts the pages load.
+* Integrity — the database check reads every option and post meta too (header and footer code plugins, theme settings, page builders, Elementor's custom code) and code saved without a <script> tag; injected fragments can be removed and put back.
+* Integrity — an e-mail at once when an account becomes an administrator, with who did it and from where, instead of waiting for the next scan.
+* Integrity — several findings at once, as in WordPress' own lists: the bar is above and below each table, «Mark all» in its header and footer, and every row action that needs no code can be applied to the marked rows (also in Switched off, Quarantine and Plugin shield).
+
 ## 0.3.1
 
 * Plugin shield (ADR 0010) — while an active plugin has a known vulnerability that works without logging in (Integrity → Known vulnerabilities), visitors who are not logged in cannot reach its AJAX and form actions, its REST routes and, where the server reads .htaccess, its PHP files opened directly. Critical and high ones are blocked at once, medium ones only recorded; you can choose per plugin. It lifts when the plugin is updated or switched off, and the administrators get one e-mail when a plugin starts being blocked. A stopgap, not a fix: update the plugin.

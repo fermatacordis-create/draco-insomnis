@@ -1,6 +1,6 @@
 # ADR 0011 — Theme files, the pages as a visitor gets them, and every action on several findings
 
-- **Status:** implemented, 2026-12-01; not released yet. Accepted by the owner on 2026-12-01 («C and A, go»), after asking whether Draco acts against a WordPress infected with ClickFix. In the same request the owner asked for every row action to be offered for several marked rows, as WordPress does, with the bar also below each table.
+- **Status:** implemented in 0.3.2, 2026-12-01 (#168; translations in the release). Accepted by the owner on 2026-12-01 («C and A, go»), after asking whether Draco acts against a WordPress infected with ClickFix. In the same request the owner asked for every row action to be offered for several marked rows, as WordPress does, with the bar also below each table.
 - **Scope:** Draco Insomnis for WordPress (Integrity), standalone and bundled in OPNV WP.
 
 ## Context
