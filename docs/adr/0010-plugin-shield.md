@@ -1,6 +1,6 @@
 # ADR 0010 — Plugin shield: virtual patching for plugins with a known vulnerability
 
-- **Status:** accepted by the owner on 2026-12-01. They chose:
+- **Status:** implemented in 0.3.1, 2026-12-01 (#166; translations in the release). Accepted by the owner on 2026-12-01. They chose:
   - an automatic shield per plugin, instead of hand-written rules per vulnerability;
   - blocking at once for critical and high vulnerabilities reachable without logging in, and only recording medium ones.
 

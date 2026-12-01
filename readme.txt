@@ -4,7 +4,7 @@ Tags: security, firewall, anti-spam, login, smtp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.3.0
+Stable tag: 0.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -169,6 +169,10 @@ With the login app on, the app's secret is kept encrypted with a key from wp-con
 
 Yes, if your server runs ClamAV (clamd), as a VPS or your own server can; shared hosting usually cannot. Add `define('DRACO_CLAM_MODE', 'log');` to wp-config.php, and `'block'` once the log looks right: every uploaded file goes to ClamAV on your own server before WordPress or a plugin handles it, and an infected one is refused. If clamd does not answer, uploads go through. Nothing is sent outside your server.
 
+= Does Draco patch vulnerable plugins? =
+
+Not the plugin's code, but it shields it. With Known vulnerabilities on (Integrity), when an active plugin has a known vulnerability that works without logging in, Draco keeps visitors who are not logged in away from that plugin's AJAX and form actions, REST routes and PHP files until it is updated: critical and high ones are blocked, medium ones recorded. Logged-in users are not affected. A vulnerability that does not go through those entry points is not covered, so the update is still the fix.
+
 = Can I use passkeys? =
 
 Yes, with Two-step login on: each person adds them in Users → Passkeys (the site must use HTTPS). After the password the login asks for the passkey; «Log in with a passkey» on the login page needs no password at all. Passkeys only work on your site, so a fake login page cannot catch them, and the site keeps only their public keys.
@@ -266,6 +270,9 @@ The list of common providers on that screen only fills in the form: nothing is d
 Service: the mail provider the administrator has an account with, under the terms and privacy policy the administrator accepted with that provider. Draco has no agreement with any of them.
 
 == Changelog ==
+
+= 0.3.1 =
+* Plugin shield (ADR 0010) — while an active plugin has a known vulnerability that works without logging in (Integrity → Known vulnerabilities), visitors who are not logged in cannot reach its AJAX and form actions, its REST routes and, where the server reads .htaccess, its PHP files opened directly. Critical and high ones are blocked at once, medium ones only recorded; you can choose per plugin. It lifts when the plugin is updated or switched off, and the administrators get one e-mail when a plugin starts being blocked. A stopgap, not a fix: update the plugin.
 
 = 0.3.0 =
 * Passkeys (ADR 0009) — Users → Passkeys: each person adds passkeys (phone, computer or security key), names them, sees when they were last used and removes them with the password; an administrator can remove someone's (lost phone). After the password the login asks for the passkey first, and the login app, backup codes and the e-mail code stay under it. A counter that goes back (a copied key) is refused and the person is told.
