@@ -57,7 +57,7 @@ final class PageScripts
             if (preg_match('#^https?://#i', $src) !== 1) {
                 continue; // relative: the site's own file, watched on disk
             }
-            $host = strtolower((string) parse_url($src, PHP_URL_HOST));
+            $host = strtolower((string) parse_url($src, PHP_URL_HOST)); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- this class runs without WordPress (unit tests); PHP 8 parse_url is consistent
             if ($host === '' || self::isOwn($host, $own) || isset($out[$src])) {
                 continue;
             }

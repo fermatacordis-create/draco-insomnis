@@ -1047,6 +1047,7 @@ final class Admin
         }
         echo '<div class="draco-table-wrap"><table class="widefat striped draco-table"><thead><tr>' . ($boxes ? self::bulkHeadCell($form) : '') . '<th>' . esc_html__('Date (UTC)', 'draco-insomnis') . '</th><th>' . esc_html__('Type', 'draco-insomnis') . '</th><th>' . esc_html__('Item', 'draco-insomnis') . '</th><th>' . esc_html__('Action', 'draco-insomnis') . '</th></tr></thead><tbody>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- bulkHeadCell escapes
         foreach ($rows as $r) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- bulkCell, bulkBox and bulkHeadCell escape; every other part is escaped here
             echo '<tr>' . ($boxes ? self::bulkCell($form, $r, self::bulkable($r)) : '') . '<td>' . esc_html(substr((string) $r['remediated_at'], 0, 16)) . '</td><td>' . esc_html($kinds[(string) $r['kind']] ?? (string) $r['kind']) . '</td><td><code>' . esc_html((string) ($r['label'] !== '' ? $r['label'] : $r['item_key'])) . '</code></td><td>'
                 . Brand::pill($states[(string) $r['remediation']] ?? (string) $r['remediation'], 'warn') . ' ' . self::actionCell($r) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pill and actionCell escape
         }
@@ -1222,6 +1223,7 @@ final class Admin
         $choices = array_intersect_key(self::bulkChoices(), [Remediation::RESTORE => true]);
         $boxes = true;
         self::bulkBar($form, $choices, 'bulk_restore');
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- bulkCell, bulkBox and bulkHeadCell escape; every other part is escaped here
         echo '<div class="draco-table-wrap"><table class="widefat striped draco-table"><thead><tr>' . self::bulkHeadCell($form) . '<th>' . esc_html__('Date (UTC)', 'draco-insomnis') . '</th><th>' . esc_html__('Type', 'draco-insomnis') . '</th><th>' . esc_html__('Item', 'draco-insomnis') . '</th><th>' . esc_html__('Size', 'draco-insomnis') . '</th><th>SHA-256</th><th>' . esc_html__('Action', 'draco-insomnis') . '</th></tr></thead><tbody>';
         $warn = __('The file goes back where it was and can run again. Put it back?', 'draco-insomnis');
         $warnDb = __('The previous text goes back, with the code that was removed from it. Put it back?', 'draco-insomnis');
@@ -1411,6 +1413,7 @@ final class Admin
                 $note = (string) ($s['folder'] ?? '') === 'not_effective' ? '<br><small>' . esc_html__('This server does not read .htaccess in the plugin\'s folder: its PHP files opened directly are not covered.', 'draco-insomnis') . '</small>' : '';
                 /* translators: %s: date */
                 $since = '<br><small>' . esc_html(sprintf(__('Since %s UTC', 'draco-insomnis'), gmdate('Y-m-d H:i', (int) ($s['since'] ?? time())))) . ((bool) ($s['chosen'] ?? false) ? ' · ' . esc_html__('your choice', 'draco-insomnis') : '') . '</small>';
+                // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- bulkCell, bulkBox and bulkHeadCell escape; every other part is escaped here
                 echo '<tr>' . self::bulkBox($form, 'plugins[]', (string) $slug, (string) $slug) . '<td><strong>' . esc_html((string) $slug) . '</strong> ' . esc_html((string) $s['version']) . '<br><small>' . esc_html((string) $s['title']) . '</small></td>'
                     . '<td>' . Brand::pill($modes[$mode] ?? $mode, $state) . $since . $note . '</td><td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pill and notes escape
                 echo self::form('vpatch_mode'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
