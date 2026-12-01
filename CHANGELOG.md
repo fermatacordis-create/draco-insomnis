@@ -2,6 +2,10 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## 0.3.1
+
+* Plugin shield (ADR 0010) — while an active plugin has a known vulnerability that works without logging in (Integrity → Known vulnerabilities), visitors who are not logged in cannot reach its AJAX and form actions, its REST routes and, where the server reads .htaccess, its PHP files opened directly. Critical and high ones are blocked at once, medium ones only recorded; you can choose per plugin. It lifts when the plugin is updated or switched off, and the administrators get one e-mail when a plugin starts being blocked. A stopgap, not a fix: update the plugin.
+
 ## 0.3.0
 
 * Passkeys (ADR 0009) — Users → Passkeys: each person adds passkeys (phone, computer or security key), names them, sees when they were last used and removes them with the password; an administrator can remove someone's (lost phone). After the password the login asks for the passkey first, and the login app, backup codes and the e-mail code stay under it. A counter that goes back (a copied key) is refused and the person is told.

@@ -5170,3 +5170,71 @@ msgstr ""
 #: src/Login/Passkeys.php
 msgid "The passkey was not used. Try again, or use another way below."
 msgstr ""
+
+#: src/Firewall/PluginShield.php
+msgid "This request was stopped for security reasons."
+msgstr ""
+
+#: src/Firewall/PluginShield.php
+msgid "%1$s: %2$s. Update it to %3$s or later."
+msgstr ""
+
+#: src/Firewall/PluginShield.php
+msgid "Plugin shield on"
+msgstr ""
+
+#: src/Firewall/PluginShield.php
+msgid "A plugin of your site has a known vulnerability that works without logging in. Until it is updated, Draco blocks visitors from its entry points. The shield is a stopgap: the fix is the update."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Plugin shield saved."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "That plugin is not shielded now (it was updated or switched off)."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Plugin shield"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Shield plugins with a known vulnerability until they are updated"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "When an active plugin has a vulnerability that works without logging in, visitors who are not logged in cannot reach its AJAX and form actions, its REST routes or its PHP files. Critical and high ones are blocked, medium ones only recorded. It lifts when the plugin is updated. It is a stopgap, not a fix: update the plugin."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Record only"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Shield"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Change"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "This server does not read .htaccess in the plugin's folder: its PHP files opened directly are not covered."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Since %s UTC"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "your choice"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "Automatic"
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "No plugin needs the shield now."
+msgstr ""
