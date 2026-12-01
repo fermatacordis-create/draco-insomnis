@@ -132,8 +132,10 @@ final class PluginShieldTest extends TestCase
         $this->demo();
         update_option('draco_advisories_enabled', 'yes');
         update_option('draco_advisories_result', ['at' => time(), 'checked' => 1, 'pending' => 0, 'errors' => 0, 'items' => [$this->finding('critical')]]);
-        // get_plugins() reads the header: the demo plugin is there, but inactive until listed.
-        update_option('active_plugins', [self::SLUG . '/demo.php']);
+        // get_plugins() reads the header: the demo plugin is there, but inactive until listed. Draco itself
+        // stays active (tearDown() puts the list back): later CI steps run against this same site.
+        $this->active = (array) get_option('active_plugins', []);
+        update_option('active_plugins', array_merge($this->active, [self::SLUG . '/demo.php']));
         wp_cache_delete('plugins', 'plugins');
         $this->mails = [];
         update_option('draco_guardia_alerts', 'yes');
@@ -150,14 +152,20 @@ final class PluginShieldTest extends TestCase
         $this->assertSame('', S::modeOf(self::SLUG));
         $this->assertTrue(S::setMode(self::SLUG, 'auto'));
         $this->assertSame('block', S::shielded()[self::SLUG]['mode']);
-        update_option('active_plugins', []);
+        update_option('active_plugins', $this->active);
         S::rebuild();
         $this->assertSame([], S::shielded(), 'switched off: the shield goes');
         $this->assertFalse(S::setMode(self::SLUG, 'block'));
     }
 
+    /** @var list<string>|null the active plugins before a test changed them */
+    private ?array $active = null;
+
     protected function tearDown(): void
     {
+        if ($this->active !== null) {
+            update_option('active_plugins', $this->active);
+        }
         foreach (['.htaccess', 'demo.php'] as $f) {
             @unlink(WP_PLUGIN_DIR . '/' . self::SLUG . '/' . $f);
         }
