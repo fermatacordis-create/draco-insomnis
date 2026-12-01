@@ -24,6 +24,9 @@ final class Inject
     public const IP_SOURCE = 'ip_source';
     public const HIDDEN_IFRAME = 'hidden_iframe';
 
+    /** The fingerprint prefix of a value with ClickFix marks and nothing to take out (docs/adr/0011). */
+    public const MARKS = 'marks:';
+
     /** Values longer than this are only read up to here (a post of several MB is not normal content). */
     public const MAX = 2097152;
 

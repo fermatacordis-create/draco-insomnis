@@ -32,7 +32,7 @@ final class DbClean
     /** Options never read nor written by the wide scan: WordPress' own lists, and Draco's records. */
     private const NOT_WIDE = ['active_plugins', 'cron', 'rewrite_rules', 'template', 'stylesheet', 'recently_activated', 'uninstall_plugins'];
     /** The fingerprint prefix of a value with ClickFix marks and nothing Inject can take out. */
-    public const MARKS = 'marks:';
+    public const MARKS = Inject::MARKS;
 
     public const CHANGED = 'changed';
     public const WRITE_FAILED = 'write_failed';

@@ -58,6 +58,20 @@ final class GuardiaPageScriptsTest extends TestCase
         $this->assertSame([], P::clickfix($text));
     }
 
+    public function test_what_these_findings_offer(): void
+    {
+        $r = \DracoInsomnis\Guardia\Remediation::class;
+        $d = \DracoInsomnis\Guardia\Diff::class;
+        $this->assertSame([], $r::allowed($d::PAGE, '', $d::PRESENT, $r::NONE), 'a page finding is fixed where it comes from');
+        $this->assertSame([$r::ACCEPT], $r::acceptance($d::PAGE, '', $d::PRESENT, $r::NONE));
+        $marks = \DracoInsomnis\Guardia\Inject::MARKS . 'abc';
+        $this->assertSame([], $r::allowed($d::DB, $marks, $d::PRESENT, $r::NONE), 'ClickFix marks alone: nothing to take out');
+        $this->assertSame([$r::ACCEPT], $r::acceptance($d::DB, $marks, $d::PRESENT, $r::NONE));
+        $this->assertContains($r::CLEAN_DB, $r::allowed($d::DB, str_repeat('a', 64), $d::PRESENT, $r::NONE), 'injected fragments are cleaned as before');
+        $this->assertSame([$r::REPLACE_PLUGIN, $r::RESTORE, $r::DELETE], array_values(array_unique(array_merge($r::allowed($d::THEME_FILE, 'modified:abc', $d::PRESENT, $r::NONE), [$r::RESTORE, $r::DELETE]))));
+        $this->assertContains($r::QUARANTINE, $r::allowed($d::THEME_FILE, 'own:abc', $d::PRESENT, $r::NONE));
+    }
+
     public function test_own_hosts(): void
     {
         $this->assertTrue(P::isOwn('www.example.com', ['example.com']));
