@@ -91,6 +91,12 @@ final class Admin
                 Advisories\Advisories::forget();
             }
             $result = 'advisories';
+        } elseif ($do === 'vpatch') {
+            update_option(\DracoInsomnis\Firewall\PluginShield::OPTION_ENABLED, empty($_POST['vpatch']) ? 'no' : 'yes', false);
+            \DracoInsomnis\Firewall\PluginShield::rebuild();
+            $result = 'vpatch';
+        } elseif ($do === 'vpatch_mode') {
+            $result = \DracoInsomnis\Firewall\PluginShield::setMode(sanitize_key((string) ($_POST['plugin'] ?? '')), sanitize_key((string) ($_POST['mode'] ?? ''))) ? 'vpatch' : 'vpatch_no';
         } elseif ($do === 'advisories_now' && Advisories\Advisories::enabled()) {
             Advisories\Advisories::run();
             $result = 'advisories';
@@ -150,7 +156,7 @@ final class Admin
             $result = 'd_' . (Package::needsCode($user) && $code === '' ? Package::sendCode($name, $user) : Package::delete($name, $user, $code));
             $entry = in_array(substr($result, 2), [Package::CODE_SENT, Package::CODE_WRONG], true) ? $name : '';
         }
-        $anchor = $result === 'a_' . Confirm::SENT || $result === 'a_' . Confirm::WRONG ? '#draco-autoblock' : (str_starts_with($result, 'g_') ? '#draco-requests' : ($result === 'advisories' ? '#draco-advisories' : (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') || str_starts_with($result, 'c_') || str_starts_with($result, 'p_') || str_starts_with($result, 'x_') || str_starts_with($result, 'd_') ? '#draco-quarantine' : (str_starts_with($result, 'b_') || str_starts_with($result, 'u_') || str_starts_with($result, 'w_') || str_starts_with($result, 'e_') || str_starts_with($result, 'k_') || str_starts_with($result, 'm_') ? '#draco-findings' : (str_starts_with($result, 'a_') ? '#draco-autoblock' : '')))));
+        $anchor = $result === 'a_' . Confirm::SENT || $result === 'a_' . Confirm::WRONG ? '#draco-autoblock' : (str_starts_with($result, 'g_') ? '#draco-requests' : (in_array($result, ['advisories', 'vpatch', 'vpatch_no'], true) ? '#draco-advisories' : (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') || str_starts_with($result, 'c_') || str_starts_with($result, 'p_') || str_starts_with($result, 'x_') || str_starts_with($result, 'd_') ? '#draco-quarantine' : (str_starts_with($result, 'b_') || str_starts_with($result, 'u_') || str_starts_with($result, 'w_') || str_starts_with($result, 'e_') || str_starts_with($result, 'k_') || str_starts_with($result, 'm_') ? '#draco-findings' : (str_starts_with($result, 'a_') ? '#draco-autoblock' : '')))));
         wp_safe_redirect(admin_url('admin.php?page=' . self::SLUG . '&result=' . $result . (($extra ?? '') !== '' ? '&extra=' . $extra : '') . (($entry ?? '') !== '' ? '&entry=' . $entry : '')) . $anchor);
         exit;
     }
@@ -677,6 +683,10 @@ final class Admin
             Brand::notice('success', __('Changes saved.', 'draco-insomnis'));
         } elseif ($result === 'advisories') {
             Brand::notice('success', __('Known vulnerabilities checked.', 'draco-insomnis'));
+        } elseif ($result === 'vpatch') {
+            Brand::notice('success', __('Plugin shield saved.', 'draco-insomnis'));
+        } elseif ($result === 'vpatch_no') {
+            Brand::notice('error', __('That plugin is not shielded now (it was updated or switched off).', 'draco-insomnis'));
         } elseif ($result === 'reviewed') {
             Brand::notice('success', __('Baseline marked as reviewed.', 'draco-insomnis'));
         } elseif ($result === 'reset') {
@@ -1147,6 +1157,7 @@ final class Admin
                 Brand::emptyRow(4, __('No known vulnerabilities in what is installed.', 'draco-insomnis'));
             }
             echo '</tbody></table></div>';
+            self::shieldSection();
             // The data licence asks for the link to each record (the «details» links) and these notices.
             if (in_array($res['source'] ?? '', [Advisories\Advisories::SOURCE_OPNV, Advisories\Advisories::SOURCE_BOTH], true)) {
                 echo '<details class="draco-advanced" style="margin-top:10px"><summary>' . esc_html__('Source and licence of the vulnerability information', 'draco-insomnis') . '</summary>';
@@ -1159,6 +1170,49 @@ final class Admin
             }
         }
         Brand::cardEnd();
+    }
+
+    /** The plugin shield (docs/adr/0010): the switch, and each shielded plugin with its mode. */
+    private static function shieldSection(): void
+    {
+        $on = get_option(\DracoInsomnis\Firewall\PluginShield::OPTION_ENABLED, 'yes') === 'yes';
+        $list = \DracoInsomnis\Firewall\PluginShield::shielded();
+        echo '<div id="draco-vpatch" class="draco-switch-group" style="margin-top:16px">';
+        echo '<h3 style="margin:0 0 6px">' . esc_html__('Plugin shield', 'draco-insomnis') . '</h3>';
+        echo self::form('vpatch'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        Brand::toggle('vpatch', $on, __('Shield plugins with a known vulnerability until they are updated', 'draco-insomnis'), __('When an active plugin has a vulnerability that works without logging in, visitors who are not logged in cannot reach its AJAX and form actions, its REST routes or its PHP files. Critical and high ones are blocked, medium ones only recorded. It lifts when the plugin is updated. It is a stopgap, not a fix: update the plugin.', 'draco-insomnis'));
+        submit_button(__('Save', 'draco-insomnis'), 'secondary', 'submit', false);
+        echo '</form>';
+        if ($on && $list !== []) {
+            $modes = [
+                \DracoInsomnis\Firewall\PluginShield::BLOCK => __('Block', 'draco-insomnis'),
+                \DracoInsomnis\Firewall\PluginShield::LOG => __('Record only', 'draco-insomnis'),
+                \DracoInsomnis\Firewall\PluginShield::OFF => __('Off', 'draco-insomnis'),
+            ];
+            echo '<div class="draco-table-wrap" style="margin-top:10px"><table class="widefat striped draco-table"><thead><tr><th>' . esc_html__('Plugin', 'draco-insomnis') . '</th><th>' . esc_html__('Shield', 'draco-insomnis') . '</th><th>' . esc_html__('Change', 'draco-insomnis') . '</th></tr></thead><tbody>';
+            foreach ($list as $slug => $s) {
+                $mode = (string) $s['mode'];
+                $state = $mode === \DracoInsomnis\Firewall\PluginShield::BLOCK ? 'on' : ($mode === \DracoInsomnis\Firewall\PluginShield::LOG ? 'log' : 'off');
+                $note = (string) ($s['folder'] ?? '') === 'not_effective' ? '<br><small>' . esc_html__('This server does not read .htaccess in the plugin\'s folder: its PHP files opened directly are not covered.', 'draco-insomnis') . '</small>' : '';
+                /* translators: %s: date */
+                $since = '<br><small>' . esc_html(sprintf(__('Since %s UTC', 'draco-insomnis'), gmdate('Y-m-d H:i', (int) ($s['since'] ?? time())))) . ((bool) ($s['chosen'] ?? false) ? ' · ' . esc_html__('your choice', 'draco-insomnis') : '') . '</small>';
+                echo '<tr><td><strong>' . esc_html((string) $slug) . '</strong> ' . esc_html((string) $s['version']) . '<br><small>' . esc_html((string) $s['title']) . '</small></td>'
+                    . '<td>' . Brand::pill($modes[$mode] ?? $mode, $state) . $since . $note . '</td><td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pill and notes escape
+                echo self::form('vpatch_mode'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                echo '<input type="hidden" name="plugin" value="' . esc_attr((string) $slug) . '"><select name="mode" aria-label="' . esc_attr__('Shield', 'draco-insomnis') . '">';
+                echo '<option value="auto">' . esc_html__('Automatic', 'draco-insomnis') . '</option>';
+                foreach ($modes as $value => $label) {
+                    echo '<option value="' . esc_attr($value) . '"' . selected((bool) ($s['chosen'] ?? false) && $mode === $value, true, false) . '>' . esc_html($label) . '</option>';
+                }
+                echo '</select> ';
+                submit_button(__('Apply', 'draco-insomnis'), 'secondary small', 'submit', false);
+                echo '</form></td></tr>';
+            }
+            echo '</tbody></table></div>';
+        } elseif ($on) {
+            echo '<p class="description">' . esc_html__('No plugin needs the shield now.', 'draco-insomnis') . '</p>';
+        }
+        echo '</div>';
     }
 
     private static function resetCard(): void

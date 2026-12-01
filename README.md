@@ -21,7 +21,8 @@ one too, so you can see what they would stop before they stop anything.
 - **Integrity**: checks core and plugin files against WordPress.org, finds code injected into posts and
   what the site shows to the web (.env, .git, copies, folder lists, user names, versions), warns when
   something comes back after you removed it, cleans up what it finds, scores the site's security posture
-  and, if you want, which installed plugins have known vulnerabilities.
+  and, if you want, which installed plugins have known vulnerabilities — shielding them from visitors
+  until they are updated (docs/adr/0010).
 
 Free software (GPLv2 or later), made by [Notorius Vision](https://notoriusvision.com): the open-source
 security core of [OPNV Systems](https://opnv.systems) and OPNV SOLΞ. Install it from

@@ -88,6 +88,8 @@ final class Advisories
             delete_option($o);
         }
         OpnvIndex::forget();
+        // Without findings there is nothing to shield (docs/adr/0010).
+        \DracoInsomnis\Firewall\PluginShield::rebuild();
     }
 
     /**
@@ -144,6 +146,8 @@ final class Advisories
         $result = count($parts) === 2 ? Matcher::merge($parts[0], $parts[1], self::SOURCE_BOTH) : $parts[0];
         update_option(self::OPTION_RESULT, $result, false);
         self::notify($result['items']);
+        // The plugin shield follows each check (docs/adr/0010).
+        \DracoInsomnis\Firewall\PluginShield::rebuild();
 
         return $result;
     }

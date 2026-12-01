@@ -45,6 +45,7 @@ final class Plugin
         \DracoInsomnis\Firewall\Headers::register();
         \DracoInsomnis\Firewall\Versions::register();
         \DracoInsomnis\Firewall\SecurityTxt::register();
+        \DracoInsomnis\Firewall\PluginShield::register();
         \DracoInsomnis\Login\Passwords::register();
         AntiCopyAdmin::register();
         \DracoInsomnis\Guardia\Admin::register();
