@@ -224,6 +224,16 @@ class Gate(AgentCase):
         inv = self.agent.inventory.sync(self.cfg["roots"], queue=self.agent.queue)
         self.assertEqual(0, inv["seen"])
 
+    def test_excludes_by_absolute_path_and_pattern(self):
+        self.agent.inventory.excludes = ["cache", self.root + "/backups", self.root + "/volumes/*mysql*"]
+        self.write("backups/old.tar", b"x")
+        self.write("volumes/app_mysql_data/ibdata1", b"x")
+        self.write("volumes/app_files/a.txt", b"kept")
+        self.write("deep/cache/x.js", b"x")
+        inv = self.agent.inventory.sync(self.cfg["roots"], queue=self.agent.queue)
+        self.assertEqual(1, inv["seen"])
+        self.assertEqual(1, len(self.agent.store.all("SELECT 1 FROM draco_files WHERE path LIKE ?", ("%app_files/a.txt",))))
+
     def test_dra_perf_001_second_pass_is_a_fraction_of_the_first(self):
         n = int(os.environ.get("DRACO_PERF_FILES", "2000"))
         for i in range(n):

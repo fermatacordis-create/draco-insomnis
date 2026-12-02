@@ -6,6 +6,7 @@ Links are never followed, and excluded folders (node_modules, vendor, caches, sn
 """
 from __future__ import annotations
 
+import fnmatch
 import hashlib
 import os
 import stat
@@ -61,7 +62,9 @@ def priority_of(path: str, mode: int, critical: Iterable[str] = ()) -> int:
 class Inventory:
     def __init__(self, store: Store, excludes: Iterable[str] = DEFAULT_EXCLUDES, critical: Iterable[str] = ()):
         self.store = store
-        self.excludes = set(excludes)
+        #: A folder name or pattern ("node_modules", "*cache*"), or an absolute path or pattern
+        #: ("/home/me/backups", "/var/lib/docker/volumes/*mysql*").
+        self.excludes = list(excludes)
         self.critical = [os.path.abspath(c) for c in critical]
 
     def sync(self, roots: Iterable[str], now: Optional[int] = None, queue=None) -> dict:
@@ -78,7 +81,7 @@ class Inventory:
 
     def _walk(self, root: str):
         for folder, dirs, files in os.walk(root, followlinks=False):
-            dirs[:] = sorted(d for d in dirs if d not in self.excludes)
+            dirs[:] = sorted(d for d in dirs if not self.excluded(os.path.join(folder, d)))
             for name in sorted(files):
                 yield os.path.join(folder, name)
 
@@ -151,6 +154,16 @@ class Inventory:
             raise
         finally:
             lock.release()
+
+    def excluded(self, folder: str) -> bool:
+        name = os.path.basename(folder)
+        for e in self.excludes:
+            if e.startswith("/"):
+                if fnmatch.fnmatchcase(folder, e.rstrip("/")):
+                    return True
+            elif fnmatch.fnmatchcase(name, e):
+                return True
+        return False
 
     def changed(self, limit: int = 1000) -> list:
         """The files waiting for a scan, in the order they will be scanned."""
