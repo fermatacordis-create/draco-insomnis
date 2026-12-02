@@ -53,6 +53,7 @@ final class Admin
         Package::register();
         Advisories\Advisories::register();
         AdminAlert::register(); // docs/adr/0011: a new administrator is e-mailed at once
+        ThirdParties::register(); // docs/adr/0012: the report-only content policy and its reports
     }
 
     public static function menu(): void
@@ -117,6 +118,19 @@ final class Admin
         } elseif ($do === 'advisories_now' && Advisories\Advisories::enabled()) {
             Advisories\Advisories::run();
             $result = 'advisories';
+        } elseif ($do === 'csp') {
+            update_option(ThirdParties::OPTION_CSP, empty($_POST['csp']) ? 'no' : 'yes', false);
+            $result = 'csp';
+        } elseif ($do === 'trust_theme' || $do === 'untrust_theme') {
+            // docs/adr/0012: a theme that is not on wordpress.org, said to be the site's own.
+            Store::ensure();
+            $slug = (string) preg_replace('/[^A-Za-z0-9._-]/', '', (string) wp_unslash($_POST['theme'] ?? '')); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- reduced to a theme folder name
+            if ($do === 'trust_theme') {
+                $n = TrustedThemes::trust($slug, get_current_user_id());
+                $result = $n === null ? 't_no' : 't_trusted_' . $n;
+            } else {
+                $result = TrustedThemes::untrust($slug) ? 't_untrusted' : 't_no';
+            }
         } elseif ($do === 'reviewed') {
             update_option(Store::OPTION_REVIEWED, gmdate('Y-m-d H:i'), false);
             $result = 'reviewed';
@@ -556,7 +570,7 @@ final class Admin
     {
         $result = sanitize_key((string) ($_GET['result'] ?? '')); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only
         $last = Scanner::last();
-        Brand::open(__('Integrity', 'draco-insomnis'), __('Watches administrators, plugins, configuration files, PHP files in uploads and scheduled tasks. The first scan is the baseline, which you review once; after that only what is new, changes or comes back after being removed is shown. Guardia changes nothing by itself unless you switch on automatic block: from the lists below you can block a suspicious file, move it to quarantine, where it cannot run, and put it back.', 'draco-insomnis') . ' ' . __('WordPress core files and the files of plugins from wordpress.org are compared with the official checksums.', 'draco-insomnis') . ' ' . __('The active theme is compared with its release on wordpress.org, or watched for changes when it is not there, and the home page is read as a visitor gets it, to find code loaded from new sites and the marks of ClickFix (a fake «verify you are human» box that tells visitors to paste a command).', 'draco-insomnis'));
+        Brand::open(__('Integrity', 'draco-insomnis'), __('Watches administrators, plugins, configuration files, PHP files in uploads and scheduled tasks. The first scan is the baseline, which you review once; after that only what is new, changes or comes back after being removed is shown. Guardia changes nothing by itself unless you switch on automatic block: from the lists below you can block a suspicious file, move it to quarantine, where it cannot run, and put it back.', 'draco-insomnis') . ' ' . __('WordPress core files and the files of plugins from wordpress.org are compared with the official checksums.', 'draco-insomnis') . ' ' . __('Every installed theme, active or not, is compared with its release on wordpress.org, or watched for changes when it is not there, and the home page is read as a visitor gets it on a Windows computer, a Mac and a phone, to find code loaded from new sites and the marks of ClickFix (a fake «verify you are human» box that tells visitors to paste a command).', 'draco-insomnis'));
         $extra = sanitize_key((string) ($_GET['extra'] ?? '')); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only
         // What was just done: in the panel in the middle of the screen, not a line at the top.
         Brand::intoPanel(static function () use ($result, $extra, $last): void {
@@ -627,11 +641,7 @@ final class Admin
                 /* translators: %s: plugin folders */
                 echo '<p class="description">' . esc_html(sprintf(__('Not on wordpress.org, so their files are not compared: %s', 'draco-insomnis'), implode(', ', $unchecked))) . '</p>';
             }
-            $themes = array_map('strval', (array) ($last['unchecked_themes'] ?? []));
-            if ($themes !== []) {
-                /* translators: %s: theme folders */
-                echo '<p class="description">' . esc_html(sprintf(__('Themes not on wordpress.org: their code files are watched, and a change after the baseline is a finding: %s', 'draco-insomnis'), implode(', ', $themes))) . '</p>';
-            }
+            self::themesNotOnOrg(array_map('strval', (array) ($last['unchecked_themes'] ?? [])));
         }
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" style="margin-top:14px">';
         wp_nonce_field(self::ACTION);
@@ -661,6 +671,9 @@ final class Admin
         if ($last !== null) {
             self::findingsCard();
         }
+        // docs/adr/0012
+        Cards::thirdParties(static fn (string $do): string => self::form($do));
+        Cards::clam();
         self::quarantineCard();
         self::switchedOffCard();
         self::bulkScript();
@@ -668,6 +681,41 @@ final class Admin
             self::resetCard();
         }
         Brand::close();
+    }
+
+    /**
+     * The themes that are not on wordpress.org, each with «Trust this theme» or who trusted it (docs/adr/0012).
+     *
+     * @param list<string> $unchecked the last scan's themes not on wordpress.org
+     */
+    private static function themesNotOnOrg(array $unchecked): void
+    {
+        $trusted = TrustedThemes::all();
+        $slugs = array_values(array_unique(array_merge($unchecked, array_keys($trusted))));
+        if ($slugs === []) {
+            return;
+        }
+        echo '<p class="description">' . esc_html__('Themes not on wordpress.org: their code files are watched, and a change after the baseline is a finding. Trust the ones that are yours: their files are marked as expected, and Draco keeps watching them.', 'draco-insomnis') . '</p><ul class="draco-trust-list" style="margin:4px 0 0 18px;list-style:disc">';
+        foreach ($slugs as $slug) {
+            $t = $trusted[$slug] ?? null;
+            echo '<li style="margin:4px 0"><code>' . esc_html($slug) . '</code> ';
+            if ($t !== null) {
+                $who = get_userdata($t['by']);
+                echo Brand::pill(__('Trusted', 'draco-insomnis'), 'on') . ' ' . esc_html(sprintf( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pill escapes
+                    /* translators: 1: user name, 2: date and time (UTC), 3: theme version */
+                    __('by %1$s on %2$s UTC, version %3$s', 'draco-insomnis'),
+                    $who instanceof \WP_User ? $who->user_login : '#' . $t['by'],
+                    gmdate('Y-m-d H:i', $t['at']),
+                    $t['version'] !== '' ? $t['version'] : '?'
+                )) . ' ';
+                echo self::form('untrust_theme') . '<input type="hidden" name="theme" value="' . esc_attr($slug) . '"><button type="submit" class="button button-small">' . esc_html__('Stop trusting', 'draco-insomnis') . '</button></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- form() escapes
+            } elseif (in_array($slug, $unchecked, true)) {
+                $label = __('Trust this theme', 'draco-insomnis');
+                echo self::form('trust_theme') . '<input type="hidden" name="theme" value="' . esc_attr($slug) . '"><button type="submit" class="button button-small"' . Brand::ask(__('Its files as they are now are marked as expected. Draco keeps watching them: a change without a new version of the theme is still a finding. Trust it?', 'draco-insomnis'), $label) . '>' . esc_html($label) . '</button></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- form() and ask() escape
+            }
+            echo '</li>';
+        }
+        echo '</ul>';
     }
 
     /** @param array{at: int, baseline: bool, restore: bool, truncated: bool, items: int, events: array<string, int>, worst: string} $last */
@@ -896,6 +944,18 @@ final class Admin
             ];
             [$type, $text] = $texts[$result] ?? ['error', __('That is not possible for this finding now (or it was already done).', 'draco-insomnis')];
             Brand::notice($type, $text);
+        } elseif ($result === 'csp') {
+            Brand::notice('success', ThirdParties::cspOn() ? __('Reports are on: visitors\' browsers will report sites that are not on the list. Nothing is blocked.', 'draco-insomnis') : __('Reports are off.', 'draco-insomnis'));
+        } elseif (str_starts_with($result, 't_')) {
+            if (str_starts_with($result, 't_trusted_')) {
+                $n = (int) substr($result, 10);
+                /* translators: %d: number of files */
+                Brand::notice('success', sprintf(_n('Theme trusted: %d of its files was marked as expected. Draco keeps watching it: a change without a new version is still a finding.', 'Theme trusted: %d of its files were marked as expected. Draco keeps watching it: a change without a new version is still a finding.', $n, 'draco-insomnis'), $n));
+            } elseif ($result === 't_untrusted') {
+                Brand::notice('success', __('The theme is no longer trusted. Its files stay marked as expected until they change.', 'draco-insomnis'));
+            } else {
+                Brand::notice('error', __('That theme cannot be trusted: only a theme the last scan found not to be on wordpress.org can.', 'draco-insomnis'));
+            }
         } elseif (str_starts_with($result, 'm_')) {
             self::bulkNotice($result);
         } elseif (str_starts_with($result, 'g_')) {

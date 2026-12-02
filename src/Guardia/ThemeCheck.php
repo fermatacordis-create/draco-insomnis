@@ -7,7 +7,7 @@ namespace DracoInsomnis\Guardia;
 defined('ABSPATH') || exit;
 
 /**
- * The active theme and its parent against their release on wordpress.org (docs/adr/0011).
+ * Every installed theme against its release on wordpress.org (docs/adr/0011, docs/adr/0012).
  *
  * Only the theme's slug and version are sent, in the address of its ZIP. The SHA-256 of each file of the
  * release are kept on disk per theme and version (and «not on wordpress.org» for a week), so a release is
@@ -22,19 +22,36 @@ final class ThemeCheck
     /** @var array<string, array<string, list<string>>|string> */
     private static array $sums = [];
 
+    /** Installed themes compared in one scan, at most (docs/adr/0012). */
+    public const MAX_THEMES = 30;
+
     /**
-     * The active theme and its parent, each once.
+     * Every installed theme (docs/adr/0012): the active theme and its parent first, then the switched-off
+     * ones, whose PHP files can still be opened from the web.
      *
-     * @return list<array{slug: string, version: string}>
+     * @return list<array{slug: string, version: string, active: bool}>
      */
     public static function themes(): array
     {
         $out = [];
-        foreach (array_unique([(string) get_stylesheet(), (string) get_template()]) as $slug) {
-            $theme = wp_get_theme($slug);
-            if ($slug !== '' && $theme->exists() && is_dir(self::root() . '/' . $slug)) {
-                $out[] = ['slug' => $slug, 'version' => (string) $theme->get('Version')];
+        $seen = [];
+        $add = static function (string $slug, bool $active) use (&$out, &$seen): void {
+            if ($slug === '' || isset($seen[$slug]) || count($out) >= self::MAX_THEMES) {
+                return;
             }
+            $theme = wp_get_theme($slug);
+            if ($theme->exists() && is_dir(self::root() . '/' . $slug)) {
+                $seen[$slug] = true;
+                $out[] = ['slug' => $slug, 'version' => (string) $theme->get('Version'), 'active' => $active];
+            }
+        };
+        foreach (array_unique([(string) get_stylesheet(), (string) get_template()]) as $slug) {
+            $add($slug, true);
+        }
+        $rest = array_map('strval', array_keys(wp_get_themes()));
+        sort($rest);
+        foreach ($rest as $slug) {
+            $add($slug, false);
         }
 
         return $out;
@@ -116,8 +133,9 @@ final class ThemeCheck
      * @param array<string, list<string>>|null $sums null for a theme not on wordpress.org
      * @param array<string, array{fp: string, danger?: bool}> $items
      * @param array<string, string> $labels
+     * @param bool $active false for a switched-off theme, which its labels say (docs/adr/0012)
      */
-    public static function compare(string $slug, ?array $sums, array &$items, array &$labels): void
+    public static function compare(string $slug, ?array $sums, array &$items, array &$labels, bool $active = true): void
     {
         $root = self::root() . '/' . $slug;
         $actual = [];
@@ -151,7 +169,8 @@ final class ThemeCheck
         foreach ($found as $id => $item) {
             $items[$id] = $item;
             $fp = $item['fp'];
-            $labels[$id] = Diff::keyOf($id) . ' · ' . ($fp === 'extra' ? __('not part of the theme', 'draco-insomnis') : (ThemeFiles::isOwn($fp) ? __('watched (theme not on wordpress.org)', 'draco-insomnis') : __('modified', 'draco-insomnis')));
+            $labels[$id] = Diff::keyOf($id) . ' · ' . ($fp === 'extra' ? __('not part of the theme', 'draco-insomnis') : (ThemeFiles::isOwn($fp) ? __('watched (theme not on wordpress.org)', 'draco-insomnis') : __('modified', 'draco-insomnis')))
+                . ($active ? '' : ' · ' . __('inactive theme', 'draco-insomnis'));
         }
     }
 

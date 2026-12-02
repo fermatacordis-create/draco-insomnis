@@ -35,6 +35,8 @@ final class Store
     public const OPTION_PAGE = 'draco_guardia_page_checked';
     /** When other options and post meta were first looked at for injected code (empty: never; docs/adr/0011). */
     public const OPTION_DB_WIDE = 'draco_guardia_db_wide_checked';
+    /** docs/adr/0012: when every installed theme was first compared (not only the active one and its parent). */
+    public const OPTION_THEMES_ALL = 'draco_guardia_themes_all_checked';
     /** The last seal of the record (docs/adr/0004), kept apart from the table it seals. */
     public const OPTION_SEAL = 'draco_guardia_seal';
     private const SEAL_LOCK = 'draco_guardia_seal_lock';
@@ -172,6 +174,27 @@ final class Store
             self::items(),
             $limit
         ), ARRAY_A);
+    }
+
+    /**
+     * The items of one kind under a key prefix that are still there and that nobody acted on (docs/adr/0012:
+     * the watched files of a theme that is being trusted).
+     *
+     * @return list<int>
+     */
+    public static function openUnder(string $kind, string $keyPrefix, int $limit = 5000): array
+    {
+        global $wpdb;
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Guardia's own table
+        return array_map('intval', (array) $wpdb->get_col($wpdb->prepare(
+            "SELECT id FROM %i WHERE kind = %s AND item_key LIKE %s AND state = %s AND remediation = 'none' ORDER BY id LIMIT %d",
+            self::items(),
+            $kind,
+            $wpdb->esc_like($keyPrefix) . '%',
+            Diff::PRESENT,
+            $limit
+        )));
     }
 
     /** @return array<string, mixed>|null one item */
@@ -429,6 +452,7 @@ final class Store
         delete_option(self::OPTION_THEME_VERSIONS);
         delete_option(self::OPTION_PAGE);
         delete_option(self::OPTION_DB_WIDE);
+        delete_option(self::OPTION_THEMES_ALL);
         delete_option(self::OPTION_REVIEWED);
     }
 }

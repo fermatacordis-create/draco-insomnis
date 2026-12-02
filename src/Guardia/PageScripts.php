@@ -67,6 +67,52 @@ final class PageScripts
         return array_values($out);
     }
 
+    /**
+     * The other sites a page loads from, by what it loads (docs/adr/0012): scripts, frames and style sheets.
+     *
+     * @param list<string> $own the site's own host names (lower case)
+     * @return array<string, list<string>> host => ['script', 'frame', 'style'], hosts sorted
+     */
+    public static function thirdParties(string $html, array $own): array
+    {
+        $html = substr($html, 0, self::MAX_BYTES);
+        $patterns = [
+            'script' => '#<script\b[^>]*\bsrc\s*=\s*(["\']?)([^"\'\s>]+)\1#i',
+            'frame' => '#<iframe\b[^>]*\bsrc\s*=\s*(["\']?)([^"\'\s>]+)\1#i',
+            'style' => '#<link\b(?=[^>]*\brel\s*=\s*["\']?stylesheet)[^>]*\bhref\s*=\s*(["\']?)([^"\'\s>]+)\1#i',
+        ];
+        $out = [];
+        foreach ($patterns as $kind => $re) {
+            if (preg_match_all($re, $html, $m) === false) {
+                continue;
+            }
+            foreach ($m[2] as $url) {
+                $host = self::hostOf(html_entity_decode((string) $url, ENT_QUOTES));
+                if ($host === '' || self::isOwn($host, $own)) {
+                    continue;
+                }
+                $out[$host][$kind] = true;
+            }
+        }
+        ksort($out);
+
+        return array_map(static fn (array $k): array => array_keys($k), $out);
+    }
+
+    /** The host of an absolute or protocol-relative http(s) address, lower case; '' otherwise. */
+    public static function hostOf(string $url): string
+    {
+        if (str_starts_with($url, '//')) {
+            $url = 'https:' . $url;
+        }
+        if (preg_match('#^https?://#i', $url) !== 1) {
+            return '';
+        }
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST)); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- this class runs without WordPress (unit tests)
+
+        return preg_match('/^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?)+$/', $host) === 1 ? $host : '';
+    }
+
     /** The external hosts of a page, sorted, each once. @param list<string> $own @return list<string> */
     public static function hosts(string $html, array $own): array
     {

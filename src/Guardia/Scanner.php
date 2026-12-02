@@ -225,9 +225,16 @@ final class Scanner
         // docs/adr/0011: the database scan now reads every option and post meta; what it finds the first
         // time on a site with a baseline is part of that baseline.
         $wideFirst = !$baseline && get_option(Store::OPTION_DB_WIDE, '') === '';
-        $coreFirst = $first !== [] || $wideFirst;
+        // docs/adr/0012: the switched-off themes read for the first time on a site with a baseline are part
+        // of that baseline. The active theme keeps being compared as before.
+        $inactive = [];
+        if (!$baseline && $themesChecked && get_option(Store::OPTION_THEMES_ALL, '') === '') {
+            $inactive = self::inactivePrefixes((array) ($job['themes']['list'] ?? []));
+        }
+        $coreFirst = $first !== [] || $wideFirst || $inactive !== [];
         $isFirst = static fn (string $id): bool => in_array(Diff::kindOf($id), $first, true)
-            || ($wideFirst && Diff::kindOf($id) === Diff::DB && DbClean::isWide(Diff::keyOf($id)));
+            || ($wideFirst && Diff::kindOf($id) === Diff::DB && DbClean::isWide(Diff::keyOf($id)))
+            || (Diff::kindOf($id) === Diff::THEME_FILE && self::under($id, $inactive));
         $events = $coreFirst ? self::withFirstCheck($known, $seen, $isFirst) : Diff::compare($known, $seen, $baseline);
         $events = self::rebaseUpdated($events, $seen, $updated);
         $restore = !$baseline && Diff::looksLikeRestore($events);
@@ -266,6 +273,12 @@ final class Scanner
         if ($themesChecked) {
             update_option(Store::OPTION_THEMES, gmdate('Y-m-d H:i'), false);
             update_option(Store::OPTION_THEME_VERSIONS, $versions, false);
+            TrustedThemes::follow($versions);
+            // Only a job that listed every theme (0.3.3 and later) counts as having read them all.
+            $all = array_filter((array) ($job['themes']['list'] ?? []), static fn ($t): bool => is_array($t) && array_key_exists('active', $t));
+            if ($all !== [] || ($job['themes']['list'] ?? []) === []) {
+                update_option(Store::OPTION_THEMES_ALL, gmdate('Y-m-d H:i'), false);
+            }
         }
         if ($pageChecked) {
             update_option(Store::OPTION_PAGE, gmdate('Y-m-d H:i'), false);
@@ -321,6 +334,36 @@ final class Scanner
         }
 
         return $events;
+    }
+
+    /**
+     * «theme_file|<slug>/» of each switched-off theme in a scan's list (docs/adr/0012).
+     *
+     * @param list<mixed> $list
+     * @return list<string>
+     */
+    public static function inactivePrefixes(array $list): array
+    {
+        $out = [];
+        foreach ($list as $t) {
+            if (is_array($t) && array_key_exists('active', $t) && !$t['active'] && (string) ($t['slug'] ?? '') !== '') {
+                $out[] = Diff::THEME_FILE . '|' . (string) $t['slug'] . '/';
+            }
+        }
+
+        return $out;
+    }
+
+    /** @param list<string> $prefixes */
+    private static function under(string $id, array $prefixes): bool
+    {
+        foreach ($prefixes as $p) {
+            if (str_starts_with($id, $p)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** @param list<string> $severities */
