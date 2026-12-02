@@ -86,9 +86,11 @@ On WordPress it installs from [WordPress.org](https://wordpress.org/plugins/drac
   changes on every update) and **security.txt** (`/.well-known/security.txt`, RFC 9116, with the
   contact you choose).
 - **Integrity (Guardia)** — WordPress core files against the official checksums from WordPress.org,
-  the active theme against its release ZIP (themes not on WordPress.org watched for changes), the home
-  page and newest post read as a visitor gets them (new script sites and the marks of ClickFix, also in
-  the scripts they load), an e-mail at once when an account becomes an administrator,
+  every installed theme against its release ZIP (themes not on WordPress.org watched for changes, and
+  can be marked as trusted), the home page and newest post read as a Windows computer, a Mac and a phone
+  get them (new script sites and the marks of ClickFix, also in the scripts they load), the third-party
+  sites the pages load from (with an optional report-only content policy whose browser reports go to the
+  site itself), the state of ClamAV, an e-mail at once when an account becomes an administrator,
   plus administrators, plugins, must-use plugins, drop-ins, configuration files, PHP in uploads and
   scheduled tasks without code. A baseline first, reviewed once; then only what is new, changes or comes
   back after being removed (each return raises the level). Twice a day by itself, in slices of a few

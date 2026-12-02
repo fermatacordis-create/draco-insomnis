@@ -950,7 +950,7 @@ final class Admin
             if (str_starts_with($result, 't_trusted_')) {
                 $n = (int) substr($result, 10);
                 /* translators: %d: number of files */
-                Brand::notice('success', sprintf(_n('Theme trusted: %d of its files was marked as expected. Draco keeps watching it: a change without a new version is still a finding.', 'Theme trusted: %d of its files were marked as expected. Draco keeps watching it: a change without a new version is still a finding.', $n, 'draco-insomnis'), $n));
+                Brand::notice('success', sprintf(__('Theme trusted. Files marked as expected: %d. Draco keeps watching it: a change without a new version is still a finding.', 'draco-insomnis'), $n));
             } elseif ($result === 't_untrusted') {
                 Brand::notice('success', __('The theme is no longer trusted. Its files stay marked as expected until they change.', 'draco-insomnis'));
             } else {

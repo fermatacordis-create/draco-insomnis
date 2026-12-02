@@ -2,6 +2,14 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## 0.3.3
+
+* Integrity — every installed theme is compared, not only the active one and its parent: a switched-off theme's PHP files can still be opened from the web (ADR 0012). On a site updated from 0.3.2, the first read of the inactive themes is the baseline, not news.
+* Integrity — a theme that is not on WordPress.org can be marked as trusted: who did it, when and at which version are recorded, and its watched files are marked as expected. It is still watched; an update keeps the trust.
+* Integrity — the home page and newest post are read as a Windows computer, a Mac and a phone get them, one read at a time inside the scan's time budget; what only some of them see says so («only for: phone»).
+* Integrity — Third parties: the other sites the pages load scripts, frames and styles from, kept by host name. An optional report-only content policy (off by default, `report-uri` only) makes visitors' browsers report a site that is not on the list to `/?draco-csp-report=1`; nothing is blocked, reports are limited (8 KB, 60 a minute per address, 600 an hour) and never become findings.
+* Integrity — ClamAV card: the mode set in wp-config.php, whether clamd answers and where, the engine and signature dates (a warning past 3 days), and the last malware found and last error.
+
 ## 0.3.2
 
 * Integrity — the active theme (and its parent) is compared with its release on WordPress.org, HTML templates of block themes included; a modified file can be replaced with the official copy. Themes not on WordPress.org are watched for changes, and their updates are not alerted file by file (ADR 0011).

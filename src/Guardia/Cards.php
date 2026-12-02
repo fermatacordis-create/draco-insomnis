@@ -35,8 +35,12 @@ final class Cards
         echo '<div class="draco-table-wrap"><table class="widefat striped draco-table"><thead><tr><th>' . esc_html__('Site', 'draco-insomnis') . '</th><th>' . esc_html__('What', 'draco-insomnis') . '</th><th>' . esc_html__('Seen by', 'draco-insomnis') . '</th><th>' . esc_html__('First seen (UTC)', 'draco-insomnis') . '</th><th>' . esc_html__('Last seen (UTC)', 'draco-insomnis') . '</th></tr></thead><tbody>';
         foreach ($list as $host => $h) {
             $what = implode(', ', array_map(static fn (string $k): string => $kinds[$k] ?? $k, $h['kinds']));
-            /* translators: %d: number of reports */
-            $by = $h['via'] === 'scan' ? __('Guardia\'s scan', 'draco-insomnis') : sprintf(_n('visitors\' browsers (%d report)', 'visitors\' browsers (%d reports)', $h['n'], 'draco-insomnis'), $h['n']);
+            if ($h['via'] === 'scan') {
+                $by = __('Guardia\'s scan', 'draco-insomnis');
+            } else {
+                /* translators: %d: number of reports */
+                $by = sprintf(__('visitors\' browsers (reports: %d)', 'draco-insomnis'), $h['n']);
+            }
             echo '<tr><td><code>' . esc_html($host) . '</code></td><td>' . esc_html($what) . '</td><td>' . ($h['via'] === 'scan' ? esc_html($by) : Brand::pill($by, 'warn')) . '</td><td>' . esc_html(gmdate('Y-m-d H:i', $h['first'])) . '</td><td>' . esc_html(gmdate('Y-m-d H:i', $h['last'])) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pill escapes
         }
         if ($list === []) {
@@ -72,8 +76,9 @@ final class Cards
                 echo '<li>' . esc_html(sprintf(__('Engine %1$s · signatures %2$s of %3$s', 'draco-insomnis'), $v['engine'], $v['signatures'], gmdate('Y-m-d', $v['date']))) . '</li>';
                 $days = $v['date'] > 0 ? intdiv(time() - $v['date'], DAY_IN_SECONDS) : 0;
                 if ($days > self::OLD_SIGNATURES_DAYS) {
-                    /* translators: %d: days */
-                    echo '<li>' . Brand::pill(sprintf(_n('Signatures %d day old: check freshclam', 'Signatures %d days old: check freshclam', $days, 'draco-insomnis'), $days), 'warn') . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pill escapes
+                    // Only past OLD_SIGNATURES_DAYS (3), so the number is never 1.
+                    /* translators: %d: days, always more than 3 */
+                    echo '<li>' . Brand::pill(sprintf(__('Signatures %d days old: check freshclam', 'draco-insomnis'), $days), 'warn') . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pill escapes
                 }
             }
             if ($mode === 'off') {
