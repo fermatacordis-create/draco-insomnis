@@ -40,7 +40,7 @@ final class Inventory
         }
         // docs/adr/0004: every installed plugin in a folder, compared one at a time in advance().
         $job['plugins'] = ['list' => PluginCheck::plugins(), 'i' => 0, 'unchecked' => []];
-        // docs/adr/0011: the active theme and its parent, one at a time; then the pages as a visitor gets them.
+        // docs/adr/0011, 0012: every installed theme, one at a time; then the pages as a visitor gets them.
         $job['themes'] = ['list' => ThemeCheck::themes(), 'i' => 0, 'unchecked' => []];
         $job['page'] = false;
         // docs/adr/0005: what the site shows to the web, asked once per scan, after the files.
@@ -93,14 +93,15 @@ final class Inventory
                 return false;
             }
             $t = $th['list'][$th['i']++];
+            $active = (bool) ($t['active'] ?? true); // a job saved by 0.3.2 lists only active themes
             $sums = ThemeCheck::sums($t['slug'], $t['version']);
             if ($sums === ThemeCheck::UNKNOWN) {
                 $th['unchecked'][] = $t['slug'];
-                ThemeCheck::compare($t['slug'], null, $job['items'], $job['labels']);
+                ThemeCheck::compare($t['slug'], null, $job['items'], $job['labels'], $active);
             } elseif (is_string($sums)) {
                 $job['partial'][Diff::THEME_FILE] = $sums;
             } else {
-                ThemeCheck::compare($t['slug'], $sums, $job['items'], $job['labels']);
+                ThemeCheck::compare($t['slug'], $sums, $job['items'], $job['labels'], $active);
             }
         }
 
@@ -124,13 +125,22 @@ final class Inventory
         if (isset($job['themes']) && !self::advanceThemes($job, $deadline)) {
             return false;
         }
-        if (isset($job['page']) && $job['page'] === false) {
+        // docs/adr/0012: each page as three devices, one read at a time (a job of 0.3.2 has «false» here).
+        if (isset($job['page']) && $job['page'] !== true) {
             if (microtime(true) > $deadline) {
                 return false;
             }
-            $why = PageCheck::run($job['items'], $job['labels']);
+            if (!is_array($job['page'])) {
+                $job['page'] = PageCheck::start();
+            }
+            $why = PageCheck::step($job['page'], $job['items'], $job['labels'], $deadline);
+            if ($why === null) {
+                return false;
+            }
             if ($why !== '') {
                 $job['partial'][Diff::PAGE] = $why;
+            } else {
+                ThirdParties::seen((array) $job['page']['third']);
             }
             $job['page'] = true;
         }
