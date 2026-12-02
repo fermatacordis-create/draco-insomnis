@@ -821,6 +821,8 @@ jobs:
         run: BASE=http://127.0.0.1:8080 DRACO="docker exec app draco" SUDO="docker exec app" CLAM=tcp://clamd:3310 CLAMD_STOP="docker stop clamd" CLAMD_START="docker start clamd" bash tests/e2e/clam.sh
       - name: The Python edition against the same clamd (ASGI, WSGI and python -m draco_insomnis.clam)
         run: PYTHONPATH=python/src python3 python/tests/e2e_clam.py tcp://127.0.0.1:3310
+      - name: Draco Agent against the same clamd (docs/adr/0013, gate DRA-*)
+        run: PYTHONPATH=python/src python3 python/tests/e2e_agent.py tcp://127.0.0.1:3310
       - name: Draco errors from the run
         if: always()
         run: docker logs app 2>&1 | grep -i "draco insomnis" | tail -20 || true

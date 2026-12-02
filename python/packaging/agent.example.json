@@ -1,0 +1,15 @@
+{
+  "roots": ["/home", "/srv", "/var/www", "/tmp"],
+  "critical": ["/var/www/html/wp-content/uploads", "/tmp", "/home/arquitecto/Downloads"],
+  "exclude": ["node_modules", "vendor", ".git", "__pycache__", ".cache", "cache", ".snapshots", "snapshots", "lost+found"],
+  "db": "/var/lib/draco/agent.db",
+  "quarantine": "/var/lib/draco/quarantine",
+  "socket": "/run/draco/agent.sock",
+  "listen": "",
+  "token_file": "/etc/draco/agent.token",
+  "clamd": "",
+  "interval_minutes": 360,
+  "signature_check_minutes": 10,
+  "pause": 0,
+  "auto_quarantine": false
+}

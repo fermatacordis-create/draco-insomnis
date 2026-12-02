@@ -27,6 +27,8 @@ class FakeClamd:
         self.silent = silent
         self.limit = limit
         self.streams = []  # what each INSTREAM carried
+        #: What VERSION / VERSIONCOMMANDS say; a test changes it to simulate new signatures (docs/adr/0013).
+        self.version_line = "ClamAV 1.4.3/27843/Mon Nov 30 08:23:01 2026"
         if unix_path:
             if os.path.exists(unix_path):
                 os.unlink(unix_path)
@@ -50,6 +52,11 @@ class FakeClamd:
 
     def close(self):
         self._stop = True
+        try:
+            # Closing alone does not wake a thread blocked in accept(): the socket would take one more connection.
+            self.server.shutdown(socket.SHUT_RDWR)
+        except OSError:
+            pass
         try:
             self.server.close()
         except OSError:
@@ -89,9 +96,9 @@ class FakeClamd:
             if cmd == b"zPING":
                 c.sendall(b"PONG\0")
             elif cmd == b"zVERSION":
-                c.sendall(b"COMMAND UNAVAILABLE\0" if self.no_version else b"ClamAV 1.4.3/27843/Mon Nov 30 08:23:01 2026\0")
+                c.sendall(b"COMMAND UNAVAILABLE\0" if self.no_version else self.version_line.encode() + b"\0")
             elif cmd == b"zVERSIONCOMMANDS":
-                c.sendall(b"ClamAV 1.5.4/27843/Mon Nov 30 08:23:01 2026| COMMANDS: SCAN QUIT RELOAD PING INSTREAM VERSIONCOMMANDS\0")
+                c.sendall(self.version_line.replace("1.4.3", "1.5.4").encode() + b"| COMMANDS: SCAN QUIT RELOAD PING INSTREAM VERSIONCOMMANDS\0")
             elif cmd == b"zINSTREAM":
                 data = b""
                 while True:

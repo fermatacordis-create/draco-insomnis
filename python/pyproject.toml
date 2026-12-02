@@ -28,3 +28,7 @@ Issues = "https://github.com/fermatacordis-create/draco-insomnis/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+# docs/adr/0013: the agent's API contract ships with it.
+"draco_insomnis.agent" = ["openapi.json"]
