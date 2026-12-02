@@ -10,7 +10,7 @@ import time
 import unittest
 
 from draco_insomnis.agent.core import Agent, load_config
-from draco_insomnis.agent.risk import HIGH_AT, PackageIndex, assess, entropy, level
+from draco_insomnis.agent.risk import HIGH_AT, PackageIndex, assess, entropy, level, text_stats
 
 from fake_clamd import FakeClamd, eicar
 
@@ -18,8 +18,11 @@ NOW = 2_000_000_000
 OLD = NOW - 30 * 86400
 
 
-def f(path, mode=0o644, first_seen=OLD, result="clean", ent=None, signature=None):
-    return {"path": path, "mode": mode, "first_seen": first_seen, "scan_result": result, "signature": signature, "entropy": ent}
+BASE = NOW - 90 * 86400  # the first inventory
+
+
+def f(path, mode=0o644, first_seen=OLD, result="clean", ent=None, signature=None, run=None):
+    return {"path": path, "mode": mode, "first_seen": first_seen, "scan_result": result, "signature": signature, "entropy": ent, "encoded_run": run}
 
 
 class Factors(unittest.TestCase):
@@ -30,17 +33,36 @@ class Factors(unittest.TestCase):
         self.assertEqual((45, ["php_in_uploads"]), assess(f("/var/www/html/wp-content/uploads/2026/12/x.php"), NOW))
         self.assertEqual((35, ["program_in_temp"]), assess(f("/tmp/run.sh"), NOW))
         self.assertEqual((25, ["double_extension:.pdf.exe"]), assess(f("/home/a/invoice.pdf.exe"), NOW))
-        self.assertEqual((25, ["obfuscated_script:6.0"]), assess(f("/srv/app/x.js", ent=6.0), NOW))
-        self.assertEqual((15, ["new_program"]), assess(f("/srv/app/new.py", first_seen=NOW - 60), NOW))
+        self.assertEqual((25, ["obfuscated_script:8000"]), assess(f("/srv/app/x.js", ent=6.0, run=8000), NOW))
+        self.assertEqual((15, ["new_program"]), assess(f("/srv/app/new.py", first_seen=NOW - 60), NOW, baseline_at=BASE))
         self.assertEqual((10, ["hidden_script"]), assess(f("/srv/app/.cache.php"), NOW))
         self.assertEqual((10, ["executable_bit"]), assess(f("/srv/data/report.csv", mode=0o755), NOW))
         self.assertEqual((0, ["package_file", "common_copy:7"]), assess(f("/usr/local/bin/tool", mode=0o755), NOW, packaged=True, copies=7))
 
     def test_factors_add_up_and_are_capped(self):
-        score, factors = assess(f("/var/www/uploads/.x.jpg.php", first_seen=NOW - 5, ent=6.1), NOW)
+        score, factors = assess(f("/var/www/uploads/.x.jpg.php", first_seen=NOW - 5, ent=6.1, run=5000), NOW, baseline_at=BASE)
         self.assertEqual(100, score, "45 + 25 + 25 + 15 + 10, capped at 100")
         self.assertEqual("high", level(score))
-        self.assertEqual(["php_in_uploads", "double_extension:.jpg.php", "obfuscated_script:6.1", "new_program", "hidden_script"], factors)
+        self.assertEqual(["php_in_uploads", "double_extension:.jpg.php", "obfuscated_script:5000", "new_program", "hidden_script"], factors)
+
+    def test_what_node_02_flagged_on_day_one_is_not_suspicious(self):
+        # 2-dic: these were «medium» on node-02 with the first rules.
+        self.assertEqual((0, []), assess(f("/srv/wp/wp-includes/ID3/module.audio.mp3.php"), NOW), "a library's name, outside uploads")
+        self.assertEqual((0, []), assess(f("/srv/app/new.py", first_seen=BASE + 60), BASE + 120, baseline_at=BASE), "listed by the first inventory")
+        self.assertEqual((0, []), assess(f("/srv/app/new.py", first_seen=NOW - 60), NOW), "no first inventory known: nothing is «new»")
+        zh = ("<?php return ['title' => '" + "\u4f60\u597d\u4e16\u754c" * 0 + "你好世界，欢迎使用我们的门户。请检查您的电子邮件。" * 300 + "'];\n").encode("utf-8")
+        ent, run = text_stats(zh)
+        self.assertEqual((0, []), assess(f("/srv/app/lang/zh/portal.php", ent=ent, run=run), NOW), "a Chinese translation: high entropy as UTF-8, plain as ASCII")
+        mini = (b"!function(e,t){'use strict';var n=e.document,r=function(a,b){return a+b},i=[1,2,3].map(function(x){return x*2});"
+                b"e.app={render:function(o){return n.createElement(o.tag||'div')},sum:r,list:i}}(window);") * 200
+        ent, run = text_stats(mini)
+        self.assertLess(run, 400)
+        self.assertEqual((0, []), assess(f("/srv/wp/wp-includes/js/dist/edit-site.min.js", ent=ent, run=run), NOW), "minified, not obfuscated")
+
+    def test_double_extensions_that_trick_people(self):
+        self.assertEqual(["double_extension:.jpg.exe"], assess(f("/home/a/Downloads/photo.jpg.exe"), NOW)[1])
+        self.assertEqual(["double_extension:.pdf.js"], assess(f("/home/a/Downloads/invoice.pdf.js"), NOW)[1])
+        self.assertIn("double_extension:.jpg.php", assess(f("/var/www/wp-content/uploads/2026/photo.jpg.php"), NOW)[1])
 
     def test_plain_files_score_low(self):
         self.assertEqual((0, []), assess(f("/srv/docs/report.pdf"), NOW))
@@ -54,9 +76,13 @@ class Entropy(unittest.TestCase):
         self.assertEqual(0.0, entropy(b"a" * 1000))
         self.assertGreater(entropy(os.urandom(65536)), 7.9)
         plain = b"<?php echo 'hello world'; if ($a) { return $b; } ?>\n" * 50
-        packed = base64.b64encode(os.urandom(4096))
+        packed = b"<?php eval(base64_decode('" + base64.b64encode(os.urandom(4096)) + b"'));"
         self.assertLess(entropy(plain), 5.0)
-        self.assertGreater(entropy(packed), 5.8, "base64 of packed code is what obfuscated web shells look like")
+        ent, run = text_stats(packed)
+        self.assertGreater(ent, 5.5)
+        self.assertGreater(run, 5000, "one long base64 run: what obfuscated web shells carry")
+        hexed = b"<?php $a=\"" + b"".join(b"\\x%02x" % b for b in os.urandom(300)) + b"\";"
+        self.assertGreaterEqual(text_stats(hexed)[1], 400, "or a long run of \\xNN escapes")
 
 
 class Packages(unittest.TestCase):

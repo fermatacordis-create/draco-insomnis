@@ -15,7 +15,7 @@ from .inventory import DEFAULT_EXCLUDES, Inventory, under
 from .providers import ClamAvProvider, INFECTED, Provider
 from .quarantine import Quarantine
 from .queue import Queue, check_signatures
-from .risk import HIGH_AT, MEDIUM_AT, PackageIndex, assess, kind_of, level, sample_entropy
+from .risk import HIGH_AT, MEDIUM_AT, PackageIndex, assess, kind_of, level, sample_stats
 from .store import Store, new_id
 
 DEFAULTS = {
@@ -87,6 +87,7 @@ class Agent:
         self.quarantine = Quarantine(self.store, cfg["quarantine"])
         self.provider = provider or ClamAvProvider(cfg["clamd"], cfg["clamd_timeout"], cfg["max_mb"])
         self.packages = PackageIndex(cfg["dpkg_info"])
+        self._baseline_at: Optional[int] = None  # when the first inventory began (D4: «new» means after it)
         self.watcher = None
         self._rt_pending: set = set()
         self._rt_lock = threading.Lock()
@@ -168,7 +169,7 @@ class Agent:
 
     def score(self, file_id: str) -> Optional[tuple]:
         """Scores one file and stores it. A file that becomes high risk without a signature is an event."""
-        r = self.store.one("SELECT id, path, mode, first_seen, scan_result, signature, sha256, entropy, risk_score, risk_factors "
+        r = self.store.one("SELECT id, path, mode, first_seen, scan_result, signature, sha256, entropy, encoded_run, risk_score, risk_factors "
                            "FROM draco_files WHERE id = ? AND deleted = 0", (file_id,))
         if r is None:
             return None
@@ -178,13 +179,18 @@ class Agent:
                 f["mode"] = stat.S_IMODE(os.lstat(f["path"]).st_mode)
             except OSError:
                 return None
-        if f["entropy"] is None and kind_of(f["path"], f["mode"]) == "script":
-            f["entropy"] = sample_entropy(f["path"])
+        if (f["entropy"] is None or f["encoded_run"] is None) and kind_of(f["path"], f["mode"]) == "script":
+            got = sample_stats(f["path"])
+            if got is not None:
+                f["entropy"], f["encoded_run"] = got
         packaged = f["path"] in self.packages.sums() and self.packages.matches(f["path"])
         copies = (self.store.one("SELECT COUNT(*) n FROM draco_files WHERE sha256 = ? AND deleted = 0", (f["sha256"],)) or {"n": 1})["n"]
-        score, factors = assess(f, critical=self.cfg["critical"], packaged=packaged, copies=copies)
-        self.store.run("UPDATE draco_files SET risk_score = ?, risk_factors = ?, entropy = ?, mode = ? WHERE id = ?",
-                       (score, json.dumps(factors), f["entropy"], f["mode"], file_id))
+        if self._baseline_at is None:
+            b = self.store.one("SELECT MIN(first_seen) n FROM draco_files")
+            self._baseline_at = b["n"] if b and b["n"] else None
+        score, factors = assess(f, critical=self.cfg["critical"], packaged=packaged, copies=copies, baseline_at=self._baseline_at)
+        self.store.run("UPDATE draco_files SET risk_score = ?, risk_factors = ?, entropy = ?, encoded_run = ?, mode = ? WHERE id = ?",
+                       (score, json.dumps(factors), f["entropy"], f["encoded_run"], f["mode"], file_id))
         was_high = r["risk_factors"] is not None and (r["risk_score"] or 0) >= HIGH_AT
         if score >= HIGH_AT and f["scan_result"] != "infected" and not was_high:
             self.store.event("risk_high", {"fileId": file_id, "path": f["path"], "sha256": f["sha256"], "score": score, "factors": factors})

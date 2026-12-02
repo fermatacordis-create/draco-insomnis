@@ -131,6 +131,12 @@ ALTER TABLE draco_files ADD COLUMN entropy REAL;
 ALTER TABLE draco_files ADD COLUMN risk_factors TEXT;
 CREATE INDEX idx_draco_files_risk ON draco_files(risk_score)
 """),
+    # Tuned on real hosts (2-dic): obfuscation is the longest base64 or \xNN run in the ASCII text, so every
+    # file is measured and scored again.
+    ("0009_encoded_run", """
+ALTER TABLE draco_files ADD COLUMN encoded_run INTEGER;
+UPDATE draco_files SET entropy = NULL, risk_factors = NULL
+"""),
 )
 
 GENESIS = "0" * 64
