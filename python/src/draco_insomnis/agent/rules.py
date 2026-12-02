@@ -13,6 +13,9 @@ SHELLS = {"sh", "bash", "dash", "zsh", "ash", "ksh", "busybox"}
 INTERPRETERS = SHELLS | {"python", "python3", "perl", "ruby", "nc", "ncat", "netcat", "socat", "php"}
 WEB_PARENTS = ("php-fpm", "php", "php-cgi", "lsphp", "apache2", "httpd", "nginx", "frankenphp", "caddy", "uwsgi", "gunicorn")
 DOWNLOADERS = {"curl", "wget", "fetch", "busybox"}
+#: Parents whose children are unrelated to each other: every «docker exec» and every container
+#: healthcheck is a child of the container's shim (2-dic, MiniPC: a healthcheck's curl beside a docker exec).
+UNRELATED_PARENTS = ("containerd-shim", "runc", "dockerd", "containerd", "systemd", "init", "cron", "crond")
 TEMP = ("/tmp/", "/var/tmp/", "/dev/shm/")
 PIPE_TO_SHELL = re.compile(r"\b(curl|wget)\b[^|;&]*\|\s*(sudo\s+)?(ba|da|z)?sh\b")
 #: What PHP and web apps start through «sh -c» on their own: mail(), image and PDF tools, Laravel's scheduler
@@ -85,7 +88,7 @@ def on_exec(ev: Dict, recent: List[Dict], web_users: Iterable[str] = ("www-data"
     # 2. A download piped into a shell: «curl … | sh», in one command line or as two siblings.
     if n in SHELLS and PIPE_TO_SHELL.search(cmd):
         alert("download_pipe_shell", "A download run straight through a shell")
-    elif n in SHELLS:
+    elif n in SHELLS and not any(name_of(parent).startswith(u) for u in UNRELATED_PARENTS):
         for r in recent:
             if r.get("ppid") == ev.get("ppid") and name_of(r.get("exe", "")) in DOWNLOADERS and 0 <= ev.get("at", 0) - r.get("at", 0) <= 3:
                 alert("download_pipe_shell", "%s started right after %s, from the same parent" % (n, name_of(r["exe"])),
