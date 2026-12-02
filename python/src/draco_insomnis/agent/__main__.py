@@ -13,12 +13,15 @@ Exit codes of «scan»: 0 nothing found, 1 something found, 2 the engine does no
 """
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import signal
+import socket
 import sys
 import threading
 import time
+from typing import Optional, Tuple
 
 from .api import read_token, serve
 from .core import Agent, load_config
@@ -77,6 +80,119 @@ def run_service(agent: Agent) -> int:
     return 0
 
 
+class _UnixConn(http.client.HTTPConnection):
+    def __init__(self, path: str, timeout: float = 120):
+        super().__init__("localhost", timeout=timeout)
+        self._path = path
+
+    def connect(self) -> None:
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.sock.settimeout(self.timeout)
+        self.sock.connect(self._path)
+
+
+class ApiClient:
+    """The running service, through its unix socket and token."""
+
+    def __init__(self, cfg: dict):
+        self.sock = cfg["socket"]
+        self.token = read_token(cfg["token_file"], create=False) if cfg["token_file"] else ""
+
+    def call(self, method: str, path: str, body: Optional[dict] = None) -> Tuple[int, dict]:
+        c = _UnixConn(self.sock)
+        try:
+            c.request(method, "/api/v1" + path, json.dumps(body) if body is not None else None,
+                      {"Authorization": "Bearer " + self.token, "Content-Type": "application/json"})
+            r = c.getresponse()
+            return r.status, json.loads(r.read().decode("utf-8") or "{}")
+        finally:
+            c.close()
+
+    def up(self) -> bool:
+        if not self.sock or not self.token or not os.path.exists(self.sock):
+            return False
+        try:
+            return self.call("GET", "/engine/status")[0] == 200
+        except (OSError, ValueError, http.client.HTTPException):
+            return False
+
+
+def _fail(status: int, data: dict) -> int:
+    print("%s (%d): %s" % (data.get("code", "ERROR"), status, data.get("message", "")), file=sys.stderr)
+    return 2 if status == 503 else 1
+
+
+def via_api(api: ApiClient, cfg: dict, cmd: str, args: list, as_json: bool) -> int:
+    """The same commands as below, asked of the running service."""
+    print("(through the running service)", file=sys.stderr)
+    if cmd == "status":
+        s, d = api.call("GET", "/dashboard/summary")
+        print(json.dumps(d, indent=None if as_json else 2))
+        return 0 if s == 200 else _fail(s, d)
+    if cmd == "verify":
+        s, d = api.call("GET", "/events/verify")
+        print(json.dumps(d))
+        return _fail(s, d) if s != 200 else (0 if d.get("broken") == 0 else 1)
+    if cmd == "scan":
+        if not cfg["roots"]:
+            print("No roots configured: nothing to scan.", file=sys.stderr)
+            return 64
+        ids = []
+        for root in cfg["roots"]:
+            if not os.path.isdir(root):
+                continue
+            s, d = api.call("POST", "/scans", {"target": root, "mode": "directory"})
+            if s != 202:
+                return _fail(s, d)
+            ids.append(d["scanId"])
+        done = {}
+        while len(done) < len(ids):
+            for sid in ids:
+                if sid not in done:
+                    s, d = api.call("GET", "/scans/" + sid)
+                    if d.get("status") in ("completed", "failed"):
+                        done[sid] = d
+            time.sleep(1 if len(done) < len(ids) else 0)
+        if as_json:
+            print(json.dumps(list(done.values())))
+        else:
+            for d in done.values():
+                sc = (d.get("counts") or {}).get("scan", {})
+                print("%s: %s, scanned %s%s" % (d["target"], d.get("result") or d["status"], sc.get("scanned", 0), (" · " + d["error"]) if d.get("error") else ""))
+        if any(d["status"] == "failed" for d in done.values()):
+            return 2
+        return 1 if api.call("GET", "/dashboard/summary")[1].get("threatsDetected") else 0
+    if cmd == "quarantine":
+        sub = args.pop(0) if args else "list"
+        by = _opt(args, "--by")
+        confirm = _opt(args, "--confirm")
+        if sub == "list":
+            s, d = api.call("GET", "/quarantine")
+            print(json.dumps(d.get("items", d), indent=2))
+            return 0 if s == 200 else _fail(s, d)
+        if not by:
+            print("--by <name> is required: who does it.", file=sys.stderr)
+            return 64
+        if sub == "add" and args:
+            s, d = api.call("POST", "/inventory/files", {"path": os.path.abspath(args[0])})
+            if s != 201:
+                return _fail(s, d)
+            s, d = api.call("POST", "/quarantine", {"fileId": d["id"], "requestedBy": by, "reason": "manual"})
+        elif sub == "restore" and args:
+            s, d = api.call("POST", "/quarantine/%s/restore" % args[0], {"approvedBy": by})
+        elif sub == "purge" and args:
+            s, d = api.call("POST", "/quarantine/%s/purge" % args[0], {"approvedBy": by, "confirm": confirm})
+        else:
+            print(__doc__.strip(), file=sys.stderr)
+            return 64
+        if s >= 400:
+            return _fail(s, d)
+        print(json.dumps(d))
+        return 0
+    print(__doc__.strip(), file=sys.stderr)
+    return 64
+
+
 def main(argv=None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     config = _opt(args, "--config", os.environ.get("DRACO_AGENT_CONFIG", DEFAULT_CONFIG))
@@ -90,10 +206,14 @@ def main(argv=None) -> int:
     except (ValueError, OSError) as e:
         print("config: %s" % e, file=sys.stderr)
         return 64
-    agent = Agent(cfg)
     cmd = args.pop(0)
     if cmd == "run":
-        return run_service(agent)
+        return run_service(Agent(cfg, exclusive=True))
+    # The running service keeps the database to itself: the command line asks it through the API.
+    api = ApiClient(cfg)
+    if api.up():
+        return via_api(api, cfg, cmd, args, as_json)
+    agent = Agent(cfg)
     if cmd == "scan":
         if not cfg["roots"]:
             print("No roots configured in %s: nothing to scan." % config, file=sys.stderr)

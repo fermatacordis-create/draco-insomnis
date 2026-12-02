@@ -79,9 +79,9 @@ def iso(t) -> Optional[str]:
 
 
 class Agent:
-    def __init__(self, cfg: dict, provider: Optional[Provider] = None):
+    def __init__(self, cfg: dict, provider: Optional[Provider] = None, exclusive: bool = False):
         self.cfg = cfg
-        self.store = Store(cfg["db"])
+        self.store = Store(cfg["db"], exclusive)
         self.inventory = Inventory(self.store, cfg["exclude"], cfg["critical"])
         self.queue = Queue(self.store)
         self.quarantine = Quarantine(self.store, cfg["quarantine"])
