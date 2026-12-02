@@ -42,7 +42,7 @@ class RealTime(unittest.TestCase):
         self.clamd = FakeClamd()
         cfg = load_config(None)
         cfg.update({"roots": [self.root], "critical": [self.uploads], "db": os.path.join(self.tmp, "a.db"), "quarantine": os.path.join(self.tmp, "q"),
-                    "clamd": self.clamd.address, "socket": "", "token_file": os.path.join(self.tmp, "t"), "realtime_backend": self.backend})
+                    "clamd": self.clamd.address, "socket": "", "token_file": os.path.join(self.tmp, "t"), "realtime_backend": self.backend, "dpkg_info": os.path.join(self.tmp, "no-dpkg")})
         self.cfg = cfg
         self.agent = Agent(cfg)
 
@@ -80,7 +80,7 @@ class RealTime(unittest.TestCase):
             self.assertEqual("filesystem", self.agent.watcher.marks[0], "a filesystem mark sees writes from every mount namespace")
         self.assertTrue(s["realtime"])
         self.assertEqual(self.backend, s["realtimeBackend"])
-        self.assertEqual(1, s["realtimeStats"]["found"])
+        self.assertTrue(wait_for(lambda: self.agent.rt_stats["found"] == 1, 10), "counted once the worker's run ends: %r" % self.agent.rt_stats)
         self.assertTrue(os.path.exists(bad), "automatic quarantine is off")
 
     def test_new_folders_excluded_folders_and_the_limit(self):

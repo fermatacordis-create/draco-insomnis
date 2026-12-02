@@ -183,6 +183,22 @@ It is not part of the web middleware: it is a service of its own.
   scan-on-write. Settings: `"realtime"` (on), `"realtime_paths"` (`[]` = the roots), `"realtime_backend"`
   (`auto`, `fanotify`, `inotify`, `off`) and `"realtime_max_per_minute"` (1200; past it, files wait for the
   next pass). The agent's own writes (restoring from quarantine) are ignored.
+- **Risk score.** Every scanned file gets a score from 0 to 100 with the factors behind it. A signature is 100.
+  Without one, these add up:
+  - PHP in an uploads folder: 45;
+  - a program or script in `/tmp`, `/var/tmp` or `/dev/shm`: 35;
+  - a double extension (`invoice.pdf.exe`): 25;
+  - an obfuscated script (high entropy in its first 64 KB): 25;
+  - a new program: 15;
+  - a hidden script: 10;
+  - the executable bit on a data file: 10.
+
+  These subtract:
+  - a file a Debian package installed that still has the package's MD5: −40;
+  - a hash found in five places or more: −10.
+
+  A file that reaches 70 without a signature is recorded as an event (`risk_high`) and counted as `highRisk`
+  in the summary. Nothing is moved. `GET /api/v1/risk` lists the highest scores.
 - **Local API.** REST on a unix socket (`/run/draco/agent.sock`), with a token from `/etc/draco/agent.token`.
   The contract is `src/draco_insomnis/agent/openapi.json` (OpenAPI 3.1).
 

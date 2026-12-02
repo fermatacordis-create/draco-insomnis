@@ -119,19 +119,19 @@ class Inventory:
                 if row is None:
                     fid = new_id("file_")
                     self.store.db.execute(
-                        "INSERT INTO draco_files (id, path, sha256, size, mtime, inode, first_seen, last_seen, priority) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                        (fid, path, sha, st.st_size, st.st_mtime_ns, st.st_ino, now, now, prio))
+                        "INSERT INTO draco_files (id, path, sha256, size, mtime, inode, first_seen, last_seen, priority, mode) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        (fid, path, sha, st.st_size, st.st_mtime_ns, st.st_ino, now, now, prio, stat.S_IMODE(st.st_mode)))
                     counts["new"] += 1
                     if queue is not None:
                         queue.enqueue(fid, prio, now, in_tx=True)
                 elif sha == row["sha256"] and not row["deleted"]:
-                    self.store.db.execute("UPDATE draco_files SET size = ?, mtime = ?, inode = ?, last_seen = ? WHERE id = ?",
-                                          (st.st_size, st.st_mtime_ns, st.st_ino, now, row["id"]))
+                    self.store.db.execute("UPDATE draco_files SET size = ?, mtime = ?, inode = ?, last_seen = ?, mode = ? WHERE id = ?",
+                                          (st.st_size, st.st_mtime_ns, st.st_ino, now, stat.S_IMODE(st.st_mode), row["id"]))
                     counts["touched"] += 1
                 else:
                     self.store.db.execute(
-                        "UPDATE draco_files SET sha256 = ?, size = ?, mtime = ?, inode = ?, last_seen = ?, priority = ?, deleted = 0, scan_result = NULL, signature = NULL WHERE id = ?",
-                        (sha, st.st_size, st.st_mtime_ns, st.st_ino, now, prio, row["id"]))
+                        "UPDATE draco_files SET sha256 = ?, size = ?, mtime = ?, inode = ?, last_seen = ?, priority = ?, deleted = 0, scan_result = NULL, signature = NULL, mode = ?, risk_factors = NULL WHERE id = ?",
+                        (sha, st.st_size, st.st_mtime_ns, st.st_ino, now, prio, stat.S_IMODE(st.st_mode), row["id"]))
                     counts["changed"] += 1
                     if queue is not None:
                         queue.enqueue(row["id"], prio, now, in_tx=True)

@@ -110,6 +110,16 @@
         }
       }
     },
+    "/risk": {
+      "get": {
+        "operationId": "topRisk",
+        "summary": "The files with the highest risk score (medium or high), highest first",
+        "parameters": [{ "name": "limit", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 100 } }],
+        "responses": {
+          "200": { "description": "Highest risk", "content": { "application/json": { "schema": { "type": "object", "required": ["items"], "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/RiskItem" } } } } } } }
+        }
+      }
+    },
     "/risk/{fileId}": {
       "get": {
         "operationId": "risk",
@@ -233,6 +243,19 @@
           "factors": { "type": "array", "items": { "type": "string" } }
         }
       },
+      "RiskItem": {
+        "type": "object",
+        "required": ["fileId", "path", "score", "level", "factors"],
+        "properties": {
+          "fileId": { "type": "string" },
+          "path": { "type": "string" },
+          "score": { "type": "integer" },
+          "level": { "type": "string", "enum": ["low", "medium", "high"] },
+          "factors": { "type": "array", "items": { "type": "string" } },
+          "result": { "type": ["string", "null"] },
+          "lastScan": { "type": ["string", "null"] }
+        }
+      },
       "EngineStatus": {
         "type": "object",
         "required": ["engine", "health"],
@@ -258,6 +281,7 @@
           "filesTracked": { "type": "integer" },
           "queuedScans": { "type": "integer" },
           "threatsDetected": { "type": "integer" },
+          "highRisk": { "type": "integer" },
           "quarantineItems": { "type": "integer" },
           "lastScan": { "type": ["string", "null"] },
           "realtime": { "type": "boolean" },

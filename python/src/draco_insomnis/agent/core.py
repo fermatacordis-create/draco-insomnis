@@ -5,6 +5,7 @@ import base64
 import io
 import json
 import os
+import stat
 import threading
 import time
 from typing import Optional
@@ -14,6 +15,7 @@ from .inventory import DEFAULT_EXCLUDES, Inventory, under
 from .providers import ClamAvProvider, INFECTED, Provider
 from .quarantine import Quarantine
 from .queue import Queue, check_signatures
+from .risk import HIGH_AT, MEDIUM_AT, PackageIndex, assess, kind_of, level, sample_entropy
 from .store import Store, new_id
 
 DEFAULTS = {
@@ -50,6 +52,10 @@ DEFAULTS = {
     #: Real-time files taken per minute, at most; beyond that they wait for the next pass (a flood of writes
     #: must not keep clamd busy).
     "realtime_max_per_minute": 1200,
+    #: D4: where dpkg keeps each package's MD5 sums; a file that still matches its package lowers its risk.
+    "dpkg_info": "/var/lib/dpkg/info",
+    #: D4: files scored per pass that were listed before the risk engine existed (reads 64 KB of each script).
+    "rescore_per_pass": 5000,
 }
 
 
@@ -80,6 +86,7 @@ class Agent:
         self.queue = Queue(self.store)
         self.quarantine = Quarantine(self.store, cfg["quarantine"])
         self.provider = provider or ClamAvProvider(cfg["clamd"], cfg["clamd_timeout"], cfg["max_mb"])
+        self.packages = PackageIndex(cfg["dpkg_info"])
         self.watcher = None
         self._rt_pending: set = set()
         self._rt_lock = threading.Lock()
@@ -151,11 +158,59 @@ class Agent:
             self._rt_wake.clear()
             try:
                 self.flush_realtime()
-                out = self.queue.run(self.provider, max_priority=CRITICAL, on_found=self._found)
+                out = self.queue.run(self.provider, max_priority=CRITICAL, on_found=self._found, on_scanned=self._scored)
                 self.rt_stats["scanned"] += out["scanned"]
                 self.rt_stats["found"] += out["infected"]
             except Exception as e:  # noqa: BLE001 - recorded; the watcher keeps going
                 self.store.event("realtime_error", {"error": "%s: %s" % (type(e).__name__, str(e)[:200])})
+
+    # ---- risk (D4)
+
+    def score(self, file_id: str) -> Optional[tuple]:
+        """Scores one file and stores it. A file that becomes high risk without a signature is an event."""
+        r = self.store.one("SELECT id, path, mode, first_seen, scan_result, signature, sha256, entropy, risk_score, risk_factors "
+                           "FROM draco_files WHERE id = ? AND deleted = 0", (file_id,))
+        if r is None:
+            return None
+        f = dict(r)
+        if not f["mode"]:
+            try:
+                f["mode"] = stat.S_IMODE(os.lstat(f["path"]).st_mode)
+            except OSError:
+                return None
+        if f["entropy"] is None and kind_of(f["path"], f["mode"]) == "script":
+            f["entropy"] = sample_entropy(f["path"])
+        packaged = f["path"] in self.packages.sums() and self.packages.matches(f["path"])
+        copies = (self.store.one("SELECT COUNT(*) n FROM draco_files WHERE sha256 = ? AND deleted = 0", (f["sha256"],)) or {"n": 1})["n"]
+        score, factors = assess(f, critical=self.cfg["critical"], packaged=packaged, copies=copies)
+        self.store.run("UPDATE draco_files SET risk_score = ?, risk_factors = ?, entropy = ?, mode = ? WHERE id = ?",
+                       (score, json.dumps(factors), f["entropy"], f["mode"], file_id))
+        was_high = r["risk_factors"] is not None and (r["risk_score"] or 0) >= HIGH_AT
+        if score >= HIGH_AT and f["scan_result"] != "infected" and not was_high:
+            self.store.event("risk_high", {"fileId": file_id, "path": f["path"], "sha256": f["sha256"], "score": score, "factors": factors})
+        return score, factors
+
+    def rescore_pending(self, limit: Optional[int] = None) -> int:
+        """Scores files listed before the risk engine existed, a batch at a time."""
+        n = 0
+        for r in self.store.all("SELECT id FROM draco_files WHERE deleted = 0 AND scan_result IS NOT NULL AND risk_factors IS NULL LIMIT ?",
+                                (limit or self.cfg["rescore_per_pass"],)):
+            n += 1 if self.score(r["id"]) is not None else 0
+        return n
+
+    def top_risk(self, limit: int = 20) -> list:
+        out = []
+        for r in self.store.all("SELECT id, path, risk_score, risk_factors, scan_result, signature, last_scan FROM draco_files "
+                                "WHERE deleted = 0 AND risk_score >= ? ORDER BY risk_score DESC, last_scan DESC LIMIT ?", (MEDIUM_AT, limit)):
+            out.append({"fileId": r["id"], "path": r["path"], "score": r["risk_score"], "level": level(r["risk_score"]),
+                        "factors": json.loads(r["risk_factors"] or "[]"), "result": r["scan_result"], "lastScan": iso(r["last_scan"])})
+        return out
+
+    def _scored(self, file_id: str) -> None:
+        try:
+            self.score(file_id)
+        except Exception as e:  # noqa: BLE001 - a score that fails never stops a scan
+            self.store.event("risk_error", {"fileId": file_id, "error": "%s: %s" % (type(e).__name__, str(e)[:200])})
 
     # ---- cycles
 
@@ -171,8 +226,9 @@ class Agent:
         t0 = time.monotonic()
         sig = check_signatures(self.store, self.queue, self.provider)
         inv = self.inventory.sync(self.cfg["roots"], queue=self.queue)
-        run = self.queue.run(self.provider, deadline=deadline, pause=self.cfg["pause"], on_found=self._found)
-        out = {"signatures": sig, "inventory": inv, "scan": run, "seconds": round(time.monotonic() - t0, 3)}
+        run = self.queue.run(self.provider, deadline=deadline, pause=self.cfg["pause"], on_found=self._found, on_scanned=self._scored)
+        rescored = self.rescore_pending() if not run.get("error") else 0
+        out = {"signatures": sig, "inventory": inv, "scan": run, "rescored": rescored, "seconds": round(time.monotonic() - t0, 3)}
         self.store.event("cycle", {"inventory": inv, "scan": run, "seconds": out["seconds"]})
         return out
 
@@ -203,7 +259,7 @@ class Agent:
         for s in self.store.all("SELECT id, target FROM draco_scans WHERE status = 'queued' ORDER BY created_at"):
             self.store.run("UPDATE draco_scans SET status = 'running' WHERE id = ?", (s["id"],))
             inv = self.inventory.sync([s["target"]], queue=self.queue)
-            run = self.queue.run(self.provider, prefix=s["target"], on_found=self._found)
+            run = self.queue.run(self.provider, prefix=s["target"], on_found=self._found, on_scanned=self._scored)
             if run.get("error"):
                 self.store.run("UPDATE draco_scans SET status = 'failed', finished_at = ?, error = ? WHERE id = ?", (int(time.time()), run["error"], s["id"]))
                 continue
@@ -246,22 +302,15 @@ class Agent:
         return self.file(r["id"]) if r else None
 
     def risk(self, file_id: str) -> Optional[dict]:
-        """D2: the score comes from the scan alone; D4 adds its other factors."""
-        f = self.file(file_id)
-        if f is None:
+        """D4: scored now, from what the file is, where it is, how new it is and what the engine said."""
+        if self.file(file_id) is None:
             return None
-        factors = []
-        score = 0
-        if f["result"] == "infected":
-            score = 100
-            factors.append("signature:" + (f["signature"] or "unknown"))
-        if f["priority"] in ("critical", "high"):
-            factors.append("priority:" + f["priority"])
-            score = max(score, 10)
-        if f["result"] is None:
-            factors.append("not_scanned_yet")
-        level = "high" if score >= 70 else ("medium" if score >= 30 else "low")
-        return {"fileId": file_id, "score": score, "level": level, "factors": factors}
+        got = self.score(file_id)
+        if got is None:
+            r = self.store.one("SELECT risk_score, risk_factors FROM draco_files WHERE id = ?", (file_id,))
+            got = (r["risk_score"] or 0, json.loads(r["risk_factors"] or "[]"))
+        score, factors = got
+        return {"fileId": file_id, "score": score, "level": level(score), "factors": factors}
 
     def engine_status(self) -> dict:
         r = self.store.one("SELECT * FROM draco_engine_status WHERE engine = ?", (self.provider.name,))
@@ -285,6 +334,8 @@ class Agent:
             "filesTracked": one("SELECT COUNT(*) n FROM draco_files WHERE deleted = 0"),
             "queuedScans": one("SELECT COUNT(*) n FROM draco_scan_queue WHERE status = 'queued'"),
             "threatsDetected": one("SELECT COUNT(*) n FROM draco_files WHERE deleted = 0 AND scan_result = 'infected'"),
+            # D4: high risk without a signature (a person decides).
+            "highRisk": one("SELECT COUNT(*) n FROM draco_files WHERE deleted = 0 AND risk_score >= ? AND COALESCE(scan_result, '') <> 'infected'", (HIGH_AT,)),
             "quarantineItems": one("SELECT COUNT(*) n FROM draco_quarantine WHERE restored = 0 AND deleted_at IS NULL"),
             "lastScan": iso(one("SELECT MAX(last_scan) n FROM draco_files")),
             "realtime": bool(self.watcher and self.watcher.backend != "off"),
