@@ -1,6 +1,6 @@
 # ADR 0012 — Every theme, the page per device, third parties and ClamAV's state
 
-- **Status:** accepted by the owner on 2026-12-02. They chose all four ideas left after ADR 0011 and added a fifth: marking themes that are not on wordpress.org as trusted.
+- **Status:** implemented in 0.3.3, 2026-12-02 (#170; translations in the release). Accepted by the owner on 2026-12-02. They chose all four ideas left after ADR 0011 and added a fifth: marking themes that are not on wordpress.org as trusted.
 - **Scope:** Draco Insomnis for WordPress (Integrity), standalone and bundled in OPNV WP.
 
 ## Context
@@ -49,7 +49,7 @@ ADR 0011 left these gaps:
 - **Report-only content policy (a switch, off by default):**
   - the public pages send `Content-Security-Policy-Report-Only` with the hosts already known for scripts, frames and connections. Visitors' browsers then report a host that is not on the list;
   - nothing is blocked, so nothing on the page changes;
-  - the reports go to the site itself (`/?draco-csp-report=1`).
+  - the reports go to the site itself (`/?draco-csp-report=1`), through `report-uri` only. With `report-to`, Chromium switches to the Reporting API, which batches reports: in the lab it sent none in 80 seconds.
 - **What a report keeps:** Draco reads only the host and the kind (script, frame, connection). Each report is at most 8 KB. It keeps at most 60 reports a minute per address, 600 an hour for the site and 200 hosts in all.
 - **Why reports never become findings:** anybody can post one, so a reported host is only listed, as «reported by visitors' browsers». The scan is what reads the pages itself.
 - **What it never touches:**

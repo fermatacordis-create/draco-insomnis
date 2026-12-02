@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Draco Insomnis 0.3.1\n"
+"Project-Id-Version: Draco Insomnis 0.3.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/draco-insomnis\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-01T18:22:28+00:00\n"
+"POT-Creation-Date: 2026-12-02T07:32:18+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: draco-insomnis\n"
@@ -79,8 +79,8 @@ msgid "Anti-copy"
 msgstr ""
 
 #: src/Admin/Brand.php:139
-#: src/Guardia/Admin.php:63
-#: src/Guardia/Admin.php:559
+#: src/Guardia/Admin.php:64
+#: src/Guardia/Admin.php:573
 msgid "Integrity"
 msgstr ""
 
@@ -99,7 +99,7 @@ msgid "Done"
 msgstr ""
 
 #: src/Admin/Brand.php:227
-#: src/Guardia/Admin.php:1512
+#: src/Guardia/Admin.php:1572
 msgid "Note"
 msgstr ""
 
@@ -179,8 +179,8 @@ msgstr ""
 #: src/Admin/Overview.php:99
 #: src/AntiCopy/Admin.php:59
 #: src/Firewall/Admin.php:340
-#: src/Guardia/Admin.php:1398
-#: src/Guardia/Admin.php:1405
+#: src/Guardia/Admin.php:1458
+#: src/Guardia/Admin.php:1465
 msgid "Off"
 msgstr ""
 
@@ -403,7 +403,7 @@ msgstr ""
 #: src/AntiCopy/Admin.php:37
 #: src/Firewall/Admin.php:39
 #: src/Gate/Admin.php:43
-#: src/Guardia/Admin.php:80
+#: src/Guardia/Admin.php:81
 #: src/Guardia/Package.php:50
 #: src/Login/Admin.php:36
 #: src/Login/AppScreen.php:153
@@ -423,7 +423,7 @@ msgstr ""
 #: src/AntiCopy/Admin.php:56
 #: src/Firewall/Admin.php:149
 #: src/Gate/Admin.php:254
-#: src/Guardia/Admin.php:873
+#: src/Guardia/Admin.php:921
 #: src/Login/Admin.php:161
 #: src/Shield/Admin.php:126
 msgid "Changes saved."
@@ -442,8 +442,8 @@ msgstr ""
 #: src/Firewall/Admin.php:342
 #: src/Gate/Admin.php:270
 #: src/Gate/Admin.php:305
-#: src/Guardia/Admin.php:1396
-#: src/Guardia/Admin.php:1403
+#: src/Guardia/Admin.php:1456
+#: src/Guardia/Admin.php:1463
 #: src/Mail/Admin.php:446
 #: src/Mail/Admin.php:470
 #: src/Shield/Admin.php:173
@@ -496,9 +496,10 @@ msgstr ""
 #: src/Gate/Admin.php:149
 #: src/Gate/Admin.php:211
 #: src/Gate/Admin.php:282
-#: src/Guardia/Admin.php:649
-#: src/Guardia/Admin.php:1326
-#: src/Guardia/Admin.php:1392
+#: src/Guardia/Admin.php:659
+#: src/Guardia/Admin.php:1386
+#: src/Guardia/Admin.php:1452
+#: src/Guardia/Cards.php:32
 #: src/Login/Admin.php:115
 #: src/Login/Admin.php:196
 #: src/Login/Admin.php:215
@@ -543,10 +544,10 @@ msgstr ""
 #: src/Firewall/Admin.php:250
 #: src/Firewall/Admin.php:370
 #: src/Gate/Admin.php:300
-#: src/Guardia/Admin.php:774
-#: src/Guardia/Admin.php:946
-#: src/Guardia/Admin.php:1049
-#: src/Guardia/Admin.php:1228
+#: src/Guardia/Admin.php:822
+#: src/Guardia/Admin.php:1006
+#: src/Guardia/Admin.php:1109
+#: src/Guardia/Admin.php:1288
 #: src/Mail/Admin.php:462
 #: src/Shield/AbuseReport.php:126
 #: src/Shield/Admin.php:204
@@ -556,8 +557,9 @@ msgstr ""
 #: src/AntiCopy/Admin.php:104
 #: src/Firewall/Admin.php:250
 #: src/Firewall/Admin.php:303
-#: src/Guardia/Admin.php:774
-#: src/Guardia/Admin.php:946
+#: src/Guardia/Admin.php:822
+#: src/Guardia/Admin.php:1006
+#: src/Guardia/Cards.php:35
 msgid "What"
 msgstr ""
 
@@ -585,8 +587,8 @@ msgstr ""
 
 #: src/AntiCopy/Admin.php:124
 #: src/Firewall/Admin.php:267
-#: src/Guardia/Admin.php:821
-#: src/Guardia/Admin.php:1040
+#: src/Guardia/Admin.php:869
+#: src/Guardia/Admin.php:1100
 msgid "Blocked"
 msgstr ""
 
@@ -1301,10 +1303,10 @@ msgid "Clear list"
 msgstr ""
 
 #: src/Gate/Admin.php:300
-#: src/Guardia/Admin.php:733
-#: src/Guardia/Admin.php:774
-#: src/Guardia/Admin.php:1049
-#: src/Guardia/Admin.php:1228
+#: src/Guardia/Admin.php:781
+#: src/Guardia/Admin.php:822
+#: src/Guardia/Admin.php:1109
+#: src/Guardia/Admin.php:1288
 #: src/Shield/Admin.php:182
 #: src/Shield/Admin.php:289
 msgid "Type"
@@ -1483,1404 +1485,1446 @@ msgstr ""
 msgid "Your message has been sent. Thank you."
 msgstr ""
 
-#: src/Guardia/Admin.php:329
-#: src/Guardia/Admin.php:1117
+#: src/Guardia/Admin.php:343
+#: src/Guardia/Admin.php:1177
 msgid "This is expected"
 msgstr ""
 
-#: src/Guardia/Admin.php:329
+#: src/Guardia/Admin.php:343
 msgid "Each marked finding stops counting in the security posture and stays in the history. If one changes or comes back, it is a finding again."
 msgstr ""
 
-#: src/Guardia/Admin.php:330
-#: src/Guardia/Admin.php:1120
-#: src/Guardia/Admin.php:1503
+#: src/Guardia/Admin.php:344
+#: src/Guardia/Admin.php:1180
+#: src/Guardia/Admin.php:1563
 msgid "No longer expected"
 msgstr ""
 
-#: src/Guardia/Admin.php:330
+#: src/Guardia/Admin.php:344
 msgid "Each marked finding counts as a finding again."
 msgstr ""
 
-#: src/Guardia/Admin.php:331
-#: src/Guardia/Admin.php:826
-#: src/Guardia/Admin.php:1090
+#: src/Guardia/Admin.php:345
+#: src/Guardia/Admin.php:874
+#: src/Guardia/Admin.php:1150
 msgid "Block access"
 msgstr ""
 
-#: src/Guardia/Admin.php:331
+#: src/Guardia/Admin.php:345
 msgid "Nobody will be able to open the marked files from the web; they stay where they are, so nothing that includes them breaks. Draco checks that the server obeys, file by file."
 msgstr ""
 
-#: src/Guardia/Admin.php:332
-#: src/Guardia/Admin.php:829
-#: src/Guardia/Admin.php:1093
+#: src/Guardia/Admin.php:346
+#: src/Guardia/Admin.php:877
+#: src/Guardia/Admin.php:1153
 msgid "Lift the block"
 msgstr ""
 
-#: src/Guardia/Admin.php:332
+#: src/Guardia/Admin.php:346
 msgid "The marked files can be opened from the web again."
 msgstr ""
 
-#: src/Guardia/Admin.php:333
-#: src/Guardia/Admin.php:851
-#: src/Guardia/Admin.php:1096
+#: src/Guardia/Admin.php:347
+#: src/Guardia/Admin.php:899
+#: src/Guardia/Admin.php:1156
 msgid "Move to quarantine"
 msgstr ""
 
-#: src/Guardia/Admin.php:333
+#: src/Guardia/Admin.php:347
 msgid "The marked files leave their folders and can no longer run. You can put each one back from Quarantine."
 msgstr ""
 
-#: src/Guardia/Admin.php:334
-#: src/Guardia/Admin.php:837
-#: src/Guardia/Admin.php:842
+#: src/Guardia/Admin.php:348
+#: src/Guardia/Admin.php:885
+#: src/Guardia/Admin.php:890
 msgid "Replace with the official copy"
 msgstr ""
 
-#: src/Guardia/Admin.php:334
+#: src/Guardia/Admin.php:348
 msgid "Draco downloads each marked file from wordpress.org, checks it against the official copy and puts it in place. The modified files are kept in Quarantine, so they can be put back."
 msgstr ""
 
-#: src/Guardia/Admin.php:335
-#: src/Guardia/Admin.php:1165
+#: src/Guardia/Admin.php:349
+#: src/Guardia/Admin.php:1225
 msgid "Remove the injected code"
 msgstr ""
 
-#: src/Guardia/Admin.php:335
+#: src/Guardia/Admin.php:349
 msgid "In each marked post or widget, only the fragments its row lists are removed; the previous text is kept in Quarantine. One that changed since the scan is left as it is."
 msgstr ""
 
-#: src/Guardia/Admin.php:336
-#: src/Guardia/Admin.php:1099
-#: src/Guardia/Admin.php:1346
+#: src/Guardia/Admin.php:350
+#: src/Guardia/Admin.php:1159
+#: src/Guardia/Admin.php:1406
 msgid "Fix"
 msgstr ""
 
-#: src/Guardia/Admin.php:336
+#: src/Guardia/Admin.php:350
 msgid "Each marked item is fixed as its own «Fix» button says, and checked by asking again; one that is still seen is put back as it was."
 msgstr ""
 
-#: src/Guardia/Admin.php:337
-#: src/Guardia/Admin.php:1102
+#: src/Guardia/Admin.php:351
+#: src/Guardia/Admin.php:1162
 msgid "Undo the fix"
 msgstr ""
 
-#: src/Guardia/Admin.php:337
+#: src/Guardia/Admin.php:351
 msgid "Each marked setting or rule goes back to what it was before the fix."
 msgstr ""
 
-#: src/Guardia/Admin.php:338
-#: src/Guardia/Admin.php:1009
+#: src/Guardia/Admin.php:352
+#: src/Guardia/Admin.php:1069
 msgid "Deactivate"
 msgstr ""
 
-#: src/Guardia/Admin.php:338
+#: src/Guardia/Admin.php:352
 msgid "The marked plugins stop running; their own deactivation code is not run and their files stay. Draco and the plugin that carries it are never deactivated."
 msgstr ""
 
-#: src/Guardia/Admin.php:339
-#: src/Guardia/Admin.php:1010
+#: src/Guardia/Admin.php:353
+#: src/Guardia/Admin.php:1070
 msgid "Activate again"
 msgstr ""
 
-#: src/Guardia/Admin.php:339
+#: src/Guardia/Admin.php:353
 msgid "The marked plugins run again."
 msgstr ""
 
-#: src/Guardia/Admin.php:340
-#: src/Guardia/Admin.php:1011
+#: src/Guardia/Admin.php:354
+#: src/Guardia/Admin.php:1071
 msgid "Unschedule"
 msgstr ""
 
-#: src/Guardia/Admin.php:340
+#: src/Guardia/Admin.php:354
 msgid "Every run of the marked tasks is taken off the schedule and kept, so they can be scheduled again."
 msgstr ""
 
-#: src/Guardia/Admin.php:341
-#: src/Guardia/Admin.php:1012
+#: src/Guardia/Admin.php:355
+#: src/Guardia/Admin.php:1072
 msgid "Schedule again"
 msgstr ""
 
-#: src/Guardia/Admin.php:341
+#: src/Guardia/Admin.php:355
 msgid "The marked tasks go back on the schedule as they were."
 msgstr ""
 
-#: src/Guardia/Admin.php:342
-#: src/Guardia/Admin.php:1007
+#: src/Guardia/Admin.php:356
+#: src/Guardia/Admin.php:1067
 #: src/Guardia/Requests.php:135
 msgid "Remove administrator rights"
 msgstr ""
 
-#: src/Guardia/Admin.php:342
+#: src/Guardia/Admin.php:356
 msgid "The marked accounts keep their posts and login but lose every role and are logged out everywhere; their roles are kept. Your own account and the last administrator are never touched."
 msgstr ""
 
-#: src/Guardia/Admin.php:343
-#: src/Guardia/Admin.php:1008
+#: src/Guardia/Admin.php:357
+#: src/Guardia/Admin.php:1068
 msgid "Give the rights back"
 msgstr ""
 
-#: src/Guardia/Admin.php:343
+#: src/Guardia/Admin.php:357
 msgid "The marked accounts get back the roles they had."
 msgstr ""
 
-#: src/Guardia/Admin.php:344
-#: src/Guardia/Admin.php:1252
+#: src/Guardia/Admin.php:358
+#: src/Guardia/Admin.php:1312
 msgid "Put back"
 msgstr ""
 
-#: src/Guardia/Admin.php:344
+#: src/Guardia/Admin.php:358
 msgid "The marked files go back where they were and can run again; the marked texts go back with the code that was removed. One whose place is taken now is left in Quarantine."
 msgstr ""
 
 #. translators: %d: number of marked rows
-#: src/Guardia/Admin.php:403
+#: src/Guardia/Admin.php:417
 #, php-format
 msgid "%d marked"
 msgstr ""
 
-#: src/Guardia/Admin.php:422
+#: src/Guardia/Admin.php:436
 msgid "What to do with the marked ones"
 msgstr ""
 
-#: src/Guardia/Admin.php:423
+#: src/Guardia/Admin.php:437
 msgid "With the marked ones…"
 msgstr ""
 
-#: src/Guardia/Admin.php:427
-#: src/Guardia/Admin.php:1427
+#: src/Guardia/Admin.php:441
+#: src/Guardia/Admin.php:1487
 msgid "Apply"
 msgstr ""
 
-#: src/Guardia/Admin.php:433
+#: src/Guardia/Admin.php:447
 msgid "Mark all"
 msgstr ""
 
 #. translators: %s: the file or item
-#: src/Guardia/Admin.php:449
+#: src/Guardia/Admin.php:463
 #, php-format
 msgid "Mark %s"
 msgstr ""
 
-#: src/Guardia/Admin.php:476
+#: src/Guardia/Admin.php:490
 msgid "Mark at least one finding and choose what to do with them."
 msgstr ""
 
 #. translators: 1: action, such as «Move to quarantine», 2: how many were done, 3: how many were marked
-#: src/Guardia/Admin.php:486
+#: src/Guardia/Admin.php:500
 #, php-format
 msgid "«%1$s»: done on %2$d of %3$d."
 msgstr ""
 
 #. translators: %d: number of other items
-#: src/Guardia/Admin.php:489
+#: src/Guardia/Admin.php:503
 #, php-format
 msgid "and %d more"
 msgstr ""
 
 #. translators: %s: list of files or items
-#: src/Guardia/Admin.php:491
+#: src/Guardia/Admin.php:505
 #, php-format
 msgid "Not possible on: %s. It was already done, the file is no longer there, or it cannot be done to that kind of finding; its own buttons say what can."
 msgstr ""
 
 #. translators: %d: number of items
-#: src/Guardia/Admin.php:495
+#: src/Guardia/Admin.php:509
 #, php-format
 msgid "%d were not reached in time. Mark them and apply it again."
 msgstr ""
 
-#: src/Guardia/Admin.php:559
+#: src/Guardia/Admin.php:573
 msgid "Watches administrators, plugins, configuration files, PHP files in uploads and scheduled tasks. The first scan is the baseline, which you review once; after that only what is new, changes or comes back after being removed is shown. Guardia changes nothing by itself unless you switch on automatic block: from the lists below you can block a suspicious file, move it to quarantine, where it cannot run, and put it back."
 msgstr ""
 
-#: src/Guardia/Admin.php:559
+#: src/Guardia/Admin.php:573
 msgid "WordPress core files and the files of plugins from wordpress.org are compared with the official checksums."
 msgstr ""
 
-#: src/Guardia/Admin.php:559
-msgid "The active theme is compared with its release on wordpress.org, or watched for changes when it is not there, and the home page is read as a visitor gets it, to find code loaded from new sites and the marks of ClickFix (a fake «verify you are human» box that tells visitors to paste a command)."
+#: src/Guardia/Admin.php:573
+msgid "Every installed theme, active or not, is compared with its release on wordpress.org, or watched for changes when it is not there, and the home page is read as a visitor gets it on a Windows computer, a Mac and a phone, to find code loaded from new sites and the marks of ClickFix (a fake «verify you are human» box that tells visitors to paste a command)."
 msgstr ""
 
 #. translators: %s: reason, such as «wordpress.org answered HTTP 503.»
-#: src/Guardia/Admin.php:570
+#: src/Guardia/Admin.php:584
 #, php-format
 msgid "WordPress core files were not checked in the last scan: %s They are checked again on the next one."
 msgstr ""
 
 #. translators: %s: reason, such as «wordpress.org answered HTTP 503.»
-#: src/Guardia/Admin.php:574
+#: src/Guardia/Admin.php:588
 #, php-format
 msgid "Some plugins were not compared with wordpress.org in the last scan: %s They are compared again on the next one."
 msgstr ""
 
 #. translators: %s: reason
-#: src/Guardia/Admin.php:578
+#: src/Guardia/Admin.php:592
 #, php-format
 msgid "What the site shows to the web was not checked in the last scan: %s It is checked again on the next one."
 msgstr ""
 
 #. translators: %s: reason
-#: src/Guardia/Admin.php:582
+#: src/Guardia/Admin.php:596
 #, php-format
 msgid "The theme was not compared with wordpress.org in the last scan: %s It is compared again on the next one."
 msgstr ""
 
 #. translators: %s: reason
-#: src/Guardia/Admin.php:586
+#: src/Guardia/Admin.php:600
 #, php-format
 msgid "The home page was not read as a visitor in the last scan: %s It is read again on the next one."
 msgstr ""
 
 #. translators: %d: number of files
-#: src/Guardia/Admin.php:590
+#: src/Guardia/Admin.php:604
 #, php-format
 msgid "Uploads holds more than %d PHP files: only the first ones were looked at. Media folders should hold none."
 msgstr ""
 
 #. translators: %d: number of the entry
-#: src/Guardia/Admin.php:596
+#: src/Guardia/Admin.php:610
 #, php-format
 msgid "Guardia's record was changed: entry %d no longer matches its seal (it, or the one before it, was edited or deleted in the database). What it says from there on cannot be trusted."
 msgstr ""
 
-#: src/Guardia/Admin.php:598
+#: src/Guardia/Admin.php:612
 msgid "Guardia's record was changed: its last entries were removed from the database (the stored seal is not the last one)."
 msgstr ""
 
-#: src/Guardia/Admin.php:601
+#: src/Guardia/Admin.php:615
 msgid "Scan"
 msgstr ""
 
-#: src/Guardia/Admin.php:601
-#: src/Guardia/Admin.php:1537
+#: src/Guardia/Admin.php:615
+#: src/Guardia/Admin.php:1597
 msgid "No scan yet."
 msgstr ""
 
-#: src/Guardia/Admin.php:603
+#: src/Guardia/Admin.php:617
 msgid "Take the baseline"
 msgstr ""
 
-#: src/Guardia/Admin.php:603
+#: src/Guardia/Admin.php:617
 msgid "Scan now"
 msgstr ""
 
 #. translators: 1: number of entries, 2: the first characters of a SHA-256
-#: src/Guardia/Admin.php:616
+#: src/Guardia/Admin.php:630
 #, php-format
 msgid "Record intact: %1$d sealed entries, last seal %2$s."
 msgstr ""
 
 #. translators: %d: number of entries
-#: src/Guardia/Admin.php:621
+#: src/Guardia/Admin.php:635
 #, php-format
 msgid "%d older entries are from before the record was sealed."
 msgstr ""
 
 #. translators: %s: plugin folders
-#: src/Guardia/Admin.php:628
+#: src/Guardia/Admin.php:642
 #, php-format
 msgid "Not on wordpress.org, so their files are not compared: %s"
 msgstr ""
 
-#. translators: %s: theme folders
-#: src/Guardia/Admin.php:633
-#, php-format
-msgid "Themes not on wordpress.org: their code files are watched, and a change after the baseline is a finding: %s"
-msgstr ""
-
-#: src/Guardia/Admin.php:640
+#: src/Guardia/Admin.php:650
 msgid "Scan by itself twice a day"
 msgstr ""
 
-#: src/Guardia/Admin.php:640
+#: src/Guardia/Admin.php:650
 msgid "Starts after you take the baseline."
 msgstr ""
 
-#: src/Guardia/Admin.php:640
+#: src/Guardia/Admin.php:650
 msgid "A scan is going on now, a few seconds at a time."
 msgstr ""
 
 #. translators: %s: date and time (UTC)
-#: src/Guardia/Admin.php:642
+#: src/Guardia/Admin.php:652
 #, php-format
 msgid "Next one: %s UTC. It reads files a few seconds at a time, so the site does not slow down."
 msgstr ""
 
 #. translators: %s: e-mail addresses
-#: src/Guardia/Admin.php:645
+#: src/Guardia/Admin.php:655
 msgid "E-mail me when a scan finds something medium or worse"
 msgstr ""
 
 #. translators: %s: e-mail addresses
-#: src/Guardia/Admin.php:645
+#: src/Guardia/Admin.php:655
 #, php-format
 msgid "To %s: the site address and the administrators' recovery e-mails. At most 6 a day."
 msgstr ""
 
+#: src/Guardia/Admin.php:698
+msgid "Themes not on wordpress.org: their code files are watched, and a change after the baseline is a finding. Trust the ones that are yours: their files are marked as expected, and Draco keeps watching them."
+msgstr ""
+
+#: src/Guardia/Admin.php:704
+msgid "Trusted"
+msgstr ""
+
+#. translators: 1: user name, 2: date and time (UTC), 3: theme version
+#: src/Guardia/Admin.php:706
+#, php-format
+msgid "by %1$s on %2$s UTC, version %3$s"
+msgstr ""
+
+#: src/Guardia/Admin.php:711
+msgid "Stop trusting"
+msgstr ""
+
+#: src/Guardia/Admin.php:713
+msgid "Trust this theme"
+msgstr ""
+
+#: src/Guardia/Admin.php:714
+msgid "Its files as they are now are marked as expected. Draco keeps watching them: a change without a new version of the theme is still a finding. Trust it?"
+msgstr ""
+
 #. translators: %d: number of items
-#: src/Guardia/Admin.php:678
+#: src/Guardia/Admin.php:726
 #, php-format
 msgid "Baseline taken: %d items. Review the list below once."
 msgstr ""
 
-#: src/Guardia/Admin.php:681
+#: src/Guardia/Admin.php:729
 msgid "Many items came back at once: it looks like a restored backup. Check that you restored one."
 msgstr ""
 
-#: src/Guardia/Admin.php:686
+#: src/Guardia/Admin.php:734
 msgid "Scan finished: nothing new."
 msgstr ""
 
 #. translators: 1: new items, 2: changed items, 3: items that came back
-#: src/Guardia/Admin.php:690
+#: src/Guardia/Admin.php:738
 #, php-format
 msgid "Scan finished: %1$d new, %2$d changed, %3$d came back."
 msgstr ""
 
 #. translators: 1: date and time (UTC), 2: number of items
-#: src/Guardia/Admin.php:697
+#: src/Guardia/Admin.php:745
 #, php-format
 msgid "Last scan: %1$s UTC · %2$d items watched"
 msgstr ""
 
-#: src/Guardia/Admin.php:698
+#: src/Guardia/Admin.php:746
 msgid "automatic"
 msgstr ""
 
-#: src/Guardia/Admin.php:704
+#: src/Guardia/Admin.php:752
 msgid "Review the baseline"
 msgstr ""
 
-#: src/Guardia/Admin.php:704
+#: src/Guardia/Admin.php:752
 msgid "What was already on the site at the first scan. Check that you know every administrator, must-use plugin and PHP file in uploads: one you do not recognise may be left over from an old intrusion."
 msgstr ""
 
-#: src/Guardia/Admin.php:733
-#: src/Guardia/Admin.php:774
-#: src/Guardia/Admin.php:1049
-#: src/Guardia/Admin.php:1228
-#: src/Guardia/Admin.php:1346
+#: src/Guardia/Admin.php:781
+#: src/Guardia/Admin.php:822
+#: src/Guardia/Admin.php:1109
+#: src/Guardia/Admin.php:1288
+#: src/Guardia/Admin.php:1406
 msgid "Item"
 msgstr ""
 
-#: src/Guardia/Admin.php:733
-#: src/Guardia/Admin.php:774
-#: src/Guardia/Admin.php:1346
+#: src/Guardia/Admin.php:781
+#: src/Guardia/Admin.php:822
+#: src/Guardia/Admin.php:1406
 msgid "Level"
 msgstr ""
 
-#: src/Guardia/Admin.php:733
-#: src/Guardia/Admin.php:774
-#: src/Guardia/Admin.php:946
-#: src/Guardia/Admin.php:1049
-#: src/Guardia/Admin.php:1228
+#: src/Guardia/Admin.php:781
+#: src/Guardia/Admin.php:822
+#: src/Guardia/Admin.php:1006
+#: src/Guardia/Admin.php:1109
+#: src/Guardia/Admin.php:1288
 #: src/Login/PasskeyScreen.php:194
 msgid "Action"
 msgstr ""
 
-#: src/Guardia/Admin.php:742
+#: src/Guardia/Admin.php:790
 msgid "Nothing in the baseline."
 msgstr ""
 
 #. translators: %d: number of rows shown
-#: src/Guardia/Admin.php:750
+#: src/Guardia/Admin.php:798
 #, php-format
 msgid "Only the first %d are shown."
 msgstr ""
 
 #. translators: %d: number of items removed since the baseline
-#: src/Guardia/Admin.php:754
+#: src/Guardia/Admin.php:802
 #, php-format
 msgid "No longer on the site, so not listed: %d"
 msgstr ""
 
-#: src/Guardia/Admin.php:757
+#: src/Guardia/Admin.php:805
 msgid "I have reviewed this list"
 msgstr ""
 
-#: src/Guardia/Admin.php:766
+#: src/Guardia/Admin.php:814
 msgid "Findings"
 msgstr ""
 
-#: src/Guardia/Admin.php:766
+#: src/Guardia/Admin.php:814
 msgid "What appeared, changed or came back after the baseline, newest first. Something that comes back after being removed rebuilds itself: each return raises the level."
 msgstr ""
 
-#: src/Guardia/Admin.php:788
+#: src/Guardia/Admin.php:836
 msgid "Nothing new since the baseline."
 msgstr ""
 
-#: src/Guardia/Admin.php:807
+#: src/Guardia/Admin.php:855
 msgid "In quarantine"
 msgstr ""
 
-#: src/Guardia/Admin.php:810
+#: src/Guardia/Admin.php:858
 msgid "Deleted"
 msgstr ""
 
-#: src/Guardia/Admin.php:826
+#: src/Guardia/Admin.php:874
 msgid "Nobody will be able to open this file from the web; it stays where it is, so nothing that includes it breaks. Draco checks that the server obeys. Block it?"
 msgstr ""
 
-#: src/Guardia/Admin.php:829
+#: src/Guardia/Admin.php:877
 msgid "The file can be opened from the web again. Lift the block?"
 msgstr ""
 
-#: src/Guardia/Admin.php:838
+#: src/Guardia/Admin.php:886
 msgid "Draco downloads the installed version of the theme from wordpress.org, takes this file from it, checks it and puts it in place. The modified file is kept in Quarantine, so it can be put back. Replace it?"
 msgstr ""
 
-#: src/Guardia/Admin.php:839
+#: src/Guardia/Admin.php:887
 msgid "Draco downloads this file from wordpress.org for the installed version of the plugin, checks it against the official checksum and puts it in place. The modified file is kept in Quarantine, so it can be put back. Replace it?"
 msgstr ""
 
-#: src/Guardia/Admin.php:842
+#: src/Guardia/Admin.php:890
 msgid "Draco downloads this file from wordpress.org for your WordPress version, checks it against the official checksum and puts it in place. The modified file is kept in Quarantine, so it can be put back. Replace it?"
 msgstr ""
 
-#: src/Guardia/Admin.php:848
+#: src/Guardia/Admin.php:896
 msgid "This file runs on every page. Moving it stops it: if it belongs to your hosting or a plugin, that feature stops too. You can put it back from Quarantine. Move it?"
 msgstr ""
 
-#: src/Guardia/Admin.php:849
+#: src/Guardia/Admin.php:897
 msgid "The file leaves its folder and can no longer run. You can put it back from Quarantine. Move it?"
 msgstr ""
 
-#: src/Guardia/Admin.php:862
+#: src/Guardia/Admin.php:910
 msgid "A scan is already running. Try again in a few minutes."
 msgstr ""
 
 #. translators: %s: files
-#: src/Guardia/Admin.php:868
+#: src/Guardia/Admin.php:916
 #, php-format
 msgid "Blocked by itself (looks like a known web shell): %s. Look at it in Findings: move it to quarantine, or lift the block."
 msgstr ""
 
 #. translators: %d: number of addresses
-#: src/Guardia/Admin.php:871
+#: src/Guardia/Admin.php:919
 #, php-format
 msgid "An e-mail went to %d addresses."
 msgstr ""
 
-#: src/Guardia/Admin.php:875
+#: src/Guardia/Admin.php:923
 msgid "Known vulnerabilities checked."
 msgstr ""
 
-#: src/Guardia/Admin.php:877
+#: src/Guardia/Admin.php:925
 msgid "Plugin shield saved."
 msgstr ""
 
-#: src/Guardia/Admin.php:879
+#: src/Guardia/Admin.php:927
 msgid "That plugin is not shielded now (it was updated or switched off)."
 msgstr ""
 
-#: src/Guardia/Admin.php:881
+#: src/Guardia/Admin.php:929
 msgid "Baseline marked as reviewed."
 msgstr ""
 
-#: src/Guardia/Admin.php:883
+#: src/Guardia/Admin.php:931
 msgid "Guardia was emptied. The next scan takes a new baseline."
 msgstr ""
 
-#: src/Guardia/Admin.php:894
+#: src/Guardia/Admin.php:942
 msgid "Marked as expected: it no longer counts in the security posture. If it changes or comes back, it is a finding again."
 msgstr ""
 
-#: src/Guardia/Admin.php:895
+#: src/Guardia/Admin.php:943
 msgid "It counts as a finding again."
 msgstr ""
 
-#: src/Guardia/Admin.php:897
-#: src/Guardia/Admin.php:1072
-#: src/Guardia/Admin.php:1143
+#: src/Guardia/Admin.php:945
+#: src/Guardia/Admin.php:1132
+#: src/Guardia/Admin.php:1203
 msgid "That is not possible for this finding now (or it was already done)."
 msgstr ""
 
-#: src/Guardia/Admin.php:909
+#: src/Guardia/Admin.php:948
+msgid "Reports are on: visitors' browsers will report sites that are not on the list. Nothing is blocked."
+msgstr ""
+
+#: src/Guardia/Admin.php:948
+msgid "Reports are off."
+msgstr ""
+
+#. translators: %d: number of files
+#: src/Guardia/Admin.php:953
+#, php-format
+msgid "Theme trusted. Files marked as expected: %d. Draco keeps watching it: a change without a new version is still a finding."
+msgstr ""
+
+#: src/Guardia/Admin.php:955
+msgid "The theme is no longer trusted. Its files stay marked as expected until they change."
+msgstr ""
+
+#: src/Guardia/Admin.php:957
+msgid "That theme cannot be trusted: only a theme the last scan found not to be on wordpress.org can."
+msgstr ""
+
+#: src/Guardia/Admin.php:969
 msgid "Automatic block is on: after each scan, a new PHP file in uploads that looks like a known web shell is blocked by itself."
 msgstr ""
 
-#: src/Guardia/Admin.php:910
+#: src/Guardia/Admin.php:970
 msgid "Automatic block is off."
 msgstr ""
 
-#: src/Guardia/Admin.php:911
+#: src/Guardia/Admin.php:971
 msgid "A code was sent to your e-mail. Type it under the switch to turn automatic block on."
 msgstr ""
 
-#: src/Guardia/Admin.php:912
-#: src/Guardia/Admin.php:975
-#: src/Guardia/Admin.php:1271
+#: src/Guardia/Admin.php:972
+#: src/Guardia/Admin.php:1035
+#: src/Guardia/Admin.php:1331
 msgid "That code is not right. Try again."
 msgstr ""
 
-#: src/Guardia/Admin.php:913
+#: src/Guardia/Admin.php:973
 msgid "The code expired or was tried too many times. Switch it on again for a new one."
 msgstr ""
 
-#: src/Guardia/Admin.php:914
-#: src/Guardia/Admin.php:977
+#: src/Guardia/Admin.php:974
+#: src/Guardia/Admin.php:1037
 #: src/Login/Recovery.php:518
 msgid "The code could not be sent. Check Site mail (SMTP)."
 msgstr ""
 
-#: src/Guardia/Admin.php:916
-#: src/Guardia/Admin.php:982
-#: src/Guardia/Admin.php:1076
-#: src/Guardia/Admin.php:1146
-#: src/Guardia/Admin.php:1181
-#: src/Guardia/Admin.php:1205
-#: src/Guardia/Admin.php:1279
-#: src/Guardia/Admin.php:1308
+#: src/Guardia/Admin.php:976
+#: src/Guardia/Admin.php:1042
+#: src/Guardia/Admin.php:1136
+#: src/Guardia/Admin.php:1206
+#: src/Guardia/Admin.php:1241
+#: src/Guardia/Admin.php:1265
+#: src/Guardia/Admin.php:1339
+#: src/Guardia/Admin.php:1368
 msgid "Nothing changed."
 msgstr ""
 
-#: src/Guardia/Admin.php:926
+#: src/Guardia/Admin.php:986
 msgid "Deleting a file for good, removing someone's administrator rights and switching this off wait until another administrator approves them in this screen. They get an e-mail; a request is gone after 24 hours."
 msgstr ""
 
-#: src/Guardia/Admin.php:928
+#: src/Guardia/Admin.php:988
 msgid "The site has one administrator now, so this does not apply."
 msgstr ""
 
-#: src/Guardia/Admin.php:928
+#: src/Guardia/Admin.php:988
 msgid "Needs at least two administrators."
 msgstr ""
 
-#: src/Guardia/Admin.php:930
+#: src/Guardia/Admin.php:990
 msgid "Ask another administrator before what cannot be undone"
 msgstr ""
 
-#: src/Guardia/Admin.php:945
+#: src/Guardia/Admin.php:1005
 msgid "Waiting for another administrator"
 msgstr ""
 
-#: src/Guardia/Admin.php:945
+#: src/Guardia/Admin.php:1005
 msgid "Each of these runs only when an administrator other than the one who asked approves it. If you do not know why it was asked, reject it."
 msgstr ""
 
-#: src/Guardia/Admin.php:946
+#: src/Guardia/Admin.php:1006
 msgid "Asked by"
 msgstr ""
 
-#: src/Guardia/Admin.php:951
+#: src/Guardia/Admin.php:1011
 msgid "Withdraw"
 msgstr ""
 
-#: src/Guardia/Admin.php:951
+#: src/Guardia/Admin.php:1011
 msgid "Reject"
 msgstr ""
 
-#: src/Guardia/Admin.php:953
-#: src/Guardia/Admin.php:993
-#: src/Guardia/Admin.php:1241
+#: src/Guardia/Admin.php:1013
+#: src/Guardia/Admin.php:1053
+#: src/Guardia/Admin.php:1301
 #: src/Login/AppScreen.php:308
 #: src/Login/Mfa.php:352
 msgid "Code"
 msgstr ""
 
-#: src/Guardia/Admin.php:954
+#: src/Guardia/Admin.php:1014
 msgid "It runs now and cannot be undone. Approve it?"
 msgstr ""
 
-#: src/Guardia/Admin.php:954
+#: src/Guardia/Admin.php:1014
 #: src/Login/Admin.php:135
 #: src/Login/CoSign.php:651
 msgid "Approve"
 msgstr ""
 
-#: src/Guardia/Admin.php:967
+#: src/Guardia/Admin.php:1027
 msgid "Another administrator has to approve this: they got an e-mail. It waits below, under «Waiting for another administrator», for 24 hours."
 msgstr ""
 
-#: src/Guardia/Admin.php:968
+#: src/Guardia/Admin.php:1028
 msgid "Approved and done. Both names are in Draco's log."
 msgstr ""
 
-#: src/Guardia/Admin.php:969
+#: src/Guardia/Admin.php:1029
 msgid "Approved, but it could not be done (the file, the account or the setting changed in between). Look at the list again."
 msgstr ""
 
-#: src/Guardia/Admin.php:970
+#: src/Guardia/Admin.php:1030
 msgid "The request was taken back. Nothing was done."
 msgstr ""
 
-#: src/Guardia/Admin.php:971
+#: src/Guardia/Admin.php:1031
 msgid "You asked for it: another administrator has to approve it."
 msgstr ""
 
-#: src/Guardia/Admin.php:972
+#: src/Guardia/Admin.php:1032
 msgid "That request is no longer there (approved, rejected or more than a day old)."
 msgstr ""
 
-#: src/Guardia/Admin.php:973
+#: src/Guardia/Admin.php:1033
 msgid "This was already asked for and is waiting for another administrator."
 msgstr ""
 
-#: src/Guardia/Admin.php:974
+#: src/Guardia/Admin.php:1034
 msgid "A code was sent to your e-mail. Type it next to the request to approve it."
 msgstr ""
 
-#: src/Guardia/Admin.php:976
+#: src/Guardia/Admin.php:1036
 msgid "The code expired or was tried too many times. Press «Approve» again for a new one."
 msgstr ""
 
-#: src/Guardia/Admin.php:978
+#: src/Guardia/Admin.php:1038
 msgid "From now on, what cannot be undone waits for another administrator."
 msgstr ""
 
-#: src/Guardia/Admin.php:979
+#: src/Guardia/Admin.php:1039
 msgid "Another administrator is no longer asked."
 msgstr ""
 
-#: src/Guardia/Admin.php:980
+#: src/Guardia/Admin.php:1040
 msgid "The site has only one administrator: there is nobody else to ask."
 msgstr ""
 
-#: src/Guardia/Admin.php:991
+#: src/Guardia/Admin.php:1051
 msgid "Block known web shells by themselves"
 msgstr ""
 
-#: src/Guardia/Admin.php:991
+#: src/Guardia/Admin.php:1051
 msgid "After each scan, a new PHP file in uploads with the name or the marks of a known web shell AND dangerous calls is blocked, checked by a request, as you would do it. Nothing is moved or deleted by itself. Off unless you switch it on."
 msgstr ""
 
-#: src/Guardia/Admin.php:993
+#: src/Guardia/Admin.php:1053
 msgid "the code sent to your e-mail"
 msgstr ""
 
-#: src/Guardia/Admin.php:1007
+#: src/Guardia/Admin.php:1067
 msgid "The account keeps its posts and its login, but loses every role and is logged out everywhere. Its roles are kept, so you can give them back. Remove its rights?"
 msgstr ""
 
-#: src/Guardia/Admin.php:1008
+#: src/Guardia/Admin.php:1068
 msgid "The account gets back the roles it had. Give them back?"
 msgstr ""
 
-#: src/Guardia/Admin.php:1009
+#: src/Guardia/Admin.php:1069
 msgid "The plugin stops running; its own deactivation code is not run. Its files stay where they are, so you can activate it again. Deactivate it?"
 msgstr ""
 
-#: src/Guardia/Admin.php:1010
+#: src/Guardia/Admin.php:1070
 msgid "The plugin runs again. Activate it?"
 msgstr ""
 
-#: src/Guardia/Admin.php:1011
+#: src/Guardia/Admin.php:1071
 msgid "Every run of this task is taken off the schedule and kept, so you can schedule it again. Unschedule it?"
 msgstr ""
 
-#: src/Guardia/Admin.php:1012
+#: src/Guardia/Admin.php:1072
 msgid "The task goes back on the schedule as it was. Schedule it again?"
 msgstr ""
 
-#: src/Guardia/Admin.php:1040
+#: src/Guardia/Admin.php:1100
 msgid "Rights removed"
 msgstr ""
 
-#: src/Guardia/Admin.php:1040
+#: src/Guardia/Admin.php:1100
 msgid "Deactivated"
 msgstr ""
 
-#: src/Guardia/Admin.php:1040
+#: src/Guardia/Admin.php:1100
 msgid "Unscheduled"
 msgstr ""
 
-#: src/Guardia/Admin.php:1040
-#: src/Guardia/Admin.php:1500
+#: src/Guardia/Admin.php:1100
+#: src/Guardia/Admin.php:1560
 msgid "Fixed"
 msgstr ""
 
-#: src/Guardia/Admin.php:1042
+#: src/Guardia/Admin.php:1102
 msgid "Switched off by Guardia"
 msgstr ""
 
-#: src/Guardia/Admin.php:1042
+#: src/Guardia/Admin.php:1102
 msgid "Administrators without their rights, plugins deactivated and tasks taken off the schedule from this screen. Nothing was deleted: each one can be switched on again."
 msgstr ""
 
-#: src/Guardia/Admin.php:1042
+#: src/Guardia/Admin.php:1102
 msgid "What the site showed to the web and was blocked or fixed is listed here too, with its undo."
 msgstr ""
 
-#: src/Guardia/Admin.php:1066
+#: src/Guardia/Admin.php:1126
 msgid "Done. It is listed under «Switched off by Guardia» until it is switched on again."
 msgstr ""
 
-#: src/Guardia/Admin.php:1067
+#: src/Guardia/Admin.php:1127
 msgid "You cannot remove your own administrator rights from here."
 msgstr ""
 
-#: src/Guardia/Admin.php:1068
+#: src/Guardia/Admin.php:1128
 msgid "This is the last administrator: removing its rights would leave the site without one."
 msgstr ""
 
-#: src/Guardia/Admin.php:1069
+#: src/Guardia/Admin.php:1129
 msgid "On a multisite network this is done from the network screens."
 msgstr ""
 
-#: src/Guardia/Admin.php:1070
+#: src/Guardia/Admin.php:1130
 msgid "Draco cannot deactivate itself, nor the plugin it is part of."
 msgstr ""
 
-#: src/Guardia/Admin.php:1071
+#: src/Guardia/Admin.php:1131
 msgid "WordPress refused it. Nothing changed."
 msgstr ""
 
-#: src/Guardia/Admin.php:1073
-#: src/Guardia/Admin.php:1144
-#: src/Guardia/Admin.php:1176
+#: src/Guardia/Admin.php:1133
+#: src/Guardia/Admin.php:1204
+#: src/Guardia/Admin.php:1236
 msgid "Another administrator is acting on this right now. Look at the list again."
 msgstr ""
 
-#: src/Guardia/Admin.php:1074
+#: src/Guardia/Admin.php:1134
 msgid "It is no longer there."
 msgstr ""
 
-#: src/Guardia/Admin.php:1084
+#: src/Guardia/Admin.php:1144
 msgid "Draco adds «Options -Indexes» to its section of .htaccess, so folders without an index page no longer list their files, and checks it by asking again. Fix it?"
 msgstr ""
 
-#: src/Guardia/Admin.php:1085
+#: src/Guardia/Admin.php:1145
 msgid "Draco switches on «Hide the list of user names» (and the firewall, in log-only mode, if it was off: that option lives in it), then checks it by asking again. Fix it?"
 msgstr ""
 
-#: src/Guardia/Admin.php:1086
+#: src/Guardia/Admin.php:1146
 msgid "Draco switches on «Hide versions»: generator tags, version numbers in style and script addresses and the X-Powered-By header leave the public pages. Fix it?"
 msgstr ""
 
-#: src/Guardia/Admin.php:1090
+#: src/Guardia/Admin.php:1150
 msgid "Draco adds a rule for this path to its section of .htaccess and asks for it again: the rule stays only if it is no longer readable. The file stays where it is. Block it?"
 msgstr ""
 
-#: src/Guardia/Admin.php:1093
+#: src/Guardia/Admin.php:1153
 msgid "It can be read from the web again. Lift the block?"
 msgstr ""
 
-#: src/Guardia/Admin.php:1096
+#: src/Guardia/Admin.php:1156
 msgid "The copy leaves the web folder and can no longer be downloaded. You can put it back from Quarantine. Move it?"
 msgstr ""
 
-#: src/Guardia/Admin.php:1102
+#: src/Guardia/Admin.php:1162
 msgid "The setting or rule goes back to what it was before the fix. Undo it?"
 msgstr ""
 
-#: src/Guardia/Admin.php:1115
+#: src/Guardia/Admin.php:1175
 msgid "Expected"
 msgstr ""
 
-#: src/Guardia/Admin.php:1117
+#: src/Guardia/Admin.php:1177
 msgid "You know this is legitimate (your hosting, a plugin, an administrator you made): it stops counting in the security posture and stays in the history. If it changes or comes back, it is a finding again. Mark it as expected?"
 msgstr ""
 
-#: src/Guardia/Admin.php:1120
+#: src/Guardia/Admin.php:1180
 msgid "It counts as a finding again. Go on?"
 msgstr ""
 
-#: src/Guardia/Admin.php:1137
+#: src/Guardia/Admin.php:1197
 msgid "Done, and checked by asking again: it is no longer seen from the web. It can be undone from the same row."
 msgstr ""
 
-#: src/Guardia/Admin.php:1138
+#: src/Guardia/Admin.php:1198
 msgid "The setting did not stop it (something else answers that request, such as a cache or another plugin), so it was put back as it was."
 msgstr ""
 
-#: src/Guardia/Admin.php:1139
+#: src/Guardia/Admin.php:1199
 msgid "The rule did not stop it: this server does not read .htaccess (nginx) or something answers before it, so it was undone. On nginx, add to the site's configuration: location ~ /\\.(env|git) { deny all; } and, for a copy, a deny for its exact path."
 msgstr ""
 
-#: src/Guardia/Admin.php:1140
+#: src/Guardia/Admin.php:1200
 msgid "Draco cannot write the .htaccess file next to wp-config.php. Nothing changed."
 msgstr ""
 
-#: src/Guardia/Admin.php:1141
+#: src/Guardia/Admin.php:1201
 msgid "After writing the .htaccess the home page stopped answering, so the previous one was put back at once. Nothing changed."
 msgstr ""
 
-#: src/Guardia/Admin.php:1142
+#: src/Guardia/Admin.php:1202
 msgid "Draco does not write a rule for this path (an unusual name). Nothing changed."
 msgstr ""
 
-#: src/Guardia/Admin.php:1155
+#: src/Guardia/Admin.php:1215
 msgid "No injected code there now: scan again."
 msgstr ""
 
 #. translators: %d: number of fragments
-#: src/Guardia/Admin.php:1164
+#: src/Guardia/Admin.php:1224
 #, php-format
 msgid "Fragments that will be removed: %d"
 msgstr ""
 
-#: src/Guardia/Admin.php:1165
+#: src/Guardia/Admin.php:1225
 msgid "Only the fragments listed are removed; the rest of the text stays as it is. The whole previous text is kept in Quarantine, so it can be put back. Remove them?"
 msgstr ""
 
-#: src/Guardia/Admin.php:1172
+#: src/Guardia/Admin.php:1232
 msgid "The injected code was removed. The previous text is in Quarantine, so it can be put back."
 msgstr ""
 
-#: src/Guardia/Admin.php:1173
+#: src/Guardia/Admin.php:1233
 msgid "The code there is not the one the scan found (someone changed it since). Nothing changed: scan again and look at it first."
 msgstr ""
 
-#: src/Guardia/Admin.php:1174
+#: src/Guardia/Admin.php:1234
 msgid "The cleaned text could not be saved. Nothing changed."
 msgstr ""
 
-#: src/Guardia/Admin.php:1175
+#: src/Guardia/Admin.php:1235
 msgid "This finding cannot be cleaned (or it already was)."
 msgstr ""
 
-#: src/Guardia/Admin.php:1177
+#: src/Guardia/Admin.php:1237
 msgid "That post or setting is no longer there."
 msgstr ""
 
-#: src/Guardia/Admin.php:1178
+#: src/Guardia/Admin.php:1238
 msgid "Draco cannot write a quarantine folder on this server, so it cannot keep the previous text. Nothing changed."
 msgstr ""
 
-#: src/Guardia/Admin.php:1179
+#: src/Guardia/Admin.php:1239
 msgid "The previous text could not be kept in Quarantine. Nothing changed."
 msgstr ""
 
-#: src/Guardia/Admin.php:1196
+#: src/Guardia/Admin.php:1256
 msgid "The block was lifted. The server may take a few seconds to notice."
 msgstr ""
 
-#: src/Guardia/Admin.php:1196
+#: src/Guardia/Admin.php:1256
 msgid "Access to the file is blocked: the server answered 403 to the check."
 msgstr ""
 
-#: src/Guardia/Admin.php:1197
+#: src/Guardia/Admin.php:1257
 msgid "This finding cannot be blocked (or it already is)."
 msgstr ""
 
-#: src/Guardia/Admin.php:1198
-#: src/Guardia/Admin.php:1275
-#: src/Guardia/Admin.php:1300
+#: src/Guardia/Admin.php:1258
+#: src/Guardia/Admin.php:1335
+#: src/Guardia/Admin.php:1360
 msgid "Another administrator is acting on this file right now. Look at the list again."
 msgstr ""
 
-#: src/Guardia/Admin.php:1199
-#: src/Guardia/Admin.php:1301
+#: src/Guardia/Admin.php:1259
+#: src/Guardia/Admin.php:1361
 msgid "The file is no longer there."
 msgstr ""
 
-#: src/Guardia/Admin.php:1200
+#: src/Guardia/Admin.php:1260
 msgid "Draco does not write a block for this path (outside the WordPress folder, or an unusual name). Use quarantine."
 msgstr ""
 
-#: src/Guardia/Admin.php:1201
+#: src/Guardia/Admin.php:1261
 msgid "Draco cannot write the .htaccess file next to wp-config.php. Use quarantine."
 msgstr ""
 
-#: src/Guardia/Admin.php:1202
+#: src/Guardia/Admin.php:1262
 msgid "The block does not work on this server (it does not read .htaccess, or that folder has rules of its own): it was undone. Use quarantine."
 msgstr ""
 
-#: src/Guardia/Admin.php:1203
+#: src/Guardia/Admin.php:1263
 msgid "After writing the .htaccess the home page stopped answering, so the previous one was put back at once. Nothing is blocked."
 msgstr ""
 
-#: src/Guardia/Admin.php:1217
+#: src/Guardia/Admin.php:1277
 msgid "Quarantine"
 msgstr ""
 
 #. translators: %s: folder
-#: src/Guardia/Admin.php:1219
+#: src/Guardia/Admin.php:1279
 #, php-format
 msgid "Files moved here cannot run: they are kept outside the web folder, in %s, with a name no server runs as PHP. Nothing is deleted by itself."
 msgstr ""
 
 #. translators: %s: folder
-#: src/Guardia/Admin.php:1221
+#: src/Guardia/Admin.php:1281
 #, php-format
 msgid "Files moved here cannot run: they are kept in %s, a folder closed to the web, with a name no server runs as PHP. Nothing is deleted by itself."
 msgstr ""
 
-#: src/Guardia/Admin.php:1228
+#: src/Guardia/Admin.php:1288
 msgid "Size"
 msgstr ""
 
-#: src/Guardia/Admin.php:1229
+#: src/Guardia/Admin.php:1289
 msgid "The file goes back where it was and can run again. Put it back?"
 msgstr ""
 
-#: src/Guardia/Admin.php:1230
+#: src/Guardia/Admin.php:1290
 msgid "The previous text goes back, with the code that was removed from it. Put it back?"
 msgstr ""
 
-#: src/Guardia/Admin.php:1242
+#: src/Guardia/Admin.php:1302
 msgid "Confirm the deletion"
 msgstr ""
 
-#: src/Guardia/Admin.php:1245
+#: src/Guardia/Admin.php:1305
 msgid "Draco will send a code to your e-mail; type it here to delete the file for good. Go on?"
 msgstr ""
 
-#: src/Guardia/Admin.php:1246
+#: src/Guardia/Admin.php:1306
 msgid "The file is deleted for good: only the copy you downloaded will be left. Delete it?"
 msgstr ""
 
-#: src/Guardia/Admin.php:1247
+#: src/Guardia/Admin.php:1307
 msgid "Download the copy first."
 msgstr ""
 
-#: src/Guardia/Admin.php:1247
+#: src/Guardia/Admin.php:1307
 #: src/Guardia/Requests.php:134
 msgid "Delete for good"
 msgstr ""
 
-#: src/Guardia/Admin.php:1253
+#: src/Guardia/Admin.php:1313
 msgid "Download a copy"
 msgstr ""
 
-#: src/Guardia/Admin.php:1261
+#: src/Guardia/Admin.php:1321
 msgid "To delete a file for good, download its copy first (a ZIP with the file, its history and the SHA-256 of everything in it). Draco keeps a note of what was deleted, when and by whom."
 msgstr ""
 
-#: src/Guardia/Admin.php:1269
+#: src/Guardia/Admin.php:1329
 msgid "The file was deleted for good. Keep the copy you downloaded."
 msgstr ""
 
-#: src/Guardia/Admin.php:1270
+#: src/Guardia/Admin.php:1330
 msgid "A code was sent to your e-mail. Type it next to the file to delete it for good."
 msgstr ""
 
-#: src/Guardia/Admin.php:1272
+#: src/Guardia/Admin.php:1332
 msgid "The code expired or was tried too many times. Press «Delete for good» again for a new one."
 msgstr ""
 
-#: src/Guardia/Admin.php:1273
+#: src/Guardia/Admin.php:1333
 msgid "Download the copy first: a file is only deleted after you have it."
 msgstr ""
 
-#: src/Guardia/Admin.php:1274
-#: src/Guardia/Admin.php:1301
+#: src/Guardia/Admin.php:1334
+#: src/Guardia/Admin.php:1361
 #: src/Guardia/Package.php:56
 msgid "That file is no longer in quarantine."
 msgstr ""
 
-#: src/Guardia/Admin.php:1276
+#: src/Guardia/Admin.php:1336
 msgid "The quarantined file is not the one that was moved (its SHA-256 differs): it is not deleted."
 msgstr ""
 
-#: src/Guardia/Admin.php:1277
+#: src/Guardia/Admin.php:1337
 msgid "The file could not be deleted (or the code could not be sent). Nothing changed."
 msgstr ""
 
-#: src/Guardia/Admin.php:1289
+#: src/Guardia/Admin.php:1349
 msgid "The file is back where it was."
 msgstr ""
 
-#: src/Guardia/Admin.php:1289
+#: src/Guardia/Admin.php:1349
 msgid "The official copy is in place, checked against wordpress.org. The modified file is in Quarantine."
 msgstr ""
 
-#: src/Guardia/Admin.php:1289
+#: src/Guardia/Admin.php:1349
 msgid "The file is in quarantine: it can no longer run."
 msgstr ""
 
-#: src/Guardia/Admin.php:1290
+#: src/Guardia/Admin.php:1350
 msgid "There are no official checksums for this WordPress version and language, so Draco cannot tell which copy is the right one. Nothing changed."
 msgstr ""
 
-#: src/Guardia/Admin.php:1291
+#: src/Guardia/Admin.php:1351
 msgid "What wordpress.org sent does not match the official checksum for this file, so it was not used. Nothing changed."
 msgstr ""
 
-#: src/Guardia/Admin.php:1292
+#: src/Guardia/Admin.php:1352
 msgid "The official copy could not be downloaded from wordpress.org. Nothing changed; try again later."
 msgstr ""
 
-#: src/Guardia/Admin.php:1293
+#: src/Guardia/Admin.php:1353
 msgid "The official copy could not be written, so the modified file was put back. Nothing changed."
 msgstr ""
 
-#: src/Guardia/Admin.php:1294
+#: src/Guardia/Admin.php:1354
 msgid "This finding cannot be moved to quarantine (or it already is)."
 msgstr ""
 
-#: src/Guardia/Admin.php:1297
+#: src/Guardia/Admin.php:1357
 msgid "wordpress.org has nothing to compare for the installed version of this plugin or theme, or it is no longer installed, so Draco cannot tell which copy is the right one. Nothing changed."
 msgstr ""
 
-#: src/Guardia/Admin.php:1302
+#: src/Guardia/Admin.php:1362
 msgid "The path of this file leads outside its folder (a link, or an odd name): Draco does not move it."
 msgstr ""
 
-#: src/Guardia/Admin.php:1303
+#: src/Guardia/Admin.php:1363
 msgid "Draco cannot write a quarantine folder on this server, neither outside the web folder nor in uploads."
 msgstr ""
 
-#: src/Guardia/Admin.php:1304
+#: src/Guardia/Admin.php:1364
 msgid "The file could not be moved. Nothing changed."
 msgstr ""
 
-#: src/Guardia/Admin.php:1305
+#: src/Guardia/Admin.php:1365
 msgid "The quarantined file is not the one that was moved (its SHA-256 differs): it is not put back."
 msgstr ""
 
-#: src/Guardia/Admin.php:1306
+#: src/Guardia/Admin.php:1366
 msgid "Something else is there now (another file at that path, or the text was edited after the cleaning): it is not overwritten. Look at it first."
 msgstr ""
 
-#: src/Guardia/Admin.php:1318
+#: src/Guardia/Admin.php:1378
 msgid "Known vulnerabilities"
 msgstr ""
 
-#: src/Guardia/Admin.php:1318
+#: src/Guardia/Admin.php:1378
 msgid "Compares the installed plugins, themes and WordPress with a database of known WordPress vulnerabilities, twice a day. The installed versions are always compared on this server."
 msgstr ""
 
-#: src/Guardia/Admin.php:1320
+#: src/Guardia/Admin.php:1380
 msgid "Check installed software against known vulnerabilities"
 msgstr ""
 
-#: src/Guardia/Admin.php:1320
+#: src/Guardia/Admin.php:1380
 msgid "Inactive plugins are checked too: their files are still on the server."
 msgstr ""
 
-#: src/Guardia/Admin.php:1322
+#: src/Guardia/Admin.php:1382
 msgid "Wordfence Intelligence, through OPNV"
 msgstr ""
 
-#: src/Guardia/Admin.php:1322
+#: src/Guardia/Admin.php:1382
 msgid "The whole list (about 3 MB) is downloaded from api.opnv.systems and searched here. Nothing about this site is sent, not even the names of its plugins."
 msgstr ""
 
-#: src/Guardia/Admin.php:1323
+#: src/Guardia/Admin.php:1383
 msgid "WPVulnerability"
 msgstr ""
 
-#: src/Guardia/Admin.php:1323
+#: src/Guardia/Admin.php:1383
 msgid "Asked one plugin at a time: the names of the plugins and themes and the WordPress version are sent. Data under CC0."
 msgstr ""
 
-#: src/Guardia/Admin.php:1324
+#: src/Guardia/Admin.php:1384
 msgid "Both"
 msgstr ""
 
-#: src/Guardia/Admin.php:1324
+#: src/Guardia/Admin.php:1384
 msgid "The Wordfence list is searched here and WPVulnerability is asked too (it receives the names of the plugins and themes and the WordPress version). Findings are joined: the same vulnerability is shown once."
 msgstr ""
 
 #. translators: %s: date
-#: src/Guardia/Admin.php:1331
+#: src/Guardia/Admin.php:1391
 #, php-format
 msgid "The vulnerability list has not been updated since %s: OPNV may be out of reach. Checks go on with the last copy."
 msgstr ""
 
 #. translators: 1: date and time (UTC), 2: number of plugins and themes checked
-#: src/Guardia/Admin.php:1337
+#: src/Guardia/Admin.php:1397
 #, php-format
 msgid "Last check: %1$s UTC · %2$d plugins, themes and WordPress checked"
 msgstr ""
 
 #. translators: %d: number still to check
-#: src/Guardia/Admin.php:1340
+#: src/Guardia/Admin.php:1400
 #, php-format
 msgid "%d still to check: they follow on the next round."
 msgstr ""
 
-#: src/Guardia/Admin.php:1343
+#: src/Guardia/Admin.php:1403
 msgid "Check now"
 msgstr ""
 
-#: src/Guardia/Admin.php:1345
-#: src/Guardia/Admin.php:1410
+#: src/Guardia/Admin.php:1405
+#: src/Guardia/Admin.php:1470
 msgid "Plugin"
 msgstr ""
 
-#: src/Guardia/Admin.php:1345
+#: src/Guardia/Admin.php:1405
 msgid "Theme"
 msgstr ""
 
-#: src/Guardia/Admin.php:1346
+#: src/Guardia/Admin.php:1406
 msgid "Vulnerability"
 msgstr ""
 
-#: src/Guardia/Admin.php:1349
+#: src/Guardia/Admin.php:1409
 msgid "Closed on WordPress.org: it gets no updates, often for security reasons."
 msgstr ""
 
-#: src/Guardia/Admin.php:1352
+#: src/Guardia/Admin.php:1412
 msgid "details"
 msgstr ""
 
 #. translators: %s: version
-#: src/Guardia/Admin.php:1358
+#: src/Guardia/Admin.php:1418
 #, php-format
 msgid "Update to %s or later"
 msgstr ""
 
 #. translators: %s: version
-#: src/Guardia/Admin.php:1358
+#: src/Guardia/Admin.php:1418
 msgid "No fix listed"
 msgstr ""
 
-#: src/Guardia/Admin.php:1359
+#: src/Guardia/Admin.php:1419
 msgid "without logging in"
 msgstr ""
 
-#: src/Guardia/Admin.php:1361
+#: src/Guardia/Admin.php:1421
 msgid "inactive"
 msgstr ""
 
-#: src/Guardia/Admin.php:1365
+#: src/Guardia/Admin.php:1425
 msgid "No known vulnerabilities in what is installed."
 msgstr ""
 
-#: src/Guardia/Admin.php:1371
+#: src/Guardia/Admin.php:1431
 msgid "Source and licence of the vulnerability information"
 msgstr ""
 
-#: src/Guardia/Admin.php:1372
+#: src/Guardia/Admin.php:1432
 msgid "Wordfence Intelligence Vulnerability Data Feed, by Defiant Inc., through the OPNV mirror."
 msgstr ""
 
-#: src/Guardia/Admin.php:1375
+#: src/Guardia/Admin.php:1435
 msgid "Licence"
 msgstr ""
 
-#: src/Guardia/Admin.php:1389
+#: src/Guardia/Admin.php:1449
 msgid "Plugin shield"
 msgstr ""
 
-#: src/Guardia/Admin.php:1391
+#: src/Guardia/Admin.php:1451
 msgid "Shield plugins with a known vulnerability until they are updated"
 msgstr ""
 
-#: src/Guardia/Admin.php:1391
+#: src/Guardia/Admin.php:1451
 msgid "When an active plugin has a vulnerability that works without logging in, visitors who are not logged in cannot reach its AJAX and form actions, its REST routes or its PHP files. Critical and high ones are blocked, medium ones only recorded. It lifts when the plugin is updated. It is a stopgap, not a fix: update the plugin."
 msgstr ""
 
-#: src/Guardia/Admin.php:1397
-#: src/Guardia/Admin.php:1404
+#: src/Guardia/Admin.php:1457
+#: src/Guardia/Admin.php:1464
 msgid "Record only"
 msgstr ""
 
-#: src/Guardia/Admin.php:1402
-#: src/Guardia/Admin.php:1422
+#: src/Guardia/Admin.php:1462
+#: src/Guardia/Admin.php:1482
 msgid "Automatic"
 msgstr ""
 
-#: src/Guardia/Admin.php:1402
+#: src/Guardia/Admin.php:1462
 msgid "The marked plugins go back to the shield's own choice: critical and high vulnerabilities blocked, medium ones recorded."
 msgstr ""
 
-#: src/Guardia/Admin.php:1403
+#: src/Guardia/Admin.php:1463
 msgid "Visitors who are not logged in cannot reach the marked plugins' actions, routes and files until they are updated."
 msgstr ""
 
-#: src/Guardia/Admin.php:1404
+#: src/Guardia/Admin.php:1464
 msgid "What would be blocked for the marked plugins is only recorded."
 msgstr ""
 
-#: src/Guardia/Admin.php:1405
+#: src/Guardia/Admin.php:1465
 msgid "The shield stops covering the marked plugins until you change it again or they are updated."
 msgstr ""
 
-#: src/Guardia/Admin.php:1410
-#: src/Guardia/Admin.php:1421
+#: src/Guardia/Admin.php:1470
+#: src/Guardia/Admin.php:1481
 msgid "Shield"
 msgstr ""
 
-#: src/Guardia/Admin.php:1410
+#: src/Guardia/Admin.php:1470
 msgid "Change"
 msgstr ""
 
-#: src/Guardia/Admin.php:1414
+#: src/Guardia/Admin.php:1474
 msgid "This server does not read .htaccess in the plugin's folder: its PHP files opened directly are not covered."
 msgstr ""
 
 #. translators: %s: date
-#: src/Guardia/Admin.php:1416
+#: src/Guardia/Admin.php:1476
 #, php-format
 msgid "Since %s UTC"
 msgstr ""
 
 #. translators: %s: date
-#: src/Guardia/Admin.php:1416
+#: src/Guardia/Admin.php:1476
 msgid "your choice"
 msgstr ""
 
-#: src/Guardia/Admin.php:1433
+#: src/Guardia/Admin.php:1493
 msgid "No plugin needs the shield now."
 msgstr ""
 
-#: src/Guardia/Admin.php:1440
+#: src/Guardia/Admin.php:1500
 msgid "Start again"
 msgstr ""
 
-#: src/Guardia/Admin.php:1440
+#: src/Guardia/Admin.php:1500
 msgid "The next scan takes a new baseline. Only after cleaning the site, or if the baseline was taken on a site you did not trust."
 msgstr ""
 
-#: src/Guardia/Admin.php:1444
+#: src/Guardia/Admin.php:1504
 msgid "Empty Guardia and take a new baseline on the next scan?"
 msgstr ""
 
-#: src/Guardia/Admin.php:1444
+#: src/Guardia/Admin.php:1504
 msgid "Empty Guardia"
 msgstr ""
 
-#: src/Guardia/Admin.php:1460
+#: src/Guardia/Admin.php:1520
 msgid "WordPress core file"
 msgstr ""
 
-#: src/Guardia/Admin.php:1461
+#: src/Guardia/Admin.php:1521
 msgid "Administrator"
 msgstr ""
 
-#: src/Guardia/Admin.php:1462
+#: src/Guardia/Admin.php:1522
 msgid "Must-use plugin"
 msgstr ""
 
-#: src/Guardia/Admin.php:1463
+#: src/Guardia/Admin.php:1523
 msgid "Drop-in"
 msgstr ""
 
-#: src/Guardia/Admin.php:1464
+#: src/Guardia/Admin.php:1524
 msgid "PHP file in uploads"
 msgstr ""
 
-#: src/Guardia/Admin.php:1465
+#: src/Guardia/Admin.php:1525
 msgid "Scheduled task without code"
 msgstr ""
 
-#: src/Guardia/Admin.php:1466
+#: src/Guardia/Admin.php:1526
 msgid "Configuration file"
 msgstr ""
 
-#: src/Guardia/Admin.php:1467
+#: src/Guardia/Admin.php:1527
 msgid "Active plugin"
 msgstr ""
 
-#: src/Guardia/Admin.php:1468
+#: src/Guardia/Admin.php:1528
 msgid "Plugin file"
 msgstr ""
 
-#: src/Guardia/Admin.php:1469
+#: src/Guardia/Admin.php:1529
 msgid "Theme file"
 msgstr ""
 
-#: src/Guardia/Admin.php:1470
+#: src/Guardia/Admin.php:1530
 msgid "Seen by a visitor"
 msgstr ""
 
-#: src/Guardia/Admin.php:1471
+#: src/Guardia/Admin.php:1531
 msgid "Database"
 msgstr ""
 
-#: src/Guardia/Admin.php:1472
+#: src/Guardia/Admin.php:1532
 msgid "Seen from the web"
 msgstr ""
 
 #. translators: %d: how many times it came back
-#: src/Guardia/Admin.php:1480
+#: src/Guardia/Admin.php:1540
 #, php-format
 msgid "Came back after being removed (%d×)"
 msgstr ""
 
-#: src/Guardia/Admin.php:1483
+#: src/Guardia/Admin.php:1543
 msgid "New"
 msgstr ""
 
-#: src/Guardia/Admin.php:1484
+#: src/Guardia/Admin.php:1544
 msgid "Changed"
 msgstr ""
 
-#: src/Guardia/Admin.php:1485
+#: src/Guardia/Admin.php:1545
 msgid "Back with a restored backup"
 msgstr ""
 
-#: src/Guardia/Admin.php:1486
+#: src/Guardia/Admin.php:1546
 msgid "Access blocked"
 msgstr ""
 
-#: src/Guardia/Admin.php:1487
+#: src/Guardia/Admin.php:1547
 msgid "Block lifted"
 msgstr ""
 
-#: src/Guardia/Admin.php:1488
+#: src/Guardia/Admin.php:1548
 msgid "Moved to quarantine"
 msgstr ""
 
-#: src/Guardia/Admin.php:1489
+#: src/Guardia/Admin.php:1549
 msgid "Restored from quarantine"
 msgstr ""
 
-#: src/Guardia/Admin.php:1490
-#: src/Guardia/Admin.php:1492
+#: src/Guardia/Admin.php:1550
+#: src/Guardia/Admin.php:1552
 msgid "Replaced with the official copy"
 msgstr ""
 
-#: src/Guardia/Admin.php:1491
+#: src/Guardia/Admin.php:1551
 msgid "Deleted for good"
 msgstr ""
 
-#: src/Guardia/Admin.php:1493
+#: src/Guardia/Admin.php:1553
 msgid "Injected code removed"
 msgstr ""
 
-#: src/Guardia/Admin.php:1494
+#: src/Guardia/Admin.php:1554
 msgid "Administrator rights removed"
 msgstr ""
 
-#: src/Guardia/Admin.php:1495
+#: src/Guardia/Admin.php:1555
 msgid "Administrator rights given back"
 msgstr ""
 
-#: src/Guardia/Admin.php:1496
+#: src/Guardia/Admin.php:1556
 msgid "Plugin deactivated"
 msgstr ""
 
-#: src/Guardia/Admin.php:1497
+#: src/Guardia/Admin.php:1557
 msgid "Plugin activated again"
 msgstr ""
 
-#: src/Guardia/Admin.php:1498
+#: src/Guardia/Admin.php:1558
 msgid "Task unscheduled"
 msgstr ""
 
-#: src/Guardia/Admin.php:1499
+#: src/Guardia/Admin.php:1559
 msgid "Task scheduled again"
 msgstr ""
 
-#: src/Guardia/Admin.php:1501
+#: src/Guardia/Admin.php:1561
 msgid "Fix undone"
 msgstr ""
 
-#: src/Guardia/Admin.php:1502
+#: src/Guardia/Admin.php:1562
 msgid "Marked as expected"
 msgstr ""
 
-#: src/Guardia/Admin.php:1513
+#: src/Guardia/Admin.php:1573
 msgid "Medium"
 msgstr ""
 
-#: src/Guardia/Admin.php:1514
+#: src/Guardia/Admin.php:1574
 msgid "High"
 msgstr ""
 
-#: src/Guardia/Admin.php:1515
+#: src/Guardia/Admin.php:1575
 msgid "Critical"
 msgstr ""
 
-#: src/Guardia/Admin.php:1537
+#: src/Guardia/Admin.php:1597
 msgid "Takes a baseline of the site, then shows only what is new or comes back."
 msgstr ""
 
 #. translators: %d: number of findings
-#: src/Guardia/Admin.php:1556
+#: src/Guardia/Admin.php:1616
 #, php-format
 msgid "%d high or critical findings in the last 30 days."
 msgstr ""
 
 #. translators: %d: number of findings
-#: src/Guardia/Admin.php:1556
+#: src/Guardia/Admin.php:1616
 msgid "Nothing high or critical in the last 30 days."
 msgstr ""
 
@@ -2996,6 +3040,151 @@ msgstr ""
 msgid "Seal of Guardia's record after this scan: %s. Integrity checks that the record still leads to it."
 msgstr ""
 
+#: src/Guardia/Cards.php:28
+msgid "Third parties"
+msgstr ""
+
+#: src/Guardia/Cards.php:28
+msgid "The other sites your pages load code, frames and styles from, as the scans found them. With reports on, visitors' browsers also report a site that is not on this list. Nothing is blocked. Anybody can send such a report, so check a reported site before you trust it."
+msgstr ""
+
+#: src/Guardia/Cards.php:28
+msgid "Reports on"
+msgstr ""
+
+#: src/Guardia/Cards.php:28
+msgid "Reports off"
+msgstr ""
+
+#: src/Guardia/Cards.php:30
+msgid "Ask visitors' browsers to report new sites (report-only content policy)"
+msgstr ""
+
+#: src/Guardia/Cards.php:30
+msgid "Public pages send Content-Security-Policy-Report-Only with the sites below. It is not sent when the server or another plugin already sends a content policy."
+msgstr ""
+
+#: src/Guardia/Cards.php:34
+msgid "code"
+msgstr ""
+
+#: src/Guardia/Cards.php:34
+msgid "frames"
+msgstr ""
+
+#: src/Guardia/Cards.php:34
+msgid "styles"
+msgstr ""
+
+#: src/Guardia/Cards.php:34
+msgid "connections"
+msgstr ""
+
+#: src/Guardia/Cards.php:35
+msgid "Site"
+msgstr ""
+
+#: src/Guardia/Cards.php:35
+msgid "Seen by"
+msgstr ""
+
+#: src/Guardia/Cards.php:35
+msgid "First seen (UTC)"
+msgstr ""
+
+#: src/Guardia/Cards.php:35
+msgid "Last seen (UTC)"
+msgstr ""
+
+#. translators: %d: number of reports
+#: src/Guardia/Cards.php:39
+msgid "Guardia's scan"
+msgstr ""
+
+#. translators: %d: number of reports
+#: src/Guardia/Cards.php:39
+#, php-format
+msgid "visitors' browsers (reports: %d)"
+msgstr ""
+
+#: src/Guardia/Cards.php:43
+msgid "No other site yet. The next scan reads the pages."
+msgstr ""
+
+#: src/Guardia/Cards.php:56
+msgid "off"
+msgstr ""
+
+#: src/Guardia/Cards.php:56
+msgid "record"
+msgstr ""
+
+#: src/Guardia/Cards.php:56
+msgid "block"
+msgstr ""
+
+#. translators: %s: mode, such as «record»
+#: src/Guardia/Cards.php:58
+#, php-format
+msgid "Uploads: %s"
+msgstr ""
+
+#: src/Guardia/Cards.php:59
+msgid "Antivirus (ClamAV)"
+msgstr ""
+
+#: src/Guardia/Cards.php:59
+msgid "Files uploaded to the site go through ClamAV before WordPress handles them, when the server runs it. Nothing leaves the server."
+msgstr ""
+
+#: src/Guardia/Cards.php:62
+msgid "No ClamAV answers on this server. That is normal on shared hosting."
+msgstr ""
+
+#: src/Guardia/Cards.php:63
+msgid "Where the server runs clamd, add this line to wp-config.php to check uploads (use «block» instead of «log» to refuse infected files):"
+msgstr ""
+
+#. translators: %s: address, such as unix:///var/run/clamav/clamd.ctl
+#: src/Guardia/Cards.php:66
+#, php-format
+msgid "clamd answers at %s."
+msgstr ""
+
+#. translators: %s: engine version
+#: src/Guardia/Cards.php:69
+#, php-format
+msgid "Engine %s · it does not say which signatures it has loaded."
+msgstr ""
+
+#. translators: 1: engine version, 2: signature version, 3: date
+#: src/Guardia/Cards.php:72
+#, php-format
+msgid "Engine %1$s · signatures %2$s of %3$s"
+msgstr ""
+
+#. translators: %d: days, always more than 3
+#: src/Guardia/Cards.php:77
+#, php-format
+msgid "Signatures %d days old: check freshclam"
+msgstr ""
+
+#: src/Guardia/Cards.php:81
+msgid "ClamAV runs here, but uploads are not checked. Add this line to wp-config.php to check them:"
+msgstr ""
+
+#. translators: %s: signature, file and date of the last malware found
+#: src/Guardia/Cards.php:86
+#, php-format
+msgid "Last malware found: %s"
+msgstr ""
+
+#. translators: %s: the error and its date
+#: src/Guardia/Cards.php:88
+#, php-format
+msgid "Last error: %s"
+msgstr ""
+
 #. translators: %s: WordPress version
 #: src/Guardia/CoreFiles.php:140
 #, php-format
@@ -3025,7 +3214,7 @@ msgid "(no title)"
 msgstr ""
 
 #: src/Guardia/ExposureCheck.php:74
-#: src/Guardia/PageCheck.php:65
+#: src/Guardia/PageCheck.php:78
 msgid "the site could not be reached from itself (loopback requests are refused)."
 msgstr ""
 
@@ -3060,13 +3249,13 @@ msgstr ""
 msgid "%s, anyone can download it"
 msgstr ""
 
-#: src/Guardia/Inventory.php:210
+#: src/Guardia/Inventory.php:220
 msgid "not part of WordPress"
 msgstr ""
 
-#: src/Guardia/Inventory.php:210
+#: src/Guardia/Inventory.php:220
 #: src/Guardia/PluginCheck.php:147
-#: src/Guardia/ThemeCheck.php:154
+#: src/Guardia/ThemeCheck.php:172
 msgid "modified"
 msgstr ""
 
@@ -3074,36 +3263,54 @@ msgstr ""
 msgid "This server cannot make ZIP files (the PHP zip extension is missing)."
 msgstr ""
 
-#: src/Guardia/PageCheck.php:34
-msgid "home page"
-msgstr ""
-
-#: src/Guardia/PageCheck.php:37
-msgid "newest post"
-msgstr ""
-
 #. translators: %s: where, such as «home page»
-#: src/Guardia/PageCheck.php:52
+#: src/Guardia/PageCheck.php:112
 #, php-format
 msgid "code loaded by the %s from this site"
 msgstr ""
 
 #. translators: 1: rule, such as «eval», 2: where, such as «home page»
-#: src/Guardia/PageCheck.php:60
+#: src/Guardia/PageCheck.php:118
 #, php-format
 msgid "%1$s · code in the %2$s that builds its own code (look at the page source)"
 msgstr ""
 
-#: src/Guardia/PageCheck.php:85
+#: src/Guardia/PageCheck.php:121
 msgid "copies a command line (PowerShell, mshta, cmd…) to the visitor's clipboard"
 msgstr ""
 
-#: src/Guardia/PageCheck.php:86
+#: src/Guardia/PageCheck.php:122
 msgid "tells the visitor to press Win+R and paste, next to a «verify you are human» text"
 msgstr ""
 
-#: src/Guardia/PageCheck.php:87
+#: src/Guardia/PageCheck.php:123
 msgid "asks a public blockchain node for more code (EtherHiding)"
+msgstr ""
+
+#: src/Guardia/PageCheck.php:175
+msgid "Windows computer"
+msgstr ""
+
+#: src/Guardia/PageCheck.php:175
+msgid "Mac"
+msgstr ""
+
+#: src/Guardia/PageCheck.php:175
+msgid "phone"
+msgstr ""
+
+#. translators: %s: devices, such as «phone» or «Windows computer, Mac»
+#: src/Guardia/PageCheck.php:179
+#, php-format
+msgid "only for: %s"
+msgstr ""
+
+#: src/Guardia/PageCheck.php:185
+msgid "home page"
+msgstr ""
+
+#: src/Guardia/PageCheck.php:186
+msgid "newest post"
 msgstr ""
 
 #: src/Guardia/PluginCheck.php:101
@@ -3288,18 +3495,22 @@ msgstr ""
 msgid "If you do not know why, do not approve it: reject it, and check who has access to the site."
 msgstr ""
 
-#: src/Guardia/ThemeCheck.php:97
-#: src/Guardia/ThemeCheck.php:199
-#: src/Guardia/ThemeCheck.php:215
+#: src/Guardia/ThemeCheck.php:114
+#: src/Guardia/ThemeCheck.php:218
+#: src/Guardia/ThemeCheck.php:234
 msgid "wordpress.org sent a theme ZIP Draco could not read."
 msgstr ""
 
-#: src/Guardia/ThemeCheck.php:154
+#: src/Guardia/ThemeCheck.php:172
 msgid "not part of the theme"
 msgstr ""
 
-#: src/Guardia/ThemeCheck.php:154
+#: src/Guardia/ThemeCheck.php:172
 msgid "watched (theme not on wordpress.org)"
+msgstr ""
+
+#: src/Guardia/ThemeCheck.php:173
+msgid "inactive theme"
 msgstr ""
 
 #: src/Login/AccountLock.php:79

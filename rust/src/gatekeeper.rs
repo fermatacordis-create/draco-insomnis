@@ -12,7 +12,7 @@ use std::collections::HashMap;
 use std::hash::{BuildHasher, Hasher};
 use std::sync::{Arc, RwLock};
 
-pub const VERSION: &str = "0.3.2";
+pub const VERSION: &str = "0.3.3";
 
 /// Sensitive path endings, besides any POST.
 pub const SENSITIVE_PATHS: &[&str] = &[

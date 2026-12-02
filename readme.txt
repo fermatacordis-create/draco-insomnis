@@ -4,7 +4,7 @@ Tags: security, firewall, anti-spam, login, smtp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.3.2
+Stable tag: 0.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,7 +31,7 @@ Bots that create fake accounts usually post straight to the registration endpoin
 * **No captcha.** People never solve puzzles. A hidden trap field and a signed page stamp do the work.
 * **Bots are fooled, not warned.** A bot is told "registration complete" after a short, capped wait. No account is created.
 * **Doubtful is not guilty.** One weak sign alone (a VPN, an odd username) never rejects a person.
-* **Evidence for abuse reports.** Every suspicious attempt is kept for 90 days and can be downloaded per address as a CSV file to send to the network provider.
+* **Evidence for abuse reports.** Suspicious attempts are kept 90 days and can be downloaded per address as CSV for the network provider.
 * **Automatic blocks.** Three bot attempts in a day block the address for a week. Administrators' recent addresses are never blocked.
 * **Defence only.** Nothing is ever sent back to the attacker's machine.
 * **Not security by obscurity.** Field names and the stamp key differ on every site.
@@ -93,7 +93,7 @@ Stops requests with the shape of an attack, and the scanners that look for weak 
 * **security.txt** (optional): publishes /.well-known/security.txt (RFC 9116) with your contact; its expiry date renews itself.
 * **Never inspects people who can edit the site** and never blocks an address an administrator used recently. Emergency exit: `define('DRACO_WAF_OFF', true);` in wp-config.php.
 
-The Overview screen shows every module at a glance, with a checklist of what matters most, and warns 90 days before the site's PHP version stops getting security updates.
+The Overview screen shows every module, a checklist, and a warning 90 days before the site's PHP version loses security updates.
 
 = Anti-copy =
 
@@ -101,15 +101,15 @@ Makes it harder to copy the whole site in one go, without getting in the way of 
 
 * **Content API closed to anonymous visitors.** /wp-json/wp/v2/ lists every post, page and image as JSON; reads there need a login, except the routes you keep open. Pages stay public, and other APIs (forms, shop, embeds) are untouched.
 * **Pace limit.** More pages per minute than a person reads, from one address or from one network, get "429 Too many requests" until the minute ends.
-* **Search engines are verified, not trusted**: Google, Bing, Apple and Yandex pass a DNS check, not just their name.
+* **Search engines are verified** by DNS (Google, Bing, Apple, Yandex), not by name.
 * **Log first.** Both parts have a log-only mode; the log says the kind of route, the answer and the browser.
 
 = Integrity (Guardia) =
 
 Shows what an intruder changed to stay, and what comes back after you removed it. Nothing changes by itself unless you switch on automatic block.
 
-* **Files against WordPress.org**: core, plugins and the active theme; a modified file, or PHP the release does not ship, is high. Themes not on WordPress.org are watched for changes.
-* **Seen by a visitor**: the home page and newest post, for code from new sites and ClickFix lures.
+* **Files against WordPress.org**: core, plugins and every installed theme; a modified file, or PHP the release does not ship, is high. Themes not on WordPress.org are watched, and yours can be marked as trusted.
+* **Seen by a visitor**: the home page and newest post, as a Windows computer, a Mac and a phone get them, for code from new sites and ClickFix lures. Optionally, visitors' browsers report new third-party sites.
 * **Also watched**: administrators (an e-mail at once for a new one), plugins, must-use plugins, drop-ins, wp-config.php, .htaccess, PHP in uploads, tasks without code, and code injected into posts, widgets, options and post meta.
 * **Known vulnerabilities** (optional): Wordfence Intelligence (through OPNV), WPVulnerability or both.
 * **Baseline first**, reviewed once; then only what is new, changes or comes back, each return raising the level. Scans twice a day; e-mails what is medium or worse (optional).
@@ -168,11 +168,11 @@ With the login app on, the app's secret is kept encrypted with a key from wp-con
 
 = Can it check uploads with an antivirus? =
 
-Yes, if your server runs ClamAV (clamd), as a VPS or your own server can; shared hosting usually cannot. Add `define('DRACO_CLAM_MODE', 'log');` to wp-config.php, and `'block'` once the log looks right: every uploaded file goes to ClamAV on your own server before WordPress or a plugin handles it, and an infected one is refused. If clamd does not answer, uploads go through. Nothing is sent outside your server.
+Yes, if your server runs ClamAV (clamd), as a VPS or your own server can; shared hosting usually cannot. Add `define('DRACO_CLAM_MODE', 'log');` to wp-config.php, and `'block'` once the log looks right: every uploaded file goes to ClamAV on your own server before WordPress or a plugin handles it, and an infected one is refused. If clamd does not answer, uploads go through. Nothing is sent outside your server. Integrity shows whether ClamAV answers, how old its signatures are and what it last found.
 
 = Does Draco find ClickFix? =
 
-ClickFix is a fake «verify you are human» box on a hacked site that copies a command to the visitor's clipboard and asks them to paste it into Windows' Run box. Integrity finds it where it is usually hidden: in the theme's files (compared with WordPress.org), in posts, widgets, options and post meta, and in the home page and newest post read as a visitor gets them, including the scripts they load. A lure shown only to some visitors (by country, device or first visit) may not show to the scan, which reads the pages from the server. Two-step login and the firewall make the stolen-password break-in these campaigns rely on harder.
+ClickFix is a fake «verify you are human» box on a hacked site that copies a command to the visitor's clipboard and asks them to paste it into Windows' Run box. Integrity finds it where it is usually hidden: in the files of every installed theme (compared with WordPress.org), in posts, widgets, options and post meta, and in the home page and newest post read as a Windows computer, a Mac and a phone get them, including the scripts they load. With the report-only content policy on, visitors' browsers also report a site the pages had never loaded from. A lure shown only by country or on the first visit may not show to the scan, which reads the pages from the server. Two-step login and the firewall make the stolen-password break-in these campaigns rely on harder.
 
 = Does Draco patch vulnerable plugins? =
 
@@ -236,11 +236,11 @@ Service: PhishTank, by Cisco Talos. FAQ: https://phishtank.org/faq.php · Terms:
 
 = WordPress core, plugin and theme checksums (WordPress.org) =
 
-What and why: Integrity compares core files, the files of plugins from WordPress.org and the active theme with the official copies of the installed versions, and «Replace with the official copy» downloads one file.
+What and why: Integrity compares core files, the files of plugins from WordPress.org and every installed theme with the official copies of the installed versions, and «Replace with the official copy» downloads one file.
 
 When: at the first scan after each WordPress update, once per version and language (then kept in uploads).
 
-Data sent: the WordPress version and language, to https://api.wordpress.org/core/checksums/1.0/; for a replacement, the version and that file's path, to https://core.svn.wordpress.org/. For plugins, each installed plugin's slug and version, to https://downloads.wordpress.org/plugin-checksums/; for a replacement, the plugin's slug, version and that file's path, to https://plugins.svn.wordpress.org/. For the active theme and its parent, slug and version, to download that release's ZIP from https://downloads.wordpress.org/theme/. Nothing about the site's files or users.
+Data sent: the WordPress version and language, to https://api.wordpress.org/core/checksums/1.0/; for a replacement, the version and that file's path, to https://core.svn.wordpress.org/. For plugins, each installed plugin's slug and version, to https://downloads.wordpress.org/plugin-checksums/; for a replacement, the plugin's slug, version and that file's path, to https://plugins.svn.wordpress.org/. For each installed theme, slug and version, to download that release's ZIP from https://downloads.wordpress.org/theme/. Nothing about the site's files or users.
 
 Service: WordPress.org. Privacy policy: https://wordpress.org/about/privacy/
 
@@ -281,6 +281,13 @@ The list of common providers on that screen only fills in the form: nothing is d
 Service: the mail provider the administrator has an account with, under the terms and privacy policy the administrator accepted with that provider. Draco has no agreement with any of them.
 
 == Changelog ==
+
+= 0.3.3 =
+* Integrity — every installed theme is compared, not only the active one and its parent: a switched-off theme's PHP files can still be opened from the web (ADR 0012). On a site updated from 0.3.2, the first read of the inactive themes is the baseline, not news.
+* Integrity — a theme that is not on WordPress.org can be marked as trusted: who did it, when and at which version are recorded, and its watched files are marked as expected. It is still watched; an update keeps the trust.
+* Integrity — the home page and newest post are read as a Windows computer, a Mac and a phone get them, one read at a time; what only some of them see says so.
+* Integrity — Third parties: the other sites the pages load scripts, frames and styles from. An optional report-only content policy (off by default) makes visitors' browsers report a site that is not on the list, to the site itself; nothing is blocked and a report is never a finding.
+* Integrity — ClamAV card: the mode set in wp-config.php, whether clamd answers, its engine and signature dates, and the last malware found.
 
 = 0.3.2 =
 * Integrity — the active theme (and its parent) is compared with its release on WordPress.org, HTML templates of block themes included; a modified file can be replaced with the official copy. Themes not on WordPress.org are watched for changes, and their updates are not alerted file by file (ADR 0011).
