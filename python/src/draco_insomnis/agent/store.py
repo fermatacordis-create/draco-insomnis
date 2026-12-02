@@ -152,7 +152,11 @@ def seal_of(prev: str, at: int, kind: str, data: str) -> str:
 
 
 class Store:
-    def __init__(self, path: str):
+    def __init__(self, path: str, exclusive: bool = False):
+        """exclusive: the service keeps the database to itself (locking_mode EXCLUSIVE). In WAL mode SQLite then
+        keeps its index in the process' memory instead of mapping the shared -shm file, which another process
+        can truncate under it: on node-02 (2-dic) a command-line pass run beside the service crashed it with
+        SIGBUS. With the service running, the command line goes through the API instead."""
         if path != ":memory:":
             folder = os.path.dirname(os.path.abspath(path))
             os.makedirs(folder, mode=0o700, exist_ok=True)
@@ -160,8 +164,14 @@ class Store:
         self.lock = threading.RLock()
         self.db = sqlite3.connect(path, timeout=30, isolation_level=None, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
+        if exclusive:
+            # Before WAL: once locking_mode is EXCLUSIVE, WAL keeps its index in heap memory, with no -shm file.
+            self.db.execute("PRAGMA locking_mode = EXCLUSIVE")
         for p in ("journal_mode = WAL", "synchronous = NORMAL", "foreign_keys = ON", "temp_store = MEMORY", "cache_size = -64000"):
             self.db.execute("PRAGMA " + p)
+        if exclusive:
+            self.db.execute("BEGIN IMMEDIATE")  # takes the lock now, not at the first write
+            self.db.execute("COMMIT")
         if path != ":memory:":
             os.chmod(path, 0o600)
         self.migrate()
