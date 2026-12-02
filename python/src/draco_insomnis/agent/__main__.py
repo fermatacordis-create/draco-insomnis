@@ -63,6 +63,9 @@ def run_service(agent: Agent) -> int:
             if agent.queue.waiting():
                 # Rescans after new signatures, a little at a time between API requests.
                 agent.queue.run(agent.provider, deadline=time.time() + 20, pause=cfg["pause"], on_found=agent._found, on_scanned=agent._scored)
+            elif agent.rescore_pending(1000):
+                # D4: files listed before the risk engine, a thousand at a time while nothing else waits.
+                wake.set()
         except Exception as e:  # noqa: BLE001 - the service keeps going; the error is in the record
             agent.store.event("cycle_error", {"error": "%s: %s" % (type(e).__name__, str(e)[:200])})
         wake.wait(5 if agent.queue.waiting() else 30)
