@@ -57,6 +57,7 @@ def make_handler(agent: Agent, token: str, wake: Optional[threading.Event] = Non
         ("POST", re.compile(r"^/api/v1/quarantine$"), "isolate"),
         ("POST", re.compile(r"^/api/v1/quarantine/(?P<id>[A-Za-z0-9_]+)/restore$"), "restore"),
         ("POST", re.compile(r"^/api/v1/quarantine/(?P<id>[A-Za-z0-9_]+)/purge$"), "purge"),
+        ("GET", re.compile(r"^/api/v1/risk$"), "top_risk"),
         ("GET", re.compile(r"^/api/v1/risk/(?P<id>[A-Za-z0-9_]+)$"), "risk"),
         ("GET", re.compile(r"^/api/v1/engine/status$"), "engine_status"),
         ("GET", re.compile(r"^/api/v1/dashboard/summary$"), "summary"),
@@ -217,6 +218,12 @@ def make_handler(agent: Agent, token: str, wake: Optional[threading.Event] = Non
             if r is None:
                 raise ApiError(404, "FILE_NOT_FOUND", "File identifier not found.")
             return 200, r
+
+        def op_top_risk(self):
+            q = self.path.split("?", 1)[1] if "?" in self.path else ""
+            m = re.search(r"(?:^|&)limit=(\d{1,3})(?:&|$)", q)
+            limit = max(1, min(100, int(m.group(1)))) if m else 20
+            return 200, {"items": agent.top_risk(limit)}
 
         def op_engine_status(self):
             return 200, agent.engine_status()

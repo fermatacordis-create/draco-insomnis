@@ -55,7 +55,7 @@ class Queue:
 
     def run(self, provider: Provider, limit: Optional[int] = None, deadline: Optional[float] = None,
             pause: float = 0.0, on_found: Optional[Callable[[dict], None]] = None, prefix: str = "",
-            max_priority: Optional[int] = None) -> dict:
+            max_priority: Optional[int] = None, on_scanned: Optional[Callable[[str], None]] = None) -> dict:
         """Scans queued files until the queue is empty, limit files were scanned, or deadline (time.time())."""
         counts = {"scanned": 0, "clean": 0, "infected": 0, "skipped": 0, "errors": 0, "gone": 0}
         version = provider.version() or {}
@@ -92,8 +92,10 @@ class Queue:
                 db.execute(
                     "INSERT INTO draco_scan_history (id, file_id, scanned_at, engine, engine_version, result, signature, detail, duration_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     (new_id("h_"), item["fid"], now, provider.name, engine_version, res.status, res.signature or None, res.detail or None, ms))
-                db.execute("UPDATE draco_files SET last_scan = ?, scan_result = ?, signature = ?, engine_version = ?, risk_score = ? WHERE id = ?",
-                           (now, res.status, res.signature or None, engine_version, 100 if res.status == INFECTED else 0, item["fid"]))
+                # The risk score is the risk engine's (D4, on_scanned); a signature is always 100.
+                db.execute("UPDATE draco_files SET last_scan = ?, scan_result = ?, signature = ?, engine_version = ?, "
+                           "risk_score = CASE WHEN ? = 'infected' THEN 100 ELSE risk_score END WHERE id = ?",
+                           (now, res.status, res.signature or None, engine_version, res.status, item["fid"]))
                 db.execute("UPDATE draco_scan_queue SET status = ?, completed_at = ?, attempts = attempts + 1 WHERE id = ?",
                            ("done" if res.status != ERROR else "failed", now, item["qid"]))
             counts["scanned"] += 1
@@ -103,6 +105,8 @@ class Queue:
                 self.store.event("detection", found, now)
                 if on_found is not None:
                     on_found(found)
+            if on_scanned is not None:
+                on_scanned(item["fid"])  # D4: the risk score, after the detection is on record
             if pause:
                 time.sleep(pause)
         self.store.run("DELETE FROM draco_scan_queue WHERE status IN ('done', 'failed') AND completed_at < ?", (int(time.time()) - 30 * 86400,))

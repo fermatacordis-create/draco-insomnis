@@ -124,6 +124,13 @@ CREATE TABLE draco_scans (
     error TEXT
 );
 """),
+    # D4: the file's mode, the entropy of its first 64 KB, and the factors of its risk score.
+    ("0008_risk", """
+ALTER TABLE draco_files ADD COLUMN mode INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE draco_files ADD COLUMN entropy REAL;
+ALTER TABLE draco_files ADD COLUMN risk_factors TEXT;
+CREATE INDEX idx_draco_files_risk ON draco_files(risk_score)
+"""),
 )
 
 GENESIS = "0" * 64

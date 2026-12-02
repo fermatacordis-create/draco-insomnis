@@ -304,6 +304,7 @@ class Api(AgentCase):
         self.checked("POST", "/inventory/files", {"path": os.path.join(self.root, "docs/ok.txt")}, 201)
         self.checked("GET", "/inventory/changed")
         self.checked("GET", "/risk/" + fid)
+        self.checked("GET", "/risk")
         self.checked("GET", "/engine/status")
         summary = self.checked("GET", "/dashboard/summary")
         self.assertEqual(1, summary["threatsDetected"])
