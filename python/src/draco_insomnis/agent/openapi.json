@@ -261,6 +261,18 @@
           "quarantineItems": { "type": "integer" },
           "lastScan": { "type": ["string", "null"] },
           "realtime": { "type": "boolean" },
+          "realtimeBackend": { "type": "string", "enum": ["fanotify", "inotify", "off"] },
+          "realtimeStats": {
+            "type": "object",
+            "properties": {
+              "events": { "type": "integer" },
+              "queued": { "type": "integer" },
+              "scanned": { "type": "integer" },
+              "found": { "type": "integer" },
+              "deferred": { "type": "integer" },
+              "overflows": { "type": "integer" }
+            }
+          },
           "autoQuarantine": { "type": "boolean" }
         }
       },

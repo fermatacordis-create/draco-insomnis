@@ -39,18 +39,23 @@ class Queue:
         r = self.store.one("SELECT COUNT(*) n FROM draco_scan_queue WHERE status = 'queued'")
         return int(r["n"]) if r else 0
 
-    def next(self, prefix: str = "") -> Optional[dict]:
-        """The most urgent queued file; with prefix, only one at that path or under it."""
+    def next(self, prefix: str = "", max_priority: Optional[int] = None) -> Optional[dict]:
+        """The most urgent queued file; with prefix, only one at that path or under it; with max_priority,
+        only one at least that urgent (the real-time worker takes CRITICAL only)."""
         where, args = "", ()
         if prefix:
             where, args = " AND (f.path = ? OR f.path LIKE ?)", (prefix, prefix.rstrip("/") + "/%")
+        if max_priority is not None:
+            where += " AND q.priority <= ?"
+            args += (max_priority,)
         r = self.store.one(
             "SELECT q.id qid, q.attempts, f.id fid, f.path, f.sha256 FROM draco_scan_queue q JOIN draco_files f ON f.id = q.file_id "
             "WHERE q.status = 'queued'" + where + " ORDER BY q.priority, q.queued_at, q.rowid LIMIT 1", args)
         return dict(r) if r else None
 
     def run(self, provider: Provider, limit: Optional[int] = None, deadline: Optional[float] = None,
-            pause: float = 0.0, on_found: Optional[Callable[[dict], None]] = None, prefix: str = "") -> dict:
+            pause: float = 0.0, on_found: Optional[Callable[[dict], None]] = None, prefix: str = "",
+            max_priority: Optional[int] = None) -> dict:
         """Scans queued files until the queue is empty, limit files were scanned, or deadline (time.time())."""
         counts = {"scanned": 0, "clean": 0, "infected": 0, "skipped": 0, "errors": 0, "gone": 0}
         version = provider.version() or {}
@@ -58,11 +63,13 @@ class Queue:
         while limit is None or counts["scanned"] < limit:
             if deadline is not None and time.time() > deadline:
                 break
-            item = self.next(prefix)
+            item = self.next(prefix, max_priority)
             if item is None:
                 break
             now = int(time.time())
-            self.store.run("UPDATE draco_scan_queue SET status = 'running', started_at = ? WHERE id = ?", (now, item["qid"]))
+            # Taken only if still queued: the real-time worker and the main loop never scan the same item twice.
+            if self.store.run("UPDATE draco_scan_queue SET status = 'running', started_at = ? WHERE id = ? AND status = 'queued'", (now, item["qid"])) != 1:
+                continue
             t0 = time.monotonic()
             res = provider.scan_file(item["path"])
             ms = int((time.monotonic() - t0) * 1000)

@@ -177,6 +177,12 @@ It is not part of the web middleware: it is a service of its own.
 - **Quarantine.** Off by default: a detection is recorded and shown, and a person moves the file. Quarantine is
   a root-only folder; restoring puts the file back with its owner and mode. Deleting for good needs the item's
   id typed again. Every step goes into a record sealed with SHA-256.
+- **Real time.** A file closed after writing under the roots goes to the front of the queue and is scanned at
+  once, by a worker of its own, even during a long pass. It uses fanotify, which watches whole mounts (as root);
+  without it, inotify, on the critical folders only. Nothing is blocked before it is written: it is
+  scan-on-write. Settings: `"realtime"` (on), `"realtime_paths"` (`[]` = the roots), `"realtime_backend"`
+  (`auto`, `fanotify`, `inotify`, `off`) and `"realtime_max_per_minute"` (1200; past it, files wait for the
+  next pass). The agent's own writes (restoring from quarantine) are ignored.
 - **Local API.** REST on a unix socket (`/run/draco/agent.sock`), with a token from `/etc/draco/agent.token`.
   The contract is `src/draco_insomnis/agent/openapi.json` (OpenAPI 3.1).
 
