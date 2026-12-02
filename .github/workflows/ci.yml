@@ -438,6 +438,8 @@ jobs:
         run: PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"
       - name: Draco Agent real time as root (fanotify, docs/adr/0013 D3)
         run: sudo env PYTHONPATH=src "$(command -v python)" -m unittest discover -s tests -p "test_realtime.py" -v
+      - name: Draco Agent behaviour as root (the kernel's process connector, D5/D6)
+        run: sudo env PYTHONPATH=src "$(command -v python)" -m unittest discover -s tests -p "test_behaviour.py" -v
 
   python-frameworks:
     name: Python in real FastAPI, Flask and Django

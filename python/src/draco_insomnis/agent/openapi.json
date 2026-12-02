@@ -110,6 +110,42 @@
         }
       }
     },
+    "/alerts": {
+      "get": {
+        "operationId": "alerts",
+        "summary": "Behaviour alerts (D6), newest first",
+        "parameters": [{ "name": "status", "in": "query", "required": false, "schema": { "type": "string", "enum": ["open", "acknowledged", "stopped", "all"] } }],
+        "responses": {
+          "200": { "description": "Alerts", "content": { "application/json": { "schema": { "type": "object", "required": ["items"], "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/Alert" } } } } } } }
+        }
+      }
+    },
+    "/alerts/{id}/ack": {
+      "post": {
+        "operationId": "ackAlert",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["approvedBy"], "properties": { "approvedBy": { "type": "string" } } } } } },
+        "responses": {
+          "200": { "description": "Acknowledged", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Alert" } } } },
+          "400": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/alerts/{id}/stop": {
+      "post": {
+        "operationId": "stopAlertProcess",
+        "summary": "Stops (SIGTERM) the process of an alert, only if it is still the same process: a person's action",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["approvedBy", "confirm"], "properties": { "approvedBy": { "type": "string" }, "confirm": { "type": "string" } } } } } },
+        "responses": {
+          "200": { "description": "Stopped", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Alert" } } } },
+          "400": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
     "/risk": {
       "get": {
         "operationId": "topRisk",
@@ -243,6 +279,23 @@
           "factors": { "type": "array", "items": { "type": "string" } }
         }
       },
+      "Alert": {
+        "type": "object",
+        "required": ["id", "rule", "severity", "title", "details", "count", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "rule": { "type": "string" },
+          "severity": { "type": "string", "enum": ["medium", "high"] },
+          "title": { "type": "string" },
+          "details": { "type": "object" },
+          "count": { "type": "integer" },
+          "firstAt": { "type": ["string", "null"] },
+          "lastAt": { "type": ["string", "null"] },
+          "status": { "type": "string", "enum": ["open", "acknowledged", "stopped"] },
+          "actedBy": { "type": ["string", "null"] },
+          "actedAt": { "type": ["string", "null"] }
+        }
+      },
       "RiskItem": {
         "type": "object",
         "required": ["fileId", "path", "score", "level", "factors"],
@@ -297,7 +350,11 @@
               "overflows": { "type": "integer" }
             }
           },
-          "autoQuarantine": { "type": "boolean" }
+          "autoQuarantine": { "type": "boolean" },
+          "behaviour": { "type": "string", "enum": ["netlink", "poll", "off"] },
+          "behaviourStats": { "type": "object", "properties": { "execs": { "type": "integer" }, "overflows": { "type": "integer" } } },
+          "openAlerts": { "type": "integer" },
+          "openHighAlerts": { "type": "integer" }
         }
       },
       "Verify": {
