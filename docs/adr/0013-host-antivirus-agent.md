@@ -1,6 +1,6 @@
 # ADR 0013 — Draco Agent: antivirus and light EDR for Linux hosts
 
-- **Status:** proposed, 2026-12-02. The owner chose the whole plan (D1 to D8) brought from another assistant, after we compared it with what Draco already has. Nothing is built until this ADR is accepted.
+- **Status:** accepted by the owner on 2026-12-02, with the three recommendations (Python, automatic quarantine off by default, node-02 before the MiniPC). The owner had chosen the whole plan (D1 to D8) brought from another assistant, after we compared it with what Draco already has.
 - **Scope:** a new part of Draco that runs on Linux hosts where we have root: the MiniPC (node-01), node-02 and any VPS. Not the WordPress plugin: on shared hosting there is no clamd, no root and no long-running process.
 
 ## Context
@@ -138,8 +138,8 @@ D3 to D8 each get their own gate in the PR that builds them.
 - **Releases:** the agent goes in the Python package (PyPI) as Draco 0.4.x, with a systemd unit and, later, a Debian package. The WordPress plugin is not touched.
 - **Privacy:** everything stays on the host unless D8 is switched on. The privacy page gets a section when D5 or D8 ship.
 
-## Open points for the owner
+## Settled with the owner (2026-12-02)
 
-1. **Language:** Python (recommended, same as the console). Or the PHP server edition.
-2. **Automatic quarantine:** off by default (recommended). Or on for CRITICAL in uploads.
-3. **Order:** D1 and D2 on node-02 first (staging), then the MiniPC (recommended). Or the MiniPC directly.
+1. **Language:** Python, in the `draco_insomnis` package, with no dependencies, the same as the rest of the Python edition.
+2. **Automatic quarantine:** off by default. A detection is recorded and shown; quarantine is a person's action.
+3. **Order:** D1 and D2 on node-02 first, as staging, then the MiniPC.
