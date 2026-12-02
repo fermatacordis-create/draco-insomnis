@@ -45,6 +45,7 @@ def run_service(agent: Agent) -> int:
     for sig in (signal.SIGTERM, signal.SIGINT):
         signal.signal(sig, lambda *_: (stop.set(), wake.set()))
     agent.store.event("start", {"roots": cfg["roots"], "autoQuarantine": cfg["auto_quarantine"], "engine": agent.provider.name})
+    agent.start_realtime()  # D3: its own worker scans what is written, even during a long pass
     next_cycle = 0.0
     next_sig = 0.0
     while not stop.is_set():
@@ -66,6 +67,7 @@ def run_service(agent: Agent) -> int:
             agent.store.event("cycle_error", {"error": "%s: %s" % (type(e).__name__, str(e)[:200])})
         wake.wait(5 if agent.queue.waiting() else 30)
         wake.clear()
+    agent.stop_realtime()
     for s in servers:
         s.shutdown()
     agent.store.event("stop", {})

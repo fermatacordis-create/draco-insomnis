@@ -165,6 +165,15 @@ class Inventory:
                 return True
         return False
 
+    def path_excluded(self, path: str) -> bool:
+        """True when the file or any folder above it is excluded (real time gets single paths, not a walk)."""
+        p = os.path.dirname(os.path.abspath(path))
+        while p and p != "/":
+            if self.excluded(p):
+                return True
+            p = os.path.dirname(p)
+        return False
+
     def changed(self, limit: int = 1000) -> list:
         """The files waiting for a scan, in the order they will be scanned."""
         return [r["path"] for r in self.store.all(

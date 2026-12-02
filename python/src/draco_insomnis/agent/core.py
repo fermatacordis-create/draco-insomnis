@@ -5,6 +5,7 @@ import base64
 import io
 import json
 import os
+import threading
 import time
 from typing import Optional
 
@@ -40,6 +41,15 @@ DEFAULTS = {
     "auto_quarantine": False,
     #: Bytes of a stream scan sent through the API, at most.
     "max_stream_bytes": 25 * 1024 * 1024,
+    #: D3: files written under the watched folders go to the CRITICAL queue at once.
+    "realtime": True,
+    #: Watched folders; [] = every root. fanotify watches whole mounts and keeps only these paths.
+    "realtime_paths": [],
+    #: "auto" (fanotify, else inotify), "fanotify", "inotify" or "off".
+    "realtime_backend": "auto",
+    #: Real-time files taken per minute, at most; beyond that they wait for the next pass (a flood of writes
+    #: must not keep clamd busy).
+    "realtime_max_per_minute": 1200,
 }
 
 
@@ -54,6 +64,7 @@ def load_config(path: Optional[str]) -> dict:
         cfg.update(data)
     cfg["roots"] = [os.path.abspath(r) for r in cfg["roots"]]
     cfg["critical"] = [os.path.abspath(r) for r in cfg["critical"]]
+    cfg["realtime_paths"] = [os.path.abspath(r) for r in cfg["realtime_paths"]]
     return cfg
 
 
@@ -69,6 +80,82 @@ class Agent:
         self.queue = Queue(self.store)
         self.quarantine = Quarantine(self.store, cfg["quarantine"])
         self.provider = provider or ClamAvProvider(cfg["clamd"], cfg["clamd_timeout"], cfg["max_mb"])
+        self.watcher = None
+        self._rt_pending: set = set()
+        self._rt_lock = threading.Lock()
+        self._rt_wake = threading.Event()
+        self._rt_stop = threading.Event()
+        self._rt_thread: Optional[threading.Thread] = None
+        self._rt_window = (0.0, 0)  # minute started, files taken in it
+        self.rt_stats = {"queued": 0, "scanned": 0, "deferred": 0, "found": 0}
+
+    # ---- real time (D3)
+
+    def start_realtime(self) -> str:
+        """Starts the watcher and the worker that scans what it reports. Returns the backend, or "off"."""
+        from .realtime import Watcher
+        if not self.cfg["realtime"] or self.cfg["realtime_backend"] == "off" or self.watcher is not None:
+            return self.watcher.backend if self.watcher else "off"
+        paths = self.cfg["realtime_paths"] or self.cfg["roots"]
+        # inotify needs one watch per folder: there, only the critical folders (and the explicit ones).
+        inotify_paths = self.cfg["realtime_paths"] or self.cfg["critical"] or paths
+        w = Watcher(paths, self._realtime_path, lambda p: self.inventory.excluded(p) or self.inventory.path_excluded(p),
+                    self.cfg["realtime_backend"], inotify_paths)
+        backend = w.start()
+        self.watcher = w
+        self.store.event("realtime", {"backend": backend, "paths": paths if backend == "fanotify" else inotify_paths, "error": w.error or None})
+        if backend != "off":
+            self._rt_thread = threading.Thread(target=self._realtime_worker, name="draco-realtime-worker", daemon=True)
+            self._rt_thread.start()
+        return backend
+
+    def stop_realtime(self) -> None:
+        self._rt_stop.set()
+        self._rt_wake.set()
+        if self.watcher is not None:
+            self.watcher.stop()
+        if self._rt_thread is not None:
+            self._rt_thread.join(timeout=10)
+
+    def _realtime_path(self, path: str) -> None:
+        with self._rt_lock:
+            self._rt_pending.add(path)
+        self._rt_wake.set()
+
+    def flush_realtime(self) -> int:
+        """Lists and queues (CRITICAL) the files the watcher reported. Returns how many were queued."""
+        with self._rt_lock:
+            paths, self._rt_pending = self._rt_pending, set()
+        start, taken = self._rt_window
+        now = time.time()
+        if now - start >= 60:
+            start, taken = now, 0
+        n = 0
+        for p in sorted(paths):
+            if taken >= self.cfg["realtime_max_per_minute"]:
+                self.rt_stats["deferred"] += 1
+                continue
+            self.inventory.sync([p], queue=self.queue)
+            r = self.store.one("SELECT f.id FROM draco_files f JOIN draco_scan_queue q ON q.file_id = f.id AND q.status = 'queued' WHERE f.path = ?", (p,))
+            if r is not None:
+                self.queue.enqueue(r["id"], CRITICAL)
+                n += 1
+                taken += 1
+        self._rt_window = (start, taken)
+        self.rt_stats["queued"] += n
+        return n
+
+    def _realtime_worker(self) -> None:
+        while not self._rt_stop.is_set():
+            self._rt_wake.wait(2)
+            self._rt_wake.clear()
+            try:
+                self.flush_realtime()
+                out = self.queue.run(self.provider, max_priority=CRITICAL, on_found=self._found)
+                self.rt_stats["scanned"] += out["scanned"]
+                self.rt_stats["found"] += out["infected"]
+            except Exception as e:  # noqa: BLE001 - recorded; the watcher keeps going
+                self.store.event("realtime_error", {"error": "%s: %s" % (type(e).__name__, str(e)[:200])})
 
     # ---- cycles
 
@@ -200,7 +287,10 @@ class Agent:
             "threatsDetected": one("SELECT COUNT(*) n FROM draco_files WHERE deleted = 0 AND scan_result = 'infected'"),
             "quarantineItems": one("SELECT COUNT(*) n FROM draco_quarantine WHERE restored = 0 AND deleted_at IS NULL"),
             "lastScan": iso(one("SELECT MAX(last_scan) n FROM draco_files")),
-            "realtime": False,
+            "realtime": bool(self.watcher and self.watcher.backend != "off"),
+            "realtimeBackend": self.watcher.backend if self.watcher else "off",
+            "realtimeStats": dict(self.rt_stats, events=self.watcher.stats["events"] if self.watcher else 0,
+                                  overflows=self.watcher.stats["overflows"] if self.watcher else 0),
             "autoQuarantine": bool(self.cfg["auto_quarantine"]),
         }
 
