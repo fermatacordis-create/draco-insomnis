@@ -137,6 +137,36 @@ CREATE INDEX idx_draco_files_risk ON draco_files(risk_score)
 ALTER TABLE draco_files ADD COLUMN encoded_run INTEGER;
 UPDATE draco_files SET entropy = NULL, risk_factors = NULL
 """),
+    # D5/D6: behaviour alerts (one row per distinct alert, seen again = a counter) and the baseline of
+    # persistence and listening ports, so a change while the agent was stopped is still found.
+    ("0010_behaviour", """
+CREATE TABLE draco_alerts (
+    id TEXT PRIMARY KEY,
+    rule TEXT NOT NULL,
+    severity TEXT NOT NULL,
+    title TEXT NOT NULL,
+    details TEXT NOT NULL,
+    akey TEXT NOT NULL,
+    first_at INTEGER NOT NULL,
+    last_at INTEGER NOT NULL,
+    count INTEGER NOT NULL DEFAULT 1,
+    pid INTEGER,
+    pid_start INTEGER,
+    status TEXT NOT NULL DEFAULT 'open',
+    acted_by TEXT,
+    acted_at INTEGER
+);
+CREATE INDEX idx_alerts_key ON draco_alerts(akey);
+CREATE INDEX idx_alerts_status ON draco_alerts(status, last_at);
+CREATE TABLE draco_baseline (
+    kind TEXT NOT NULL,
+    item TEXT NOT NULL,
+    digest TEXT NOT NULL,
+    first_seen INTEGER NOT NULL,
+    last_seen INTEGER NOT NULL,
+    PRIMARY KEY (kind, item)
+)
+"""),
 )
 
 GENESIS = "0" * 64

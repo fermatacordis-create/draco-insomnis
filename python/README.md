@@ -199,6 +199,27 @@ It is not part of the web middleware: it is a service of its own.
 
   A file that reaches 70 without a signature is recorded as an event (`risk_high`) and counted as `highRisk`
   in the summary. Nothing is moved. `GET /api/v1/risk` lists the highest scores.
+- **Behaviour.** What starts and what stays, checked by rules written in code. The only response is an
+  alert.
+  - **What it watches:**
+    - programs that start, from the kernel's process connector (as root), or else by polling `/proc` every
+      2 s;
+    - persistence: cron, systemd units and timers, SSH authorized keys, `/etc/ld.so.preload`, uid-0 accounts;
+    - listening ports.
+  - **Rules:**
+    - the web server (or its user) starts a shell or an interpreter;
+    - `curl`/`wget` piped into a shell;
+    - a program run from `/tmp`, `/var/tmp` or `/dev/shm`;
+    - a new cron entry or unit, raised when it comes right after a web upload;
+    - a new SSH key, a changed preload, a new uid-0 account;
+    - a new listening port.
+  - **What is left out:** what web apps start on their own (mail, image tools, Laravel's `artisan`,
+    Composer), plus `"behaviour_allow"` regular expressions.
+  - **How alerts are kept:** an alert seen again is a counter, not a new alert. Command lines are cut to 300
+    characters and their passwords, tokens and keys are masked. `GET /api/v1/alerts` lists them, and
+    `POST /alerts/{id}/ack` marks one as seen.
+  - **Stopping a process** is `POST /alerts/{id}/stop`. It needs `approvedBy` and the alert's id again, and
+    acts only if the pid is still the same program.
 - **Local API.** REST on a unix socket (`/run/draco/agent.sock`), with a token from `/etc/draco/agent.token`.
   The contract is `src/draco_insomnis/agent/openapi.json` (OpenAPI 3.1).
 

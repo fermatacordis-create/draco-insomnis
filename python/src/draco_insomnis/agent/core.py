@@ -5,17 +5,21 @@ import base64
 import io
 import json
 import os
+import re
+import signal
 import stat
 import threading
 import time
-from typing import Optional
+from typing import Optional, Tuple
 
 from . import CRITICAL, PRIORITY_NAMES
 from .inventory import DEFAULT_EXCLUDES, Inventory, under
 from .providers import ClamAvProvider, INFECTED, Provider
 from .quarantine import Quarantine
 from .queue import Queue, check_signatures
+from .behaviour import PERSISTENCE, ExecWatcher, Recent, diff, listeners, persistence_snapshot, read_proc
 from .risk import HIGH_AT, MEDIUM_AT, PackageIndex, assess, kind_of, level, sample_stats
+from .rules import dedupe_key, on_exec, on_listener, on_persistence
 from .store import Store, new_id
 
 DEFAULTS = {
@@ -56,6 +60,17 @@ DEFAULTS = {
     "dpkg_info": "/var/lib/dpkg/info",
     #: D4: files scored per pass that were listed before the risk engine existed (reads 64 KB of each script).
     "rescore_per_pass": 5000,
+    #: D5/D6: programs that start, persistence and listening ports, checked by rules that only alert.
+    "behaviour": True,
+    #: Seconds between two looks at persistence (cron, systemd, SSH keys…) and listening ports.
+    "behaviour_interval": 60,
+    #: "auto" (the kernel's process connector, else polling /proc), "netlink", "poll" or "off".
+    "exec_backend": "auto",
+    #: Users web servers and PHP run as: a shell they start is a finding.
+    "web_users": ["www-data", "nginx", "apache", "http"],
+    #: Regular expressions of command lines a web app may start on its own (besides mail, image tools,
+    #: Laravel's artisan and Composer, which are known already).
+    "behaviour_allow": [],
 }
 
 
@@ -96,6 +111,15 @@ class Agent:
         self._rt_thread: Optional[threading.Thread] = None
         self._rt_window = (0.0, 0)  # minute started, files taken in it
         self.rt_stats = {"queued": 0, "scanned": 0, "deferred": 0, "found": 0}
+        # D5/D6
+        self._allow = [re.compile(p) for p in cfg["behaviour_allow"]]
+        self.exec_watcher = None
+        self._recent = Recent()
+        self._last_upload: Optional[int] = None
+        self._bh_stop = threading.Event()
+        self._bh_thread: Optional[threading.Thread] = None
+        self.persistence_spec = PERSISTENCE
+        self.proc_root = "/proc"
 
     # ---- real time (D3)
 
@@ -126,6 +150,8 @@ class Agent:
             self._rt_thread.join(timeout=10)
 
     def _realtime_path(self, path: str) -> None:
+        if under(path, self.cfg["critical"]):
+            self._last_upload = int(time.time())  # D6: persistence right after a web upload weighs more
         with self._rt_lock:
             self._rt_pending.add(path)
         self._rt_wake.set()
@@ -164,6 +190,119 @@ class Agent:
                 self.rt_stats["found"] += out["infected"]
             except Exception as e:  # noqa: BLE001 - recorded; the watcher keeps going
                 self.store.event("realtime_error", {"error": "%s: %s" % (type(e).__name__, str(e)[:200])})
+
+    # ---- behaviour (D5/D6): the only response is an alert
+
+    def raise_alert(self, a: dict, pid: Optional[int] = None, pid_start: Optional[int] = None) -> Tuple[str, bool]:
+        """Records an alert, or counts it again when the same one was seen in the last day. (id, new)."""
+        now = int(time.time())
+        key = dedupe_key(a)
+        r = self.store.one("SELECT id FROM draco_alerts WHERE akey = ? AND last_at > ? ORDER BY last_at DESC LIMIT 1", (key, now - 86400))
+        if r is not None:
+            self.store.run("UPDATE draco_alerts SET count = count + 1, last_at = ?, pid = COALESCE(?, pid), pid_start = COALESCE(?, pid_start) WHERE id = ?",
+                           (now, pid, pid_start, r["id"]))
+            return r["id"], False
+        aid = new_id("al_")
+        self.store.run("INSERT INTO draco_alerts (id, rule, severity, title, details, akey, first_at, last_at, pid, pid_start) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                       (aid, a["rule"], a["severity"], a["title"][:200], json.dumps(a["details"]), key, now, now, pid, pid_start))
+        self.store.event("alert", {"id": aid, "rule": a["rule"], "severity": a["severity"], "title": a["title"], "details": a["details"]}, now)
+        return aid, True
+
+    def _on_exec(self, ev: dict) -> None:
+        try:
+            for a in on_exec(ev, self._recent.list(ev["at"]), self.cfg["web_users"], self._allow):
+                self.raise_alert(a, ev.get("pid"), ev.get("start"))
+            self._recent.add({k: ev.get(k) for k in ("pid", "ppid", "exe", "cmdline", "at")})
+        except Exception as e:  # noqa: BLE001 - an event that cannot be read never stops the watcher
+            self.store.event("behaviour_error", {"error": "%s: %s" % (type(e).__name__, str(e)[:200])})
+
+    def behaviour_check(self, now: Optional[int] = None) -> dict:
+        """Persistence and listening ports against the stored baseline. The first look is the baseline."""
+        now = int(time.time()) if now is None else now
+        items = dict(persistence_snapshot(self.persistence_spec))
+        for (proto, port), proc in listeners(self.proc_root).items():
+            items[("listener", "%s/%d" % (proto, port))] = proc or "?"
+        before = {(r["kind"], r["item"]): r["digest"] for r in self.store.all("SELECT kind, item, digest FROM draco_baseline")}
+        first = not before
+        changes = [] if first else diff(before, items, now)
+        with self.store.tx() as db:
+            for (kind, item), digest in items.items():
+                db.execute("INSERT INTO draco_baseline (kind, item, digest, first_seen, last_seen) VALUES (?, ?, ?, ?, ?) "
+                           "ON CONFLICT(kind, item) DO UPDATE SET digest = excluded.digest, last_seen = excluded.last_seen", (kind, item, digest, now, now))
+            for key in set(before) - set(items):
+                db.execute("DELETE FROM draco_baseline WHERE kind = ? AND item = ?", key)
+        raised = 0
+        for c in changes:
+            if c["kind"] == "listener":
+                if c["what"] != "new":
+                    continue
+                proto, port = c["path"].split("/", 1)
+                alerts = on_listener(int(port), proto, items[("listener", c["path"])])
+            else:
+                alerts = on_persistence(c, self._last_upload)
+            for a in alerts:
+                raised += 1 if self.raise_alert(a)[1] else 0
+        if first:
+            self.store.event("behaviour_baseline", {"items": len(items)}, now)
+        return {"baseline": first, "items": len(items), "changes": len(changes), "alerts": raised}
+
+    def start_behaviour(self) -> str:
+        if not self.cfg["behaviour"] or self.exec_watcher is not None:
+            return self.exec_watcher.backend if self.exec_watcher else "off"
+        w = ExecWatcher(self._on_exec, self.cfg["exec_backend"])
+        backend = w.start() if self.cfg["exec_backend"] != "off" else "off"
+        self.exec_watcher = w
+        self.store.event("behaviour", {"exec": backend, "error": w.error or None})
+
+        def loop() -> None:
+            while not self._bh_stop.is_set():
+                try:
+                    self.behaviour_check()
+                except Exception as e:  # noqa: BLE001
+                    self.store.event("behaviour_error", {"error": "%s: %s" % (type(e).__name__, str(e)[:200])})
+                self._bh_stop.wait(self.cfg["behaviour_interval"])
+        self._bh_thread = threading.Thread(target=loop, name="draco-behaviour", daemon=True)
+        self._bh_thread.start()
+        return backend
+
+    def stop_behaviour(self) -> None:
+        self._bh_stop.set()
+        if self.exec_watcher is not None:
+            self.exec_watcher.stop()
+        if self._bh_thread is not None:
+            self._bh_thread.join(timeout=5)
+
+    def alerts(self, status: str = "open", limit: int = 100) -> list:
+        where = "" if status == "all" else "WHERE status = ?"
+        args = () if status == "all" else (status,)
+        return [{"id": r["id"], "rule": r["rule"], "severity": r["severity"], "title": r["title"], "details": json.loads(r["details"]),
+                 "count": r["count"], "firstAt": iso(r["first_at"]), "lastAt": iso(r["last_at"]), "status": r["status"],
+                 "actedBy": r["acted_by"], "actedAt": iso(r["acted_at"])}
+                for r in self.store.all("SELECT * FROM draco_alerts " + where + " ORDER BY last_at DESC LIMIT ?", args + (limit,))]
+
+    def ack_alert(self, aid: str, by: str) -> Optional[dict]:
+        if self.store.run("UPDATE draco_alerts SET status = 'acknowledged', acted_by = ?, acted_at = ? WHERE id = ? AND status = 'open'",
+                          (by[:100], int(time.time()), aid)) != 1:
+            return None
+        self.store.event("alert_ack", {"id": aid, "by": by})
+        return next((a for a in self.alerts("all", 1000) if a["id"] == aid), None)
+
+    def stop_alert_process(self, aid: str, by: str, confirm: str) -> Tuple[str, Optional[dict]]:
+        """Stops (SIGTERM) the process of an exec alert, only if it is still the same process. Needs the id again."""
+        r = self.store.one("SELECT * FROM draco_alerts WHERE id = ?", (aid,))
+        if r is None:
+            return "missing", None
+        if confirm != aid:
+            return "confirmation_required", None
+        if not r["pid"]:
+            return "no_process", None
+        p = read_proc(int(r["pid"]), self.proc_root)
+        if p is None or (r["pid_start"] and p["start"] != r["pid_start"]):
+            return "process_gone", None
+        os.kill(int(r["pid"]), signal.SIGTERM)
+        self.store.run("UPDATE draco_alerts SET status = 'stopped', acted_by = ?, acted_at = ? WHERE id = ?", (by[:100], int(time.time()), aid))
+        self.store.event("alert_stop", {"id": aid, "pid": r["pid"], "exe": p["exe"], "by": by})
+        return "ok", next((a for a in self.alerts("all", 1000) if a["id"] == aid), None)
 
     # ---- risk (D4)
 
@@ -349,6 +488,11 @@ class Agent:
             "realtimeStats": dict(self.rt_stats, events=self.watcher.stats["events"] if self.watcher else 0,
                                   overflows=self.watcher.stats["overflows"] if self.watcher else 0),
             "autoQuarantine": bool(self.cfg["auto_quarantine"]),
+            # D5/D6
+            "behaviour": self.exec_watcher.backend if self.exec_watcher else "off",
+            "behaviourStats": dict(self.exec_watcher.stats) if self.exec_watcher else {"execs": 0, "overflows": 0},
+            "openAlerts": one("SELECT COUNT(*) n FROM draco_alerts WHERE status = 'open'"),
+            "openHighAlerts": one("SELECT COUNT(*) n FROM draco_alerts WHERE status = 'open' AND severity = 'high'"),
         }
 
 
