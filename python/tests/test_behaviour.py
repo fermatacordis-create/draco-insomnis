@@ -54,6 +54,10 @@ class Rules(unittest.TestCase):
         self.assertEqual(["download_pipe_shell"], [x["rule"] for x in a], "two siblings of the same parent, a second apart")
         self.assertEqual([], on_exec(ev("/bin/bash", "bash", ppid=51), recent), "another parent")
         self.assertEqual([], on_exec(ev("/bin/bash", "bash", ppid=50, at=NOW + 10), recent), "too long after")
+        # 2-dic, MiniPC: a container healthcheck's curl and a «docker exec … sh» share the shim as parent.
+        shim = "/usr/bin/containerd-shim-runc-v2"
+        self.assertEqual([], on_exec(ev("/bin/sh", "sh -c command -v docker", parent=shim, ppid=50), recent),
+                         "children of a container shim are unrelated to each other")
 
     def test_a_program_run_from_a_temporary_folder(self):
         self.assertEqual(["tmp_exec"], [x["rule"] for x in on_exec(ev("/tmp/.x/kworker", "kworker"), [])])
