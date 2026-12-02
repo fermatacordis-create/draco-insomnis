@@ -9,6 +9,7 @@ import glob
 import hashlib
 import math
 import os
+import re
 import time
 from typing import Dict, Iterable, List, Optional, Tuple
 
@@ -18,12 +19,23 @@ HIGH_AT = 70
 MEDIUM_AT = 30
 #: Bytes read to measure entropy: enough to see packed or encoded code, cheap on any file.
 SAMPLE = 65536
-#: Shannon entropy (bits per byte) above which a script's text is packed, encoded or obfuscated.
-ENTROPY_HIGH = 5.8
+#: An obfuscated script carries its payload as one long run of base64 or of \\xNN escapes, in ASCII text of
+#: high entropy. Measured on the ASCII bytes only: translations (Chinese, Arabic…) are high entropy as UTF-8
+#: and harmless, and minified code has no such long runs (2-dic, node-02).
+ENCODED_RUN = 400
+ASCII_ENTROPY = 4.5
+_B64_RUN = re.compile(rb"[A-Za-z0-9+/=]{100,}")
+_HEX_RUN = re.compile(rb"(?:\\x[0-9a-fA-F]{2}){25,}")
 NEW_FOR = 86400
+#: A file counts as new only when it appeared this long after the first inventory: on the day the agent is
+#: installed, every file is first seen at once.
+AFTER_BASELINE = 3600
 TEMP = ("/tmp", "/var/tmp", "/dev/shm")
 #: Extensions that pretend to be something harmless before the real one: «invoice.pdf.exe».
 DECOY = {".pdf", ".doc", ".docx", ".xls", ".xlsx", ".jpg", ".jpeg", ".png", ".gif", ".txt", ".zip", ".mp3", ".mp4"}
+PHP = {".php", ".phtml", ".phar", ".pht", ".php5", ".php7"}
+#: What a person can be tricked into running by a double extension on Windows.
+WINDOWS_RUN = EXECUTABLE | {".js", ".jse", ".vbs", ".hta", ".bat", ".cmd", ".ps1", ".scr", ".wsf"}
 WEIGHTS = {
     "php_in_uploads": 45,
     "program_in_temp": 35,
@@ -48,10 +60,17 @@ def entropy(data: bytes) -> float:
     return -sum(c / n * math.log2(c / n) for c in counts if c)
 
 
-def sample_entropy(path: str) -> Optional[float]:
+def text_stats(data: bytes) -> Tuple[float, int]:
+    """Pure: the entropy of the ASCII bytes, and the longest run of base64 or of \\xNN escapes."""
+    ascii_only = bytes(b for b in data if 32 <= b < 127 or b in (9, 10, 13))
+    run = max([len(m.group(0)) for m in _B64_RUN.finditer(ascii_only)] + [len(m.group(0)) for m in _HEX_RUN.finditer(ascii_only)] + [0])
+    return round(entropy(ascii_only), 3), run
+
+
+def sample_stats(path: str) -> Optional[Tuple[float, int]]:
     try:
         with open(path, "rb") as f:
-            return round(entropy(f.read(SAMPLE)), 3)
+            return text_stats(f.read(SAMPLE))
     except OSError:
         return None
 
@@ -110,10 +129,13 @@ def kind_of(path: str, mode: int) -> str:
     return "data"
 
 
-def assess(f: dict, now: Optional[int] = None, critical: Iterable[str] = (), packaged: bool = False, copies: int = 1) -> Tuple[int, List[str]]:
+def assess(f: dict, now: Optional[int] = None, critical: Iterable[str] = (), packaged: bool = False, copies: int = 1,
+           baseline_at: Optional[int] = None) -> Tuple[int, List[str]]:
     """Pure: the score and its factors for one file.
 
-    f: path, mode, first_seen, scan_result, signature, entropy (or None).
+    f: path, mode, first_seen, scan_result, signature, entropy and encoded_run (of the ASCII text, or None).
+    baseline_at: when the first inventory listed its first file; a file first seen within an hour of it is
+    part of what was already there, not new.
     """
     now = int(time.time()) if now is None else now
     path = f["path"]
@@ -132,17 +154,20 @@ def assess(f: dict, now: Optional[int] = None, critical: Iterable[str] = (), pac
 
     folder = os.path.dirname(path)
     in_uploads = "/uploads/" in path + "/" or under(path, critical)
-    if ext in (".php", ".phtml", ".phar", ".pht", ".php5", ".php7") and "/uploads" in folder:
+    uploads_php = ext in PHP and "/uploads" in folder
+    if uploads_php:
         add("php_in_uploads")
     if kind in ("script", "program") and under(path, TEMP):
         add("program_in_temp")
     stem_ext = os.path.splitext(os.path.splitext(name)[0])[1].lower()
-    if stem_ext in DECOY and kind in ("script", "program"):
+    # «photo.jpg.php» in uploads, or «invoice.pdf.exe» anywhere; libraries name files «module.audio.mp3.php».
+    if stem_ext in DECOY and (uploads_php or ext in WINDOWS_RUN):
         add("double_extension", stem_ext + ext)
-    ent = f.get("entropy")
-    if kind == "script" and ent is not None and ent >= ENTROPY_HIGH:
-        add("obfuscated_script", "%.1f" % ent)
-    if kind in ("script", "program") and now - int(f.get("first_seen") or 0) < NEW_FOR:
+    ent, run = f.get("entropy"), f.get("encoded_run")
+    if kind == "script" and run is not None and run >= ENCODED_RUN and (ent or 0) >= ASCII_ENTROPY:
+        add("obfuscated_script", "%d" % run)
+    first = int(f.get("first_seen") or 0)
+    if kind in ("script", "program") and baseline_at is not None and first > baseline_at + AFTER_BASELINE and now - first < NEW_FOR:
         add("new_program")
     if kind == "script" and name.startswith("."):
         add("hidden_script")
