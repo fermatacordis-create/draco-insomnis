@@ -1,0 +1,274 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Draco Agent API",
+    "version": "1.0.0",
+    "description": "Local API of Draco Agent (docs/adr/0013): a unix socket, or 127.0.0.1 only. Every call needs Authorization: Bearer <token>."
+  },
+  "servers": [{ "url": "/api/v1" }],
+  "security": [{ "token": [] }],
+  "paths": {
+    "/scans": {
+      "post": {
+        "operationId": "createScan",
+        "summary": "Scan a file or folder inside the configured roots, or a stream sent in base64",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateScanRequest" } } } },
+        "responses": {
+          "202": { "description": "Accepted", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Scan" } } } },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "403": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "413": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/scans/{scanId}": {
+      "get": {
+        "operationId": "getScan",
+        "parameters": [{ "name": "scanId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": { "description": "Scan", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Scan" } } } },
+          "404": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/inventory/files": {
+      "post": {
+        "operationId": "registerFile",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["path"], "properties": { "path": { "type": "string" } } } } } },
+        "responses": {
+          "201": { "description": "Listed", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FileEntry" } } } },
+          "400": { "$ref": "#/components/responses/Error" },
+          "403": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/inventory/files/{fileId}": {
+      "get": {
+        "operationId": "getFile",
+        "parameters": [{ "name": "fileId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": { "description": "File", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FileEntry" } } } },
+          "404": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/inventory/changed": {
+      "get": {
+        "operationId": "changedFiles",
+        "summary": "Files waiting for a scan, in the order they will be scanned",
+        "responses": {
+          "200": { "description": "Changed", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Changed" } } } }
+        }
+      }
+    },
+    "/quarantine": {
+      "get": {
+        "operationId": "listQuarantine",
+        "responses": {
+          "200": { "description": "Items in quarantine", "content": { "application/json": { "schema": { "type": "object", "required": ["items"], "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/QuarantineItem" } } } } } } }
+        }
+      },
+      "post": {
+        "operationId": "isolate",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["fileId"], "properties": { "fileId": { "type": "string" }, "reason": { "type": "string" }, "requestedBy": { "type": "string" } } } } } },
+        "responses": {
+          "202": { "description": "Isolated", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/QuarantineItem" } } } },
+          "400": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/quarantine/{id}/restore": {
+      "post": {
+        "operationId": "restore",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["approvedBy"], "properties": { "approvedBy": { "type": "string" } } } } } },
+        "responses": {
+          "200": { "description": "Restored", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/QuarantineItem" } } } },
+          "400": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/quarantine/{id}/purge": {
+      "post": {
+        "operationId": "purge",
+        "summary": "Delete for good: needs approvedBy and the item's id again as confirm",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["approvedBy", "confirm"], "properties": { "approvedBy": { "type": "string" }, "confirm": { "type": "string" } } } } } },
+        "responses": {
+          "200": { "description": "Deleted", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/QuarantineItem" } } } },
+          "400": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/risk/{fileId}": {
+      "get": {
+        "operationId": "risk",
+        "parameters": [{ "name": "fileId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": { "description": "Risk", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Risk" } } } },
+          "404": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/engine/status": {
+      "get": {
+        "operationId": "engineStatus",
+        "responses": { "200": { "description": "Engine", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EngineStatus" } } } } }
+      }
+    },
+    "/dashboard/summary": {
+      "get": {
+        "operationId": "dashboardSummary",
+        "responses": { "200": { "description": "Summary", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DashboardSummary" } } } } }
+      }
+    },
+    "/events/verify": {
+      "get": {
+        "operationId": "verifyEvents",
+        "summary": "Checks the sealed record",
+        "responses": { "200": { "description": "Record", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Verify" } } } } }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": { "token": { "type": "http", "scheme": "bearer" } },
+    "responses": {
+      "Error": { "description": "Error", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": ["code", "message", "requestId"],
+        "properties": {
+          "code": { "type": "string" },
+          "message": { "type": "string" },
+          "details": { "type": "object" },
+          "requestId": { "type": "string" }
+        }
+      },
+      "CreateScanRequest": {
+        "type": "object",
+        "properties": {
+          "target": { "type": "string" },
+          "mode": { "type": "string", "enum": ["file", "directory", "stream"] },
+          "content": { "type": "string", "description": "base64, for mode=stream" },
+          "filename": { "type": "string" }
+        }
+      },
+      "Scan": {
+        "type": "object",
+        "required": ["scanId", "target", "mode", "status", "createdAt"],
+        "properties": {
+          "scanId": { "type": "string" },
+          "target": { "type": "string" },
+          "mode": { "type": "string", "enum": ["file", "directory", "stream"] },
+          "status": { "type": "string", "enum": ["queued", "running", "completed", "failed"] },
+          "result": { "type": "string", "enum": ["clean", "infected", "skipped", "error"] },
+          "signature": { "type": "string" },
+          "createdAt": { "type": "string" },
+          "finishedAt": { "type": "string" },
+          "counts": { "type": "object" },
+          "error": { "type": "string" }
+        }
+      },
+      "FileEntry": {
+        "type": "object",
+        "required": ["id", "path", "sha256", "size", "mtime", "priority", "deleted"],
+        "properties": {
+          "id": { "type": "string" },
+          "path": { "type": "string" },
+          "sha256": { "type": "string" },
+          "size": { "type": "integer" },
+          "mtime": { "type": "integer" },
+          "firstSeen": { "type": ["string", "null"] },
+          "lastSeen": { "type": ["string", "null"] },
+          "lastScan": { "type": ["string", "null"] },
+          "result": { "type": ["string", "null"] },
+          "signature": { "type": ["string", "null"] },
+          "priority": { "type": "string", "enum": ["critical", "high", "normal", "low"] },
+          "riskScore": { "type": ["integer", "null"] },
+          "deleted": { "type": "boolean" }
+        }
+      },
+      "Changed": {
+        "type": "object",
+        "required": ["count", "paths"],
+        "properties": { "count": { "type": "integer" }, "paths": { "type": "array", "items": { "type": "string" } } }
+      },
+      "QuarantineItem": {
+        "type": "object",
+        "required": ["id", "originalPath", "sha256", "state", "quarantinedAt", "quarantinedBy"],
+        "properties": {
+          "id": { "type": "string" },
+          "fileId": { "type": ["string", "null"] },
+          "originalPath": { "type": "string" },
+          "sha256": { "type": "string" },
+          "size": { "type": "integer" },
+          "signature": { "type": ["string", "null"] },
+          "reason": { "type": ["string", "null"] },
+          "state": { "type": "string", "enum": ["quarantined", "restored", "deleted"] },
+          "quarantinedAt": { "type": "integer" },
+          "quarantinedBy": { "type": "string" },
+          "restoredAt": { "type": ["integer", "null"] },
+          "deletedAt": { "type": ["integer", "null"] }
+        }
+      },
+      "Risk": {
+        "type": "object",
+        "required": ["fileId", "score", "level", "factors"],
+        "properties": {
+          "fileId": { "type": "string" },
+          "score": { "type": "integer" },
+          "level": { "type": "string", "enum": ["low", "medium", "high"] },
+          "factors": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "EngineStatus": {
+        "type": "object",
+        "required": ["engine", "health"],
+        "properties": {
+          "engine": { "type": "string" },
+          "health": { "type": "string", "enum": ["healthy", "unavailable"] },
+          "version": { "type": ["string", "null"] },
+          "signatures": { "type": ["string", "null"] },
+          "updatedAt": { "type": ["string", "null"] },
+          "signaturesAgeDays": { "type": "integer" },
+          "lastHealthCheck": { "type": ["string", "null"] }
+        }
+      },
+      "DashboardSummary": {
+        "type": "object",
+        "required": ["engineStatus", "filesTracked", "queuedScans", "threatsDetected", "quarantineItems", "realtime", "autoQuarantine"],
+        "properties": {
+          "engineStatus": { "type": "string", "enum": ["healthy", "degraded"] },
+          "engine": { "type": "string" },
+          "engineVersion": { "type": ["string", "null"] },
+          "signatures": { "type": ["string", "null"] },
+          "signaturesUpdatedAt": { "type": ["string", "null"] },
+          "filesTracked": { "type": "integer" },
+          "queuedScans": { "type": "integer" },
+          "threatsDetected": { "type": "integer" },
+          "quarantineItems": { "type": "integer" },
+          "lastScan": { "type": ["string", "null"] },
+          "realtime": { "type": "boolean" },
+          "autoQuarantine": { "type": "boolean" }
+        }
+      },
+      "Verify": {
+        "type": "object",
+        "required": ["entries", "broken"],
+        "properties": { "entries": { "type": "integer" }, "broken": { "type": "integer" } }
+      }
+    }
+  }
+}

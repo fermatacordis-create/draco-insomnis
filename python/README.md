@@ -162,6 +162,37 @@ python -m draco_insomnis.clam scan /srv/app --json --socket tcp://127.0.0.1:3310
 found and 2 when there is no `clamd`. ClamAV's PHP signatures have false positives, so a person
 decides what to do with what it finds.
 
+## Draco Agent: antivirus for a Linux host
+
+For a server or a home machine where you have root and `clamd` runs ([ADR 0013](../docs/adr/0013-host-antivirus-agent.md)).
+It is not part of the web middleware: it is a service of its own.
+
+- **Incremental.** The first pass lists every file under the configured roots with its SHA-256 and sends
+  it to `clamd`. Later passes do not read a file whose size, date and inode did not change; a changed one is
+  hashed, and only a new hash is scanned again.
+- **Most urgent first.** Files in the folders you mark as critical (uploads, `/tmp`, Downloads) go first, then
+  programs and scripts, then documents, and media and backups last.
+- **New signatures.** When `freshclam` updates them, programs and scripts are scanned again first, then
+  recent files, then the rest.
+- **Quarantine.** Off by default: a detection is recorded and shown, and a person moves the file. Quarantine is
+  a root-only folder; restoring puts the file back with its owner and mode. Deleting for good needs the item's
+  id typed again. Every step goes into a record sealed with SHA-256.
+- **Local API.** REST on a unix socket (`/run/draco/agent.sock`), with a token from `/etc/draco/agent.token`.
+  The contract is `src/draco_insomnis/agent/openapi.json` (OpenAPI 3.1).
+
+```sh
+sudo install -d -m 700 /etc/draco && sudo cp packaging/agent.example.json /etc/draco/agent.json   # set "roots"
+sudo cp packaging/draco-agent.service /etc/systemd/system/ && sudo systemctl enable --now draco-agent
+sudo python3 -m draco_insomnis.agent status                  # the dashboard summary
+sudo python3 -m draco_insomnis.agent scan                    # one pass now; exit 1 if something is found
+sudo python3 -m draco_insomnis.agent quarantine list
+sudo python3 -m draco_insomnis.agent quarantine add /srv/uploads/x.php --by ana
+sudo python3 -m draco_insomnis.agent quarantine restore <id> --by ana
+sudo python3 -m draco_insomnis.agent verify                  # the sealed record
+curl --unix-socket /run/draco/agent.sock -H "Authorization: Bearer $(sudo cat /etc/draco/agent.token)" \
+     http://localhost/api/v1/dashboard/summary
+```
+
 ## Several processes
 
 The default `MemoryStore` serves one process. With several workers or servers, give every one the
@@ -178,4 +209,5 @@ pip install fastapi uvicorn python-multipart flask django
 PYTHONPATH=src python tests/e2e_frameworks.py                         # real FastAPI, Flask and Django
 docker build -t draco-clamd:test ../tests/e2e/clamd && docker run -d -p 127.0.0.1:3310:3310 draco-clamd:test
 PYTHONPATH=src python tests/e2e_clam.py tcp://127.0.0.1:3310          # a real clamd with test signatures
+PYTHONPATH=src python tests/e2e_agent.py tcp://127.0.0.1:3310         # Draco Agent, the DRA-* gate
 ```

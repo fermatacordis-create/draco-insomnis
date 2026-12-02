@@ -1,0 +1,34 @@
+# Draco Agent (docs/adr/0013): antivirus with an incremental inventory, for Linux hosts.
+# Install: copy to /etc/systemd/system/, put the settings in /etc/draco/agent.json (see agent.example.json),
+# then: systemctl daemon-reload && systemctl enable --now draco-agent
+[Unit]
+Description=Draco Agent: antivirus with an incremental inventory (docs/adr/0013)
+Documentation=https://github.com/fermatacordis-create/draco-insomnis/blob/main/docs/adr/0013-host-antivirus-agent.md
+After=network.target clamav-daemon.service
+Wants=clamav-daemon.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -m draco_insomnis.agent run --config /etc/draco/agent.json
+Restart=on-failure
+RestartSec=10
+# The first pass reads every file: at low priority so the machine stays responsive.
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+# It reads the roots and moves files to quarantine, so it runs as root, with the rest locked down.
+NoNewPrivileges=yes
+ProtectSystem=full
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+StateDirectory=draco
+StateDirectoryMode=0700
+RuntimeDirectory=draco
+RuntimeDirectoryMode=0755
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
