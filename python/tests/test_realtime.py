@@ -76,6 +76,8 @@ class RealTime(unittest.TestCase):
         self.assertLess(time.monotonic() - t0, 10)
         self.assertEqual(1, self.agent.store.one("SELECT COUNT(*) n FROM draco_events WHERE kind = 'detection'")["n"])
         s = self.agent.summary()
+        if self.backend == "fanotify":
+            self.assertEqual("filesystem", self.agent.watcher.marks[0], "a filesystem mark sees writes from every mount namespace")
         self.assertTrue(s["realtime"])
         self.assertEqual(self.backend, s["realtimeBackend"])
         self.assertEqual(1, s["realtimeStats"]["found"])

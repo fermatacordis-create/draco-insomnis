@@ -25,6 +25,9 @@ FAN_NONBLOCK = 0x00000002
 FAN_CLASS_NOTIF = 0x00000000
 FAN_MARK_ADD = 0x00000001
 FAN_MARK_MOUNT = 0x00000010
+#: Linux 4.20+: the whole filesystem, whatever the mount namespace. The service runs in its own namespace
+#: (systemd ProtectSystem), where a mount mark would only see writes made through its own copy of the mount.
+FAN_MARK_FILESYSTEM = 0x00000100
 FAN_NOFD = -1
 FANOTIFY_METADATA_VERSION = 3
 _FAN_META = struct.Struct("=IBBHQii")  # event_len, vers, reserved, metadata_len, mask, fd, pid (24 bytes)
@@ -103,6 +106,8 @@ class Watcher:
         self.stats = {"events": 0, "delivered": 0, "ignored": 0, "overflows": 0, "watches": 0}
         self._fd = -1
         self._wds = {}
+        #: The kind of each fanotify mark: "filesystem" (preferred) or "mount".
+        self.marks: List[str] = []
         self._stop = threading.Event()
         self._thread: Optional[threading.Thread] = None
         self._me = os.getpid()
@@ -143,10 +148,14 @@ class Watcher:
             return False
         marked = 0
         for m in mounts_of(self.paths):
-            if libc().fanotify_mark(fd, FAN_MARK_ADD | FAN_MARK_MOUNT, FAN_CLOSE_WRITE, AT_FDCWD, m.encode()) == 0:
-                marked += 1
-            else:
-                self.error = "fanotify mark %s: %s" % (m, os.strerror(ctypes.get_errno()))
+            for kind, flag in (("filesystem", FAN_MARK_FILESYSTEM), ("mount", FAN_MARK_MOUNT)):
+                if libc().fanotify_mark(fd, FAN_MARK_ADD | flag, FAN_CLOSE_WRITE, AT_FDCWD, m.encode()) == 0:
+                    marked += 1
+                    self.marks.append(kind)
+                    break
+                self.error = "fanotify %s mark %s: %s" % (kind, m, os.strerror(ctypes.get_errno()))
+        if marked:
+            self.error = ""
         if marked == 0:
             os.close(fd)
             return False
