@@ -53,6 +53,7 @@ def run_service(agent: Agent) -> int:
     next_cycle = 0.0
     next_sig = 0.0
     next_summary = 0.0
+    next_hub = time.time() + 60  # the first report after the service has settled
     while not stop.is_set():
         now = time.time()
         try:
@@ -79,6 +80,12 @@ def run_service(agent: Agent) -> int:
             except Exception as e:  # noqa: BLE001
                 agent.store.event("summary_error", {"error": "%s: %s" % (type(e).__name__, str(e)[:200])})
             next_summary = time.time() + 60
+        if agent.hub.enabled and time.time() >= next_hub:
+            try:
+                agent.hub.report()  # D8: optional, off by default
+            except Exception as e:  # noqa: BLE001
+                agent.store.event("hub_error", {"error": "%s: %s" % (type(e).__name__, str(e)[:200])})
+            next_hub = time.time() + max(5, cfg["hub_interval_minutes"]) * 60
         wake.wait(5 if agent.queue.waiting() else 30)
         wake.clear()
     agent.stop_realtime()

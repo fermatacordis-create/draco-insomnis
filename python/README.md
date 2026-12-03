@@ -230,6 +230,20 @@ It is not part of the web middleware: it is a service of its own.
   would keep the old one. The folder must not be `/run/draco`: a read-only mount still lets a process
   connect to the `agent.sock` there, and the agent refuses to write beside it. The folder is created once and
   never removed, so the mount stays valid when the agent restarts.
+- **Summary for the OPNV Hub (optional, off by default).** With `"hub_report": true`, `"hub_url"` (https) and
+  `"hub_site_id"`, the service posts to the Hub's fleet heartbeat (`/api/v1/fleet/heartbeat`) every 15 minutes
+  (`"hub_interval_minutes"`).
+  - **What is sent:** the dashboard summary above, plus, for each infected file, the signature's name and the
+    file's SHA-256 (50 at most).
+  - **What is never sent:** paths, file names, command lines or any file's contents.
+  - **The key** is in `"hub_key_file"` (`/etc/draco/hub.key`). The agent sends nothing if group or others can
+    read that file.
+  - **The connection:** HTTPS with the system's certificates. A redirect is refused, so the key goes nowhere
+    else.
+  - **What the Hub answers:** its commands are ignored and only counted; policies from the Hub need their own
+    ADR.
+  - **State:** `hubReport` (`off`, `pending`, `ok` or `failing`) and `hubLastReportAt` in the summary. Only
+    changes of state go in the sealed record.
 - **Local API.** REST on a unix socket (`/run/draco/agent.sock`), with a token from `/etc/draco/agent.token`.
   The contract is `src/draco_insomnis/agent/openapi.json` (OpenAPI 3.1).
 
