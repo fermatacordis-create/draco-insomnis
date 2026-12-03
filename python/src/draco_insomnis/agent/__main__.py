@@ -24,8 +24,9 @@ import time
 from typing import Optional, Tuple
 
 from .api import read_token, serve
-from .core import Agent, load_config, write_summary
+from .core import Agent, load_config
 from .quarantine import QuarantineError
+from .reporter import Reporter
 
 DEFAULT_CONFIG = "/etc/draco/agent.json"
 
@@ -50,10 +51,10 @@ def run_service(agent: Agent) -> int:
     agent.store.event("start", {"roots": cfg["roots"], "autoQuarantine": cfg["auto_quarantine"], "engine": agent.provider.name})
     agent.start_realtime()  # D3: its own worker scans what is written, even during a long pass
     agent.start_behaviour()  # D5/D6: programs, persistence and ports, checked by rules that only alert
+    reporter = Reporter(agent)  # D7 + D8 on their own clock, even while a long pass holds this loop
+    reporter.start()
     next_cycle = 0.0
     next_sig = 0.0
-    next_summary = 0.0
-    next_hub = time.time() + 60  # the first report after the service has settled
     while not stop.is_set():
         now = time.time()
         try:
@@ -74,20 +75,9 @@ def run_service(agent: Agent) -> int:
                 wake.set()
         except Exception as e:  # noqa: BLE001 - the service keeps going; the error is in the record
             agent.store.event("cycle_error", {"error": "%s: %s" % (type(e).__name__, str(e)[:200])})
-        if cfg["summary_file"] and time.time() >= next_summary:
-            try:
-                write_summary(agent, cfg["summary_file"])  # D7: what the MiniPC console shows
-            except Exception as e:  # noqa: BLE001
-                agent.store.event("summary_error", {"error": "%s: %s" % (type(e).__name__, str(e)[:200])})
-            next_summary = time.time() + 60
-        if agent.hub.enabled and time.time() >= next_hub:
-            try:
-                agent.hub.report()  # D8: optional, off by default
-            except Exception as e:  # noqa: BLE001
-                agent.store.event("hub_error", {"error": "%s: %s" % (type(e).__name__, str(e)[:200])})
-            next_hub = time.time() + max(5, cfg["hub_interval_minutes"]) * 60
         wake.wait(5 if agent.queue.waiting() else 30)
         wake.clear()
+    reporter.stop()
     agent.stop_realtime()
     agent.stop_behaviour()
     for s in servers:
