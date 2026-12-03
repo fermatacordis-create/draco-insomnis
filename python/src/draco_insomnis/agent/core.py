@@ -71,6 +71,11 @@ DEFAULTS = {
     #: Regular expressions of command lines a web app may start on its own (besides mail, image tools,
     #: Laravel's artisan and Composer, which are known already).
     "behaviour_allow": [],
+    #: D7: a read-only summary for a dashboard (the MiniPC console), rewritten every minute. Counts, states
+    #: and the titles of open alerts only: no paths, no command lines. "" = not written. Its folder holds
+    #: nothing else: a dashboard mounts the folder (a file mount would keep the old inode after each atomic
+    #: rename), and it must not be /run/draco, whose agent.sock a read-only mount would still let it connect to.
+    "summary_file": "/run/draco-public/summary.json",
 }
 
 
@@ -494,6 +499,40 @@ class Agent:
             "openAlerts": one("SELECT COUNT(*) n FROM draco_alerts WHERE status = 'open'"),
             "openHighAlerts": one("SELECT COUNT(*) n FROM draco_alerts WHERE status = 'open' AND severity = 'high'"),
         }
+
+
+SUMMARY_SCHEMA = 1
+
+
+def public_summary(agent: "Agent", now: Optional[int] = None) -> dict:
+    """D7: what a dashboard may show. The summary's counts and states, and per open alert only its rule,
+    level, title, count and dates: never a path, a command line or a file name."""
+    s = agent.summary()
+    alerts = [{k: a[k] for k in ("rule", "severity", "title", "count", "firstAt", "lastAt")} for a in agent.alerts("open", 20)]
+    return {"schema": SUMMARY_SCHEMA, "product": "draco-agent", "writtenAt": iso(int(time.time()) if now is None else now),
+            "summary": {k: s.get(k) for k in ("engineStatus", "engine", "engineVersion", "signatures", "signaturesUpdatedAt", "filesTracked",
+                                              "queuedScans", "threatsDetected", "highRisk", "quarantineItems", "lastScan", "realtime",
+                                              "realtimeBackend", "autoQuarantine", "behaviour", "openAlerts", "openHighAlerts")},
+            "openAlerts": alerts}
+
+
+def write_summary(agent: "Agent", path: str) -> bool:
+    """Writes the public summary atomically (temp file and rename), readable by everyone (0644), in a folder
+    that is created once (0755) and never removed, so a dashboard's mount of it stays valid across restarts."""
+    if not path:
+        return False
+    folder = os.path.dirname(os.path.abspath(path))
+    if not os.path.isdir(folder):
+        os.makedirs(folder, exist_ok=True)
+        os.chmod(folder, 0o755)
+    if os.path.exists(os.path.join(folder, "agent.sock")):
+        raise ValueError("summary_file must be in a folder of its own, not beside the API socket")
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(public_summary(agent), f, ensure_ascii=False, indent=1)
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, path)
+    return True
 
 
 class EngineUnavailable(Exception):
