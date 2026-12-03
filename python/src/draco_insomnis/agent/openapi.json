@@ -354,7 +354,9 @@
           "behaviour": { "type": "string", "enum": ["netlink", "poll", "off"] },
           "behaviourStats": { "type": "object", "properties": { "execs": { "type": "integer" }, "overflows": { "type": "integer" } } },
           "openAlerts": { "type": "integer" },
-          "openHighAlerts": { "type": "integer" }
+          "openHighAlerts": { "type": "integer" },
+          "hubReport": { "type": "string", "enum": ["off", "pending", "ok", "failing"], "description": "D8: the optional summary for the OPNV Hub." },
+          "hubLastReportAt": { "type": ["string", "null"] }
         }
       },
       "Verify": {

@@ -21,6 +21,7 @@ from .behaviour import PERSISTENCE, ExecWatcher, Recent, diff, listeners, persis
 from .risk import HIGH_AT, MEDIUM_AT, PackageIndex, assess, kind_of, level, sample_stats
 from .rules import dedupe_key, on_exec, on_listener, on_persistence
 from .store import Store, new_id
+from .hub import HubReporter
 
 DEFAULTS = {
     #: Folders the agent lists and scans. Nothing is scanned until at least one is set.
@@ -76,6 +77,15 @@ DEFAULTS = {
     #: nothing else: a dashboard mounts the folder (a file mount would keep the old inode after each atomic
     #: rename), and it must not be /run/draco, whose agent.sock a read-only mount would still let it connect to.
     "summary_file": "/run/draco-public/summary.json",
+    #: D8: an optional summary for the OPNV Hub (off by default; see agent/hub.py for what is sent and what never is).
+    "hub_report": False,
+    #: The Hub's base address, https only, e.g. "https://hub.example.com"; the agent posts to /api/v1/fleet/heartbeat.
+    "hub_url": "",
+    #: This machine's site id in the Hub's fleet keys.
+    "hub_site_id": "",
+    #: The site's Bearer key, in a file nobody but root can read (chmod 600).
+    "hub_key_file": "/etc/draco/hub.key",
+    "hub_interval_minutes": 15,
 }
 
 
@@ -101,6 +111,8 @@ def iso(t) -> Optional[str]:
 class Agent:
     def __init__(self, cfg: dict, provider: Optional[Provider] = None, exclusive: bool = False):
         self.cfg = cfg
+        # D8: checked first, so a wrong address or a missing site id stops the service with a clear message.
+        self.hub = HubReporter(self)
         self.store = Store(cfg["db"], exclusive)
         self.inventory = Inventory(self.store, cfg["exclude"], cfg["critical"])
         self.queue = Queue(self.store)
@@ -498,6 +510,9 @@ class Agent:
             "behaviourStats": dict(self.exec_watcher.stats) if self.exec_watcher else {"execs": 0, "overflows": 0},
             "openAlerts": one("SELECT COUNT(*) n FROM draco_alerts WHERE status = 'open'"),
             "openHighAlerts": one("SELECT COUNT(*) n FROM draco_alerts WHERE status = 'open' AND severity = 'high'"),
+            # D8: "off", "pending" (on, nothing sent yet), "ok" or "failing".
+            "hubReport": self.hub.state,
+            "hubLastReportAt": iso(self.hub.last_at),
         }
 
 
@@ -512,7 +527,8 @@ def public_summary(agent: "Agent", now: Optional[int] = None) -> dict:
     return {"schema": SUMMARY_SCHEMA, "product": "draco-agent", "writtenAt": iso(int(time.time()) if now is None else now),
             "summary": {k: s.get(k) for k in ("engineStatus", "engine", "engineVersion", "signatures", "signaturesUpdatedAt", "filesTracked",
                                               "queuedScans", "threatsDetected", "highRisk", "quarantineItems", "lastScan", "realtime",
-                                              "realtimeBackend", "autoQuarantine", "behaviour", "openAlerts", "openHighAlerts")},
+                                              "realtimeBackend", "autoQuarantine", "behaviour", "openAlerts", "openHighAlerts",
+                                              "hubReport", "hubLastReportAt")},
             "openAlerts": alerts}
 
 

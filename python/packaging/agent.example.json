@@ -11,5 +11,9 @@
   "interval_minutes": 360,
   "signature_check_minutes": 10,
   "pause": 0,
-  "auto_quarantine": false
+  "auto_quarantine": false,
+  "hub_report": false,
+  "hub_url": "",
+  "hub_site_id": "",
+  "hub_key_file": "/etc/draco/hub.key"
 }
