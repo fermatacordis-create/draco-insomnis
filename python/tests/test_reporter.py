@@ -5,10 +5,10 @@ import json
 import os
 import shutil
 import tempfile
-import threading
 import time
 import unittest
 
+from draco_insomnis.agent import reporter as reporter_mod
 from draco_insomnis.agent.core import Agent, load_config
 from draco_insomnis.agent.reporter import Reporter
 
@@ -67,29 +67,28 @@ class ReporterThread(unittest.TestCase):
         finally:
             self.agent.queue.run = real
 
-    def writes_during(self, seconds):
-        seen = set()
-        done = threading.Event()
-
-        def watch():
-            while not done.is_set():
-                try:  # every write is a new file renamed into place (atomic), so a new inode
-                    seen.add(os.stat(self.summary).st_ino)
-                except OSError:
-                    pass
-                time.sleep(0.02)
-        t = threading.Thread(target=watch)
-        t.start()
-        self.busy_cycle(seconds)
-        done.set()
-        t.join()
-        return seen
-
     def test_summary_is_rewritten_while_a_long_pass_holds_the_loop(self):
-        self.reporter = Reporter(self.agent, summary_every=0.2)
-        self.reporter.start()
-        seen = self.writes_during(1.5)
-        self.assertGreaterEqual(len(seen), 3, "the summary waited for the pass")
+        writes = []  # (time, file written) for every summary written during the pass
+        real = reporter_mod.write_summary
+
+        def counted(agent, path):
+            ok = real(agent, path)
+            writes.append((time.monotonic(), ok))
+            return ok
+        reporter_mod.write_summary = counted
+        try:
+            self.reporter = Reporter(self.agent, summary_every=0.2)
+            self.reporter.start()
+            t0 = time.monotonic()
+            self.busy_cycle(1.5)
+            t1 = time.monotonic()
+            self.reporter.stop()
+        finally:
+            reporter_mod.write_summary = real
+        during = [ok for t, ok in writes if t0 < t < t1]
+        self.assertGreaterEqual(len(during), 3, "the summary waited for the pass")
+        self.assertTrue(all(during))
+        self.assertTrue(os.path.exists(self.summary))
 
     def test_hub_reports_while_a_long_pass_holds_the_loop(self):
         self.agent.hub = StubHub()
