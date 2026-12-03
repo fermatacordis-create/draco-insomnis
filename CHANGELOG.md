@@ -2,6 +2,22 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## 0.4.0
+
+* Draco Agent (Python edition, ADR 0013) — a new antivirus and light EDR for Linux hosts where you have root, run by systemd: `python -m draco_insomnis.agent run`. It needs clamd and has no dependencies.
+  * **Inventory:** incremental, so a second pass only scans what changed (on 100,000 files, 0.08 % of the first pass).
+  * **Scanning:** a priority queue, and a rescan of what matters when the signatures change.
+  * **Quarantine:** with restore, and a purge confirmed by the item's id.
+  * **Record:** sealed with a SHA-256 chain.
+  * **API:** local REST on a unix socket with a token (OpenAPI 3.1).
+  * **Real time:** with fanotify (inotify as the fallback); new files in /tmp, uploads and web roots are scanned in about a second.
+  * **Risk score** for files with no signature: hidden or encoded code, double extensions, programs in temporary folders, new files. Files that still match their Debian package score lower.
+  * **Behaviour rules that only alert:** shells started by the web server, programs run from /tmp, download-and-run, new persistence (cron, systemd, SSH keys) and new listening ports. Alerts are kept as counters, with passwords masked, and stopping a process needs a person and the alert's id.
+  * **A read-only summary file** for a dashboard (`/run/draco-public/summary.json`), with no paths or command lines.
+  * **An optional summary for the OPNV Hub**, off by default. It sends only counts, versions, signature names and SHA-256, and ignores any command in the answer.
+* Automatic quarantine is off by default: a detection is recorded and shown, and quarantine is a person's action.
+* The WordPress plugin and the other editions have no changes in this version; their version number follows Draco's.
+
 ## 0.3.3
 
 * Integrity — every installed theme is compared, not only the active one and its parent: a switched-off theme's PHP files can still be opened from the web (ADR 0012). On a site updated from 0.3.2, the first read of the inactive themes is the baseline, not news.

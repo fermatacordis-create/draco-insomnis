@@ -324,6 +324,17 @@ JavaScript (`tests/vectors/waf.json`, `review.json`), and CI runs the built whee
 FastAPI, Flask and Django, and against a real clamd.
 `bin/build-python.sh` makes the wheel and the source archive. See [python/README.md](python/README.md).
 
+**Draco Agent** (since 0.4.0, `docs/adr/0013-host-antivirus-agent.md`) is the Python edition's antivirus for Linux hosts with root, run
+by systemd (`python -m draco_insomnis.agent run`).
+- **Files:** an incremental inventory over clamd, so a second pass only scans what changed; a priority queue;
+  quarantine with restore; a sealed record.
+- **Real time:** fanotify, with inotify as the fallback.
+- **Without a signature:** a risk score, and behaviour rules that only alert.
+- **Access:** a local API on a unix socket with a token; a read-only summary file for a dashboard.
+- **OPNV Hub:** an optional summary, off by default.
+
+Automatic quarantine is off by default.
+
 ## Ruby
 
 `ruby/` is the same engine for **Ruby** 3.1 and newer, with no dependencies, as Rack middleware:
