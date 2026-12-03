@@ -4,7 +4,7 @@ Tags: security, firewall, anti-spam, login, smtp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.3.3
+Stable tag: 0.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -281,6 +281,9 @@ The list of common providers on that screen only fills in the form: nothing is d
 Service: the mail provider the administrator has an account with, under the terms and privacy policy the administrator accepted with that provider. Draco has no agreement with any of them.
 
 == Changelog ==
+
+= 0.4.0 =
+* No changes in the WordPress plugin. Its version follows Draco's, whose Python edition gains Draco Agent: an antivirus for Linux servers with root, with real-time scanning, quarantine and behaviour alerts (see the project's README).
 
 = 0.3.3 =
 * Integrity — every installed theme is compared, not only the active one and its parent: a switched-off theme's PHP files can still be opened from the web (ADR 0012). On a site updated from 0.3.2, the first read of the inactive themes is the baseline, not news.
