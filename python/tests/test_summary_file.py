@@ -35,9 +35,13 @@ class SummaryFile(unittest.TestCase):
         self.agent.cycle()
         self.agent.raise_alert({"rule": "tmp_exec", "severity": "high", "title": "A program ran from a temporary folder",
                                 "details": {"exe": "/tmp/.x/kworker", "cmdline": "kworker --pass hunter2", "pid": 1}})
-        path = os.path.join(self.tmp, "run", "summary.json")
+        path = os.path.join(self.tmp, "run", "draco-public", "summary.json")
         self.assertTrue(write_summary(self.agent, path))
         self.assertEqual(0o644, stat.S_IMODE(os.stat(path).st_mode))
+        self.assertEqual(0o755, stat.S_IMODE(os.stat(os.path.dirname(path)).st_mode), "a folder a dashboard mounts")
+        folder_inode = os.stat(os.path.dirname(path)).st_ino
+        self.assertTrue(write_summary(self.agent, path))
+        self.assertEqual(folder_inode, os.stat(os.path.dirname(path)).st_ino, "the folder is kept, so a mount of it stays valid")
         raw = open(path, encoding="utf-8").read()
         d = json.loads(raw)
         self.assertEqual(1, d["schema"])
@@ -51,6 +55,13 @@ class SummaryFile(unittest.TestCase):
     def test_nothing_written_without_a_path(self):
         self.assertFalse(write_summary(self.agent, ""))
         self.assertIn("summary", public_summary(self.agent))
+
+    def test_never_beside_the_api_socket(self):
+        run = os.path.join(self.tmp, "run", "draco")
+        os.makedirs(run)
+        open(os.path.join(run, "agent.sock"), "w").close()
+        with self.assertRaises(ValueError):
+            write_summary(self.agent, os.path.join(run, "summary.json"))
 
 
 if __name__ == "__main__":

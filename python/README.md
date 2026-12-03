@@ -220,13 +220,16 @@ It is not part of the web middleware: it is a service of its own.
     `POST /alerts/{id}/ack` marks one as seen.
   - **Stopping a process** is `POST /alerts/{id}/stop`. It needs `approvedBy` and the alert's id again, and
     acts only if the pid is still the same program.
-- **Summary for a dashboard.** Every minute the service writes `/run/draco/summary.json` (`"summary_file"`),
-  readable by everyone (0644). It holds:
+- **Summary for a dashboard.** Every minute the service writes `/run/draco-public/summary.json`
+  (`"summary_file"`), readable by everyone (0644). It holds:
   - the summary's counts and states;
   - for each open alert, only its rule, level, title, count and dates.
 
-  There are never paths, file names or command lines in it. A dashboard (such as the MiniPC console) can
-  mount it read-only, without the API's token or socket.
+  There are never paths, file names or command lines in it. A dashboard (such as the MiniPC console) mounts
+  the **folder** read-only. It is the folder, not the file, because each write is a rename and a file mount
+  would keep the old one. The folder must not be `/run/draco`: a read-only mount still lets a process
+  connect to the `agent.sock` there, and the agent refuses to write beside it. The folder is created once and
+  never removed, so the mount stays valid when the agent restarts.
 - **Local API.** REST on a unix socket (`/run/draco/agent.sock`), with a token from `/etc/draco/agent.token`.
   The contract is `src/draco_insomnis/agent/openapi.json` (OpenAPI 3.1).
 

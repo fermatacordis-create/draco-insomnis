@@ -72,8 +72,10 @@ DEFAULTS = {
     #: Laravel's artisan and Composer, which are known already).
     "behaviour_allow": [],
     #: D7: a read-only summary for a dashboard (the MiniPC console), rewritten every minute. Counts, states
-    #: and the titles of open alerts only: no paths, no command lines. "" = not written.
-    "summary_file": "/run/draco/summary.json",
+    #: and the titles of open alerts only: no paths, no command lines. "" = not written. Its folder holds
+    #: nothing else: a dashboard mounts the folder (a file mount would keep the old inode after each atomic
+    #: rename), and it must not be /run/draco, whose agent.sock a read-only mount would still let it connect to.
+    "summary_file": "/run/draco-public/summary.json",
 }
 
 
@@ -515,11 +517,16 @@ def public_summary(agent: "Agent", now: Optional[int] = None) -> dict:
 
 
 def write_summary(agent: "Agent", path: str) -> bool:
-    """Writes the public summary atomically (temp file and rename), readable by everyone (0644)."""
+    """Writes the public summary atomically (temp file and rename), readable by everyone (0644), in a folder
+    that is created once (0755) and never removed, so a dashboard's mount of it stays valid across restarts."""
     if not path:
         return False
     folder = os.path.dirname(os.path.abspath(path))
-    os.makedirs(folder, exist_ok=True)
+    if not os.path.isdir(folder):
+        os.makedirs(folder, exist_ok=True)
+        os.chmod(folder, 0o755)
+    if os.path.exists(os.path.join(folder, "agent.sock")):
+        raise ValueError("summary_file must be in a folder of its own, not beside the API socket")
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(public_summary(agent), f, ensure_ascii=False, indent=1)
