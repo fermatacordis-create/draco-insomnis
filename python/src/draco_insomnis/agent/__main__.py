@@ -24,7 +24,7 @@ import time
 from typing import Optional, Tuple
 
 from .api import read_token, serve
-from .core import Agent, load_config
+from .core import Agent, load_config, write_summary
 from .quarantine import QuarantineError
 
 DEFAULT_CONFIG = "/etc/draco/agent.json"
@@ -52,6 +52,7 @@ def run_service(agent: Agent) -> int:
     agent.start_behaviour()  # D5/D6: programs, persistence and ports, checked by rules that only alert
     next_cycle = 0.0
     next_sig = 0.0
+    next_summary = 0.0
     while not stop.is_set():
         now = time.time()
         try:
@@ -72,6 +73,12 @@ def run_service(agent: Agent) -> int:
                 wake.set()
         except Exception as e:  # noqa: BLE001 - the service keeps going; the error is in the record
             agent.store.event("cycle_error", {"error": "%s: %s" % (type(e).__name__, str(e)[:200])})
+        if cfg["summary_file"] and time.time() >= next_summary:
+            try:
+                write_summary(agent, cfg["summary_file"])  # D7: what the MiniPC console shows
+            except Exception as e:  # noqa: BLE001
+                agent.store.event("summary_error", {"error": "%s: %s" % (type(e).__name__, str(e)[:200])})
+            next_summary = time.time() + 60
         wake.wait(5 if agent.queue.waiting() else 30)
         wake.clear()
     agent.stop_realtime()
