@@ -607,6 +607,7 @@ return array (
     '%d days' => '%d dies',
     'Block' => 'Bloqueja',
     'Settings' => 'Configuració',
+    'Documentation' => 'Documentació',
     'Verify contact forms and sign-ups' => 'Verificar els formularis de contacte i les altes',
     'Include new user accounts (accounts created while paying in the shop are never held)' => 'Incloure els comptes d’usuari nous (els que es creen en pagar a la botiga no es retenen mai)',
     'Include blog comments: they are not saved, not even as pending, until the author confirms. Trackbacks and pingbacks are dropped.' => 'Incloure els comentaris del blog: no es desen, ni com a pendents, fins que l’autor confirma. Els trackbacks i pingbacks es descarten.',

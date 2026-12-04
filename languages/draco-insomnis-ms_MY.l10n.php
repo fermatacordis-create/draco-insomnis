@@ -607,6 +607,7 @@ return array (
     '%d days' => '%d hari',
     'Block' => 'Sekat',
     'Settings' => 'Tetapan',
+    'Documentation' => 'Dokumentasi',
     'Verify contact forms and sign-ups' => 'Sahkan borang hubungan dan pendaftaran',
     'Include new user accounts (accounts created while paying in the shop are never held)' => 'Termasuk akaun pengguna baharu (akaun yang dicipta semasa membayar di kedai tidak pernah ditahan)',
     'Include blog comments: they are not saved, not even as pending, until the author confirms. Trackbacks and pingbacks are dropped.' => 'Termasuk komen blog: ia tidak disimpan, walaupun sebagai belum selesai, sehingga penulis mengesahkan. Trackback dan pingback dibuang.',

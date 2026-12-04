@@ -607,6 +607,7 @@ return array (
     '%d days' => '%d araw',
     'Block' => 'Harangan',
     'Settings' => 'Mga setting',
+    'Documentation' => 'Dokumentasyon',
     'Verify contact forms and sign-ups' => 'Beripikahin ang mga contact form at pagpaparehistro',
     'Include new user accounts (accounts created while paying in the shop are never held)' => 'Isama ang mga bagong user account (hindi kailanman pinipigil ang mga account na nilikha habang nagbabayad sa tindahan)',
     'Include blog comments: they are not saved, not even as pending, until the author confirms. Trackbacks and pingbacks are dropped.' => 'Isama ang mga komento sa blog: hindi sila nai-save, kahit nakabinbin, hanggang magkumpirma ang may-akda. Itinatapon ang mga trackback at pingback.',

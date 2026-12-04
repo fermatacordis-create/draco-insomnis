@@ -607,6 +607,7 @@ return array (
     '%d days' => 'Dni: %d',
     'Block' => 'Zablokuj',
     'Settings' => 'Ustawienia',
+    'Documentation' => 'Dokumentacja',
     'Verify contact forms and sign-ups' => 'Weryfikuj formularze kontaktowe i rejestracje',
     'Include new user accounts (accounts created while paying in the shop are never held)' => 'Uwzględnij nowe konta użytkowników (konta tworzone przy płaceniu w sklepie nigdy nie są wstrzymywane)',
     'Include blog comments: they are not saved, not even as pending, until the author confirms. Trackbacks and pingbacks are dropped.' => 'Uwzględnij komentarze na blogu: nie są zapisywane, nawet jako oczekujące, dopóki autor nie potwierdzi. Trackbacki i pingbacki są odrzucane.',

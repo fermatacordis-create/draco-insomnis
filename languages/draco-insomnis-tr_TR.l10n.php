@@ -607,6 +607,7 @@ return array (
     '%d days' => '%d gün',
     'Block' => 'Engelle',
     'Settings' => 'Ayarlar',
+    'Documentation' => 'Belgeler',
     'Verify contact forms and sign-ups' => 'İletişim formlarını ve kayıtları doğrula',
     'Include new user accounts (accounts created while paying in the shop are never held)' => 'Yeni kullanıcı hesaplarını dahil et (mağazada ödeme yapılırken oluşturulan hesaplar hiçbir zaman bekletilmez)',
     'Include blog comments: they are not saved, not even as pending, until the author confirms. Trackbacks and pingbacks are dropped.' => 'Blog yorumlarını dahil et: yazar onaylayana kadar beklemede olarak bile kaydedilmez. Geri izlemeler ve pingback\'ler atılır.',

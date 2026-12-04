@@ -607,6 +607,7 @@ return array (
     '%d days' => '%d நாட்கள்',
     'Block' => 'தடு',
     'Settings' => 'அமைப்புகள்',
+    'Documentation' => 'ஆவணங்கள்',
     'Verify contact forms and sign-ups' => 'தொடர்புப் படிவங்களையும் பதிவுகளையும் சரிபார்',
     'Include new user accounts (accounts created while paying in the shop are never held)' => 'புதிய பயனர் கணக்குகளையும் சேர் (கடையில் பணம் செலுத்தும்போது உருவாகும் கணக்குகள் ஒருபோதும் நிறுத்தப்படுவதில்லை)',
     'Include blog comments: they are not saved, not even as pending, until the author confirms. Trackbacks and pingbacks are dropped.' => 'வலைப்பதிவுக் கருத்துகளையும் சேர்: ஆசிரியர் உறுதிப்படுத்தும் வரை நிலுவையாகக்கூடச் சேமிக்கப்படாது. டிராக்பேக்குகளும் பிங்பேக்குகளும் கைவிடப்படும்.',

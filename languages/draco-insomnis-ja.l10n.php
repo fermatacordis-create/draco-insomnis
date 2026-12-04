@@ -607,6 +607,7 @@ return array (
     '%d days' => '%d 日',
     'Block' => 'ブロック',
     'Settings' => '設定',
+    'Documentation' => 'ドキュメント',
     'Verify contact forms and sign-ups' => 'お問い合わせフォームと新規登録を確認する',
     'Include new user accounts (accounts created while paying in the shop are never held)' => '新規ユーザーアカウントを含める（ショップでの支払い時に作られるアカウントは保留されません）',
     'Include blog comments: they are not saved, not even as pending, until the author confirms. Trackbacks and pingbacks are dropped.' => 'ブログのコメントを含める：投稿者が確認するまで、承認待ちとしても保存されません。トラックバックとピンバックは破棄されます。',

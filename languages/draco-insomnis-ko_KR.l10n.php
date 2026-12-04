@@ -607,6 +607,7 @@ return array (
     '%d days' => '%d일',
     'Block' => '차단',
     'Settings' => '설정',
+    'Documentation' => '문서',
     'Verify contact forms and sign-ups' => '문의 양식과 가입 확인하기',
     'Include new user accounts (accounts created while paying in the shop are never held)' => '새 사용자 계정 포함(쇼핑몰 결제 중 만들어진 계정은 보류하지 않음)',
     'Include blog comments: they are not saved, not even as pending, until the author confirms. Trackbacks and pingbacks are dropped.' => '블로그 댓글 포함: 작성자가 확인할 때까지 대기 상태로도 저장되지 않습니다. 트랙백과 핑백은 버립니다.',

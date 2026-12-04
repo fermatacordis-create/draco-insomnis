@@ -607,6 +607,7 @@ return array (
     '%d days' => '%d दिन',
     'Block' => 'ब्लॉक करें',
     'Settings' => 'सेटिंग्स',
+    'Documentation' => 'दस्तावेज़ीकरण',
     'Verify contact forms and sign-ups' => 'संपर्क फ़ॉर्म और पंजीकरण सत्यापित करें',
     'Include new user accounts (accounts created while paying in the shop are never held)' => 'नए उपयोगकर्ता खाते शामिल करें (दुकान में भुगतान करते समय बने खाते कभी नहीं रोके जाते)',
     'Include blog comments: they are not saved, not even as pending, until the author confirms. Trackbacks and pingbacks are dropped.' => 'ब्लॉग टिप्पणियाँ शामिल करें: लेखक के पुष्टि करने तक वे सहेजी नहीं जातीं, लंबित के रूप में भी नहीं। ट्रैकबैक और पिंगबैक हटा दिए जाते हैं।',

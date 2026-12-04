@@ -607,6 +607,7 @@ return array (
     '%d days' => '%d วัน',
     'Block' => 'บล็อก',
     'Settings' => 'การตั้งค่า',
+    'Documentation' => 'เอกสาร',
     'Verify contact forms and sign-ups' => 'ตรวจสอบฟอร์มติดต่อและการสมัคร',
     'Include new user accounts (accounts created while paying in the shop are never held)' => 'รวมบัญชีผู้ใช้ใหม่ด้วย (บัญชีที่สร้างระหว่างชำระเงินในร้านค้าไม่ถูกเก็บไว้เลย)',
     'Include blog comments: they are not saved, not even as pending, until the author confirms. Trackbacks and pingbacks are dropped.' => 'รวมความคิดเห็นในบล็อกด้วย: จะไม่ถูกบันทึกแม้ในสถานะรอ จนกว่าผู้เขียนจะยืนยัน trackback และ pingback จะถูกทิ้ง',

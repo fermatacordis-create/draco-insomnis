@@ -607,6 +607,7 @@ return array (
     '%d days' => 'siku %d',
     'Block' => 'Zuia',
     'Settings' => 'Mipangilio',
+    'Documentation' => 'Nyaraka',
     'Verify contact forms and sign-ups' => 'Thibitisha fomu za mawasiliano na usajili',
     'Include new user accounts (accounts created while paying in the shop are never held)' => 'Jumuisha akaunti mpya za watumiaji (akaunti zinazoundwa wakati wa kulipa dukani hazishikiliwi kamwe)',
     'Include blog comments: they are not saved, not even as pending, until the author confirms. Trackbacks and pingbacks are dropped.' => 'Jumuisha maoni ya blogu: hayahifadhiwi, hata yakisubiri, hadi mwandishi athibitishe. Trackback na pingback zinatupwa.',

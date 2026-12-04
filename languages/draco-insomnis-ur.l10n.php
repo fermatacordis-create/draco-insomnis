@@ -607,6 +607,7 @@ return array (
     '%d days' => '%d دن',
     'Block' => 'بلاک',
     'Settings' => 'ترتیبات',
+    'Documentation' => 'دستاویزات',
     'Verify contact forms and sign-ups' => 'رابطہ فارم اور رجسٹریشن کی تصدیق کریں',
     'Include new user accounts (accounts created while paying in the shop are never held)' => 'نئے صارف اکاؤنٹ بھی شامل کریں (دکان میں ادائیگی کے دوران بنے اکاؤنٹ کبھی نہیں روکے جاتے)',
     'Include blog comments: they are not saved, not even as pending, until the author confirms. Trackbacks and pingbacks are dropped.' => 'بلاگ تبصرے بھی شامل کریں: مصنف کی تصدیق تک یہ محفوظ نہیں ہوتے، زیرِ التوا بھی نہیں۔ ٹریک بیک اور پنگ بیک چھوڑ دیے جاتے ہیں۔',
