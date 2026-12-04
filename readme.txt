@@ -4,7 +4,7 @@ Tags: security, firewall, anti-spam, login, smtp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.4.0
+Stable tag: 0.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -285,6 +285,11 @@ The list of common providers on that screen only fills in the form: nothing is d
 Service: the mail provider the administrator has an account with, under the terms and privacy policy the administrator accepted with that provider. Draco has no agreement with any of them.
 
 == Changelog ==
+
+= 0.4.1 =
+* Forms: no confirmation e-mail to strangers. Submissions from rented-server networks, and past 20 confirmations an hour (filter `draco_insomnis_gate_mails_per_hour`), are held without sending one; «Deliver now» still lets a real one through.
+* Site mail: each confirmation shows whether it is waiting, confirmed or expired; held ones say why.
+* Plugins screen: «Settings | Documentation» links in Draco's row; screen introductions in a white panel.
 
 = 0.4.0 =
 * No changes in the WordPress plugin. Its version follows Draco's, whose Python edition gains Draco Agent: an antivirus for Linux servers with root, with real-time scanning, quarantine and behaviour alerts (see the project's README).

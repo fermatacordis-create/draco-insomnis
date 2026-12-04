@@ -444,6 +444,7 @@ bin/ci-http-smoke.sh                     # 403 pages, confirmation link, sign-up
 | `draco_insomnis_form_context` | filter | Name a form the gate does not recognise, so its mail waits for confirmation (`''` leaves it alone). |
 | `draco_insomnis_form_held` | filter | `apply_filters('draco_insomnis_form_held', false)` from such a form, after its `wp_mail()`: `true` when the mail waits for the sender to confirm (a blocked sender gets `true` too), so the form can say "check your e-mail". |
 | `draco_insomnis_form_released` | action | `($context, $headers, $id)`: the sender confirmed and the held mail was delivered. `$headers` are the mail's header lines, so the form can find its own record (for example by an `X-…` header it added). |
+| `draco_insomnis_gate_mails_per_hour` | filter | How many confirmation e-mails the gate may send in an hour (default 20); past it, submissions are held without one. |
 | `draco_insomnis_skip_user` | filter | Return `true` to let a new account through without confirming its e-mail. |
 | `draco_insomnis_skip_comment` | filter | Return `true` to let a comment through without confirming its e-mail. |
 | `draco_insomnis_mfa_required` | filter | `($required, $user)`: whether this user needs the login code. |
