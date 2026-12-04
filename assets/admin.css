@@ -101,6 +101,7 @@
 .draco-card--flush .draco-card__body { padding: 12px 0 0; }
 /* Actions above a flush table: same horizontal inset as the card head. */
 .draco-card--flush .draco-toolbar { padding: 0 20px 10px; margin: 0; }
+.draco-card--flush .draco-card__callout { margin: 0 20px 12px; }
 
 /* Status pills */
 .draco-pill {

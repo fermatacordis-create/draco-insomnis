@@ -17,6 +17,12 @@ final class Store
 {
     public const PENDING_HOURS = 48;
     public const KEEP_DAYS = 90;
+    /** Held without sending the confirmation: the sender came from a rented-server network. */
+    public const HELD_NETWORK = 'held_net';
+    /** Held without sending the confirmation: the site had already sent its hourly share. */
+    public const HELD_LIMIT = 'held_limit';
+    /** Every state in which a submission still waits, with or without a confirmation e-mail. */
+    public const WAITING = ['pending', self::HELD_NETWORK, self::HELD_LIMIT];
     private const SCHEMA = '1';
     private const SCHEMA_OPTION = 'draco_gate_schema';
 
@@ -59,7 +65,7 @@ final class Store
     }
 
     /** @return array{id: int, token: string}|null */
-    public static function create(string $kind, string $context, string $email, string $ip, int $userId = 0): ?array
+    public static function create(string $kind, string $context, string $email, string $ip, int $userId = 0, string $status = 'pending'): ?array
     {
         global $wpdb;
         $token = bin2hex(random_bytes(32));
@@ -71,6 +77,7 @@ final class Store
             'ip' => $ip,
             'user_id' => $userId,
             'payload' => '[]',
+            'status' => in_array($status, self::WAITING, true) ? $status : 'pending',
             'created_at' => current_time('mysql', true),
         ]);
 
@@ -127,8 +134,41 @@ final class Store
     public static function claim(int $id): bool
     {
         global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- the plugin's own table, a single-row state change
+        return (bool) $wpdb->query($wpdb->prepare(
+            "UPDATE %i SET status = 'verified', verified_at = %s WHERE id = %d AND status IN ('pending', %s, %s)",
+            self::table(),
+            current_time('mysql', true),
+            $id,
+            self::HELD_NETWORK,
+            self::HELD_LIMIT,
+        ));
+    }
 
-        return (bool) $wpdb->update(self::table(), ['status' => 'verified', 'verified_at' => current_time('mysql', true)], ['id' => $id, 'status' => 'pending']);
+    /**
+     * The state of some submissions, by id, for the site mail list.
+     *
+     * @param list<int> $ids
+     * @return array<int, string>
+     */
+    public static function statuses(array $ids): array
+    {
+        global $wpdb;
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
+        if ($ids === [] || get_option(self::SCHEMA_OPTION) !== self::SCHEMA) {
+            return [];
+        }
+        $rows = (array) $wpdb->get_results($wpdb->prepare(
+            'SELECT id, status FROM %i WHERE id IN (' . implode(',', array_fill(0, count($ids), '%d')) . ')',
+            self::table(),
+            ...$ids,
+        ), ARRAY_A);
+        $out = [];
+        foreach ($rows as $row) {
+            $out[(int) $row['id']] = (string) $row['status'];
+        }
+
+        return $out;
     }
 
     public static function erasePayload(int $id): void
@@ -154,8 +194,10 @@ final class Store
     {
         global $wpdb;
         $wpdb->query($wpdb->prepare(
-            "UPDATE %i SET status = 'expired', payload = NULL WHERE status = 'pending' AND created_at < %s",
+            "UPDATE %i SET status = 'expired', payload = NULL WHERE status IN ('pending', %s, %s) AND created_at < %s",
             self::table(),
+            self::HELD_NETWORK,
+            self::HELD_LIMIT,
             gmdate('Y-m-d H:i:s', time() - self::PENDING_HOURS * 3600),
         ));
         $wpdb->query($wpdb->prepare("DELETE FROM %i WHERE created_at < %s", self::table(), gmdate('Y-m-d H:i:s', time() - self::KEEP_DAYS * 86400)));

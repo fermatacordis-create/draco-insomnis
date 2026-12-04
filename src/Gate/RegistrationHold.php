@@ -90,13 +90,17 @@ final class RegistrationHold
         if (!$user instanceof \WP_User || user_can($user, 'manage_options') || user_can($user, 'promote_users') || $user->user_email === '') {
             return;
         }
-        $created = Store::create('user', 'registration', $user->user_email, Guard::clientIp(), $userId);
+        $ip = Guard::clientIp();
+        $quiet = Mailer::holdReason($ip);
+        $created = Store::create('user', 'registration', $user->user_email, $ip, $userId, $quiet !== '' ? $quiet : 'pending');
         if ($created === null) {
             return;
         }
         update_user_meta($userId, self::META, time());
         self::$held = true;
-        Mailer::send($user->user_email, $created['token'], 'user');
+        if ($quiet === '') {
+            Mailer::send($user->user_email, $created['token'], 'user', $created['id']);
+        }
     }
 
     private static function applies(): bool

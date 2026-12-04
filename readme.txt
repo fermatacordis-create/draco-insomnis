@@ -58,7 +58,8 @@ Holds every contact message, blog comment and new account until the sender confi
 * **Mail scanners cannot confirm.** Opening the link changes nothing; the person has to press a button.
 * **New accounts stay closed** until confirmed: no login, password reset or welcome mail; unconfirmed ones are deleted after 48 hours unless they have content or orders. Accounts created while paying are never held.
 * **Block from any row**, by e-mail or IP, for 7 to 90 days. A blocked sender sees the same answer, so they cannot tell.
-* **Cannot be used to spam strangers**: the confirmation never carries what the visitor typed, and each address or IP gets few.
+* **Cannot be used to spam strangers**: the confirmation never carries what the visitor typed, and each address or IP gets few. Submissions from rented-server networks, and those over the site's hourly share (20, filter `draco_insomnis_gate_mails_per_hour`), are held without sending any confirmation; the owner can still deliver a real one.
+* **The site mail list says what became of each confirmation**: sent and waiting, confirmed, or expired.
 * **Malicious links** (optional): links in comments and contact forms are checked against PhishTank and TweetFeed, in copies kept on your server.
 
 Needs working site mail: it only switches on when SMTP is set up.

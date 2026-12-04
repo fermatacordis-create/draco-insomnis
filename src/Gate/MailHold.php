@@ -63,14 +63,17 @@ final class MailHold
 
                 return true;
             }
-            $created = Store::create('form', $context, $email, $ip);
+            $quiet = Mailer::holdReason($ip);
+            $created = Store::create('form', $context, $email, $ip, 0, $quiet !== '' ? $quiet : 'pending');
             if ($created === null) {
                 self::$held = false;
 
                 return $return;
             }
             self::$submission = $created['id'];
-            Mailer::send($email, $created['token'], 'form');
+            if ($quiet === '') {
+                Mailer::send($email, $created['token'], 'form', $created['id']);
+            }
         }
         Store::appendMail(self::$submission, self::pack($atts));
 

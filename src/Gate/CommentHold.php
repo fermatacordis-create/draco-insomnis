@@ -57,12 +57,15 @@ final class CommentHold
         }
         $ip = Guard::clientIp();
         if (!Blocks::isBlocked($email, $ip) && Mailer::allow($email, $ip)) {
-            $created = Store::create('comment', 'comment', $email, $ip);
+            $quiet = Mailer::holdReason($ip);
+            $created = Store::create('comment', 'comment', $email, $ip, 0, $quiet !== '' ? $quiet : 'pending');
             if ($created === null) {
                 return $approved; // Without the table the comment follows the site's normal moderation.
             }
             Store::setPayload($created['id'], self::pack($data));
-            Mailer::send($email, $created['token'], 'comment');
+            if ($quiet === '') {
+                Mailer::send($email, $created['token'], 'comment', $created['id']);
+            }
         }
         // A blocked sender sees the same answer, so they cannot tell they are blocked.
         self::answer((int) ($data['comment_post_ID'] ?? 0));

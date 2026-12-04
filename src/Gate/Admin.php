@@ -63,7 +63,7 @@ final class Admin
             }
         } elseif ($do === 'release') {
             $row = Store::find(Input::postInt('id'));
-            if ($row !== null && $row['status'] === 'pending' && Store::claim((int) $row['id'])) {
+            if ($row !== null && in_array($row['status'], Store::WAITING, true) && Store::claim((int) $row['id'])) {
                 Verify::complete($row);
             }
         } elseif ($do === 'block') {
@@ -289,9 +289,11 @@ final class Admin
             self::urlhausCard();
         }
 
-        $labels = ['pending' => [__('Waiting for confirmation', 'draco-insomnis'), 'warn'], 'verified' => [__('Confirmed', 'draco-insomnis'), 'on'], 'expired' => [__('Expired without confirmation', 'draco-insomnis'), 'off']];
+        $labels = ['pending' => [__('Waiting for confirmation', 'draco-insomnis'), 'warn'], 'verified' => [__('Confirmed', 'draco-insomnis'), 'on'], 'expired' => [__('Expired without confirmation', 'draco-insomnis'), 'off'],
+            Store::HELD_NETWORK => [__('Held, no e-mail sent: rented-server network', 'draco-insomnis'), 'warn'], Store::HELD_LIMIT => [__('Held, no e-mail sent: hourly limit', 'draco-insomnis'), 'warn']];
         $kinds = ['user' => [__('Account', 'draco-insomnis'), 'admin-users'], 'comment' => [__('Comment', 'draco-insomnis'), 'admin-comments'], 'form' => [__('Message', 'draco-insomnis'), 'email']];
         Brand::card('list-view', __('Recent submissions', 'draco-insomnis'), __('Each submission is kept for 90 days, confirmed or not. "Block" works on any row — including after they confirm from their e-mail: confirming only proves the mailbox exists, not that it can be trusted. "Deliver now" lets a real submission through without waiting.', 'draco-insomnis'), '', 'info', 'draco-card--flush');
+        echo '<p class="draco-callout draco-card__callout"><span class="dashicons dashicons-shield" aria-hidden="true"></span>' . esc_html__('Submissions from rented-server networks, and those over the hourly limit, are held without sending the confirmation e-mail, so nobody receives mail they did not ask for. "Deliver now" lets a real one through.', 'draco-insomnis') . '</p>';
         $rows = get_option('draco_gate_schema') ? Store::recent() : [];
         if ($rows !== []) {
             echo self::open('purge'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -305,7 +307,7 @@ final class Admin
             $blockLabel = $r['status'] === 'verified' ? __('Block confirmed sender', 'draco-insomnis') : __('Block', 'draco-insomnis');
             echo '<tr><td>' . esc_html((string) $r['created_at']) . '</td><td><span class="dashicons dashicons-' . esc_attr($kind[1]) . '" aria-hidden="true" style="color:#64748b"></span> ' . esc_html($kind[0]) . '</td><td>' . esc_html((string) $r['context']) . '</td><td>' . esc_html((string) $r['email']) . '</td><td><span class="draco-code">' . esc_html((string) $r['ip']) . '</span></td><td>'
                 . wp_kses_post(Brand::pill($status[0], $status[1])) . '</td><td><a class="button button-small" href="' . esc_url($link) . '">' . esc_html($blockLabel) . '</a>';
-            if ($r['status'] === 'pending') {
+            if (in_array($r['status'], Store::WAITING, true)) {
                 echo ' ' . self::open('release') . '<input type="hidden" name="id" value="' . (int) $r['id'] . '"><button class="button button-small">' . esc_html__('Deliver now', 'draco-insomnis') . '</button></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
             }
             echo '</td></tr>';

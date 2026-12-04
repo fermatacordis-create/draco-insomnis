@@ -5912,3 +5912,27 @@ msgstr ""
 #: src/Admin/Brand.php
 msgid "Documentation"
 msgstr ""
+
+#: src/Gate/Admin.php
+msgid "Held, no e-mail sent: rented-server network"
+msgstr ""
+
+#: src/Gate/Admin.php
+msgid "Held, no e-mail sent: hourly limit"
+msgstr ""
+
+#: src/Gate/Admin.php
+msgid "Submissions from rented-server networks, and those over the hourly limit, are held without sending the confirmation e-mail, so nobody receives mail they did not ask for. \"Deliver now\" lets a real one through."
+msgstr ""
+
+#: src/Mail/Admin.php
+msgid "Sent · waiting for confirmation"
+msgstr ""
+
+#: src/Mail/Admin.php
+msgid "Sent · confirmed"
+msgstr ""
+
+#: src/Mail/Admin.php
+msgid "Sent · expired without confirmation"
+msgstr ""
