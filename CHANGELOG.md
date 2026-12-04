@@ -2,6 +2,14 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## 0.4.1
+
+* Forms — no confirmation e-mail goes to strangers any more. Bots write other people's addresses in contact forms, comments and sign-ups; Draco now holds, without sending the confirmation, what comes from rented-server networks (Vultr and EDIS ranges added) and anything past 20 confirmations an hour (filter `draco_insomnis_gate_mails_per_hour`). The visitor sees the usual answer, and «Deliver now» still lets a real one through.
+* Site mail — the list shows what became of each confirmation that went out: «Sent · waiting for confirmation», «Sent · confirmed» or «Sent · expired without confirmation»; held ones say why.
+* Plugins screen — «Settings | Documentation» links in Draco's row, and each screen's introduction in a white panel, one paragraph per idea.
+* PrestaShop, Drupal, Joomla and Moodle — Spanish: the trusted-proxies note no longer says «plugin» in the modules, and the Joomla address line names the field «IP del visitante».
+* Draco Agent — the summary file and the optional Hub report run on their own thread, so a long rescan after new signatures no longer holds them back.
+
 ## 0.4.0
 
 * Draco Agent (Python edition, ADR 0013) — a new antivirus and light EDR for Linux hosts where you have root, run by systemd: `python -m draco_insomnis.agent run`. It needs clamd and has no dependencies.
