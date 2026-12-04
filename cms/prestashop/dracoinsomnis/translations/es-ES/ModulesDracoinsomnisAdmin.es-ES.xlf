@@ -144,7 +144,7 @@
       </trans-unit>
       <trans-unit id="36">
         <source>Only connections from these addresses may set the visitor address through a header. One address or range per line. Empty: this server and private networks. Cloudflare's own ranges are already known.</source>
-        <target>Solo las conexiones desde estas direcciones pueden indicar la dirección del visitante con una cabecera. Una dirección o rango por línea. Vacío: este servidor y las redes privadas. Los rangos de Cloudflare ya los conoce el plugin.</target>
+        <target>Solo las conexiones desde estas direcciones pueden indicar la dirección del visitante con una cabecera. Una dirección o rango por línea. Vacío: este servidor y las redes privadas. Los rangos de Cloudflare ya están incluidos.</target>
       </trans-unit>
       <trans-unit id="37">
         <source>Countries</source>
