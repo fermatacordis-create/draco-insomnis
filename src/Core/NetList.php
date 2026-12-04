@@ -18,6 +18,11 @@ final class NetList
         '198.46.154.0/24',  // ColoCrossing
         '198.12.69.0/24',   // ColoCrossing
         '107.173.160.0/24', // ColoCrossing
+        // Contact-form spam that made a site send «confirm your message» to strangers (Dec 2026).
+        '2001:19f0::/32',   // Vultr
+        '2401:c080::/32',   // Vultr (Constant)
+        '2a05:f480::/32',   // Vultr
+        '2a03:f80::/32',    // EDIS
     ];
 
     /** @param list<string> $nets */

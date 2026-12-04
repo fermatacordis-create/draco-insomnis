@@ -11,6 +11,14 @@ final class Log
 {
     public const OPTION = 'draco_mail_log';
     private const KEEP = 50;
+    /** @var array<string, int> Added to the next entry: which form submission the message confirms. */
+    private static array $tag = [];
+
+    /** @param array<string, int> $tag */
+    public static function tag(array $tag): void
+    {
+        self::$tag = $tag;
+    }
 
     /** @param string|array<int, string> $to */
     public static function add(string $transport, $to, string $subject, bool $ok, string $error): void
@@ -23,7 +31,7 @@ final class Log
             'subject' => substr($subject, 0, 120),
             'ok' => $ok,
             'error' => $error,
-        ]);
+        ] + self::$tag);
         update_option(self::OPTION, array_slice($rows, 0, self::KEEP), false);
     }
 

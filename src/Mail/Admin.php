@@ -459,10 +459,21 @@ final class Admin
             echo '</p></form>';
         }
 
+        // A confirmation of a form, comment or sign-up shows what became of it, not only that the server took it.
+        $gate = \DracoInsomnis\Gate\Store::statuses(array_map(static fn ($row): int => (int) ($row['gate'] ?? 0), $rows));
+        $gateLabels = [
+            'pending' => [__('Sent · waiting for confirmation', 'draco-insomnis'), 'warn'],
+            'verified' => [__('Sent · confirmed', 'draco-insomnis'), 'on'],
+            'expired' => [__('Sent · expired without confirmation', 'draco-insomnis'), 'off'],
+        ];
         echo '<div class="draco-table-wrap"><table class="widefat striped draco-table"><thead><tr><th>' . esc_html__('Date (UTC)', 'draco-insomnis') . '</th><th>' . esc_html__('Via', 'draco-insomnis') . '</th><th>' . esc_html__('To', 'draco-insomnis') . '</th><th>' . esc_html__('Subject', 'draco-insomnis') . '</th><th>' . esc_html__('Result', 'draco-insomnis') . '</th><th></th></tr></thead><tbody>';
         foreach ($rows as $row) {
             /* translators: %s: error message */
             $state = !empty($row['ok']) ? Brand::pill(__('Accepted', 'draco-insomnis'), 'on') : Brand::pill(sprintf(__('Error: %s', 'draco-insomnis'), (string) ($row['error'] ?? '')), 'bad');
+            $gateState = $gateLabels[$gate[(int) ($row['gate'] ?? 0)] ?? ''] ?? null;
+            if (!empty($row['ok']) && $gateState !== null) {
+                $state = Brand::pill($gateState[0], $gateState[1]);
+            }
             $via = (string) ($row['transport'] ?? '');
             $toRaw = (string) ($row['to'] ?? '');
             $first = strtolower(trim(explode(',', $toRaw)[0] ?? ''));

@@ -166,6 +166,10 @@ Guardia keeps, in two tables of its own, the list of what it watches and what ea
 
 With the login app on, the app's secret is kept encrypted with a key from wp-config.php, and the backup codes only as fingerprints. Switching the app off, or deleting the plugin, removes them.
 
+= Why is a form message «held, no e-mail sent»? =
+
+Bots write strangers' addresses in contact forms, and each stranger would get a confirmation they never asked for. So submissions from rented-server networks, and those past 20 confirmations an hour (filter `draco_insomnis_gate_mails_per_hour`), are held without sending any. The visitor sees the usual answer, and you can still let a real one through with «Deliver now». The site mail list shows what became of each confirmation that did go out: waiting, confirmed or expired.
+
 = Can it check uploads with an antivirus? =
 
 Yes, if your server runs ClamAV (clamd), as a VPS or your own server can; shared hosting usually cannot. Add `define('DRACO_CLAM_MODE', 'log');` to wp-config.php, and `'block'` once the log looks right: every uploaded file goes to ClamAV on your own server before WordPress or a plugin handles it, and an infected one is refused. If clamd does not answer, uploads go through. Nothing is sent outside your server. Integrity shows whether ClamAV answers, how old its signatures are and what it last found.

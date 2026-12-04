@@ -8,6 +8,7 @@ use DracoInsomnis\Gate\Mailer;
 use DracoInsomnis\Gate\RegistrationHold;
 use DracoInsomnis\Gate\Store;
 use DracoInsomnis\Gate\Verify;
+use DracoInsomnis\Mail\Log;
 use DracoInsomnis\Shield\Store as Blocks;
 
 final class GateTest extends TestCase
@@ -195,6 +196,87 @@ final class GateTest extends TestCase
         $this->assertSame([], $this->mails);
         $this->assertSame([], Store::recent());
         $this->assertTrue(apply_filters('draco_insomnis_form_held', false), 'the form shows the same "check your e-mail"');
+    }
+
+    /** A contact form sent from $ip by $email, as Contact Form 7 does it. */
+    private function sendForm(string $email, string $ip): void
+    {
+        self::resetStatics(); // each submission is its own request
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+        $_SERVER['REMOTE_ADDR'] = $ip;
+        $_POST = ['_wpcf7' => '5', 'your-email' => $email, 'your-message' => 'Hola'];
+        $this->assertTrue(wp_mail('owner@example.org', 'New message', 'Hola', ["Reply-To: $email"]));
+        $this->assertTrue(apply_filters('draco_insomnis_form_held', false), 'the form shows the usual "check your e-mail"');
+    }
+
+    public function test_a_form_from_a_rented_server_network_is_held_without_mailing_the_address_it_gives(): void
+    {
+        // Vultr: bots there wrote strangers' addresses in a contact form, and each stranger got a confirmation.
+        $this->sendForm('stranger@example.org', '2001:19f0:7001:4ee5::1');
+        $this->assertSame([], $this->mails, 'nobody receives mail they did not ask for');
+        $row = Store::recent()[0];
+        $this->assertSame(Store::HELD_NETWORK, $row['status']);
+
+        // «Deliver now» still lets a real one through.
+        $_POST = [];
+        $_SERVER['REQUEST_METHOD'] = 'GET';
+        self::resetStatics();
+        $this->assertTrue(Store::claim((int) $row['id']));
+        Verify::complete(Store::find((int) $row['id']));
+        $this->assertCount(1, $this->mailsTo('owner@example.org'));
+        $this->assertFalse(Store::claim((int) $row['id']), 'once');
+    }
+
+    public function test_over_the_sites_hourly_share_submissions_are_held_without_mail(): void
+    {
+        $share = static fn (): int => 2;
+        add_filter('draco_insomnis_gate_mails_per_hour', $share);
+        try {
+            foreach (['ana', 'bea', 'carla'] as $i => $name) {
+                $this->sendForm("$name@example.org", '192.0.2.' . (20 + $i));
+            }
+        } finally {
+            remove_filter('draco_insomnis_gate_mails_per_hour', $share);
+        }
+        $this->assertCount(1, $this->mailsTo('ana@example.org'));
+        $this->assertCount(1, $this->mailsTo('bea@example.org'));
+        $this->assertSame([], $this->mailsTo('carla@example.org'));
+        $this->assertSame([Store::HELD_LIMIT, 'pending', 'pending'], array_column(Store::recent(), 'status'));
+
+        Store::cleanup();
+        global $wpdb;
+        $wpdb->query($wpdb->prepare('UPDATE %i SET created_at = %s', Store::table(), gmdate('Y-m-d H:i:s', time() - 49 * HOUR_IN_SECONDS)));
+        Store::cleanup();
+        $this->assertSame(['expired', 'expired', 'expired'], array_column(Store::recent(), 'status'), 'held ones expire like the rest');
+    }
+
+    public function test_the_site_mail_list_knows_which_submission_a_confirmation_belongs_to(): void
+    {
+        // What the SMTP transport does after each message (wp_mail_succeeded), here before the test's own capture.
+        $log = static function ($return, array $atts) {
+            Log::add('smtp', $atts['to'] ?? '', (string) ($atts['subject'] ?? ''), true, '');
+
+            return $return;
+        };
+        add_filter('pre_wp_mail', $log, 1, 2);
+        try {
+            $this->sendForm('ana@example.org', self::VISITOR_IP);
+            $token = $this->tokenIn($this->mailsTo('ana@example.org')[0]);
+            $id = (int) Store::findPending($token)['id'];
+            $confirmation = array_values(array_filter(Log::rows(), static fn (array $r): bool => $r['to'] === 'ana@example.org'));
+            $this->assertCount(1, $confirmation);
+            $this->assertSame($id, $confirmation[0]['gate']);
+            $this->assertSame([$id => 'pending'], Store::statuses([$id, 0]));
+
+            $_POST = [];
+            $_SERVER['REQUEST_METHOD'] = 'GET';
+            $this->assertTrue($this->confirm($token));
+            $this->assertSame([$id => 'verified'], Store::statuses([$id]));
+            $owner = array_values(array_filter(Log::rows(), static fn (array $r): bool => $r['to'] === 'owner@example.org'));
+            $this->assertArrayNotHasKey('gate', $owner[0], 'the delivered message is not a confirmation');
+        } finally {
+            remove_filter('pre_wp_mail', $log, 1);
+        }
     }
 
     public function test_mail_that_is_not_a_public_form_is_untouched(): void
