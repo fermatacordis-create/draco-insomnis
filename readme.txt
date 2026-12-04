@@ -58,8 +58,7 @@ Holds every contact message, blog comment and new account until the sender confi
 * **Mail scanners cannot confirm.** Opening the link changes nothing; the person has to press a button.
 * **New accounts stay closed** until confirmed: no login, password reset or welcome mail; unconfirmed ones are deleted after 48 hours unless they have content or orders. Accounts created while paying are never held.
 * **Block from any row**, by e-mail or IP, for 7 to 90 days. A blocked sender sees the same answer, so they cannot tell.
-* **Cannot be used to spam strangers**: the confirmation never carries what the visitor typed, and each address or IP gets few. Submissions from rented-server networks, and those over the site's hourly share (20, filter `draco_insomnis_gate_mails_per_hour`), are held without sending any confirmation; the owner can still deliver a real one.
-* **The site mail list says what became of each confirmation**: sent and waiting, confirmed, or expired.
+* **Cannot be used to spam strangers**: the confirmation never carries what the visitor typed, and each address or IP gets few.
 * **Malicious links** (optional): links in comments and contact forms are checked against PhishTank and TweetFeed, in copies kept on your server.
 
 Needs working site mail: it only switches on when SMTP is set up.
@@ -166,6 +165,10 @@ For suspicious attempts only: date, address, browser name, username, e-mail, req
 Guardia keeps, in two tables of its own, the list of what it watches and what each scan found: names, paths, versions and fingerprints (a hash of each file, and of each administrator's e-mail), never the content of files. Before cleaning a post or widget it keeps the previous text in its quarantine folder, and the roles it removes stay in that account's data. Its tables are removed when the plugin is deleted.
 
 With the login app on, the app's secret is kept encrypted with a key from wp-config.php, and the backup codes only as fingerprints. Switching the app off, or deleting the plugin, removes them.
+
+= Why is a form message «held, no e-mail sent»? =
+
+Bots write strangers' addresses in contact forms, and each stranger would get a confirmation they never asked for. So submissions from rented-server networks, and those past 20 confirmations an hour (filter `draco_insomnis_gate_mails_per_hour`), are held without sending any. The visitor sees the usual answer, and you can still let a real one through with «Deliver now». The site mail list shows what became of each confirmation that did go out: waiting, confirmed or expired.
 
 = Can it check uploads with an antivirus? =
 

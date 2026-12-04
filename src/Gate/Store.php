@@ -158,14 +158,18 @@ final class Store
         if ($ids === [] || get_option(self::SCHEMA_OPTION) !== self::SCHEMA) {
             return [];
         }
+        // One range on the primary key (the mail list holds 50 messages at most), then only the ids asked for.
         $rows = (array) $wpdb->get_results($wpdb->prepare(
-            'SELECT id, status FROM %i WHERE id IN (' . implode(',', array_fill(0, count($ids), '%d')) . ')',
+            'SELECT id, status FROM %i WHERE id BETWEEN %d AND %d',
             self::table(),
-            ...$ids,
+            min($ids),
+            max($ids),
         ), ARRAY_A);
         $out = [];
         foreach ($rows as $row) {
-            $out[(int) $row['id']] = (string) $row['status'];
+            if (in_array((int) $row['id'], $ids, true)) {
+                $out[(int) $row['id']] = (string) $row['status'];
+            }
         }
 
         return $out;
