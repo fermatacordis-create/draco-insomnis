@@ -607,6 +607,7 @@ return array (
     '%d days' => '%d дн.',
     'Block' => 'Заблокировать',
     'Settings' => 'Настройки',
+    'Documentation' => 'Документация',
     'Verify contact forms and sign-ups' => 'Проверять формы обратной связи и регистрации',
     'Include new user accounts (accounts created while paying in the shop are never held)' => 'Включая новые учётные записи (созданные при оплате в магазине никогда не задерживаются)',
     'Include blog comments: they are not saved, not even as pending, until the author confirms. Trackbacks and pingbacks are dropped.' => 'Включая комментарии в блоге: они не сохраняются, даже как ожидающие, пока автор не подтвердит. Трекбеки и пингбеки отбрасываются.',

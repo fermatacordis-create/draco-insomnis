@@ -607,6 +607,7 @@ return array (
     '%d days' => '%d দিন',
     'Block' => 'ব্লক',
     'Settings' => 'সেটিংস',
+    'Documentation' => 'ডকুমেন্টেশন',
     'Verify contact forms and sign-ups' => 'যোগাযোগ ফর্ম ও নিবন্ধন যাচাই করুন',
     'Include new user accounts (accounts created while paying in the shop are never held)' => 'নতুন ব্যবহারকারী অ্যাকাউন্টও অন্তর্ভুক্ত করুন (দোকানে পেমেন্টের সময় তৈরি অ্যাকাউন্ট কখনো ধরে রাখা হয় না)',
     'Include blog comments: they are not saved, not even as pending, until the author confirms. Trackbacks and pingbacks are dropped.' => 'ব্লগ মন্তব্যও অন্তর্ভুক্ত করুন: লেখক নিশ্চিত না করা পর্যন্ত এগুলো সংরক্ষিত হয় না, এমনকি অপেক্ষমাণ হিসেবেও না। ট্র্যাকব্যাক ও পিংব্যাক বাদ দেওয়া হয়।',

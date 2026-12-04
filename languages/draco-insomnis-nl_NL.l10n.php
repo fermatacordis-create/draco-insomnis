@@ -607,6 +607,7 @@ return array (
     '%d days' => '%d dagen',
     'Block' => 'Blokkeren',
     'Settings' => 'Instellingen',
+    'Documentation' => 'Documentatie',
     'Verify contact forms and sign-ups' => 'Contactformulieren en registraties controleren',
     'Include new user accounts (accounts created while paying in the shop are never held)' => 'Nieuwe gebruikersaccounts meenemen (accounts die bij het betalen in de winkel ontstaan, worden nooit vastgehouden)',
     'Include blog comments: they are not saved, not even as pending, until the author confirms. Trackbacks and pingbacks are dropped.' => 'Blogreacties meenemen: ze worden niet opgeslagen, zelfs niet als in afwachting, tot de schrijver bevestigt. Trackbacks en pingbacks worden genegeerd.',

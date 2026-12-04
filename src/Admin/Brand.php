@@ -17,6 +17,7 @@ final class Brand
     public const URL_NV = 'https://notoriusvision.com';
     public const URL_OPNV = 'https://opnv.systems';
     public const URL_CODE = 'https://github.com/fermatacordis-create/draco-insomnis';
+    public const URL_DOCS = 'https://opnv.systems/project/draco-insomnis/';
 
     public static function register(): void
     {
@@ -24,6 +25,7 @@ final class Brand
         // A host plugin creates its own menu at the usual priority: its entry for Draco comes after.
         add_action('admin_menu', [self::class, 'menuNested'], 99);
         add_filter('plugin_row_meta', [self::class, 'rowMeta'], 10, 2);
+        add_filter('plugin_action_links_' . plugin_basename(DRACO_INSOMNIS_FILE), [self::class, 'actionLinks']);
         add_action('admin_enqueue_scripts', [self::class, 'enqueue']);
         // Late: other plugins set these for their own screens and may reset them for ours.
         add_filter('parent_file', [self::class, 'highlightParent'], 999);
@@ -154,6 +156,24 @@ final class Brand
         }
     }
 
+    /**
+     * «Settings | Documentation» before «Deactivate» in the plugin list. Settings opens Draco's own
+     * screens, for those who may change them; the documentation is the page on opnv.systems.
+     *
+     * @param array<int|string, string> $links
+     * @return array<int|string, string>
+     */
+    public static function actionLinks(array $links): array
+    {
+        $own = [];
+        if (current_user_can('manage_options')) {
+            $own['settings'] = '<a href="' . esc_url(admin_url('admin.php?page=' . self::PARENT)) . '">' . esc_html__('Settings', 'draco-insomnis') . '</a>';
+        }
+        $own['docs'] = '<a href="' . esc_url(self::URL_DOCS) . '" target="_blank" rel="noopener">' . esc_html__('Documentation', 'draco-insomnis') . '</a>';
+
+        return array_merge($own, $links);
+    }
+
     /** @param list<string> $links @return list<string> */
     public static function rowMeta(array $links, string $file): array
     {
@@ -171,8 +191,29 @@ final class Brand
         echo '<div class="wrap draco">';
         self::header($title);
         if ($lead !== '') {
-            echo '<p class="draco-lead">' . esc_html($lead) . '</p>';
+            echo '<div class="draco-lead">';
+            foreach (self::leadParagraphs($lead) as $paragraph) {
+                echo '<p>' . esc_html($paragraph) . '</p>';
+            }
+            echo '</div>';
         }
+    }
+
+    /**
+     * Splits a screen's lead into short paragraphs (two sentences each) so it reads easily. Works on the
+     * translated text: a sentence ends at . ! ? (or 。！？) followed by a capital or an opening mark, so
+     * abbreviations such as «p. ej.» stay inside their sentence.
+     *
+     * @return list<string>
+     */
+    public static function leadParagraphs(string $lead): array
+    {
+        $sentences = preg_split('/(?<=[.!?])\s+(?=[\p{Lu}«"¿¡(])|(?<=[。！？])/u', trim($lead), -1, PREG_SPLIT_NO_EMPTY);
+        if (! is_array($sentences) || $sentences === []) {
+            return [trim($lead)];
+        }
+
+        return array_values(array_map(static fn (array $pair): string => (string) preg_replace('/(?<=[。！？]) /u', '', trim(implode(' ', $pair))), array_chunk($sentences, 2)));
     }
 
     public static function close(): void

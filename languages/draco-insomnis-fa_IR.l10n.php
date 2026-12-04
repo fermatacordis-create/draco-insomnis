@@ -607,6 +607,7 @@ return array (
     '%d days' => '%d روز',
     'Block' => 'مسدود کردن',
     'Settings' => 'تنظیمات',
+    'Documentation' => 'مستندات',
     'Verify contact forms and sign-ups' => 'تأیید فرم‌های تماس و ثبت‌نام‌ها',
     'Include new user accounts (accounts created while paying in the shop are never held)' => 'حساب‌های کاربری جدید را هم شامل شود (حساب‌هایی که هنگام پرداخت در فروشگاه ساخته می‌شوند هرگز نگه داشته نمی‌شوند)',
     'Include blog comments: they are not saved, not even as pending, until the author confirms. Trackbacks and pingbacks are dropped.' => 'دیدگاه‌های وبلاگ را هم شامل شود: تا نویسنده تأیید نکند ذخیره نمی‌شوند، حتی در حالت در انتظار. ترک‌بک و پینگ‌بک کنار گذاشته می‌شوند.',

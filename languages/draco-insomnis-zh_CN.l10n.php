@@ -607,6 +607,7 @@ return array (
     '%d days' => '%d 天',
     'Block' => '封锁',
     'Settings' => '设置',
+    'Documentation' => '文档',
     'Verify contact forms and sign-ups' => '验证联系表单和注册',
     'Include new user accounts (accounts created while paying in the shop are never held)' => '包括新用户账户（在商店付款时创建的账户永远不会被暂扣）',
     'Include blog comments: they are not saved, not even as pending, until the author confirms. Trackbacks and pingbacks are dropped.' => '包括博客评论：在作者确认之前不会保存，连待审核状态都不会有。Trackback 和 Pingback 会被丢弃。',

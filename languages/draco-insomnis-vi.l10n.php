@@ -607,6 +607,7 @@ return array (
     '%d days' => '%d ngày',
     'Block' => 'Chặn',
     'Settings' => 'Cài đặt',
+    'Documentation' => 'Tài liệu',
     'Verify contact forms and sign-ups' => 'Xác minh biểu mẫu liên hệ và đăng ký',
     'Include new user accounts (accounts created while paying in the shop are never held)' => 'Bao gồm tài khoản người dùng mới (tài khoản tạo khi thanh toán trong cửa hàng không bao giờ bị giữ)',
     'Include blog comments: they are not saved, not even as pending, until the author confirms. Trackbacks and pingbacks are dropped.' => 'Bao gồm bình luận blog: chúng không được lưu, kể cả ở trạng thái chờ, cho đến khi tác giả xác nhận. Trackback và pingback bị bỏ.',

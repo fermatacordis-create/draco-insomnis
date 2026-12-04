@@ -607,6 +607,7 @@ return array (
     '%d days' => '%d يوم',
     'Block' => 'حظر',
     'Settings' => 'الإعدادات',
+    'Documentation' => 'التوثيق',
     'Verify contact forms and sign-ups' => 'التحقق من نماذج التواصل والتسجيلات',
     'Include new user accounts (accounts created while paying in the shop are never held)' => 'تضمين حسابات المستخدمين الجديدة (الحسابات التي تُنشأ أثناء الدفع في المتجر لا تُحتجز أبدًا)',
     'Include blog comments: they are not saved, not even as pending, until the author confirms. Trackbacks and pingbacks are dropped.' => 'تضمين تعليقات المدونة: لا تُحفظ، ولا حتى كمعلّقة، حتى يؤكدها كاتبها. يتم تجاهل التعقيبات والتنبيهات (Trackbacks وPingbacks).',
