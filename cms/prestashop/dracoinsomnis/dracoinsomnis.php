@@ -57,14 +57,25 @@ class DracoInsomnis extends Module
                 'actionSubmitAccountBefore',
                 'displayBackOfficeHeader',
                 'actionFrontControllerSetMedia',
+                'actionObjectEmployeeAddAfter',
+                'actionObjectEmployeeUpdateAfter',
             ])
-            && $this->lockUploads();
+            && $this->lockUploads()
+            && $this->keepAdmins();
     }
 
     /** PHP never runs from img/ and upload/; never fails the install (it is undone if the server does not obey). */
     private function lockUploads(): bool
     {
         \DracoInsomnis\Presta\Uploads::apply();
+
+        return true;
+    }
+
+    /** The SuperAdmins there are now: only later ones are news. */
+    private function keepAdmins(): bool
+    {
+        \DracoInsomnis\Presta\NewAdmin::check(true);
 
         return true;
     }
@@ -82,6 +93,7 @@ class DracoInsomnis extends Module
     /** First point of every shop request: firewall and pace limit. */
     public function hookActionDispatcherBefore(array $params): void
     {
+        \DracoInsomnis\Presta\NewAdmin::timer();
         $type = (int) ($params['controller_type'] ?? 0);
         if ($type === Dispatcher::FC_FRONT || $type === Dispatcher::FC_MODULE) {
             Front::request($this);
@@ -112,6 +124,17 @@ class DracoInsomnis extends Module
         Settings::rememberAdminIp($this->context);
 
         return '';
+    }
+
+    /** An employee was created or changed (its profile may now be SuperAdmin). */
+    public function hookActionObjectEmployeeAddAfter(array $params): void
+    {
+        \DracoInsomnis\Presta\NewAdmin::check(false);
+    }
+
+    public function hookActionObjectEmployeeUpdateAfter(array $params): void
+    {
+        \DracoInsomnis\Presta\NewAdmin::check(false);
     }
 
     public function getContent(): string

@@ -423,178 +423,222 @@
         <target>Opnieuw controleren</target>
       </trans-unit>
       <trans-unit id="106">
+        <source>E-mail when a new administrator appears</source>
+        <target>E-mail wanneer er een nieuwe beheerder verschijnt</target>
+      </trans-unit>
+      <trans-unit id="107">
+        <source>An e-mail to the site's address as soon as an account becomes an administrator, with who did it and from where. An account written straight into the database is found within minutes too. At most 20 e-mails a day.</source>
+        <target>Een e-mail naar het adres van de site zodra een account beheerder wordt, met wie het deed en vanaf waar. Een account dat rechtstreeks in de database is geschreven, wordt ook binnen enkele minuten gevonden. Maximaal 20 e-mails per dag.</target>
+      </trans-unit>
+      <trans-unit id="108">
+        <source>A new administrator</source>
+        <target>Een nieuwe beheerder</target>
+      </trans-unit>
+      <trans-unit id="109">
+        <source>%1$s (%2$s) became an administrator of %3$s, %4$s.</source>
+        <target>%1$s (%2$s) is beheerder van %3$s geworden, %4$s.</target>
+      </trans-unit>
+      <trans-unit id="110">
+        <source>by %s, logged in</source>
+        <target>door %s, ingelogd</target>
+      </trans-unit>
+      <trans-unit id="111">
+        <source>from the server's command line</source>
+        <target>vanaf de opdrachtregel van de server</target>
+      </trans-unit>
+      <trans-unit id="112">
+        <source>found by Draco's periodic check: it was not made through the site's own screens (perhaps straight in the database)</source>
+        <target>gevonden door de periodieke controle van Draco: het is niet via de eigen schermen van de site gemaakt (misschien rechtstreeks in de database)</target>
+      </trans-unit>
+      <trans-unit id="113">
+        <source>with nobody logged in</source>
+        <target>zonder dat iemand was ingelogd</target>
+      </trans-unit>
+      <trans-unit id="114">
+        <source>When: %s UTC</source>
+        <target>Wanneer: %s UTC</target>
+      </trans-unit>
+      <trans-unit id="115">
+        <source>From the address: %s</source>
+        <target>Van het adres: %s</target>
+      </trans-unit>
+      <trans-unit id="116">
+        <source>If you or another administrator did this, there is nothing to do. If not, take its administrator rights away at once and change your password.</source>
+        <target>Als jij of een andere beheerder dit heeft gedaan, hoef je niets te doen. Zo niet, neem dan meteen de beheerdersrechten van dit account af en wijzig je wachtwoord.</target>
+      </trans-unit>
+      <trans-unit id="117">
         <source>Draco Insomnis</source>
         <target>Draco Insomnis</target>
       </trans-unit>
-      <trans-unit id="107">
+      <trans-unit id="118">
         <source>Works: a database injection was recognised. In "Log only" it is written down but not stopped; switch to "Block" when you are ready.</source>
         <target>Werkt: een database-injectie werd herkend. Bij ‘Alleen loggen’ wordt die genoteerd maar niet tegengehouden; schakel over naar ‘Blokkeren’ als je zover bent.</target>
       </trans-unit>
-      <trans-unit id="108">
+      <trans-unit id="119">
         <source>Settings</source>
         <target>Instellingen</target>
       </trans-unit>
-      <trans-unit id="109">
+      <trans-unit id="120">
         <source>Save</source>
         <target>Opslaan</target>
       </trans-unit>
-      <trans-unit id="110">
+      <trans-unit id="121">
         <source>Stops fake customer sign-ups without captchas, firewall and anti-copy limits. Open source.</source>
         <target>Stopt nepregistraties van klanten zonder captcha’s, firewall en limieten tegen kopiëren. Open source.</target>
       </trans-unit>
-      <trans-unit id="111">
+      <trans-unit id="122">
         <source>Settings saved.</source>
         <target>Instellingen opgeslagen.</target>
       </trans-unit>
-      <trans-unit id="112">
+      <trans-unit id="123">
         <source>Stops fake customer sign-ups without captchas: bots get no account, and every suspicious attempt is kept for 90 days as evidence for an abuse report. Nothing is ever sent back to the attacker.</source>
         <target>Stopt nepregistraties van klanten zonder captcha’s: bots krijgen geen account en elke verdachte poging wordt 90 dagen bewaard als bewijs voor een misbruikmelding. Er wordt nooit iets teruggestuurd naar de aanvaller.</target>
       </trans-unit>
-      <trans-unit id="113">
+      <trans-unit id="124">
         <source>Your address as the module sees it:</source>
         <target>Uw adres zoals de module het ziet:</target>
       </trans-unit>
-      <trans-unit id="114">
+      <trans-unit id="125">
         <source>(connection address:</source>
         <target>(verbindingsadres:</target>
       </trans-unit>
-      <trans-unit id="115">
+      <trans-unit id="126">
         <source>If the shop is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in "Visitor address".</source>
         <target>Als de winkel achter Cloudflare of een andere proxy staat en deze verschillen van uw echte adres, kies dan de passende optie bij ‘Bezoekersadres’.</target>
       </trans-unit>
-      <trans-unit id="116">
+      <trans-unit id="127">
         <source>Protect customer sign-ups</source>
         <target>Klantregistraties beschermen</target>
       </trans-unit>
-      <trans-unit id="117">
+      <trans-unit id="128">
         <source>Adds an invisible trap and a signed page stamp to the sign-up form (account page and checkout). Bots get no account; three bot attempts in a day block the address for a week.</source>
         <target>Voegt een onzichtbare val en een ondertekende paginastempel toe aan het registratieformulier (accountpagina en afrekenen). Bots krijgen geen account; drie botpogingen op één dag blokkeren het adres een week.</target>
       </trans-unit>
-      <trans-unit id="118">
+      <trans-unit id="129">
         <source>Yes</source>
         <target>Ja</target>
       </trans-unit>
-      <trans-unit id="119">
+      <trans-unit id="130">
         <source>No</source>
         <target>Nee</target>
       </trans-unit>
-      <trans-unit id="120">
+      <trans-unit id="131">
         <source>Stops requests with the shape of an attack (database injection, reading server files, running code, scripts in links) and scanners such as sqlmap or Nikto. Start with "Log only" and move to "Block" after a few days. Five attacks in 10 minutes block the address for a week; blocked addresses can still browse, but not post. Emergency exit: define('DRACO_WAF_OFF', true); in config/defines_custom.inc.php.</source>
         <target>Stopt verzoeken die op een aanval lijken (database-injectie, serverbestanden lezen, code uitvoeren, scripts in links) en scanners zoals sqlmap of Nikto. Begin met ‘Alleen loggen’ en ga na een paar dagen naar ‘Blokkeren’. Vijf aanvallen in 10 minuten blokkeren het adres een week; geblokkeerde adressen kunnen nog rondkijken, maar niets versturen. Nooduitgang: define('DRACO_WAF_OFF', true); in config/defines_custom.inc.php.</target>
       </trans-unit>
-      <trans-unit id="121">
+      <trans-unit id="132">
         <source>More pages per minute than a person reads get "429 Too many requests" until the minute ends. Logged-in customers, your own addresses and search engines verified by DNS (Google, Bing, Apple, Yandex) are never limited.</source>
         <target>Wie meer pagina’s per minuut opvraagt dan een mens leest, krijgt ‘429 Too many requests’ tot de minuut voorbij is. Ingelogde klanten, uw eigen adressen en via DNS gecontroleerde zoekmachines (Google, Bing, Apple, Yandex) worden nooit beperkt.</target>
       </trans-unit>
-      <trans-unit id="122">
+      <trans-unit id="133">
         <source>Leave "Connection address" unless the shop is behind a proxy: a header can be forged by anyone.</source>
         <target>Laat ‘Verbindingsadres’ staan, tenzij de winkel achter een proxy staat: een header kan door iedereen worden vervalst.</target>
       </trans-unit>
-      <trans-unit id="123">
+      <trans-unit id="134">
         <source>One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot.</source>
         <target>Eén bereik per regel (CIDR), naast de bereiken die de module al kent. Op deze lijst staan geeft alleen punten: op zichzelf maakt het niemand tot bot.</target>
       </trans-unit>
-      <trans-unit id="124">
+      <trans-unit id="135">
         <source>This request was stopped for security reasons. If you think this is a mistake, contact the owner of the shop.</source>
         <target>Dit verzoek is om veiligheidsredenen gestopt. Denkt u dat dit een vergissing is, neem dan contact op met de eigenaar van de winkel.</target>
       </trans-unit>
-      <trans-unit id="125">
+      <trans-unit id="136">
         <source>The header is ignored: this connection (%s) does not come from Cloudflare or from a trusted proxy. If your proxy is on the internet, add its addresses in "Trusted proxies".</source>
         <target>De header wordt genegeerd: deze verbinding (%s) komt niet van Cloudflare of van een vertrouwde proxy. Staat uw proxy op internet, voeg dan zijn adressen toe bij ‘Vertrouwde proxy’s’.</target>
       </trans-unit>
-      <trans-unit id="126">
+      <trans-unit id="137">
         <source>Nothing was blocked: the value is not valid, belongs to an employee, or is your own address.</source>
         <target>Er is niets geblokkeerd: de waarde is ongeldig, hoort bij een medewerker of is uw eigen adres.</target>
       </trans-unit>
-      <trans-unit id="127">
+      <trans-unit id="138">
         <source>Most of your customers may come from many countries, and an attacker changes country with a VPN. Filter only logging in, signing up and forms, and start with "Log only". Employees, people you let through and search engines are never filtered. Needs the firewall on (log or block).</source>
         <target>Uw klanten kunnen uit veel landen komen, en een aanvaller wisselt van land met een VPN. Filter alleen inloggen, registreren en formulieren, en begin met ‘Alleen loggen’. Medewerkers, mensen die u doorlaat en zoekmachines worden nooit gefilterd. De firewall moet aan staan (loggen of blokkeren).</target>
       </trans-unit>
-      <trans-unit id="128">
+      <trans-unit id="139">
         <source>The whole shop</source>
         <target>De hele winkel</target>
       </trans-unit>
-      <trans-unit id="129">
+      <trans-unit id="140">
         <source>On shop pages: no sniffing of file types, no framing by other sites, less referrer data, no camera, microphone or location for embedded content. Never one already sent.</source>
         <target>Op winkelpagina’s: geen raden van bestandstypen, niet insluiten in andere sites, minder herkomstgegevens, geen camera, microfoon of locatie voor ingesloten inhoud. Nooit een header die al wordt verzonden.</target>
       </trans-unit>
-      <trans-unit id="130">
+      <trans-unit id="141">
         <source>Only when the whole shop works on HTTPS and will keep working: browsers remember it and refuse plain HTTP until it expires.</source>
         <target>Alleen als de hele winkel op HTTPS werkt en dat blijft doen: browsers onthouden het en weigeren gewoon HTTP tot het verloopt.</target>
       </trans-unit>
-      <trans-unit id="131">
+      <trans-unit id="142">
         <source>Never an employee, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6).</source>
         <target>Nooit een medewerker, en nooit uw eigen adres. Bereiken niet breder dan /16 (IPv4) of /32 (IPv6).</target>
       </trans-unit>
-      <trans-unit id="132">
+      <trans-unit id="143">
         <source>A visitor stopped by the firewall asks for a review. Open the Draco Insomnis module to let them through or not.</source>
         <target>Een bezoeker die door de firewall is gestopt, vraagt om een controle. Open de module Draco Insomnis om hem wel of niet door te laten.</target>
       </trans-unit>
-      <trans-unit id="133">
+      <trans-unit id="144">
         <source>Thank you. The owner of the shop will look at it and, if it was a mistake, let you through.</source>
         <target>Bedankt. De eigenaar van de winkel kijkt ernaar en laat u door als het een vergissing was.</target>
       </trans-unit>
-      <trans-unit id="134">
+      <trans-unit id="145">
         <source>This request was stopped for security reasons. If you think this is a mistake, tell the owner of the shop what you were doing:</source>
         <target>Dit verzoek is om veiligheidsredenen gestopt. Denkt u dat dit een vergissing is, vertel de eigenaar van de winkel dan wat u aan het doen was:</target>
       </trans-unit>
-      <trans-unit id="135">
+      <trans-unit id="146">
         <source>The test could not reach the shop from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts.</source>
         <target>De test kon de winkel niet bereiken vanaf de server zelf (sommige hosts staan dat niet toe). De firewall kan toch werken: bekijk de laatste pogingen.</target>
       </trans-unit>
-      <trans-unit id="136">
+      <trans-unit id="147">
         <source>The test was stopped before it reached PrestaShop, by the hosting's own firewall. Good: two layers.</source>
         <target>De test werd vóór PrestaShop gestopt door de firewall van de host. Goed: twee lagen.</target>
       </trans-unit>
-      <trans-unit id="137">
+      <trans-unit id="148">
         <source>%1$d attacks seen, %2$d blocked.</source>
         <target>%1$d aanvallen gezien, %2$d geblokkeerd.</target>
       </trans-unit>
-      <trans-unit id="138">
+      <trans-unit id="149">
         <source>Sends a harmless attack-shaped request to the shop and tells you what happened. It is not logged.</source>
         <target>Stuurt de winkel een onschuldig verzoek in de vorm van een aanval en vertelt u wat er gebeurde. Het wordt niet gelogd.</target>
       </trans-unit>
-      <trans-unit id="139">
+      <trans-unit id="150">
         <source>From 8 to 64 characters; 0 leaves only the shop's own rules. Applied when a customer creates an account or changes the password.</source>
         <target>8 tot 64 tekens; 0 laat alleen de eigen regels van de winkel. Geldt wanneer een klant een account aanmaakt of het wachtwoord wijzigt.</target>
       </trans-unit>
-      <trans-unit id="140">
+      <trans-unit id="151">
         <source>Asks Have I Been Pwned with k-anonymity: only 5 characters of the password's SHA-1 leave the shop, never the password. If the service does not answer in 3 seconds, the password is accepted.</source>
         <target>Vraagt Have I Been Pwned met k-anonimiteit: alleen 5 tekens van de SHA-1 van het wachtwoord verlaten de winkel, nooit het wachtwoord. Antwoordt de dienst niet binnen 3 seconden, dan wordt het wachtwoord geaccepteerd.</target>
       </trans-unit>
-      <trans-unit id="141">
+      <trans-unit id="152">
         <source>PHP never runs from the media folders</source>
         <target>PHP wordt nooit uitgevoerd vanuit de mediamappen</target>
       </trans-unit>
-      <trans-unit id="142">
+      <trans-unit id="153">
         <source>A rule in the .htaccess of img/ and upload/: a PHP file there is refused when someone asks for it from the web, which is how a file upload flaw is used. Checked with harmless requests and undone by itself if the server does not obey it (nginx) or the shop stops answering.</source>
         <target>Een regel in de .htaccess van img/ en upload/: een PHP-bestand daar wordt geweigerd als iemand het via het web opvraagt, en zo wordt een lek bij het uploaden van bestanden misbruikt. Gecontroleerd met onschuldige verzoeken en vanzelf teruggedraaid als de server de regel niet opvolgt (nginx) of de winkel niet meer reageert.</target>
       </trans-unit>
-      <trans-unit id="143">
+      <trans-unit id="154">
         <source>PHP files in img/ and upload/ are refused from the web: checked with harmless requests.</source>
         <target>PHP-bestanden in img/ en upload/ worden via het web geweigerd: gecontroleerd met onschuldige verzoeken.</target>
       </trans-unit>
-      <trans-unit id="144">
+      <trans-unit id="155">
         <source>Switched off: a PHP file written in img/ or upload/ could be run from the web.</source>
         <target>Uitgeschakeld: een PHP-bestand dat in img/ of upload/ is geschreven, kon via het web worden uitgevoerd.</target>
       </trans-unit>
-      <trans-unit id="145">
+      <trans-unit id="156">
         <source>The server does not obey the .htaccess rule (nginx?), so it was taken away again. Ask your hosting to deny .php in img/ and upload/.</source>
         <target>De server volgt de .htaccess-regel niet op (nginx?), dus is hij weer verwijderd. Vraag je hosting om .php in img/ en upload/ te weigeren.</target>
       </trans-unit>
-      <trans-unit id="146">
+      <trans-unit id="157">
         <source>The .htaccess of img/ or upload/ cannot be written, or the shop cannot ask itself: nothing was changed.</source>
         <target>De .htaccess van img/ of upload/ kan niet worden geschreven, of de winkel kan zichzelf niet bereiken: er is niets gewijzigd.</target>
       </trans-unit>
-      <trans-unit id="147">
+      <trans-unit id="158">
         <source>With the rule, the shop or its pictures stopped answering, so it was taken away again.</source>
         <target>Met de regel reageerde de winkel of reageerden de afbeeldingen niet meer, dus is hij weer verwijderd.</target>
       </trans-unit>
-      <trans-unit id="148">
+      <trans-unit id="159">
         <source>Not checked yet.</source>
         <target>Nog niet gecontroleerd.</target>
       </trans-unit>
-      <trans-unit id="149">
+      <trans-unit id="160">
         <source>Media folders</source>
         <target>Mediamappen</target>
       </trans-unit>

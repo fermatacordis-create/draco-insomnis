@@ -423,178 +423,222 @@
         <target>重新检查</target>
       </trans-unit>
       <trans-unit id="106">
+        <source>E-mail when a new administrator appears</source>
+        <target>出现新管理员时发送电子邮件</target>
+      </trans-unit>
+      <trans-unit id="107">
+        <source>An e-mail to the site's address as soon as an account becomes an administrator, with who did it and from where. An account written straight into the database is found within minutes too. At most 20 e-mails a day.</source>
+        <target>账户一成为管理员，就会向站点地址发送一封电子邮件，说明是谁操作的以及来自哪里。直接写入数据库的账户也会在几分钟内被发现。每天最多 20 封电子邮件。</target>
+      </trans-unit>
+      <trans-unit id="108">
+        <source>A new administrator</source>
+        <target>新管理员</target>
+      </trans-unit>
+      <trans-unit id="109">
+        <source>%1$s (%2$s) became an administrator of %3$s, %4$s.</source>
+        <target>%1$s（%2$s）成为了 %3$s 的管理员，%4$s。</target>
+      </trans-unit>
+      <trans-unit id="110">
+        <source>by %s, logged in</source>
+        <target>由 %s 操作，已登录</target>
+      </trans-unit>
+      <trans-unit id="111">
+        <source>from the server's command line</source>
+        <target>来自服务器的命令行</target>
+      </trans-unit>
+      <trans-unit id="112">
+        <source>found by Draco's periodic check: it was not made through the site's own screens (perhaps straight in the database)</source>
+        <target>由 Draco 的定期检查发现：并非通过站点自身的界面创建（可能是直接写入数据库）</target>
+      </trans-unit>
+      <trans-unit id="113">
+        <source>with nobody logged in</source>
+        <target>当时无人登录</target>
+      </trans-unit>
+      <trans-unit id="114">
+        <source>When: %s UTC</source>
+        <target>时间：%s UTC</target>
+      </trans-unit>
+      <trans-unit id="115">
+        <source>From the address: %s</source>
+        <target>来源地址：%s</target>
+      </trans-unit>
+      <trans-unit id="116">
+        <source>If you or another administrator did this, there is nothing to do. If not, take its administrator rights away at once and change your password.</source>
+        <target>如果这是你或其他管理员所做，无需处理。否则请立即收回其管理员权限并修改你的密码。</target>
+      </trans-unit>
+      <trans-unit id="117">
         <source>Draco Insomnis</source>
         <target>Draco Insomnis</target>
       </trans-unit>
-      <trans-unit id="107">
+      <trans-unit id="118">
         <source>Works: a database injection was recognised. In "Log only" it is written down but not stopped; switch to "Block" when you are ready.</source>
         <target>正常：识别出数据库注入。在“仅记录”模式下只记录不拦截；准备好后切换到“拦截”。</target>
       </trans-unit>
-      <trans-unit id="108">
+      <trans-unit id="119">
         <source>Settings</source>
         <target>设置</target>
       </trans-unit>
-      <trans-unit id="109">
+      <trans-unit id="120">
         <source>Save</source>
         <target>保存</target>
       </trans-unit>
-      <trans-unit id="110">
+      <trans-unit id="121">
         <source>Stops fake customer sign-ups without captchas, firewall and anti-copy limits. Open source.</source>
         <target>无需验证码即可阻止虚假的顾客注册，提供防火墙和防复制限制。开源。</target>
       </trans-unit>
-      <trans-unit id="111">
+      <trans-unit id="122">
         <source>Settings saved.</source>
         <target>设置已保存。</target>
       </trans-unit>
-      <trans-unit id="112">
+      <trans-unit id="123">
         <source>Stops fake customer sign-ups without captchas: bots get no account, and every suspicious attempt is kept for 90 days as evidence for an abuse report. Nothing is ever sent back to the attacker.</source>
         <target>无需验证码即可阻止虚假的顾客注册：机器人拿不到账户，每次可疑尝试都会保存 90 天，作为滥用举报的证据。绝不会向攻击者回发任何内容。</target>
       </trans-unit>
-      <trans-unit id="113">
+      <trans-unit id="124">
         <source>Your address as the module sees it:</source>
         <target>模块看到的你的地址：</target>
       </trans-unit>
-      <trans-unit id="114">
+      <trans-unit id="125">
         <source>(connection address:</source>
         <target>（连接地址：</target>
       </trans-unit>
-      <trans-unit id="115">
+      <trans-unit id="126">
         <source>If the shop is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in "Visitor address".</source>
         <target>如果商店位于 Cloudflare 或其他代理之后，且它们与你的真实地址不同，请在“访客地址”中选择相应选项。</target>
       </trans-unit>
-      <trans-unit id="116">
+      <trans-unit id="127">
         <source>Protect customer sign-ups</source>
         <target>保护顾客注册</target>
       </trans-unit>
-      <trans-unit id="117">
+      <trans-unit id="128">
         <source>Adds an invisible trap and a signed page stamp to the sign-up form (account page and checkout). Bots get no account; three bot attempts in a day block the address for a week.</source>
         <target>在注册表单中加入一个隐形陷阱和一个签名的页面戳（账户页面和结账）。机器人拿不到账户；一天内三次机器人尝试会把该地址封锁一周。</target>
       </trans-unit>
-      <trans-unit id="118">
+      <trans-unit id="129">
         <source>Yes</source>
         <target>是</target>
       </trans-unit>
-      <trans-unit id="119">
+      <trans-unit id="130">
         <source>No</source>
         <target>否</target>
       </trans-unit>
-      <trans-unit id="120">
+      <trans-unit id="131">
         <source>Stops requests with the shape of an attack (database injection, reading server files, running code, scripts in links) and scanners such as sqlmap or Nikto. Start with "Log only" and move to "Block" after a few days. Five attacks in 10 minutes block the address for a week; blocked addresses can still browse, but not post. Emergency exit: define('DRACO_WAF_OFF', true); in config/defines_custom.inc.php.</source>
         <target>阻止具有攻击特征的请求（数据库注入、读取服务器文件、执行代码、链接中的脚本）以及 sqlmap、Nikto 等扫描器。先用“仅记录”，几天后再改为“封锁”。10 分钟内五次攻击会把该地址封锁一周；被封锁的地址仍可浏览，但不能提交。紧急出口：在 config/defines_custom.inc.php 中写入 define('DRACO_WAF_OFF', true);。</target>
       </trans-unit>
-      <trans-unit id="121">
+      <trans-unit id="132">
         <source>More pages per minute than a person reads get "429 Too many requests" until the minute ends. Logged-in customers, your own addresses and search engines verified by DNS (Google, Bing, Apple, Yandex) are never limited.</source>
         <target>每分钟请求的页面数超过一个人能阅读的数量时，会收到“429 Too many requests”，直到这一分钟结束。已登录的顾客、你自己的地址以及经 DNS 验证的搜索引擎（Google、Bing、Apple、Yandex）永远不受限制。</target>
       </trans-unit>
-      <trans-unit id="122">
+      <trans-unit id="133">
         <source>Leave "Connection address" unless the shop is behind a proxy: a header can be forged by anyone.</source>
         <target>除非商店位于代理之后，否则请保留“连接地址”：任何人都能伪造请求头。</target>
       </trans-unit>
-      <trans-unit id="123">
+      <trans-unit id="134">
         <source>One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot.</source>
         <target>每行一个范围（CIDR），会添加到模块已知的范围中。出现在此列表中只会加分：单凭它永远不会把任何人判定为机器人。</target>
       </trans-unit>
-      <trans-unit id="124">
+      <trans-unit id="135">
         <source>This request was stopped for security reasons. If you think this is a mistake, contact the owner of the shop.</source>
         <target>出于安全原因，此请求已被拦下。如果你认为这是误判，请联系商店的负责人。</target>
       </trans-unit>
-      <trans-unit id="125">
+      <trans-unit id="136">
         <source>The header is ignored: this connection (%s) does not come from Cloudflare or from a trusted proxy. If your proxy is on the internet, add its addresses in "Trusted proxies".</source>
         <target>请求头被忽略：此连接（%s）既不是来自 Cloudflare，也不是来自受信任的代理。如果你的代理在互联网上，请在“受信任的代理”中添加它的地址。</target>
       </trans-unit>
-      <trans-unit id="126">
+      <trans-unit id="137">
         <source>Nothing was blocked: the value is not valid, belongs to an employee, or is your own address.</source>
         <target>未封锁任何内容：该值无效、属于员工，或是你自己的地址。</target>
       </trans-unit>
-      <trans-unit id="127">
+      <trans-unit id="138">
         <source>Most of your customers may come from many countries, and an attacker changes country with a VPN. Filter only logging in, signing up and forms, and start with "Log only". Employees, people you let through and search engines are never filtered. Needs the firewall on (log or block).</source>
         <target>你的顾客可能来自许多国家，而攻击者会用 VPN 换国家。只过滤登录、注册和表单，并先用“仅记录”。员工、你放行的人和搜索引擎永远不会被过滤。需要开启防火墙（记录或封锁）。</target>
       </trans-unit>
-      <trans-unit id="128">
+      <trans-unit id="139">
         <source>The whole shop</source>
         <target>整个商店</target>
       </trans-unit>
-      <trans-unit id="129">
+      <trans-unit id="140">
         <source>On shop pages: no sniffing of file types, no framing by other sites, less referrer data, no camera, microphone or location for embedded content. Never one already sent.</source>
         <target>在商店页面上：不猜测文件类型、不允许其他网站嵌入、减少来源信息、不为嵌入内容开放摄像头、麦克风或位置。绝不重复发送已有的响应头。</target>
       </trans-unit>
-      <trans-unit id="130">
+      <trans-unit id="141">
         <source>Only when the whole shop works on HTTPS and will keep working: browsers remember it and refuse plain HTTP until it expires.</source>
         <target>仅当整个商店都通过 HTTPS 运行并会一直如此时使用：浏览器会记住它，并在到期前拒绝普通 HTTP。</target>
       </trans-unit>
-      <trans-unit id="131">
+      <trans-unit id="142">
         <source>Never an employee, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6).</source>
         <target>绝不封锁员工，也不封锁你自己的地址。范围不得宽于 /16（IPv4）或 /32（IPv6）。</target>
       </trans-unit>
-      <trans-unit id="132">
+      <trans-unit id="143">
         <source>A visitor stopped by the firewall asks for a review. Open the Draco Insomnis module to let them through or not.</source>
         <target>一位被防火墙拦下的访客请求复核。打开 Draco Insomnis 模块决定是否放行。</target>
       </trans-unit>
-      <trans-unit id="133">
+      <trans-unit id="144">
         <source>Thank you. The owner of the shop will look at it and, if it was a mistake, let you through.</source>
         <target>谢谢。商店负责人会查看，如果是误判，会让你通过。</target>
       </trans-unit>
-      <trans-unit id="134">
+      <trans-unit id="145">
         <source>This request was stopped for security reasons. If you think this is a mistake, tell the owner of the shop what you were doing:</source>
         <target>出于安全原因，此请求已被拦下。如果你认为这是误判，请告诉商店负责人你当时在做什么：</target>
       </trans-unit>
-      <trans-unit id="135">
+      <trans-unit id="146">
         <source>The test could not reach the shop from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts.</source>
         <target>测试无法从服务器本身访问商店（部分主机不允许这样做）。防火墙仍可能在工作：请查看最近的尝试。</target>
       </trans-unit>
-      <trans-unit id="136">
+      <trans-unit id="147">
         <source>The test was stopped before it reached PrestaShop, by the hosting's own firewall. Good: two layers.</source>
         <target>测试在到达 PrestaShop 之前就被主机自己的防火墙拦下了。很好：两层防护。</target>
       </trans-unit>
-      <trans-unit id="137">
+      <trans-unit id="148">
         <source>%1$d attacks seen, %2$d blocked.</source>
         <target>发现 %1$d 次攻击，拦截 %2$d 次。</target>
       </trans-unit>
-      <trans-unit id="138">
+      <trans-unit id="149">
         <source>Sends a harmless attack-shaped request to the shop and tells you what happened. It is not logged.</source>
         <target>向商店发送一个无害的、形似攻击的请求，并告诉你发生了什么。它不会被记录。</target>
       </trans-unit>
-      <trans-unit id="139">
+      <trans-unit id="150">
         <source>From 8 to 64 characters; 0 leaves only the shop's own rules. Applied when a customer creates an account or changes the password.</source>
         <target>8 到 64 个字符；0 表示只保留商店自己的规则。在顾客创建账户或修改密码时生效。</target>
       </trans-unit>
-      <trans-unit id="140">
+      <trans-unit id="151">
         <source>Asks Have I Been Pwned with k-anonymity: only 5 characters of the password's SHA-1 leave the shop, never the password. If the service does not answer in 3 seconds, the password is accepted.</source>
         <target>以 k-匿名方式查询 Have I Been Pwned：只有密码 SHA-1 的前 5 个字符离开商店，绝不发送密码本身。如果服务在 3 秒内没有响应，则接受该密码。</target>
       </trans-unit>
-      <trans-unit id="141">
+      <trans-unit id="152">
         <source>PHP never runs from the media folders</source>
         <target>PHP 绝不会从媒体文件夹运行</target>
       </trans-unit>
-      <trans-unit id="142">
+      <trans-unit id="153">
         <source>A rule in the .htaccess of img/ and upload/: a PHP file there is refused when someone asks for it from the web, which is how a file upload flaw is used. Checked with harmless requests and undone by itself if the server does not obey it (nginx) or the shop stops answering.</source>
         <target>img/ 和 upload/ 的 .htaccess 中的一条规则：有人通过网络请求该处的 PHP 文件时会被拒绝，文件上传漏洞正是这样被利用的。会用无害请求进行检查；如果服务器不遵守该规则（nginx）或商店不再响应，规则会自动撤销。</target>
       </trans-unit>
-      <trans-unit id="143">
+      <trans-unit id="154">
         <source>PHP files in img/ and upload/ are refused from the web: checked with harmless requests.</source>
         <target>img/ 和 upload/ 中的 PHP 文件已拒绝网络访问：已用无害请求检查。</target>
       </trans-unit>
-      <trans-unit id="144">
+      <trans-unit id="155">
         <source>Switched off: a PHP file written in img/ or upload/ could be run from the web.</source>
         <target>已关闭：写入 img/ 或 upload/ 的 PHP 文件可能被通过网络运行。</target>
       </trans-unit>
-      <trans-unit id="145">
+      <trans-unit id="156">
         <source>The server does not obey the .htaccess rule (nginx?), so it was taken away again. Ask your hosting to deny .php in img/ and upload/.</source>
         <target>服务器不遵守 .htaccess 规则（nginx？），因此该规则已被撤销。请让您的主机商在 img/ 和 upload/ 中禁止 .php。</target>
       </trans-unit>
-      <trans-unit id="146">
+      <trans-unit id="157">
         <source>The .htaccess of img/ or upload/ cannot be written, or the shop cannot ask itself: nothing was changed.</source>
         <target>无法写入 img/ 或 upload/ 的 .htaccess，或商店无法请求自己的地址：未做任何更改。</target>
       </trans-unit>
-      <trans-unit id="147">
+      <trans-unit id="158">
         <source>With the rule, the shop or its pictures stopped answering, so it was taken away again.</source>
         <target>启用该规则后，商店或其图片不再响应，因此该规则已被撤销。</target>
       </trans-unit>
-      <trans-unit id="148">
+      <trans-unit id="159">
         <source>Not checked yet.</source>
         <target>尚未检查。</target>
       </trans-unit>
-      <trans-unit id="149">
+      <trans-unit id="160">
         <source>Media folders</source>
         <target>媒体文件夹</target>
       </trans-unit>

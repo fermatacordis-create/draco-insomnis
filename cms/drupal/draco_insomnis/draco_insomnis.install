@@ -95,5 +95,5 @@ function draco_insomnis_uninstall(): void {
   // The site's mail must not point at a plugin that is going away.
   \Drupal\draco_insomnis\Mail::stopUsing();
   \Drupal\draco_insomnis\Mail::clearLog();
-  \Drupal::state()->deleteMultiple(['draco_insomnis.secret', 'draco_insomnis.admin_ips', \Drupal\draco_insomnis\Uploads::STATE]);
+  \Drupal::state()->deleteMultiple(['draco_insomnis.secret', 'draco_insomnis.admin_ips', \Drupal\draco_insomnis\Uploads::STATE, \Drupal\draco_insomnis\NewAdmin::STATE, 'draco_insomnis.admins_at']);
 }

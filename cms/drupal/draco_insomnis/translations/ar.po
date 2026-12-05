@@ -278,6 +278,39 @@ msgstr "النتيجة"
 msgid "Sent"
 msgstr "أُرسلت"
 
+msgid "E-mail when a new administrator appears"
+msgstr "بريد إلكتروني عند ظهور مسؤول جديد"
+
+msgid "An e-mail to the site's address as soon as an account becomes an administrator, with who did it and from where. An account written straight into the database is found within minutes too. At most 20 e-mails a day."
+msgstr "رسالة إلى بريد الموقع فور أن يصبح حساب مسؤولًا، مع بيان من فعل ذلك ومن أين. كما يُكتشف خلال دقائق أي حساب أُضيف مباشرة في قاعدة البيانات. بحد أقصى 20 رسالة في اليوم."
+
+msgid "A new administrator"
+msgstr "مسؤول جديد"
+
+msgid "%1$s (%2$s) became an administrator of %3$s, %4$s."
+msgstr "أصبح %1$s (%2$s) مسؤولًا في %3$s، %4$s."
+
+msgid "by %s, logged in"
+msgstr "بواسطة %s بعد تسجيل الدخول"
+
+msgid "from the server's command line"
+msgstr "من سطر أوامر الخادم"
+
+msgid "found by Draco's periodic check: it was not made through the site's own screens (perhaps straight in the database)"
+msgstr "اكتشفه الفحص الدوري في Draco: لم يتم عبر شاشات الموقع نفسها (ربما مباشرة في قاعدة البيانات)"
+
+msgid "with nobody logged in"
+msgstr "دون أن يكون أحد مسجلًا الدخول"
+
+msgid "When: %s UTC"
+msgstr "الوقت: %s بالتوقيت العالمي"
+
+msgid "From the address: %s"
+msgstr "من العنوان: %s"
+
+msgid "If you or another administrator did this, there is nothing to do. If not, take its administrator rights away at once and change your password."
+msgstr "إذا كنت أنت أو مسؤول آخر من فعل ذلك، فلا حاجة لأي إجراء. وإلا فاسحب منه صلاحيات المسؤول فورًا وغيّر كلمة المرور."
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "لا يُحظر مسؤول ولا عنوانك أبدًا. النطاقات لا تتجاوز ‎/16 (IPv4) أو ‎/32 (IPv6)."
 

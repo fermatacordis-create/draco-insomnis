@@ -37,10 +37,13 @@ final class Settings
     public const MAIL_LOG = 'DRACO_MAIL_LOG';
     public const UPLOADS = 'DRACO_UPLOADS_LOCK';
     public const UPLOADS_STATE = 'DRACO_UPLOADS_STATE';
+    public const ADMIN_ALERT = 'DRACO_ADMIN_ALERT';
+    public const ADMINS = 'DRACO_ADMINS';
+    public const ADMINS_AT = 'DRACO_ADMINS_AT';
     public const MODES = ['off', 'log', 'block'];
     public const PROXIES = ['', 'cf', 'xff'];
 
-    private const ALL = [self::SECRET, self::SHIELD, self::WAF_MODE, self::PACE_MODE, self::RATE_IP, self::RATE_NET, self::PROXY, self::TRUSTED, self::NETS, self::ADMIN_IPS, self::GEO_MODE, self::GEO_COUNTRIES, self::GEO_SCOPE, self::GEO_ACTION, self::GEO_FILE, self::HEADERS, self::HSTS, self::PWD_MIN, self::PWD_BREACHED, self::MAIL_LOG, self::UPLOADS, self::UPLOADS_STATE];
+    private const ALL = [self::SECRET, self::SHIELD, self::WAF_MODE, self::PACE_MODE, self::RATE_IP, self::RATE_NET, self::PROXY, self::TRUSTED, self::NETS, self::ADMIN_IPS, self::GEO_MODE, self::GEO_COUNTRIES, self::GEO_SCOPE, self::GEO_ACTION, self::GEO_FILE, self::HEADERS, self::HSTS, self::PWD_MIN, self::PWD_BREACHED, self::MAIL_LOG, self::UPLOADS, self::UPLOADS_STATE, self::ADMIN_ALERT, self::ADMINS, self::ADMINS_AT];
 
     public static function install(): bool
     {

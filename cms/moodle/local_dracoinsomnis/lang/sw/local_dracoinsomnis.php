@@ -15,6 +15,17 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['adminalert'] = 'Barua pepe msimamizi mpya anapotokea';
+$string['adminalert_desc'] = 'Barua pepe kwa anwani ya tovuti mara akaunti inapokuwa msimamizi, ikionyesha nani alifanya hivyo na kutoka wapi. Akaunti iliyoandikwa moja kwa moja kwenye hifadhidata pia hugunduliwa ndani ya dakika chache. Kiwango cha juu ni barua pepe 20 kwa siku.';
+$string['adminnew_bycli'] = 'kutoka kwenye mstari wa amri wa seva';
+$string['adminnew_bynobody'] = 'bila mtu yeyote kuwa ameingia';
+$string['adminnew_bytimer'] = 'imegunduliwa na ukaguzi wa mara kwa mara wa Draco: haikufanywa kupitia skrini za tovuti yenyewe (labda moja kwa moja kwenye hifadhidata)';
+$string['adminnew_byuser'] = 'na {$a}, aliyeingia';
+$string['adminnew_from'] = 'Kutoka anwani: {$a}';
+$string['adminnew_intro'] = '{$a->user} ({$a->email}) amekuwa msimamizi wa {$a->site}, {$a->by}.';
+$string['adminnew_tail'] = 'Ikiwa wewe au msimamizi mwingine mlifanya hivi, hakuna cha kufanya. Kama sivyo, ondoa mara moja haki za usimamizi za akaunti hii na ubadilishe nenosiri lako.';
+$string['adminnew_title'] = 'Msimamizi mpya';
+$string['adminnew_when'] = 'Lini: {$a} UTC';
 $string['autoblock'] = 'Kiotomatiki: majaribio {$a} ya roboti ndani ya saa 24';
 $string['block'] = 'Zuia';
 $string['blockadd'] = 'Zuia anwani au safu';

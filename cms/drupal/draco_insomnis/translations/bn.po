@@ -278,6 +278,39 @@ msgstr "ফলাফল"
 msgid "Sent"
 msgstr "পাঠানো হয়েছে"
 
+msgid "E-mail when a new administrator appears"
+msgstr "নতুন অ্যাডমিনিস্ট্রেটর দেখা দিলে ইমেইল"
+
+msgid "An e-mail to the site's address as soon as an account becomes an administrator, with who did it and from where. An account written straight into the database is found within minutes too. At most 20 e-mails a day."
+msgstr "কোনো অ্যাকাউন্ট অ্যাডমিনিস্ট্রেটর হওয়া মাত্র সাইটের ঠিকানায় একটি ইমেইল যায়, তাতে কে এবং কোথা থেকে করেছে তা থাকে। সরাসরি ডেটাবেসে লেখা অ্যাকাউন্টও কয়েক মিনিটের মধ্যে ধরা পড়ে। দিনে সর্বোচ্চ ২০টি ইমেইল।"
+
+msgid "A new administrator"
+msgstr "একজন নতুন অ্যাডমিনিস্ট্রেটর"
+
+msgid "%1$s (%2$s) became an administrator of %3$s, %4$s."
+msgstr "%1$s (%2$s) %3$s-এর অ্যাডমিনিস্ট্রেটর হয়েছে, %4$s।"
+
+msgid "by %s, logged in"
+msgstr "%s-এর দ্বারা, লগইন করা অবস্থায়"
+
+msgid "from the server's command line"
+msgstr "সার্ভারের কমান্ড লাইন থেকে"
+
+msgid "found by Draco's periodic check: it was not made through the site's own screens (perhaps straight in the database)"
+msgstr "Draco-র নিয়মিত যাচাইয়ে ধরা পড়েছে: এটি সাইটের নিজস্ব স্ক্রিন দিয়ে করা হয়নি (হয়তো সরাসরি ডেটাবেসে)"
+
+msgid "with nobody logged in"
+msgstr "কেউ লগইন করা না থাকা অবস্থায়"
+
+msgid "When: %s UTC"
+msgstr "কখন: %s UTC"
+
+msgid "From the address: %s"
+msgstr "ঠিকানা থেকে: %s"
+
+msgid "If you or another administrator did this, there is nothing to do. If not, take its administrator rights away at once and change your password."
+msgstr "আপনি বা অন্য কোনো অ্যাডমিনিস্ট্রেটর এটি করে থাকলে কিছু করার নেই। না হলে এখনই এর অ্যাডমিনিস্ট্রেটর অধিকার তুলে নিন এবং আপনার পাসওয়ার্ড বদলান।"
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "কখনো কোনো অ্যাডমিন নয়, আপনার নিজের ঠিকানাও নয়। পরিসর /16 (IPv4) বা /32 (IPv6)-এর চেয়ে বড় নয়।"
 

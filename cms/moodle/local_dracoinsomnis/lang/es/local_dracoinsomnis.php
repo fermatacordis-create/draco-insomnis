@@ -15,6 +15,17 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['adminalert'] = 'Correo cuando aparece un administrador nuevo';
+$string['adminalert_desc'] = 'Un correo a la dirección del sitio en cuanto una cuenta pasa a ser administradora, con quién lo hizo y desde dónde. Una cuenta escrita directamente en la base de datos también se detecta en pocos minutos. Como máximo 20 correos al día.';
+$string['adminnew_bycli'] = 'desde la línea de comandos del servidor';
+$string['adminnew_bynobody'] = 'sin nadie con la sesión iniciada';
+$string['adminnew_bytimer'] = 'detectado por la comprobación periódica de Draco: no se hizo desde las pantallas del propio sitio (quizá directamente en la base de datos)';
+$string['adminnew_byuser'] = 'por {$a}, con la sesión iniciada';
+$string['adminnew_from'] = 'Desde la dirección: {$a}';
+$string['adminnew_intro'] = '{$a->user} ({$a->email}) ha pasado a ser administrador de {$a->site}, {$a->by}.';
+$string['adminnew_tail'] = 'Si lo hiciste tú u otro administrador, no hay nada que hacer. Si no, quítale los permisos de administrador cuanto antes y cambia tu contraseña.';
+$string['adminnew_title'] = 'Un administrador nuevo';
+$string['adminnew_when'] = 'Cuándo: {$a} UTC';
 $string['autoblock'] = 'Automático: {$a} intentos de bot en 24 h';
 $string['block'] = 'Bloquear';
 $string['blockadd'] = 'Bloquear una dirección o un rango';

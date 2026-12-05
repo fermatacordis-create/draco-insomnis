@@ -15,6 +15,17 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['adminalert'] = 'E-mail khi có quản trị viên mới';
+$string['adminalert_desc'] = 'Một e-mail gửi đến địa chỉ của trang web ngay khi một tài khoản trở thành quản trị viên, cho biết ai đã làm và từ đâu. Tài khoản được ghi thẳng vào cơ sở dữ liệu cũng sẽ bị phát hiện trong vài phút. Tối đa 20 e-mail mỗi ngày.';
+$string['adminnew_bycli'] = 'từ dòng lệnh của máy chủ';
+$string['adminnew_bynobody'] = 'khi không có ai đăng nhập';
+$string['adminnew_bytimer'] = 'do kiểm tra định kỳ của Draco phát hiện: không được tạo qua các màn hình của chính trang web (có thể ghi thẳng vào cơ sở dữ liệu)';
+$string['adminnew_byuser'] = 'bởi {$a}, đã đăng nhập';
+$string['adminnew_from'] = 'Từ địa chỉ: {$a}';
+$string['adminnew_intro'] = '{$a->user} ({$a->email}) đã trở thành quản trị viên của {$a->site}, {$a->by}.';
+$string['adminnew_tail'] = 'Nếu bạn hoặc quản trị viên khác đã làm việc này thì không cần làm gì. Nếu không, hãy thu hồi ngay quyền quản trị viên của tài khoản đó và đổi mật khẩu của bạn.';
+$string['adminnew_title'] = 'Quản trị viên mới';
+$string['adminnew_when'] = 'Thời gian: {$a} UTC';
 $string['autoblock'] = 'Tự động: {$a} lần thử của bot trong 24 giờ';
 $string['block'] = 'Chặn';
 $string['blockadd'] = 'Chặn một địa chỉ hoặc dải';

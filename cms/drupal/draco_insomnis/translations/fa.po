@@ -278,6 +278,39 @@ msgstr "نتیجه"
 msgid "Sent"
 msgstr "فرستاده شد"
 
+msgid "E-mail when a new administrator appears"
+msgstr "ایمیل هنگام پیدا شدن یک مدیر جدید"
+
+msgid "An e-mail to the site's address as soon as an account becomes an administrator, with who did it and from where. An account written straight into the database is found within minutes too. At most 20 e-mails a day."
+msgstr "به محض اینکه حسابی مدیر شود، ایمیلی به نشانی سایت فرستاده می‌شود و در آن آمده است چه کسی و از کجا این کار را کرده است. حسابی که مستقیم در پایگاه داده نوشته شده باشد نیز در چند دقیقه پیدا می‌شود. حداکثر ۲۰ ایمیل در روز."
+
+msgid "A new administrator"
+msgstr "یک مدیر جدید"
+
+msgid "%1$s (%2$s) became an administrator of %3$s, %4$s."
+msgstr "%1$s (%2$s) مدیر %3$s شد، %4$s."
+
+msgid "by %s, logged in"
+msgstr "توسط %s با ورود به سیستم"
+
+msgid "from the server's command line"
+msgstr "از خط فرمان سرور"
+
+msgid "found by Draco's periodic check: it was not made through the site's own screens (perhaps straight in the database)"
+msgstr "در بررسی دوره‌ای Draco پیدا شد: از طریق صفحه‌های خود سایت انجام نشده است (شاید مستقیم در پایگاه داده)"
+
+msgid "with nobody logged in"
+msgstr "بدون اینکه کسی وارد سیستم شده باشد"
+
+msgid "When: %s UTC"
+msgstr "زمان: %s UTC"
+
+msgid "From the address: %s"
+msgstr "از نشانی: %s"
+
+msgid "If you or another administrator did this, there is nothing to do. If not, take its administrator rights away at once and change your password."
+msgstr "اگر شما یا مدیر دیگری این کار را کرده‌اید، کاری لازم نیست. در غیر این صورت، فوراً دسترسی مدیر را از آن حساب بگیرید و گذرواژه خود را عوض کنید."
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "هرگز یک مدیر و هرگز نشانی خودتان. بازه‌ها نه پهن‌تر از /16 (IPv4) یا /32 (IPv6)."
 

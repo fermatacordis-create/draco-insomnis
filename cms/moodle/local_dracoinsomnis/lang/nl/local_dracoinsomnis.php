@@ -15,6 +15,17 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['adminalert'] = 'E-mail wanneer er een nieuwe beheerder verschijnt';
+$string['adminalert_desc'] = 'Een e-mail naar het adres van de site zodra een account beheerder wordt, met wie het deed en vanaf waar. Een account dat rechtstreeks in de database is geschreven, wordt ook binnen enkele minuten gevonden. Maximaal 20 e-mails per dag.';
+$string['adminnew_bycli'] = 'vanaf de opdrachtregel van de server';
+$string['adminnew_bynobody'] = 'zonder dat iemand was ingelogd';
+$string['adminnew_bytimer'] = 'gevonden door de periodieke controle van Draco: het is niet via de eigen schermen van de site gemaakt (misschien rechtstreeks in de database)';
+$string['adminnew_byuser'] = 'door {$a}, ingelogd';
+$string['adminnew_from'] = 'Van het adres: {$a}';
+$string['adminnew_intro'] = '{$a->user} ({$a->email}) is beheerder van {$a->site} geworden, {$a->by}.';
+$string['adminnew_tail'] = 'Als jij of een andere beheerder dit heeft gedaan, hoef je niets te doen. Zo niet, neem dan meteen de beheerdersrechten van dit account af en wijzig je wachtwoord.';
+$string['adminnew_title'] = 'Een nieuwe beheerder';
+$string['adminnew_when'] = 'Wanneer: {$a} UTC';
 $string['autoblock'] = 'Automatisch: {$a} botpogingen in 24 u';
 $string['block'] = 'Blokkeren';
 $string['blockadd'] = 'Een adres of bereik blokkeren';

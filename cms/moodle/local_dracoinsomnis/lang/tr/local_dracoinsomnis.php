@@ -15,6 +15,17 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['adminalert'] = 'Yeni bir yönetici ortaya çıktığında e-posta';
+$string['adminalert_desc'] = 'Bir hesap yönetici olur olmaz sitenin adresine, bunu kimin ve nereden yaptığını belirten bir e-posta gider. Doğrudan veritabanına yazılan bir hesap da dakikalar içinde bulunur. Günde en fazla 20 e-posta.';
+$string['adminnew_bycli'] = 'sunucunun komut satırından';
+$string['adminnew_bynobody'] = 'kimse oturum açmamışken';
+$string['adminnew_bytimer'] = 'Draco\'nun düzenli denetiminde bulundu: sitenin kendi ekranlarından yapılmadı (belki doğrudan veritabanında)';
+$string['adminnew_byuser'] = '{$a} tarafından, oturum açıkken';
+$string['adminnew_from'] = 'Gelen adres: {$a}';
+$string['adminnew_intro'] = '{$a->user} ({$a->email}), {$a->site} sitesinin yöneticisi oldu, {$a->by}.';
+$string['adminnew_tail'] = 'Bunu siz veya başka bir yönetici yaptıysa yapılacak bir şey yok. Yapmadıysanız yönetici yetkilerini hemen kaldırın ve parolanızı değiştirin.';
+$string['adminnew_title'] = 'Yeni bir yönetici';
+$string['adminnew_when'] = 'Zaman: {$a} UTC';
 $string['autoblock'] = 'Otomatik: 24 saatte {$a} bot denemesi';
 $string['block'] = 'Engelle';
 $string['blockadd'] = 'Bir adresi veya aralığı engelle';

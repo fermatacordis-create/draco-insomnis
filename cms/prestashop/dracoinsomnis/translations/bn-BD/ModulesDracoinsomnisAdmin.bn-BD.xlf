@@ -423,178 +423,222 @@
         <target>আবার যাচাই করুন</target>
       </trans-unit>
       <trans-unit id="106">
+        <source>E-mail when a new administrator appears</source>
+        <target>নতুন অ্যাডমিনিস্ট্রেটর দেখা দিলে ইমেইল</target>
+      </trans-unit>
+      <trans-unit id="107">
+        <source>An e-mail to the site's address as soon as an account becomes an administrator, with who did it and from where. An account written straight into the database is found within minutes too. At most 20 e-mails a day.</source>
+        <target>কোনো অ্যাকাউন্ট অ্যাডমিনিস্ট্রেটর হওয়া মাত্র সাইটের ঠিকানায় একটি ইমেইল যায়, তাতে কে এবং কোথা থেকে করেছে তা থাকে। সরাসরি ডেটাবেসে লেখা অ্যাকাউন্টও কয়েক মিনিটের মধ্যে ধরা পড়ে। দিনে সর্বোচ্চ ২০টি ইমেইল।</target>
+      </trans-unit>
+      <trans-unit id="108">
+        <source>A new administrator</source>
+        <target>একজন নতুন অ্যাডমিনিস্ট্রেটর</target>
+      </trans-unit>
+      <trans-unit id="109">
+        <source>%1$s (%2$s) became an administrator of %3$s, %4$s.</source>
+        <target>%1$s (%2$s) %3$s-এর অ্যাডমিনিস্ট্রেটর হয়েছে, %4$s।</target>
+      </trans-unit>
+      <trans-unit id="110">
+        <source>by %s, logged in</source>
+        <target>%s-এর দ্বারা, লগইন করা অবস্থায়</target>
+      </trans-unit>
+      <trans-unit id="111">
+        <source>from the server's command line</source>
+        <target>সার্ভারের কমান্ড লাইন থেকে</target>
+      </trans-unit>
+      <trans-unit id="112">
+        <source>found by Draco's periodic check: it was not made through the site's own screens (perhaps straight in the database)</source>
+        <target>Draco-র নিয়মিত যাচাইয়ে ধরা পড়েছে: এটি সাইটের নিজস্ব স্ক্রিন দিয়ে করা হয়নি (হয়তো সরাসরি ডেটাবেসে)</target>
+      </trans-unit>
+      <trans-unit id="113">
+        <source>with nobody logged in</source>
+        <target>কেউ লগইন করা না থাকা অবস্থায়</target>
+      </trans-unit>
+      <trans-unit id="114">
+        <source>When: %s UTC</source>
+        <target>কখন: %s UTC</target>
+      </trans-unit>
+      <trans-unit id="115">
+        <source>From the address: %s</source>
+        <target>ঠিকানা থেকে: %s</target>
+      </trans-unit>
+      <trans-unit id="116">
+        <source>If you or another administrator did this, there is nothing to do. If not, take its administrator rights away at once and change your password.</source>
+        <target>আপনি বা অন্য কোনো অ্যাডমিনিস্ট্রেটর এটি করে থাকলে কিছু করার নেই। না হলে এখনই এর অ্যাডমিনিস্ট্রেটর অধিকার তুলে নিন এবং আপনার পাসওয়ার্ড বদলান।</target>
+      </trans-unit>
+      <trans-unit id="117">
         <source>Draco Insomnis</source>
         <target>Draco Insomnis</target>
       </trans-unit>
-      <trans-unit id="107">
+      <trans-unit id="118">
         <source>Works: a database injection was recognised. In "Log only" it is written down but not stopped; switch to "Block" when you are ready.</source>
         <target>কাজ করছে: একটি ডেটাবেস ইনজেকশন চেনা গেছে। "শুধু লগ"-এ এটি লেখা হয় কিন্তু থামানো হয় না; প্রস্তুত হলে "ব্লক"-এ যান।</target>
       </trans-unit>
-      <trans-unit id="108">
+      <trans-unit id="119">
         <source>Settings</source>
         <target>সেটিংস</target>
       </trans-unit>
-      <trans-unit id="109">
+      <trans-unit id="120">
         <source>Save</source>
         <target>সংরক্ষণ</target>
       </trans-unit>
-      <trans-unit id="110">
+      <trans-unit id="121">
         <source>Stops fake customer sign-ups without captchas, firewall and anti-copy limits. Open source.</source>
         <target>ক্যাপচা ছাড়াই ভুয়া গ্রাহক নিবন্ধন থামায়, সঙ্গে ফায়ারওয়াল ও নকল-রোধী সীমা। ওপেন সোর্স।</target>
       </trans-unit>
-      <trans-unit id="111">
+      <trans-unit id="122">
         <source>Settings saved.</source>
         <target>সেটিংস সংরক্ষিত হয়েছে।</target>
       </trans-unit>
-      <trans-unit id="112">
+      <trans-unit id="123">
         <source>Stops fake customer sign-ups without captchas: bots get no account, and every suspicious attempt is kept for 90 days as evidence for an abuse report. Nothing is ever sent back to the attacker.</source>
         <target>ক্যাপচা ছাড়াই ভুয়া গ্রাহক নিবন্ধন থামায়: বট অ্যাকাউন্ট পায় না, আর প্রতিটি সন্দেহজনক চেষ্টা অপব্যবহারের অভিযোগের প্রমাণ হিসেবে ৯০ দিন রাখা হয়। আক্রমণকারীকে কখনো কিছু ফেরত পাঠানো হয় না।</target>
       </trans-unit>
-      <trans-unit id="113">
+      <trans-unit id="124">
         <source>Your address as the module sees it:</source>
         <target>মডিউল যেভাবে আপনার ঠিকানা দেখে:</target>
       </trans-unit>
-      <trans-unit id="114">
+      <trans-unit id="125">
         <source>(connection address:</source>
         <target>(সংযোগের ঠিকানা:</target>
       </trans-unit>
-      <trans-unit id="115">
+      <trans-unit id="126">
         <source>If the shop is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in "Visitor address".</source>
         <target>দোকানটি যদি Cloudflare বা অন্য প্রক্সির পেছনে থাকে এবং এগুলো আপনার আসল ঠিকানা থেকে আলাদা হয়, তবে «দর্শকের ঠিকানা»-তে মিলে যাওয়া বিকল্পটি বেছে নিন।</target>
       </trans-unit>
-      <trans-unit id="116">
+      <trans-unit id="127">
         <source>Protect customer sign-ups</source>
         <target>গ্রাহক নিবন্ধন সুরক্ষিত করুন</target>
       </trans-unit>
-      <trans-unit id="117">
+      <trans-unit id="128">
         <source>Adds an invisible trap and a signed page stamp to the sign-up form (account page and checkout). Bots get no account; three bot attempts in a day block the address for a week.</source>
         <target>নিবন্ধন ফর্মে (অ্যাকাউন্ট পৃষ্ঠা ও চেকআউট) একটি অদৃশ্য ফাঁদ ও পৃষ্ঠার স্বাক্ষরিত সিল যোগ করে। বট অ্যাকাউন্ট পায় না; এক দিনে তিনবার বটের চেষ্টা সেই ঠিকানাকে এক সপ্তাহের জন্য ব্লক করে।</target>
       </trans-unit>
-      <trans-unit id="118">
+      <trans-unit id="129">
         <source>Yes</source>
         <target>হ্যাঁ</target>
       </trans-unit>
-      <trans-unit id="119">
+      <trans-unit id="130">
         <source>No</source>
         <target>না</target>
       </trans-unit>
-      <trans-unit id="120">
+      <trans-unit id="131">
         <source>Stops requests with the shape of an attack (database injection, reading server files, running code, scripts in links) and scanners such as sqlmap or Nikto. Start with "Log only" and move to "Block" after a few days. Five attacks in 10 minutes block the address for a week; blocked addresses can still browse, but not post. Emergency exit: define('DRACO_WAF_OFF', true); in config/defines_custom.inc.php.</source>
         <target>আক্রমণের মতো দেখতে অনুরোধ (ডেটাবেসে ইনজেকশন, সার্ভারের ফাইল পড়া, কোড চালানো, লিংকে স্ক্রিপ্ট) এবং sqlmap বা Nikto-র মতো স্ক্যানার থামায়। «শুধু লগ» দিয়ে শুরু করুন এবং কয়েক দিন পর «ব্লক»-এ যান। ১০ মিনিটে পাঁচটি আক্রমণ ঠিকানাটিকে এক সপ্তাহের জন্য ব্লক করে; ব্লক করা ঠিকানা ব্রাউজ করতে পারে, কিন্তু কিছু পাঠাতে পারে না। জরুরি পথ: config/defines_custom.inc.php-তে define('DRACO_WAF_OFF', true); লিখুন।</target>
       </trans-unit>
-      <trans-unit id="121">
+      <trans-unit id="132">
         <source>More pages per minute than a person reads get "429 Too many requests" until the minute ends. Logged-in customers, your own addresses and search engines verified by DNS (Google, Bing, Apple, Yandex) are never limited.</source>
         <target>যে এক মিনিটে একজন মানুষের পড়ার চেয়ে বেশি পৃষ্ঠা চায়, সে মিনিট শেষ না হওয়া পর্যন্ত «429 Too many requests» পায়। লগ ইন করা গ্রাহক, আপনার নিজের ঠিকানা এবং DNS দিয়ে যাচাই করা সার্চ ইঞ্জিন (Google, Bing, Apple, Yandex) কখনো সীমিত হয় না।</target>
       </trans-unit>
-      <trans-unit id="122">
+      <trans-unit id="133">
         <source>Leave "Connection address" unless the shop is behind a proxy: a header can be forged by anyone.</source>
         <target>দোকানটি কোনো প্রক্সির পেছনে না থাকলে «সংযোগের ঠিকানা» রেখে দিন: হেডার যে কেউ জাল করতে পারে।</target>
       </trans-unit>
-      <trans-unit id="123">
+      <trans-unit id="134">
         <source>One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot.</source>
         <target>প্রতি লাইনে একটি পরিসর (CIDR), যা মডিউলের আগে থেকে জানা পরিসরের সঙ্গে যোগ হয়। এই তালিকায় থাকা কেবল পয়েন্ট বাড়ায়: একা এটি কাউকে বট বানায় না।</target>
       </trans-unit>
-      <trans-unit id="124">
+      <trans-unit id="135">
         <source>This request was stopped for security reasons. If you think this is a mistake, contact the owner of the shop.</source>
         <target>নিরাপত্তার কারণে এই অনুরোধটি থামানো হয়েছে। এটি ভুল মনে হলে দোকানের মালিকের সঙ্গে যোগাযোগ করুন।</target>
       </trans-unit>
-      <trans-unit id="125">
+      <trans-unit id="136">
         <source>The header is ignored: this connection (%s) does not come from Cloudflare or from a trusted proxy. If your proxy is on the internet, add its addresses in "Trusted proxies".</source>
         <target>হেডার উপেক্ষা করা হচ্ছে: এই সংযোগ (%s) Cloudflare বা কোনো বিশ্বস্ত প্রক্সি থেকে আসেনি। আপনার প্রক্সি ইন্টারনেটে থাকলে তার ঠিকানা «বিশ্বস্ত প্রক্সি»-তে যোগ করুন।</target>
       </trans-unit>
-      <trans-unit id="126">
+      <trans-unit id="137">
         <source>Nothing was blocked: the value is not valid, belongs to an employee, or is your own address.</source>
         <target>কিছুই ব্লক হয়নি: মানটি বৈধ নয়, কোনো কর্মীর, অথবা আপনার নিজের ঠিকানা।</target>
       </trans-unit>
-      <trans-unit id="127">
+      <trans-unit id="138">
         <source>Most of your customers may come from many countries, and an attacker changes country with a VPN. Filter only logging in, signing up and forms, and start with "Log only". Employees, people you let through and search engines are never filtered. Needs the firewall on (log or block).</source>
         <target>আপনার গ্রাহকরা অনেক দেশ থেকে আসতে পারেন, আর আক্রমণকারী VPN দিয়ে দেশ বদলায়। কেবল লগ ইন, নিবন্ধন ও ফর্ম ছাঁকুন, এবং «শুধু লগ» দিয়ে শুরু করুন। কর্মী, যাদের আপনি ঢুকতে দেন এবং সার্চ ইঞ্জিন কখনো ছাঁকা হয় না। ফায়ারওয়াল চালু থাকা দরকার (লগ বা ব্লক)।</target>
       </trans-unit>
-      <trans-unit id="128">
+      <trans-unit id="139">
         <source>The whole shop</source>
         <target>পুরো দোকান</target>
       </trans-unit>
-      <trans-unit id="129">
+      <trans-unit id="140">
         <source>On shop pages: no sniffing of file types, no framing by other sites, less referrer data, no camera, microphone or location for embedded content. Never one already sent.</source>
         <target>দোকানের পৃষ্ঠায়: ফাইলের ধরন অনুমান নয়, অন্য সাইটে জুড়ে দেওয়া নয়, কম রেফারার তথ্য, জুড়ে দেওয়া বিষয়বস্তুর জন্য ক্যামেরা, মাইক্রোফোন বা অবস্থান নয়। আগে পাঠানো হেডার কখনো আবার নয়।</target>
       </trans-unit>
-      <trans-unit id="130">
+      <trans-unit id="141">
         <source>Only when the whole shop works on HTTPS and will keep working: browsers remember it and refuse plain HTTP until it expires.</source>
         <target>কেবল তখনই, যখন পুরো দোকান HTTPS-এ চলে এবং চলতেই থাকবে: ব্রাউজার এটি মনে রাখে এবং মেয়াদ শেষ না হওয়া পর্যন্ত সাধারণ HTTP প্রত্যাখ্যান করে।</target>
       </trans-unit>
-      <trans-unit id="131">
+      <trans-unit id="142">
         <source>Never an employee, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6).</source>
         <target>কখনো কোনো কর্মী নয়, আপনার নিজের ঠিকানাও নয়। পরিসর /16 (IPv4) বা /32 (IPv6)-এর চেয়ে বড় নয়।</target>
       </trans-unit>
-      <trans-unit id="132">
+      <trans-unit id="143">
         <source>A visitor stopped by the firewall asks for a review. Open the Draco Insomnis module to let them through or not.</source>
         <target>ফায়ারওয়ালে আটকে যাওয়া একজন দর্শক পর্যালোচনা চাইছেন। তাকে ঢুকতে দেবেন কি না ঠিক করতে Draco Insomnis মডিউল খুলুন।</target>
       </trans-unit>
-      <trans-unit id="133">
+      <trans-unit id="144">
         <source>Thank you. The owner of the shop will look at it and, if it was a mistake, let you through.</source>
         <target>ধন্যবাদ। দোকানের মালিক এটি দেখবেন এবং ভুল হয়ে থাকলে আপনাকে ঢুকতে দেবেন।</target>
       </trans-unit>
-      <trans-unit id="134">
+      <trans-unit id="145">
         <source>This request was stopped for security reasons. If you think this is a mistake, tell the owner of the shop what you were doing:</source>
         <target>নিরাপত্তার কারণে এই অনুরোধটি থামানো হয়েছে। এটি ভুল মনে হলে দোকানের মালিককে জানান আপনি কী করছিলেন:</target>
       </trans-unit>
-      <trans-unit id="135">
+      <trans-unit id="146">
         <source>The test could not reach the shop from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts.</source>
         <target>পরীক্ষাটি সার্ভার থেকেই দোকানে পৌঁছাতে পারেনি (কিছু হোস্টিং এটি করতে দেয় না)। ফায়ারওয়াল তবুও কাজ করতে পারে: সাম্প্রতিক চেষ্টা দেখুন।</target>
       </trans-unit>
-      <trans-unit id="136">
+      <trans-unit id="147">
         <source>The test was stopped before it reached PrestaShop, by the hosting's own firewall. Good: two layers.</source>
         <target>পরীক্ষাটি PrestaShop-এ পৌঁছানোর আগেই হোস্টিংয়ের নিজস্ব ফায়ারওয়াল থামিয়ে দিয়েছে। ভালো: দুই স্তর।</target>
       </trans-unit>
-      <trans-unit id="137">
+      <trans-unit id="148">
         <source>%1$d attacks seen, %2$d blocked.</source>
         <target>%1$d আক্রমণ দেখা গেছে, %2$d ব্লক হয়েছে।</target>
       </trans-unit>
-      <trans-unit id="138">
+      <trans-unit id="149">
         <source>Sends a harmless attack-shaped request to the shop and tells you what happened. It is not logged.</source>
         <target>দোকানে আক্রমণের মতো দেখতে একটি নিরীহ অনুরোধ পাঠায় এবং কী হলো তা জানায়। এটি লগ করা হয় না।</target>
       </trans-unit>
-      <trans-unit id="139">
+      <trans-unit id="150">
         <source>From 8 to 64 characters; 0 leaves only the shop's own rules. Applied when a customer creates an account or changes the password.</source>
         <target>৮ থেকে ৬৪ অক্ষর; ০ রাখলে শুধু দোকানের নিজস্ব নিয়ম থাকে। গ্রাহক অ্যাকাউন্ট তৈরি বা পাসওয়ার্ড বদলালে প্রযোজ্য।</target>
       </trans-unit>
-      <trans-unit id="140">
+      <trans-unit id="151">
         <source>Asks Have I Been Pwned with k-anonymity: only 5 characters of the password's SHA-1 leave the shop, never the password. If the service does not answer in 3 seconds, the password is accepted.</source>
         <target>k-বেনামিত্বে Have I Been Pwned-কে জিজ্ঞেস করে: দোকান থেকে পাসওয়ার্ডের SHA-1-এর মাত্র ৫টি অক্ষর বাইরে যায়, পাসওয়ার্ড কখনো নয়। পরিষেবা ৩ সেকেন্ডে উত্তর না দিলে পাসওয়ার্ড গৃহীত হয়।</target>
       </trans-unit>
-      <trans-unit id="141">
+      <trans-unit id="152">
         <source>PHP never runs from the media folders</source>
         <target>মিডিয়া ফোল্ডার থেকে PHP কখনো চলে না</target>
       </trans-unit>
-      <trans-unit id="142">
+      <trans-unit id="153">
         <source>A rule in the .htaccess of img/ and upload/: a PHP file there is refused when someone asks for it from the web, which is how a file upload flaw is used. Checked with harmless requests and undone by itself if the server does not obey it (nginx) or the shop stops answering.</source>
         <target>img/ ও upload/-এর .htaccess-এ একটি নিয়ম: সেখানকার PHP ফাইল ওয়েব থেকে চাইলে প্রত্যাখ্যাত হয়, ফাইল আপলোডের ত্রুটি এভাবেই কাজে লাগানো হয়। ক্ষতিহীন অনুরোধ দিয়ে যাচাই করা হয় এবং সার্ভার নিয়মটি না মানলে (nginx) বা শপ সাড়া দেওয়া বন্ধ করলে নিজে থেকেই তুলে নেওয়া হয়।</target>
       </trans-unit>
-      <trans-unit id="143">
+      <trans-unit id="154">
         <source>PHP files in img/ and upload/ are refused from the web: checked with harmless requests.</source>
         <target>img/ ও upload/-এর PHP ফাইল ওয়েব থেকে প্রত্যাখ্যাত হয়: ক্ষতিহীন অনুরোধ দিয়ে যাচাই করা হয়েছে।</target>
       </trans-unit>
-      <trans-unit id="144">
+      <trans-unit id="155">
         <source>Switched off: a PHP file written in img/ or upload/ could be run from the web.</source>
         <target>বন্ধ: img/ বা upload/-এ লেখা একটি PHP ফাইল ওয়েব থেকে চালানো যেত।</target>
       </trans-unit>
-      <trans-unit id="145">
+      <trans-unit id="156">
         <source>The server does not obey the .htaccess rule (nginx?), so it was taken away again. Ask your hosting to deny .php in img/ and upload/.</source>
         <target>সার্ভার .htaccess নিয়ম মানে না (nginx?), তাই এটি আবার তুলে নেওয়া হয়েছে। আপনার হোস্টিংকে img/ ও upload/-এ .php বন্ধ করতে বলুন।</target>
       </trans-unit>
-      <trans-unit id="146">
+      <trans-unit id="157">
         <source>The .htaccess of img/ or upload/ cannot be written, or the shop cannot ask itself: nothing was changed.</source>
         <target>img/ বা upload/-এর .htaccess লেখা যায় না, অথবা শপ নিজের ঠিকানায় অনুরোধ পাঠাতে পারে না: কিছুই বদলানো হয়নি।</target>
       </trans-unit>
-      <trans-unit id="147">
+      <trans-unit id="158">
         <source>With the rule, the shop or its pictures stopped answering, so it was taken away again.</source>
         <target>নিয়মটি থাকায় শপ বা তার ছবি সাড়া দেওয়া বন্ধ করেছে, তাই এটি আবার তুলে নেওয়া হয়েছে।</target>
       </trans-unit>
-      <trans-unit id="148">
+      <trans-unit id="159">
         <source>Not checked yet.</source>
         <target>এখনো যাচাই করা হয়নি।</target>
       </trans-unit>
-      <trans-unit id="149">
+      <trans-unit id="160">
         <source>Media folders</source>
         <target>মিডিয়া ফোল্ডার</target>
       </trans-unit>

@@ -2,6 +2,10 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## Unreleased
+
+* PrestaShop, Joomla, Drupal and Moodle — an e-mail as soon as a new administrator appears (on by default), as in WordPress: who the account is, who made the change (someone logged in, the server's command line, or nobody) and from which address. Draco keeps the list of administrators (SuperAdmin employees, Super Users, Drupal's admin roles and user 1, Moodle's site administrators) and compares it when the CMS saves a user and every 10 minutes (Drupal also on cron; Moodle on every request at no cost and in its daily task), so an account written straight into the database is found too. The first check only keeps the list; each account is told once; at most 20 e-mails a day, and every one is in the events list as `admin:new`. A switch in each edition's settings turns the e-mail off.
+
 ## 0.4.3
 
 * Drupal — new tab «Site mail»: the site's mail through a real mailbox (SMTP) instead of PHP's mail(). The password is kept encrypted with the site's hash salt; the switch that makes it the mail system of the whole site only works after a test that went through with the same settings, and switching it off, or removing the module, puts back the mail system there was before. The last 30 messages are listed with their result.

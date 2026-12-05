@@ -15,6 +15,17 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['adminalert'] = '새 관리자가 나타나면 이메일 보내기';
+$string['adminalert_desc'] = '계정이 관리자가 되는 즉시 사이트 주소로 이메일을 보내며, 누가 어디에서 했는지도 알려 줍니다. 데이터베이스에 직접 기록된 계정도 몇 분 안에 찾아냅니다. 하루에 최대 20통입니다.';
+$string['adminnew_bycli'] = '서버의 명령줄에서 실행';
+$string['adminnew_bynobody'] = '로그인한 사람 없이 실행';
+$string['adminnew_bytimer'] = 'Draco의 정기 점검에서 발견됨: 사이트 자체 화면으로 만들어진 것이 아닙니다(데이터베이스에 직접 만든 것일 수 있음)';
+$string['adminnew_byuser'] = '{$a} 님이 로그인한 상태에서 실행';
+$string['adminnew_from'] = '주소: {$a}';
+$string['adminnew_intro'] = '{$a->user}({$a->email}) 님이 {$a->site}의 관리자가 되었습니다. {$a->by}.';
+$string['adminnew_tail'] = '본인이나 다른 관리자가 한 것이라면 할 일이 없습니다. 그렇지 않다면 즉시 이 계정의 관리자 권한을 회수하고 비밀번호를 변경하세요.';
+$string['adminnew_title'] = '새 관리자';
+$string['adminnew_when'] = '시각: {$a} UTC';
 $string['autoblock'] = '자동: 24시간에 봇 시도 {$a}번';
 $string['block'] = '차단';
 $string['blockadd'] = '주소 또는 범위 차단';

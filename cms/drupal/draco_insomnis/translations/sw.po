@@ -278,6 +278,39 @@ msgstr "Matokeo"
 msgid "Sent"
 msgstr "Imetumwa"
 
+msgid "E-mail when a new administrator appears"
+msgstr "Barua pepe msimamizi mpya anapotokea"
+
+msgid "An e-mail to the site's address as soon as an account becomes an administrator, with who did it and from where. An account written straight into the database is found within minutes too. At most 20 e-mails a day."
+msgstr "Barua pepe kwa anwani ya tovuti mara akaunti inapokuwa msimamizi, ikionyesha nani alifanya hivyo na kutoka wapi. Akaunti iliyoandikwa moja kwa moja kwenye hifadhidata pia hugunduliwa ndani ya dakika chache. Kiwango cha juu ni barua pepe 20 kwa siku."
+
+msgid "A new administrator"
+msgstr "Msimamizi mpya"
+
+msgid "%1$s (%2$s) became an administrator of %3$s, %4$s."
+msgstr "%1$s (%2$s) amekuwa msimamizi wa %3$s, %4$s."
+
+msgid "by %s, logged in"
+msgstr "na %s, aliyeingia"
+
+msgid "from the server's command line"
+msgstr "kutoka kwenye mstari wa amri wa seva"
+
+msgid "found by Draco's periodic check: it was not made through the site's own screens (perhaps straight in the database)"
+msgstr "imegunduliwa na ukaguzi wa mara kwa mara wa Draco: haikufanywa kupitia skrini za tovuti yenyewe (labda moja kwa moja kwenye hifadhidata)"
+
+msgid "with nobody logged in"
+msgstr "bila mtu yeyote kuwa ameingia"
+
+msgid "When: %s UTC"
+msgstr "Lini: %s UTC"
+
+msgid "From the address: %s"
+msgstr "Kutoka anwani: %s"
+
+msgid "If you or another administrator did this, there is nothing to do. If not, take its administrator rights away at once and change your password."
+msgstr "Ikiwa wewe au msimamizi mwingine mlifanya hivi, hakuna cha kufanya. Kama sivyo, ondoa mara moja haki za usimamizi za akaunti hii na ubadilishe nenosiri lako."
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "Kamwe si msimamizi, wala anwani yako mwenyewe. Safu zisizo pana kuliko /16 (IPv4) au /32 (IPv6)."
 

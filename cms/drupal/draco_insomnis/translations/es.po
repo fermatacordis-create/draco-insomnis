@@ -278,6 +278,39 @@ msgstr "Resultado"
 msgid "Sent"
 msgstr "Enviado"
 
+msgid "E-mail when a new administrator appears"
+msgstr "Correo cuando aparece un administrador nuevo"
+
+msgid "An e-mail to the site's address as soon as an account becomes an administrator, with who did it and from where. An account written straight into the database is found within minutes too. At most 20 e-mails a day."
+msgstr "Un correo a la dirección del sitio en cuanto una cuenta pasa a ser administradora, con quién lo hizo y desde dónde. Una cuenta escrita directamente en la base de datos también se detecta en pocos minutos. Como máximo 20 correos al día."
+
+msgid "A new administrator"
+msgstr "Un administrador nuevo"
+
+msgid "%1$s (%2$s) became an administrator of %3$s, %4$s."
+msgstr "%1$s (%2$s) ha pasado a ser administrador de %3$s, %4$s."
+
+msgid "by %s, logged in"
+msgstr "por %s, con la sesión iniciada"
+
+msgid "from the server's command line"
+msgstr "desde la línea de comandos del servidor"
+
+msgid "found by Draco's periodic check: it was not made through the site's own screens (perhaps straight in the database)"
+msgstr "detectado por la comprobación periódica de Draco: no se hizo desde las pantallas del propio sitio (quizá directamente en la base de datos)"
+
+msgid "with nobody logged in"
+msgstr "sin nadie con la sesión iniciada"
+
+msgid "When: %s UTC"
+msgstr "Cuándo: %s UTC"
+
+msgid "From the address: %s"
+msgstr "Desde la dirección: %s"
+
+msgid "If you or another administrator did this, there is nothing to do. If not, take its administrator rights away at once and change your password."
+msgstr "Si lo hiciste tú u otro administrador, no hay nada que hacer. Si no, quítale los permisos de administrador cuanto antes y cambia tu contraseña."
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "Nunca un administrador ni tu propia dirección. Rangos no más amplios que /16 (IPv4) o /32 (IPv6)."
 

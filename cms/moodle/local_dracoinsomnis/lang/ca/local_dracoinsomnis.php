@@ -15,6 +15,17 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['adminalert'] = 'Correu quan apareix un nou administrador';
+$string['adminalert_desc'] = 'Un correu a l\'adreça del web tan bon punt un compte passa a ser administrador, amb qui ho ha fet i des d\'on. Un compte escrit directament a la base de dades també es detecta en pocs minuts. Com a màxim 20 correus al dia.';
+$string['adminnew_bycli'] = 'des de la línia d\'ordres del servidor';
+$string['adminnew_bynobody'] = 'sense cap sessió iniciada';
+$string['adminnew_bytimer'] = 'detectat per la comprovació periòdica de Draco: no s\'ha fet des de les pantalles del propi web (potser directament a la base de dades)';
+$string['adminnew_byuser'] = 'per {$a}, amb la sessió iniciada';
+$string['adminnew_from'] = 'Des de l\'adreça: {$a}';
+$string['adminnew_intro'] = '{$a->user} ({$a->email}) ha passat a ser administrador de {$a->site}, {$a->by}.';
+$string['adminnew_tail'] = 'Si ho heu fet vós o un altre administrador, no cal fer res. Si no, traieu-li ara mateix els drets d\'administrador i canvieu la contrasenya.';
+$string['adminnew_title'] = 'Un nou administrador';
+$string['adminnew_when'] = 'Quan: {$a} UTC';
 $string['autoblock'] = 'Automàtic: {$a} intents de bot en 24 h';
 $string['block'] = 'Bloqueja';
 $string['blockadd'] = 'Bloquejar una adreça o un rang';

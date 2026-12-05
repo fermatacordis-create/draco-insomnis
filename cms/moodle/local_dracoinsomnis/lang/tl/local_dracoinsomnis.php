@@ -15,6 +15,17 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['adminalert'] = 'E-mail kapag may lumitaw na bagong administrator';
+$string['adminalert_desc'] = 'Isang e-mail sa address ng site sa sandaling maging administrator ang isang account, kasama kung sino ang gumawa nito at mula saan. Matutukoy rin sa loob ng ilang minuto ang account na isinulat nang direkta sa database. Hanggang 20 e-mail kada araw.';
+$string['adminnew_bycli'] = 'mula sa command line ng server';
+$string['adminnew_bynobody'] = 'na walang naka-log in';
+$string['adminnew_bytimer'] = 'natagpuan ng pana-panahong pagsusuri ng Draco: hindi ito ginawa sa mga screen ng site mismo (marahil direkta sa database)';
+$string['adminnew_byuser'] = 'ni {$a}, naka-log in';
+$string['adminnew_from'] = 'Mula sa address: {$a}';
+$string['adminnew_intro'] = 'Naging administrator ng {$a->site} si {$a->user} ({$a->email}), {$a->by}.';
+$string['adminnew_tail'] = 'Kung ikaw o ibang administrator ang gumawa nito, wala nang kailangang gawin. Kung hindi, alisin agad ang mga karapatan nito bilang administrator at palitan ang iyong password.';
+$string['adminnew_title'] = 'Isang bagong administrator';
+$string['adminnew_when'] = 'Kailan: {$a} UTC';
 $string['autoblock'] = 'Awtomatiko: {$a} pagtatangka ng bot sa loob ng 24 oras';
 $string['block'] = 'Harangan';
 $string['blockadd'] = 'Harangan ang isang address o saklaw';

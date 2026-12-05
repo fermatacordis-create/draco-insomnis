@@ -278,6 +278,39 @@ msgstr "Hasil"
 msgid "Sent"
 msgstr "Terkirim"
 
+msgid "E-mail when a new administrator appears"
+msgstr "E-mail saat administrator baru muncul"
+
+msgid "An e-mail to the site's address as soon as an account becomes an administrator, with who did it and from where. An account written straight into the database is found within minutes too. At most 20 e-mails a day."
+msgstr "E-mail ke alamat situs begitu sebuah akun menjadi administrator, berisi siapa yang melakukannya dan dari mana. Akun yang ditulis langsung ke database juga ditemukan dalam hitungan menit. Maksimal 20 e-mail per hari."
+
+msgid "A new administrator"
+msgstr "Administrator baru"
+
+msgid "%1$s (%2$s) became an administrator of %3$s, %4$s."
+msgstr "%1$s (%2$s) menjadi administrator %3$s, %4$s."
+
+msgid "by %s, logged in"
+msgstr "oleh %s, saat sedang masuk"
+
+msgid "from the server's command line"
+msgstr "dari baris perintah server"
+
+msgid "found by Draco's periodic check: it was not made through the site's own screens (perhaps straight in the database)"
+msgstr "ditemukan oleh pemeriksaan berkala Draco: akun ini tidak dibuat melalui layar situs itu sendiri (mungkin langsung di database)"
+
+msgid "with nobody logged in"
+msgstr "tanpa ada yang masuk"
+
+msgid "When: %s UTC"
+msgstr "Waktu: %s UTC"
+
+msgid "From the address: %s"
+msgstr "Dari alamat: %s"
+
+msgid "If you or another administrator did this, there is nothing to do. If not, take its administrator rights away at once and change your password."
+msgstr "Jika Anda atau administrator lain yang melakukannya, tidak ada yang perlu dilakukan. Jika bukan, segera cabut hak administratornya dan ganti kata sandi Anda."
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "Tidak pernah administrator, juga bukan alamat Anda sendiri. Rentang tidak lebih lebar dari /16 (IPv4) atau /32 (IPv6)."
 

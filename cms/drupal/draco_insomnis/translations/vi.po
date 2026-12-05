@@ -278,6 +278,39 @@ msgstr "Kết quả"
 msgid "Sent"
 msgstr "Đã gửi"
 
+msgid "E-mail when a new administrator appears"
+msgstr "E-mail khi có quản trị viên mới"
+
+msgid "An e-mail to the site's address as soon as an account becomes an administrator, with who did it and from where. An account written straight into the database is found within minutes too. At most 20 e-mails a day."
+msgstr "Một e-mail gửi đến địa chỉ của trang web ngay khi một tài khoản trở thành quản trị viên, cho biết ai đã làm và từ đâu. Tài khoản được ghi thẳng vào cơ sở dữ liệu cũng sẽ bị phát hiện trong vài phút. Tối đa 20 e-mail mỗi ngày."
+
+msgid "A new administrator"
+msgstr "Quản trị viên mới"
+
+msgid "%1$s (%2$s) became an administrator of %3$s, %4$s."
+msgstr "%1$s (%2$s) đã trở thành quản trị viên của %3$s, %4$s."
+
+msgid "by %s, logged in"
+msgstr "bởi %s, đã đăng nhập"
+
+msgid "from the server's command line"
+msgstr "từ dòng lệnh của máy chủ"
+
+msgid "found by Draco's periodic check: it was not made through the site's own screens (perhaps straight in the database)"
+msgstr "do kiểm tra định kỳ của Draco phát hiện: không được tạo qua các màn hình của chính trang web (có thể ghi thẳng vào cơ sở dữ liệu)"
+
+msgid "with nobody logged in"
+msgstr "khi không có ai đăng nhập"
+
+msgid "When: %s UTC"
+msgstr "Thời gian: %s UTC"
+
+msgid "From the address: %s"
+msgstr "Từ địa chỉ: %s"
+
+msgid "If you or another administrator did this, there is nothing to do. If not, take its administrator rights away at once and change your password."
+msgstr "Nếu bạn hoặc quản trị viên khác đã làm việc này thì không cần làm gì. Nếu không, hãy thu hồi ngay quyền quản trị viên của tài khoản đó và đổi mật khẩu của bạn."
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "Không bao giờ là quản trị viên hay địa chỉ của chính bạn. Dải không rộng hơn /16 (IPv4) hoặc /32 (IPv6)."
 

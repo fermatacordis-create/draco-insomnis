@@ -15,6 +15,17 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['adminalert'] = 'Yangi administrator paydo bo‘lganda e-pochta';
+$string['adminalert_desc'] = 'Hisob administrator bo‘lishi bilan sayt manziliga e-pochta yuboriladi: uni kim va qayerdan qilgani ko‘rsatiladi. To‘g‘ridan-to‘g‘ri ma’lumotlar bazasiga yozilgan hisob ham bir necha daqiqada topiladi. Kuniga ko‘pi bilan 20 ta e-pochta.';
+$string['adminnew_bycli'] = 'serverning buyruq qatoridan';
+$string['adminnew_bynobody'] = 'hech kim tizimga kirmagan holda';
+$string['adminnew_bytimer'] = 'Draco davriy tekshiruvida topildi: u saytning o‘z ekranlari orqali qilinmagan (ehtimol, to‘g‘ridan-to‘g‘ri ma’lumotlar bazasida)';
+$string['adminnew_byuser'] = '{$a} tomonidan, tizimga kirgan holda';
+$string['adminnew_from'] = 'Manzildan: {$a}';
+$string['adminnew_intro'] = '{$a->user} ({$a->email}) {$a->site} saytining administratori bo‘ldi, {$a->by}.';
+$string['adminnew_tail'] = 'Buni siz yoki boshqa administrator qilgan bo‘lsangiz, hech narsa qilish shart emas. Aks holda, uning administrator huquqlarini darhol olib tashlang va parolingizni o‘zgartiring.';
+$string['adminnew_title'] = 'Yangi administrator';
+$string['adminnew_when'] = 'Vaqt: {$a} UTC';
 $string['autoblock'] = 'Avtomatik: 24 soatda {$a} ta bot urinishi';
 $string['block'] = 'Bloklash';
 $string['blockadd'] = 'Manzil yoki diapazonni bloklash';

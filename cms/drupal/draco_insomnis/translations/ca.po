@@ -278,6 +278,39 @@ msgstr "Resultat"
 msgid "Sent"
 msgstr "Enviat"
 
+msgid "E-mail when a new administrator appears"
+msgstr "Correu quan apareix un nou administrador"
+
+msgid "An e-mail to the site's address as soon as an account becomes an administrator, with who did it and from where. An account written straight into the database is found within minutes too. At most 20 e-mails a day."
+msgstr "Un correu a l'adreça del web tan bon punt un compte passa a ser administrador, amb qui ho ha fet i des d'on. Un compte escrit directament a la base de dades també es detecta en pocs minuts. Com a màxim 20 correus al dia."
+
+msgid "A new administrator"
+msgstr "Un nou administrador"
+
+msgid "%1$s (%2$s) became an administrator of %3$s, %4$s."
+msgstr "%1$s (%2$s) ha passat a ser administrador de %3$s, %4$s."
+
+msgid "by %s, logged in"
+msgstr "per %s, amb la sessió iniciada"
+
+msgid "from the server's command line"
+msgstr "des de la línia d'ordres del servidor"
+
+msgid "found by Draco's periodic check: it was not made through the site's own screens (perhaps straight in the database)"
+msgstr "detectat per la comprovació periòdica de Draco: no s'ha fet des de les pantalles del propi web (potser directament a la base de dades)"
+
+msgid "with nobody logged in"
+msgstr "sense cap sessió iniciada"
+
+msgid "When: %s UTC"
+msgstr "Quan: %s UTC"
+
+msgid "From the address: %s"
+msgstr "Des de l'adreça: %s"
+
+msgid "If you or another administrator did this, there is nothing to do. If not, take its administrator rights away at once and change your password."
+msgstr "Si ho heu fet vós o un altre administrador, no cal fer res. Si no, traieu-li ara mateix els drets d'administrador i canvieu la contrasenya."
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "Mai un administrador ni la teva pròpia adreça. Rangs no més amplis que /16 (IPv4) o /32 (IPv6)."
 

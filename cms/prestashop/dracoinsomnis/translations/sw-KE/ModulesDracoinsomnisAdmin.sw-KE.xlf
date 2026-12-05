@@ -423,178 +423,222 @@
         <target>Kagua tena</target>
       </trans-unit>
       <trans-unit id="106">
+        <source>E-mail when a new administrator appears</source>
+        <target>Barua pepe msimamizi mpya anapotokea</target>
+      </trans-unit>
+      <trans-unit id="107">
+        <source>An e-mail to the site's address as soon as an account becomes an administrator, with who did it and from where. An account written straight into the database is found within minutes too. At most 20 e-mails a day.</source>
+        <target>Barua pepe kwa anwani ya tovuti mara akaunti inapokuwa msimamizi, ikionyesha nani alifanya hivyo na kutoka wapi. Akaunti iliyoandikwa moja kwa moja kwenye hifadhidata pia hugunduliwa ndani ya dakika chache. Kiwango cha juu ni barua pepe 20 kwa siku.</target>
+      </trans-unit>
+      <trans-unit id="108">
+        <source>A new administrator</source>
+        <target>Msimamizi mpya</target>
+      </trans-unit>
+      <trans-unit id="109">
+        <source>%1$s (%2$s) became an administrator of %3$s, %4$s.</source>
+        <target>%1$s (%2$s) amekuwa msimamizi wa %3$s, %4$s.</target>
+      </trans-unit>
+      <trans-unit id="110">
+        <source>by %s, logged in</source>
+        <target>na %s, aliyeingia</target>
+      </trans-unit>
+      <trans-unit id="111">
+        <source>from the server's command line</source>
+        <target>kutoka kwenye mstari wa amri wa seva</target>
+      </trans-unit>
+      <trans-unit id="112">
+        <source>found by Draco's periodic check: it was not made through the site's own screens (perhaps straight in the database)</source>
+        <target>imegunduliwa na ukaguzi wa mara kwa mara wa Draco: haikufanywa kupitia skrini za tovuti yenyewe (labda moja kwa moja kwenye hifadhidata)</target>
+      </trans-unit>
+      <trans-unit id="113">
+        <source>with nobody logged in</source>
+        <target>bila mtu yeyote kuwa ameingia</target>
+      </trans-unit>
+      <trans-unit id="114">
+        <source>When: %s UTC</source>
+        <target>Lini: %s UTC</target>
+      </trans-unit>
+      <trans-unit id="115">
+        <source>From the address: %s</source>
+        <target>Kutoka anwani: %s</target>
+      </trans-unit>
+      <trans-unit id="116">
+        <source>If you or another administrator did this, there is nothing to do. If not, take its administrator rights away at once and change your password.</source>
+        <target>Ikiwa wewe au msimamizi mwingine mlifanya hivi, hakuna cha kufanya. Kama sivyo, ondoa mara moja haki za usimamizi za akaunti hii na ubadilishe nenosiri lako.</target>
+      </trans-unit>
+      <trans-unit id="117">
         <source>Draco Insomnis</source>
         <target>Draco Insomnis</target>
       </trans-unit>
-      <trans-unit id="107">
+      <trans-unit id="118">
         <source>Works: a database injection was recognised. In "Log only" it is written down but not stopped; switch to "Block" when you are ready.</source>
         <target>Inafanya kazi: uingizaji kwenye hifadhidata umetambuliwa. Katika "Rekodi tu" unaandikwa lakini hauzuiwi; hamia "Zuia" ukiwa tayari.</target>
       </trans-unit>
-      <trans-unit id="108">
+      <trans-unit id="119">
         <source>Settings</source>
         <target>Mipangilio</target>
       </trans-unit>
-      <trans-unit id="109">
+      <trans-unit id="120">
         <source>Save</source>
         <target>Hifadhi</target>
       </trans-unit>
-      <trans-unit id="110">
+      <trans-unit id="121">
         <source>Stops fake customer sign-ups without captchas, firewall and anti-copy limits. Open source.</source>
         <target>Huzuia usajili bandia wa wateja bila captcha, ngome ya mtandao na vikomo dhidi ya kunakili. Chanzo huria.</target>
       </trans-unit>
-      <trans-unit id="111">
+      <trans-unit id="122">
         <source>Settings saved.</source>
         <target>Mipangilio imehifadhiwa.</target>
       </trans-unit>
-      <trans-unit id="112">
+      <trans-unit id="123">
         <source>Stops fake customer sign-ups without captchas: bots get no account, and every suspicious attempt is kept for 90 days as evidence for an abuse report. Nothing is ever sent back to the attacker.</source>
         <target>Huzuia usajili bandia wa wateja bila captcha: roboti hazipati akaunti, na kila jaribio la kutiliwa shaka huhifadhiwa siku 90 kama ushahidi wa ripoti ya matumizi mabaya. Hakuna kinachorudishwa kwa mshambuliaji.</target>
       </trans-unit>
-      <trans-unit id="113">
+      <trans-unit id="124">
         <source>Your address as the module sees it:</source>
         <target>Anwani yako kama moduli inavyoiona:</target>
       </trans-unit>
-      <trans-unit id="114">
+      <trans-unit id="125">
         <source>(connection address:</source>
         <target>(anwani ya muunganisho:</target>
       </trans-unit>
-      <trans-unit id="115">
+      <trans-unit id="126">
         <source>If the shop is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in "Visitor address".</source>
         <target>Ikiwa duka liko nyuma ya Cloudflare au proksi nyingine na hizi zinatofautiana na anwani yako halisi, chagua chaguo linalofaa katika “Anwani ya mgeni”.</target>
       </trans-unit>
-      <trans-unit id="116">
+      <trans-unit id="127">
         <source>Protect customer sign-ups</source>
         <target>Linda usajili wa wateja</target>
       </trans-unit>
-      <trans-unit id="117">
+      <trans-unit id="128">
         <source>Adds an invisible trap and a signed page stamp to the sign-up form (account page and checkout). Bots get no account; three bot attempts in a day block the address for a week.</source>
         <target>Huongeza mtego usioonekana na muhuri wa ukurasa uliotiwa saini kwenye fomu ya usajili (ukurasa wa akaunti na malipo). Roboti hazipati akaunti; majaribio matatu ya roboti kwa siku moja huzuia anwani kwa wiki moja.</target>
       </trans-unit>
-      <trans-unit id="118">
+      <trans-unit id="129">
         <source>Yes</source>
         <target>Ndiyo</target>
       </trans-unit>
-      <trans-unit id="119">
+      <trans-unit id="130">
         <source>No</source>
         <target>Hapana</target>
       </trans-unit>
-      <trans-unit id="120">
+      <trans-unit id="131">
         <source>Stops requests with the shape of an attack (database injection, reading server files, running code, scripts in links) and scanners such as sqlmap or Nikto. Start with "Log only" and move to "Block" after a few days. Five attacks in 10 minutes block the address for a week; blocked addresses can still browse, but not post. Emergency exit: define('DRACO_WAF_OFF', true); in config/defines_custom.inc.php.</source>
         <target>Huzuia maombi yenye umbo la shambulio (kudunga hifadhidata, kusoma faili za seva, kuendesha msimbo, hati katika viungo) na vichanganuzi kama sqlmap au Nikto. Anza na “Rekodi tu” kisha badilisha kuwa “Zuia” baada ya siku chache. Mashambulio matano ndani ya dakika 10 huzuia anwani kwa wiki moja; anwani zilizozuiwa bado zinaweza kuvinjari, lakini haziwezi kutuma. Njia ya dharura: define('DRACO_WAF_OFF', true); katika config/defines_custom.inc.php.</target>
       </trans-unit>
-      <trans-unit id="121">
+      <trans-unit id="132">
         <source>More pages per minute than a person reads get "429 Too many requests" until the minute ends. Logged-in customers, your own addresses and search engines verified by DNS (Google, Bing, Apple, Yandex) are never limited.</source>
         <target>Anayeomba kurasa nyingi kwa dakika kuliko anavyosoma mtu hupata “429 Too many requests” hadi dakika iishe. Wateja walioingia, anwani zako mwenyewe na injini za utafutaji zilizothibitishwa kwa DNS (Google, Bing, Apple, Yandex) hawawekewi kikomo kamwe.</target>
       </trans-unit>
-      <trans-unit id="122">
+      <trans-unit id="133">
         <source>Leave "Connection address" unless the shop is behind a proxy: a header can be forged by anyone.</source>
         <target>Acha “Anwani ya muunganisho” isipokuwa duka liko nyuma ya proksi: kichwa kinaweza kughushiwa na yeyote.</target>
       </trans-unit>
-      <trans-unit id="123">
+      <trans-unit id="134">
         <source>One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot.</source>
         <target>Safu moja kwa kila mstari (CIDR), inayoongezwa kwa zile moduli inazozijua tayari. Kuwa kwenye orodha hii huongeza alama tu: peke yake haimfanyi mtu yeyote kuwa roboti.</target>
       </trans-unit>
-      <trans-unit id="124">
+      <trans-unit id="135">
         <source>This request was stopped for security reasons. If you think this is a mistake, contact the owner of the shop.</source>
         <target>Ombi hili limezuiwa kwa sababu za usalama. Ikiwa unadhani ni kosa, wasiliana na mmiliki wa duka.</target>
       </trans-unit>
-      <trans-unit id="125">
+      <trans-unit id="136">
         <source>The header is ignored: this connection (%s) does not come from Cloudflare or from a trusted proxy. If your proxy is on the internet, add its addresses in "Trusted proxies".</source>
         <target>Kichwa kinapuuzwa: muunganisho huu (%s) haukutoka Cloudflare wala kwa proksi inayoaminika. Ikiwa proksi yako iko kwenye intaneti, ongeza anwani zake katika “Proksi zinazoaminika”.</target>
       </trans-unit>
-      <trans-unit id="126">
+      <trans-unit id="137">
         <source>Nothing was blocked: the value is not valid, belongs to an employee, or is your own address.</source>
         <target>Hakuna kilichozuiwa: thamani si sahihi, ni ya mfanyakazi, au ni anwani yako mwenyewe.</target>
       </trans-unit>
-      <trans-unit id="127">
+      <trans-unit id="138">
         <source>Most of your customers may come from many countries, and an attacker changes country with a VPN. Filter only logging in, signing up and forms, and start with "Log only". Employees, people you let through and search engines are never filtered. Needs the firewall on (log or block).</source>
         <target>Wateja wako wanaweza kutoka nchi nyingi, na mshambuliaji hubadilisha nchi kwa VPN. Chuja kuingia, usajili na fomu tu, na uanze na “Rekodi tu”. Wafanyakazi, watu unaowaruhusu kupita na injini za utafutaji hawachujwi kamwe. Inahitaji ngome ya mtandao iwashwe (rekodi au zuia).</target>
       </trans-unit>
-      <trans-unit id="128">
+      <trans-unit id="139">
         <source>The whole shop</source>
         <target>Duka zima</target>
       </trans-unit>
-      <trans-unit id="129">
+      <trans-unit id="140">
         <source>On shop pages: no sniffing of file types, no framing by other sites, less referrer data, no camera, microphone or location for embedded content. Never one already sent.</source>
         <target>Kwenye kurasa za duka: hakuna kukisia aina za faili, hakuna kupachikwa ndani ya tovuti nyingine, data ndogo ya kirejeleo, hakuna kamera, maikrofoni wala mahali kwa maudhui yaliyopachikwa. Kamwe kichwa ambacho tayari kimetumwa.</target>
       </trans-unit>
-      <trans-unit id="130">
+      <trans-unit id="141">
         <source>Only when the whole shop works on HTTPS and will keep working: browsers remember it and refuse plain HTTP until it expires.</source>
         <target>Tu ikiwa duka zima linafanya kazi kwa HTTPS na litaendelea hivyo: vivinjari hukumbuka hilo na hukataa HTTP ya kawaida hadi muda uishe.</target>
       </trans-unit>
-      <trans-unit id="131">
+      <trans-unit id="142">
         <source>Never an employee, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6).</source>
         <target>Kamwe si mfanyakazi, wala anwani yako mwenyewe. Safu zisizo pana kuliko /16 (IPv4) au /32 (IPv6).</target>
       </trans-unit>
-      <trans-unit id="132">
+      <trans-unit id="143">
         <source>A visitor stopped by the firewall asks for a review. Open the Draco Insomnis module to let them through or not.</source>
         <target>Mgeni aliyezuiwa na ngome ya mtandao anaomba ukaguzi. Fungua moduli ya Draco Insomnis ili umruhusu kupita au la.</target>
       </trans-unit>
-      <trans-unit id="133">
+      <trans-unit id="144">
         <source>Thank you. The owner of the shop will look at it and, if it was a mistake, let you through.</source>
         <target>Asante. Mmiliki wa duka ataliangalia na, ikiwa lilikuwa kosa, atakuruhusu kupita.</target>
       </trans-unit>
-      <trans-unit id="134">
+      <trans-unit id="145">
         <source>This request was stopped for security reasons. If you think this is a mistake, tell the owner of the shop what you were doing:</source>
         <target>Ombi hili limezuiwa kwa sababu za usalama. Ikiwa unadhani ni kosa, mweleze mmiliki wa duka ulichokuwa ukifanya:</target>
       </trans-unit>
-      <trans-unit id="135">
+      <trans-unit id="146">
         <source>The test could not reach the shop from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts.</source>
         <target>Jaribio halikuweza kufikia duka kutoka kwenye seva yenyewe (baadhi ya wahudumu wa tovuti hawaruhusu hilo). Ngome ya mtandao bado inaweza kuwa inafanya kazi: angalia majaribio ya hivi karibuni.</target>
       </trans-unit>
-      <trans-unit id="136">
+      <trans-unit id="147">
         <source>The test was stopped before it reached PrestaShop, by the hosting's own firewall. Good: two layers.</source>
         <target>Jaribio lilizuiwa kabla ya kufika PrestaShop, na ngome ya mtandao ya mhudumu wa tovuti mwenyewe. Vizuri: tabaka mbili.</target>
       </trans-unit>
-      <trans-unit id="137">
+      <trans-unit id="148">
         <source>%1$d attacks seen, %2$d blocked.</source>
         <target>Mashambulizi %1$d yameonekana, %2$d yamezuiwa.</target>
       </trans-unit>
-      <trans-unit id="138">
+      <trans-unit id="149">
         <source>Sends a harmless attack-shaped request to the shop and tells you what happened. It is not logged.</source>
         <target>Hutuma kwa duka ombi lisilo na madhara lenye umbo la shambulio na kukueleza kilichotokea. Halirekodiwi.</target>
       </trans-unit>
-      <trans-unit id="139">
+      <trans-unit id="150">
         <source>From 8 to 64 characters; 0 leaves only the shop's own rules. Applied when a customer creates an account or changes the password.</source>
         <target>Herufi 8 hadi 64; 0 huacha sheria za duka lenyewe pekee. Hutumika mteja anapounda akaunti au kubadilisha nywila.</target>
       </trans-unit>
-      <trans-unit id="140">
+      <trans-unit id="151">
         <source>Asks Have I Been Pwned with k-anonymity: only 5 characters of the password's SHA-1 leave the shop, never the password. If the service does not answer in 3 seconds, the password is accepted.</source>
         <target>Huuliza Have I Been Pwned kwa k-utambulisho fiche: ni herufi 5 tu za SHA-1 ya nywila zinazotoka kwenye duka, kamwe si nywila yenyewe. Huduma isipojibu ndani ya sekunde 3, nywila hukubaliwa.</target>
       </trans-unit>
-      <trans-unit id="141">
+      <trans-unit id="152">
         <source>PHP never runs from the media folders</source>
         <target>PHP haiendeshwi kamwe kutoka kwenye folda za media</target>
       </trans-unit>
-      <trans-unit id="142">
+      <trans-unit id="153">
         <source>A rule in the .htaccess of img/ and upload/: a PHP file there is refused when someone asks for it from the web, which is how a file upload flaw is used. Checked with harmless requests and undone by itself if the server does not obey it (nginx) or the shop stops answering.</source>
         <target>Kanuni katika .htaccess ya img/ na upload/: faili ya PHP iliyopo hapo hukataliwa mtu anapoiomba kutoka kwenye wavuti, ndivyo dosari ya kupakia faili inavyotumiwa. Imekaguliwa kwa maombi yasiyo na madhara na hujiondoa yenyewe seva isipoitii (nginx) au duka likiacha kujibu.</target>
       </trans-unit>
-      <trans-unit id="143">
+      <trans-unit id="154">
         <source>PHP files in img/ and upload/ are refused from the web: checked with harmless requests.</source>
         <target>Faili za PHP katika img/ na upload/ zinakataliwa kutoka kwenye wavuti: imekaguliwa kwa maombi yasiyo na madhara.</target>
       </trans-unit>
-      <trans-unit id="144">
+      <trans-unit id="155">
         <source>Switched off: a PHP file written in img/ or upload/ could be run from the web.</source>
         <target>Imezimwa: faili ya PHP iliyoandikwa katika img/ au upload/ ingeweza kuendeshwa kutoka kwenye wavuti.</target>
       </trans-unit>
-      <trans-unit id="145">
+      <trans-unit id="156">
         <source>The server does not obey the .htaccess rule (nginx?), so it was taken away again. Ask your hosting to deny .php in img/ and upload/.</source>
         <target>Seva haitii kanuni ya .htaccess (nginx?), kwa hiyo iliondolewa tena. Omba huduma yako ya hosting ikatae .php katika img/ na upload/.</target>
       </trans-unit>
-      <trans-unit id="146">
+      <trans-unit id="157">
         <source>The .htaccess of img/ or upload/ cannot be written, or the shop cannot ask itself: nothing was changed.</source>
         <target>Haiwezekani kuandika .htaccess ya img/ au upload/, au duka haliwezi kujiomba lenyewe: hakuna kilichobadilishwa.</target>
       </trans-unit>
-      <trans-unit id="147">
+      <trans-unit id="158">
         <source>With the rule, the shop or its pictures stopped answering, so it was taken away again.</source>
         <target>Kwa kanuni hiyo, duka au picha zake ziliacha kujibu, kwa hiyo iliondolewa tena.</target>
       </trans-unit>
-      <trans-unit id="148">
+      <trans-unit id="159">
         <source>Not checked yet.</source>
         <target>Bado haijakaguliwa.</target>
       </trans-unit>
-      <trans-unit id="149">
+      <trans-unit id="160">
         <source>Media folders</source>
         <target>Folda za media</target>
       </trans-unit>

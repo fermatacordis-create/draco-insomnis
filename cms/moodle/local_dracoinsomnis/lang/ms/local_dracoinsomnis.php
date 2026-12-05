@@ -15,6 +15,17 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['adminalert'] = 'E-mel apabila pentadbir baharu muncul';
+$string['adminalert_desc'] = 'E-mel ke alamat laman sebaik sahaja sesebuah akaun menjadi pentadbir, dengan maklumat siapa yang melakukannya dan dari mana. Akaun yang ditulis terus ke dalam pangkalan data juga dikesan dalam beberapa minit. Paling banyak 20 e-mel sehari.';
+$string['adminnew_bycli'] = 'dari baris perintah pelayan';
+$string['adminnew_bynobody'] = 'tanpa sesiapa log masuk';
+$string['adminnew_bytimer'] = 'dikesan oleh semakan berkala Draco: ia tidak dibuat melalui skrin laman itu sendiri (mungkin terus dalam pangkalan data)';
+$string['adminnew_byuser'] = 'oleh {$a}, semasa log masuk';
+$string['adminnew_from'] = 'Dari alamat: {$a}';
+$string['adminnew_intro'] = '{$a->user} ({$a->email}) menjadi pentadbir {$a->site}, {$a->by}.';
+$string['adminnew_tail'] = 'Jika anda atau pentadbir lain yang melakukannya, tiada apa yang perlu dibuat. Jika bukan, tarik balik hak pentadbirnya dengan segera dan tukar kata laluan anda.';
+$string['adminnew_title'] = 'Pentadbir baharu';
+$string['adminnew_when'] = 'Bila: {$a} UTC';
 $string['autoblock'] = 'Automatik: {$a} cubaan bot dalam 24 jam';
 $string['block'] = 'Sekat';
 $string['blockadd'] = 'Sekat alamat atau julat';

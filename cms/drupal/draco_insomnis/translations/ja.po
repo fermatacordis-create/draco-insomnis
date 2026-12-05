@@ -278,6 +278,39 @@ msgstr "結果"
 msgid "Sent"
 msgstr "送信済み"
 
+msgid "E-mail when a new administrator appears"
+msgstr "新しい管理者が現れたときのメール"
+
+msgid "An e-mail to the site's address as soon as an account becomes an administrator, with who did it and from where. An account written straight into the database is found within minutes too. At most 20 e-mails a day."
+msgstr "アカウントが管理者になるとすぐに、サイトのアドレスへメールを送ります。誰がどこから行ったかも記載します。データベースに直接書き込まれたアカウントも数分以内に見つけます。1日あたり最大20通です。"
+
+msgid "A new administrator"
+msgstr "新しい管理者"
+
+msgid "%1$s (%2$s) became an administrator of %3$s, %4$s."
+msgstr "%1$s（%2$s）が %3$s の管理者になりました（%4$s）。"
+
+msgid "by %s, logged in"
+msgstr "%s がログイン中に操作"
+
+msgid "from the server's command line"
+msgstr "サーバーのコマンドラインから"
+
+msgid "found by Draco's periodic check: it was not made through the site's own screens (perhaps straight in the database)"
+msgstr "Dracoの定期チェックで発見：サイト自身の画面から作られたものではありません（おそらくデータベースへの直接書き込み）"
+
+msgid "with nobody logged in"
+msgstr "誰もログインしていない状態で"
+
+msgid "When: %s UTC"
+msgstr "日時：%s UTC"
+
+msgid "From the address: %s"
+msgstr "送信元アドレス：%s"
+
+msgid "If you or another administrator did this, there is nothing to do. If not, take its administrator rights away at once and change your password."
+msgstr "あなたまたは他の管理者が行った場合は、何もする必要はありません。そうでない場合は、すぐにこのアカウントの管理者権限を外し、パスワードを変更してください。"
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "管理者やあなた自身のアドレスは対象外です。範囲は /16（IPv4）または /32（IPv6）より広くできません。"
 

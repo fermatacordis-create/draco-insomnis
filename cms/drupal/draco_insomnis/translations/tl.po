@@ -278,6 +278,39 @@ msgstr "Resulta"
 msgid "Sent"
 msgstr "Naipadala"
 
+msgid "E-mail when a new administrator appears"
+msgstr "E-mail kapag may lumitaw na bagong administrator"
+
+msgid "An e-mail to the site's address as soon as an account becomes an administrator, with who did it and from where. An account written straight into the database is found within minutes too. At most 20 e-mails a day."
+msgstr "Isang e-mail sa address ng site sa sandaling maging administrator ang isang account, kasama kung sino ang gumawa nito at mula saan. Matutukoy rin sa loob ng ilang minuto ang account na isinulat nang direkta sa database. Hanggang 20 e-mail kada araw."
+
+msgid "A new administrator"
+msgstr "Isang bagong administrator"
+
+msgid "%1$s (%2$s) became an administrator of %3$s, %4$s."
+msgstr "Naging administrator ng %3$s si %1$s (%2$s), %4$s."
+
+msgid "by %s, logged in"
+msgstr "ni %s, naka-log in"
+
+msgid "from the server's command line"
+msgstr "mula sa command line ng server"
+
+msgid "found by Draco's periodic check: it was not made through the site's own screens (perhaps straight in the database)"
+msgstr "natagpuan ng pana-panahong pagsusuri ng Draco: hindi ito ginawa sa mga screen ng site mismo (marahil direkta sa database)"
+
+msgid "with nobody logged in"
+msgstr "na walang naka-log in"
+
+msgid "When: %s UTC"
+msgstr "Kailan: %s UTC"
+
+msgid "From the address: %s"
+msgstr "Mula sa address: %s"
+
+msgid "If you or another administrator did this, there is nothing to do. If not, take its administrator rights away at once and change your password."
+msgstr "Kung ikaw o ibang administrator ang gumawa nito, wala nang kailangang gawin. Kung hindi, alisin agad ang mga karapatan nito bilang administrator at palitan ang iyong password."
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "Hindi kailanman ang administrator, at hindi rin ang sarili mong address. Mga saklaw na hindi lalawak sa /16 (IPv4) o /32 (IPv6)."
 

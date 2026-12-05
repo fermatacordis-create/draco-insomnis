@@ -129,7 +129,9 @@ itself. PHP in the media folders never runs from the web: PrestaShop (`img/`, `u
 (`images/`, `files/`) get the same `.htaccess` section as WordPress, checked with harmless probes and
 undone by itself when the server does not obey; Drupal core already writes its own rule in
 `sites/*/files`, so Draco only checks it (status report, and a button in the settings); Moodle keeps
-its files outside the web folder. Two-step login stays WordPress-only. And for
+its files outside the web folder. A new administrator is e-mailed at once (who did it, from where), also
+when the account is written straight into the database: Draco keeps the list and compares it when
+the CMS saves a user and every 10 minutes. Two-step login stays WordPress-only. And for
 **Laravel** 11 to 13 apps, as a Composer package (`notoriusvision/draco-insomnis-laravel`), and for
 **Magento** 2.4 and **Mage-OS** shops (module `DracoInsomnis_Magento`). Every
 package is built from the same `src/Core`, so an improvement there reaches all of them with the next
@@ -141,6 +143,8 @@ build.
   password without encryption to another host) for the editions without a mailer of their own (Drupal,
   server). `src/Core/MailCheck.php` reads a CMS's own mail setting and keeps the short log of Draco's
   messages.
+- `src/Core/AdminWatch.php` — the administrators' list kept and compared, for the new-administrator
+  e-mail of the editions without WordPress (`Guardia/AdminAlert`).
 - `src/Core/UploadsLock.php` — the `.htaccess` section that keeps PHP from running in a media folder,
   its probes and its undo, for the editions without WordPress's own (`Guardia/UploadsGuard`).
 - `src/Core/` — plain PHP, no CMS. The building blocks: scoring (`BotScore`), network lists
