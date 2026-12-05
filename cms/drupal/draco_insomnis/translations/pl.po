@@ -254,6 +254,30 @@ msgstr "Zapora jest wyłączona: włącz ją, zapisz i przetestuj ponownie."
 msgid "The test could not reach the site from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts."
 msgstr "Test nie mógł dotrzeć do witryny z samego serwera (niektóre hostingi na to nie pozwalają). Zapora może mimo to działać: sprawdź ostatnie próby."
 
+msgid "Site mail"
+msgstr "Poczta witryny"
+
+msgid "Send a test"
+msgstr "Wyślij test"
+
+msgid "None yet."
+msgstr "Jeszcze nic."
+
+msgid "When"
+msgstr "Kiedy"
+
+msgid "To"
+msgstr "Do"
+
+msgid "Subject"
+msgstr "Temat"
+
+msgid "Result"
+msgstr "Wynik"
+
+msgid "Sent"
+msgstr "Wysłano"
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "Nigdy administrator ani Twój własny adres. Zakresy nie szersze niż /16 (IPv4) lub /32 (IPv6)."
 
@@ -295,6 +319,99 @@ msgstr "Sprawdzenie: @email"
 
 msgid "The test was stopped before it reached Drupal, by the hosting's own firewall. Good: two layers."
 msgstr "Test został zatrzymany przed Drupalem przez zaporę hostingu. Dobrze: dwie warstwy."
+
+msgid "Drupal sends its mail with PHP's mail(), which often ends in spam or never leaves the server. Here it goes through a real mailbox: your e-mail provider's server, with your user and password. The password is kept encrypted."
+msgstr "Drupal wysyła pocztę przez mail() z PHP, przez co często trafia ona do spamu albo w ogóle nie opuszcza serwera. Tutaj idzie przez prawdziwą skrzynkę: serwer twojego dostawcy poczty, z twoim użytkownikiem i hasłem. Hasło jest przechowywane w postaci zaszyfrowanej."
+
+msgid "The site mail goes through this mailbox."
+msgstr "Poczta witryny idzie przez tę skrzynkę."
+
+msgid "The site mail does not go through this mailbox yet: PHP's mail() is used."
+msgstr "Poczta witryny jeszcze nie idzie przez tę skrzynkę: używana jest mail() z PHP."
+
+msgid "Mail server (SMTP)"
+msgstr "Serwer pocztowy (SMTP)"
+
+msgid "For example smtp.gmail.com, smtp.office365.com or smtp.hostinger.com."
+msgstr "Na przykład smtp.gmail.com, smtp.office365.com lub smtp.hostinger.com."
+
+msgid "Encryption"
+msgstr "Szyfrowanie"
+
+msgid "STARTTLS (port 587)"
+msgstr "STARTTLS (port 587)"
+
+msgid "SSL/TLS (port 465)"
+msgstr "SSL/TLS (port 465)"
+
+msgid "None (only a relay on this same server)"
+msgstr "Brak (tylko przekaźnik na tym samym serwerze)"
+
+msgid "Port"
+msgstr "Port"
+
+msgid "User"
+msgstr "Użytkownik"
+
+msgid "Usually the whole e-mail address of the mailbox."
+msgstr "Zwykle pełny adres e-mail skrzynki."
+
+msgid "Password"
+msgstr "Hasło"
+
+msgid "Saved. Leave it empty to keep it."
+msgstr "Zapisane. Zostaw puste, aby je zachować."
+
+msgid "With Gmail or Microsoft 365, an app password."
+msgstr "W Gmail lub Microsoft 365: hasło aplikacji."
+
+msgid "Sender address"
+msgstr "Adres nadawcy"
+
+msgid "An address of that mailbox. Empty: the user name, if it is an address."
+msgstr "Adres tej skrzynki. Puste: nazwa użytkownika, jeśli jest adresem."
+
+msgid "Sender name"
+msgstr "Nazwa nadawcy"
+
+msgid "Empty: the site name."
+msgstr "Puste: nazwa witryny."
+
+msgid "Send all the site mail through this mailbox"
+msgstr "Wysyłaj całą pocztę witryny przez tę skrzynkę"
+
+msgid "Switched off, the mail system there was before comes back."
+msgstr "Po wyłączeniu wraca system poczty, który był wcześniej."
+
+msgid "First send a test with these settings: it can only be switched on after a test that went through."
+msgstr "Najpierw wyślij test z tymi ustawieniami: można to włączyć dopiero po udanym teście."
+
+msgid "Save and send a test"
+msgstr "Zapisz i wyślij test"
+
+msgid "Only the server name, like smtp.example.com."
+msgstr "Tylko nazwa serwera, np. smtp.example.com."
+
+msgid "The password is never sent without encryption to another server. Choose STARTTLS or SSL/TLS."
+msgstr "Hasło nigdy nie jest wysyłane bez szyfrowania do innego serwera. Wybierz STARTTLS lub SSL/TLS."
+
+msgid "The settings changed since the last test: the site mail went back to the previous system until a new test goes through."
+msgstr "Ustawienia zmieniły się od ostatniego testu: poczta witryny wróciła do poprzedniego systemu, dopóki nowy test się nie powiedzie."
+
+msgid "Mail test · @site"
+msgstr "Test poczty · @site"
+
+msgid "If you can read this, the mail of your site leaves correctly through this mailbox."
+msgstr "Jeśli to czytasz, poczta twojej witryny wychodzi poprawnie przez tę skrzynkę."
+
+msgid "Test sent to @to. When it arrives, switch on «Send all the site mail through this mailbox»."
+msgstr "Test wysłany do @to. Gdy dotrze, włącz «Wysyłaj całą pocztę witryny przez tę skrzynkę»."
+
+msgid "Not sent: @error"
+msgstr "Nie wysłano: @error"
+
+msgid "Last messages through the mailbox"
+msgstr "Ostatnie wiadomości przez skrzynkę"
 
 msgid "Your address as the module sees it: %ip (connection address: %remote). If the site is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in \"Visitor address\"."
 msgstr "Twój adres tak, jak widzi go moduł: %ip (adres połączenia: %remote). Jeśli witryna stoi za Cloudflare lub innym proxy i różnią się one od Twojego prawdziwego adresu, wybierz odpowiednią opcję w „Adres odwiedzającego”."
@@ -367,4 +484,7 @@ msgstr "Zmieniać ustawienia, przeglądać dowody i odblokowywać adresy."
 
 msgid "Requests of these users are never inspected. Give it to editors who write code or SQL in their content."
 msgstr "Żądania tych użytkowników nigdy nie są sprawdzane. Nadaj je redaktorom, którzy piszą kod lub SQL w swoich treściach."
+
+msgid "Protection"
+msgstr "Ochrona"
 

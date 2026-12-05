@@ -34,10 +34,11 @@ final class Settings
     public const HSTS = 'DRACO_HSTS';
     public const PWD_MIN = 'DRACO_PWD_MIN';
     public const PWD_BREACHED = 'DRACO_PWD_BREACHED';
+    public const MAIL_LOG = 'DRACO_MAIL_LOG';
     public const MODES = ['off', 'log', 'block'];
     public const PROXIES = ['', 'cf', 'xff'];
 
-    private const ALL = [self::SECRET, self::SHIELD, self::WAF_MODE, self::PACE_MODE, self::RATE_IP, self::RATE_NET, self::PROXY, self::TRUSTED, self::NETS, self::ADMIN_IPS, self::GEO_MODE, self::GEO_COUNTRIES, self::GEO_SCOPE, self::GEO_ACTION, self::GEO_FILE, self::HEADERS, self::HSTS, self::PWD_MIN, self::PWD_BREACHED];
+    private const ALL = [self::SECRET, self::SHIELD, self::WAF_MODE, self::PACE_MODE, self::RATE_IP, self::RATE_NET, self::PROXY, self::TRUSTED, self::NETS, self::ADMIN_IPS, self::GEO_MODE, self::GEO_COUNTRIES, self::GEO_SCOPE, self::GEO_ACTION, self::GEO_FILE, self::HEADERS, self::HSTS, self::PWD_MIN, self::PWD_BREACHED, self::MAIL_LOG];
 
     public static function install(): bool
     {

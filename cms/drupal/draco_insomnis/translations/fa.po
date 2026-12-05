@@ -254,6 +254,30 @@ msgstr "دیوار آتش خاموش است: روشنش کنید، ذخیره ک
 msgid "The test could not reach the site from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts."
 msgstr "آزمایش نتوانست از خود سرور به سایت برسد (برخی میزبان‌ها اجازه نمی‌دهند). دیوار آتش ممکن است همچنان کار کند: آخرین تلاش‌ها را ببینید."
 
+msgid "Site mail"
+msgstr "ایمیل سایت"
+
+msgid "Send a test"
+msgstr "فرستادن آزمایش"
+
+msgid "None yet."
+msgstr "هنوز هیچ."
+
+msgid "When"
+msgstr "زمان"
+
+msgid "To"
+msgstr "گیرنده"
+
+msgid "Subject"
+msgstr "موضوع"
+
+msgid "Result"
+msgstr "نتیجه"
+
+msgid "Sent"
+msgstr "فرستاده شد"
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "هرگز یک مدیر و هرگز نشانی خودتان. بازه‌ها نه پهن‌تر از /16 (IPv4) یا /32 (IPv6)."
 
@@ -295,6 +319,99 @@ msgstr "بازبینی: @email"
 
 msgid "The test was stopped before it reached Drupal, by the hosting's own firewall. Good: two layers."
 msgstr "آزمایش پیش از رسیدن به Drupal با دیوار آتش خود میزبان متوقف شد. خوب است: دو لایه."
+
+msgid "Drupal sends its mail with PHP's mail(), which often ends in spam or never leaves the server. Here it goes through a real mailbox: your e-mail provider's server, with your user and password. The password is kept encrypted."
+msgstr "Drupal ایمیل‌هایش را با mail() در PHP می‌فرستد که اغلب در هرزنامه می‌افتد یا هرگز از سرور بیرون نمی‌رود. اینجا از راه یک صندوق ایمیل واقعی می‌رود: سرور ارائه‌دهندهٔ ایمیل شما، با نام کاربری و گذرواژهٔ شما. گذرواژه رمزگذاری‌شده نگه داشته می‌شود."
+
+msgid "The site mail goes through this mailbox."
+msgstr "ایمیل سایت از این صندوق ایمیل می‌گذرد."
+
+msgid "The site mail does not go through this mailbox yet: PHP's mail() is used."
+msgstr "ایمیل سایت هنوز از این صندوق ایمیل نمی‌گذرد: از mail() در PHP استفاده می‌شود."
+
+msgid "Mail server (SMTP)"
+msgstr "سرور ایمیل (SMTP)"
+
+msgid "For example smtp.gmail.com, smtp.office365.com or smtp.hostinger.com."
+msgstr "برای نمونه smtp.gmail.com، smtp.office365.com یا smtp.hostinger.com."
+
+msgid "Encryption"
+msgstr "رمزگذاری"
+
+msgid "STARTTLS (port 587)"
+msgstr "STARTTLS (درگاه 587)"
+
+msgid "SSL/TLS (port 465)"
+msgstr "SSL/TLS (درگاه 465)"
+
+msgid "None (only a relay on this same server)"
+msgstr "هیچ (فقط یک رله روی همین سرور)"
+
+msgid "Port"
+msgstr "درگاه"
+
+msgid "User"
+msgstr "کاربر"
+
+msgid "Usually the whole e-mail address of the mailbox."
+msgstr "معمولاً نشانی کامل ایمیلِ صندوق."
+
+msgid "Password"
+msgstr "گذرواژه"
+
+msgid "Saved. Leave it empty to keep it."
+msgstr "ذخیره شده. برای نگه داشتن، خالی بگذارید."
+
+msgid "With Gmail or Microsoft 365, an app password."
+msgstr "با Gmail یا Microsoft 365، یک گذرواژهٔ برنامه."
+
+msgid "Sender address"
+msgstr "نشانی فرستنده"
+
+msgid "An address of that mailbox. Empty: the user name, if it is an address."
+msgstr "یک نشانی از همان صندوق ایمیل. خالی: نام کاربری، اگر نشانی باشد."
+
+msgid "Sender name"
+msgstr "نام فرستنده"
+
+msgid "Empty: the site name."
+msgstr "خالی: نام سایت."
+
+msgid "Send all the site mail through this mailbox"
+msgstr "فرستادن همهٔ ایمیل‌های سایت از این صندوق ایمیل"
+
+msgid "Switched off, the mail system there was before comes back."
+msgstr "با خاموش کردن، سامانهٔ ایمیلی که پیش‌تر بود برمی‌گردد."
+
+msgid "First send a test with these settings: it can only be switched on after a test that went through."
+msgstr "نخست با این تنظیمات یک آزمایش بفرستید: فقط پس از یک آزمایش موفق می‌توان آن را روشن کرد."
+
+msgid "Save and send a test"
+msgstr "ذخیره و فرستادن آزمایش"
+
+msgid "Only the server name, like smtp.example.com."
+msgstr "فقط نام سرور، مانند smtp.example.com."
+
+msgid "The password is never sent without encryption to another server. Choose STARTTLS or SSL/TLS."
+msgstr "گذرواژه هرگز بدون رمزگذاری به سرور دیگری فرستاده نمی‌شود. STARTTLS یا SSL/TLS را برگزینید."
+
+msgid "The settings changed since the last test: the site mail went back to the previous system until a new test goes through."
+msgstr "تنظیمات از آخرین آزمایش تغییر کرده است: ایمیل سایت تا موفق شدن یک آزمایش تازه به سامانهٔ پیشین برگشته است."
+
+msgid "Mail test · @site"
+msgstr "آزمایش ایمیل · @site"
+
+msgid "If you can read this, the mail of your site leaves correctly through this mailbox."
+msgstr "اگر این را می‌خوانید، ایمیل سایت شما از راه این صندوق ایمیل درست بیرون می‌رود."
+
+msgid "Test sent to @to. When it arrives, switch on «Send all the site mail through this mailbox»."
+msgstr "آزمایش به @to فرستاده شد. وقتی رسید، «فرستادن همهٔ ایمیل‌های سایت از این صندوق ایمیل» را روشن کنید."
+
+msgid "Not sent: @error"
+msgstr "فرستاده نشد: @error"
+
+msgid "Last messages through the mailbox"
+msgstr "آخرین پیام‌ها از راه صندوق ایمیل"
 
 msgid "Your address as the module sees it: %ip (connection address: %remote). If the site is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in \"Visitor address\"."
 msgstr "نشانی شما از دید ماژول: %ip (نشانی اتصال: %remote). اگر سایت پشت Cloudflare یا پراکسی دیگری است و این‌ها با نشانی واقعی شما فرق دارند، گزینهٔ مناسب را در «نشانی بازدیدکننده» انتخاب کنید."
@@ -367,4 +484,7 @@ msgstr "تغییر تنظیمات، دیدن مدارک و برداشتن مسد
 
 msgid "Requests of these users are never inspected. Give it to editors who write code or SQL in their content."
 msgstr "درخواست‌های این کاربران هرگز بررسی نمی‌شوند. آن را به ویراستارانی بدهید که در محتوایشان کد یا SQL می‌نویسند."
+
+msgid "Protection"
+msgstr "محافظت"
 

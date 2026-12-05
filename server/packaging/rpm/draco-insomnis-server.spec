@@ -29,7 +29,7 @@ cp -R share/. %{buildroot}/usr/share/draco-insomnis/
 chmod 755 %{buildroot}/usr/share/draco-insomnis/bin/draco
 ln -s /usr/share/draco-insomnis/bin/draco %{buildroot}/usr/bin/draco
 install -m 644 draco.ini %{buildroot}/etc/draco-insomnis/draco.ini
-install -m 644 systemd/draco-insomnis-cleanup.service systemd/draco-insomnis-cleanup.timer %{buildroot}/usr/lib/systemd/system/
+install -m 644 systemd/draco-insomnis-cleanup.service systemd/draco-insomnis-cleanup.timer systemd/draco-insomnis-mail.service systemd/draco-insomnis-mail.timer %{buildroot}/usr/lib/systemd/system/
 
 %files
 %license share/LICENSE
@@ -40,6 +40,8 @@ install -m 644 systemd/draco-insomnis-cleanup.service systemd/draco-insomnis-cle
 %config(noreplace) /etc/draco-insomnis/draco.ini
 /usr/lib/systemd/system/draco-insomnis-cleanup.service
 /usr/lib/systemd/system/draco-insomnis-cleanup.timer
+/usr/lib/systemd/system/draco-insomnis-mail.service
+/usr/lib/systemd/system/draco-insomnis-mail.timer
 %dir %attr(1733, root, root) /var/lib/draco-insomnis
 
 %post
@@ -54,6 +56,7 @@ fi
 if [ -d /run/systemd/system ]; then
   systemctl daemon-reload >/dev/null 2>&1 || :
   systemctl enable --now draco-insomnis-cleanup.timer >/dev/null 2>&1 || :
+  systemctl enable --now draco-insomnis-mail.timer >/dev/null 2>&1 || :
 fi
 if [ "$1" -eq 1 ]; then
   echo "Draco Insomnis Server is installed but not loaded yet. Turn it on with:  sudo draco enable"
@@ -65,6 +68,7 @@ if [ "$1" -eq 0 ]; then
   /usr/bin/draco disable >/dev/null 2>&1 || :
   if [ -d /run/systemd/system ]; then
     systemctl disable --now draco-insomnis-cleanup.timer >/dev/null 2>&1 || :
+    systemctl disable --now draco-insomnis-mail.timer >/dev/null 2>&1 || :
   fi
 fi
 

@@ -6,6 +6,14 @@ draco_insomnis.settings:
   requirements:
     _permission: 'administer draco insomnis'
 
+draco_insomnis.mail:
+  path: '/admin/config/system/draco-insomnis/mail'
+  defaults:
+    _form: '\Drupal\draco_insomnis\Form\MailForm'
+    _title: 'Site mail'
+  requirements:
+    _permission: 'administer draco insomnis'
+
 draco_insomnis.unblock:
   path: '/admin/config/system/draco-insomnis/unblock/{id}'
   defaults:

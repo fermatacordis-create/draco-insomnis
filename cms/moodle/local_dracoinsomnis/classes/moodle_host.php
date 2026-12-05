@@ -9,6 +9,7 @@ namespace local_dracoinsomnis;
 
 use DracoInsomnis\Core\EventStore;
 use DracoInsomnis\Core\Host;
+use DracoInsomnis\Core\MailCheck;
 use DracoInsomnis\Core\Request;
 use DracoInsomnis\Core\WafRules;
 
@@ -195,12 +196,63 @@ final class moodle_host implements Host {
     }
 
     public function notifyOwner(string $subject, string $body): void {
+        self::mail($subject, $body, 'notice');
+    }
+
+    /**
+     * Sends to the main administrator through Moodle's own mail settings and writes the result in the
+     * plugin's mail log. '' when Moodle took it, or why not. Never throws: a notice that cannot be sent
+     * never breaks the visitor's request.
+     *
+     * @param string $subject
+     * @param string $body
+     * @param string $kind notice or test
+     * @return string
+     */
+    public static function mail(string $subject, string $body, string $kind): string {
+        $to = '';
         try {
-            email_to_user(get_admin(), \core_user::get_noreply_user(), $subject, $body);
+            $admin = get_admin();
+            $to = (string) $admin->email;
+            if (self::mail_verdict() === MailCheck::OFF) {
+                $error = 'Moodle is set never to send mail (noemailever)';
+            } else {
+                $error = email_to_user($admin, \core_user::get_noreply_user(), $subject, $body) ? '' : "Moodle's mailer did not send it";
+            }
         } catch (\Throwable $e) {
-            // A notice that cannot be sent never breaks the visitor's request.
+            $error = \core_text::substr($e->getMessage(), 0, 200);
+        }
+        try {
+            $log = MailCheck::decode((string) get_config('local_dracoinsomnis', 'mail_log'));
+            set_config('mail_log', MailCheck::encode(MailCheck::push($log, $kind, $to, $subject, $error, time())), 'local_dracoinsomnis');
+        } catch (\Throwable $e) {
             unset($e);
         }
+        return $error;
+    }
+
+    /**
+     * How the site sends its mail (Site administration > Server > Email > Outgoing mail configuration).
+     *
+     * @return string one of MailCheck's verdicts
+     */
+    public static function mail_verdict(): string {
+        global $CFG;
+        if (!empty($CFG->noemailever)) {
+            return MailCheck::OFF;
+        }
+        $host = MailCheck::firstHost((string) ($CFG->smtphosts ?? ''));
+        $method = $host === '' || $host === 'qmail' ? 'mail' : 'smtp';
+        return MailCheck::verdict($method, $host, (string) ($CFG->smtpsecure ?? ''), (string) ($CFG->smtpuser ?? '') !== '');
+    }
+
+    /**
+     * What Draco itself sent, newest first.
+     *
+     * @return array
+     */
+    public static function mail_log(): array {
+        return MailCheck::decode((string) get_config('local_dracoinsomnis', 'mail_log'));
     }
 
     public function events(): EventStore {

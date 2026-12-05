@@ -254,6 +254,30 @@ msgstr "Firewallu ጠፍቷል፡ ያብሩት እና ያስቀምጡ፣ ከዚ�
 msgid "The test could not reach the site from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts."
 msgstr "ሙከራው ከአገልጋዩ ራሱ ወደ ጣቢያው መድረስ አልቻለም (አንዳንድ አስተናጋጆች አይፈቅዱም)። Firewallu አሁንም ሊሰራ ይችላል፡ የመጨረሻዎቹን ሙከራዎች ይመልከቱ።"
 
+msgid "Site mail"
+msgstr "የጣቢያው Email"
+
+msgid "Send a test"
+msgstr "ሙከራ ላክ"
+
+msgid "None yet."
+msgstr "እስካሁን ምንም የለም።"
+
+msgid "When"
+msgstr "መቼ"
+
+msgid "To"
+msgstr "ለ"
+
+msgid "Subject"
+msgstr "ርዕሰ ጉዳይ"
+
+msgid "Result"
+msgstr "ውጤት"
+
+msgid "Sent"
+msgstr "ተልኳል"
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "በጭራሽ አስተዳዳሪ ወይም የራስዎ አድራሻ አይደለም። ክልሎች ከ/16 (IPv4) ወይም /32 (IPv6) አይበልጡም።"
 
@@ -295,6 +319,99 @@ msgstr "ግምገማ፡ @email"
 
 msgid "The test was stopped before it reached Drupal, by the hosting's own firewall. Good: two layers."
 msgstr "ሙከራው ወደ Drupal ከመድረሱ በፊት፣ በአስተናጋጁ የራሱ Firewall ተገትቷል። ጥሩ ነው፡ ሁለት ሽፋኖች።"
+
+msgid "Drupal sends its mail with PHP's mail(), which often ends in spam or never leaves the server. Here it goes through a real mailbox: your e-mail provider's server, with your user and password. The password is kept encrypted."
+msgstr "Drupal Emailን በPHP mail() ይልካል፣ ይህም ብዙ ጊዜ Spam ውስጥ ይገባል ወይም ከServerው በጭራሽ አይወጣም። እዚህ በእውነተኛ Mailbox በኩል ያልፋል፡ የEmail አቅራቢዎ Server፣ በእርስዎ ተጠቃሚ እና Password። Passwordው ተመስጥሮ ይቀመጣል።"
+
+msgid "The site mail goes through this mailbox."
+msgstr "የጣቢያው Email በዚህ Mailbox በኩል ያልፋል።"
+
+msgid "The site mail does not go through this mailbox yet: PHP's mail() is used."
+msgstr "የጣቢያው Email እስካሁን በዚህ Mailbox በኩል አያልፍም፡ PHP mail() ጥቅም ላይ ይውላል።"
+
+msgid "Mail server (SMTP)"
+msgstr "Email Server (SMTP)"
+
+msgid "For example smtp.gmail.com, smtp.office365.com or smtp.hostinger.com."
+msgstr "ለምሳሌ smtp.gmail.com፣ smtp.office365.com ወይም smtp.hostinger.com።"
+
+msgid "Encryption"
+msgstr "ምስጠራ"
+
+msgid "STARTTLS (port 587)"
+msgstr "STARTTLS (Port 587)"
+
+msgid "SSL/TLS (port 465)"
+msgstr "SSL/TLS (Port 465)"
+
+msgid "None (only a relay on this same server)"
+msgstr "ምንም (በዚሁ Server ላይ ያለ Relay ብቻ)"
+
+msgid "Port"
+msgstr "Port"
+
+msgid "User"
+msgstr "ተጠቃሚ"
+
+msgid "Usually the whole e-mail address of the mailbox."
+msgstr "ብዙውን ጊዜ የMailboxው ሙሉ Email አድራሻ።"
+
+msgid "Password"
+msgstr "Password"
+
+msgid "Saved. Leave it empty to keep it."
+msgstr "ተቀምጧል። ለማቆየት ባዶ ይተዉት።"
+
+msgid "With Gmail or Microsoft 365, an app password."
+msgstr "በGmail ወይም Microsoft 365፣ የApp Password።"
+
+msgid "Sender address"
+msgstr "የላኪ አድራሻ"
+
+msgid "An address of that mailbox. Empty: the user name, if it is an address."
+msgstr "የዚያ Mailbox አድራሻ። ባዶ ከሆነ፡ የተጠቃሚ ስሙ፣ አድራሻ ከሆነ።"
+
+msgid "Sender name"
+msgstr "የላኪ ስም"
+
+msgid "Empty: the site name."
+msgstr "ባዶ ከሆነ፡ የጣቢያው ስም።"
+
+msgid "Send all the site mail through this mailbox"
+msgstr "የጣቢያውን ሁሉንም Email በዚህ Mailbox በኩል ላክ"
+
+msgid "Switched off, the mail system there was before comes back."
+msgstr "ሲጠፋ፣ ከዚህ በፊት የነበረው የEmail ስርዓት ይመለሳል።"
+
+msgid "First send a test with these settings: it can only be switched on after a test that went through."
+msgstr "መጀመሪያ በእነዚህ ቅንብሮች ሙከራ ይላኩ፡ ሊበራ የሚችለው የተሳካ ሙከራ ካለፈ በኋላ ብቻ ነው።"
+
+msgid "Save and send a test"
+msgstr "አስቀምጥ እና ሙከራ ላክ"
+
+msgid "Only the server name, like smtp.example.com."
+msgstr "የServerው ስም ብቻ፣ ለምሳሌ smtp.example.com።"
+
+msgid "The password is never sent without encryption to another server. Choose STARTTLS or SSL/TLS."
+msgstr "Passwordው ያለ ምስጠራ ወደ ሌላ Server በጭራሽ አይላክም። STARTTLS ወይም SSL/TLS ይምረጡ።"
+
+msgid "The settings changed since the last test: the site mail went back to the previous system until a new test goes through."
+msgstr "ቅንብሮቹ ከመጨረሻው ሙከራ በኋላ ተቀይረዋል፡ አዲስ ሙከራ እስኪሳካ ድረስ የጣቢያው Email ወደ ቀድሞው ስርዓት ተመልሷል።"
+
+msgid "Mail test · @site"
+msgstr "የEmail ሙከራ · @site"
+
+msgid "If you can read this, the mail of your site leaves correctly through this mailbox."
+msgstr "ይህን ማንበብ ከቻሉ፣ የጣቢያዎ Email በዚህ Mailbox በኩል በትክክል ይወጣል።"
+
+msgid "Test sent to @to. When it arrives, switch on «Send all the site mail through this mailbox»."
+msgstr "ሙከራ ወደ @to ተልኳል። ሲደርስ፣ «የጣቢያውን ሁሉንም Email በዚህ Mailbox በኩል ላክ» ን ያብሩ።"
+
+msgid "Not sent: @error"
+msgstr "አልተላከም፡ @error"
+
+msgid "Last messages through the mailbox"
+msgstr "በMailboxው በኩል የመጨረሻ መልዕክቶች"
 
 msgid "Your address as the module sees it: %ip (connection address: %remote). If the site is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in \"Visitor address\"."
 msgstr "አድራሻዎ Moduleu እንደሚያየው፡ %ip (የግንኙነት አድራሻ፡ %remote)። ጣቢያው ከCloudflare ወይም ከሌላ Proxy ጀርባ ከሆነ እና እነዚህ ከእውነተኛ አድራሻዎ የሚለዩ ከሆነ፣ በ\"Visitor address\" ውስጥ የሚዛመደውን አማራጭ ይምረጡ።"
@@ -367,4 +484,7 @@ msgstr "ቅንብሮቹን ይቀይሩ፣ ማስረጃዎቹን ይመልከቱ
 
 msgid "Requests of these users are never inspected. Give it to editors who write code or SQL in their content."
 msgstr "የእነዚህ ተጠቃሚዎች ጥያቄዎች በጭራሽ አይመረመሩም። በይዘታቸው ውስጥ code ወይም SQL ለሚጽፉ አርታኢዎች ይስጡት።"
+
+msgid "Protection"
+msgstr "ጥበቃ"
 

@@ -58,6 +58,7 @@ final class Cli
                 'audit' => $cli->audit(),
                 'clam' => $cli->clam(),
                 'scan' => $cli->scan(),
+                'mail' => $cli->mail(),
                 'version' => $cli->out(DRACO_SERVER_VERSION),
                 default => $cli->help(),
             };
@@ -103,6 +104,7 @@ final class Cli
               draco audit <https://your-site> --mine [--json]   Asks your own site for files that must never be public
               draco clam                        ClamAV: is clamd there, how old its signatures are, what uploads it stopped
               draco scan <folder|file> [--json] [--max-mb=25]   Every file through clamd; exit 1 if something is found
+              draco mail [password | test <address> | flush]   Mail through your mailbox (smtp_* in draco.ini)
 
             Options: --user=<php user> picks whose evidence (default: the only one there is).
             TXT);
@@ -495,12 +497,71 @@ final class Cli
         if (filter_var($to, FILTER_VALIDATE_EMAIL) === false || filter_var($reply, FILTER_VALIDATE_EMAIL) === false) {
             return $this->fail('Not sent: a valid --to and a "notify" address in draco.ini (replies go there) are needed.');
         }
-        if (!@mail($to, $draft['subject'], $draft['body'], ['From' => $reply, 'Reply-To' => $reply, 'Content-Type' => 'text/plain; charset=UTF-8'])) {
+        $settings = Config::forHost('');
+        if (Mailer::configured($settings)) {
+            $error = Mailer::send($settings, $to, $draft['subject'], $draft['body'], $reply);
+            if ($error !== '') {
+                return $this->fail('Not sent: ' . $error . '.');
+            }
+        } elseif (!@mail($to, $draft['subject'], $draft['body'], ['From' => $reply, 'Reply-To' => $reply, 'Content-Type' => 'text/plain; charset=UTF-8'])) {
             return $this->fail('Not sent: PHP could not hand the e-mail to the mail system.');
         }
         $store->log($ip, $ip, Abuse::ENDPOINT, ['score' => 0, 'verdict' => 'sent', 'reasons' => []], '', ['email' => $to, 'username' => substr($draft['subject'], 0, 150)]);
 
         return $this->out("Sent to $to.");
+    }
+
+    /** draco mail: state; "password" (from the terminal, never shown); "test <address>"; "flush" (the timer). */
+    private function mail(): int
+    {
+        $s = Config::forHost('');
+        $do = $this->args[0] ?? '';
+        if ($do === 'password') {
+            if (function_exists('posix_geteuid') && posix_geteuid() !== 0) {
+                return $this->fail('Run it with sudo: the password file is for root only.');
+            }
+            fwrite(STDOUT, 'Password of ' . ($s['smtp_user'] !== '' ? $s['smtp_user'] : 'the mailbox') . ' (not shown): ');
+            $tty = DIRECTORY_SEPARATOR === '/' && function_exists('posix_isatty') && posix_isatty(STDIN);
+            if ($tty) {
+                shell_exec('stty -echo');
+            }
+            $password = rtrim((string) fgets(STDIN), "\r\n");
+            if ($tty) {
+                shell_exec('stty echo');
+            }
+            echo "\n";
+            if ($password === '') {
+                return $this->fail('Nothing typed: the password was not changed.');
+            }
+
+            return Mailer::savePassword($password) ? $this->out('Saved in ' . Mailer::passwordFile() . ' (root only). Try it: sudo draco mail test you@example.com') : $this->fail('Could not write ' . Mailer::passwordFile() . ' (run with sudo).');
+        }
+        if ($do === 'test') {
+            $to = $this->args[1] ?? '';
+            if (filter_var($to, FILTER_VALIDATE_EMAIL) === false) {
+                return $this->fail('draco mail test <address>');
+            }
+            $error = Mailer::send($s, $to, 'Draco Insomnis · mail test', "If you can read this, Draco's mail leaves this server through your mailbox.\n\n— Draco Insomnis");
+            Mailer::writeStatus($this->base(), ['at' => time(), 'test' => $error === '' ? 'ok' : 'failed', 'error' => $error]);
+
+            return $error === '' ? $this->out("Sent to $to through {$s['smtp_host']}.") : $this->fail('Not sent: ' . $error . '.');
+        }
+        if ($do === 'flush') {
+            [$sent, $failed, $dropped] = Mailer::flush($this->base());
+
+            return $this->out("Sent $sent, waiting $failed, dropped $dropped.");
+        }
+        echo 'Mailbox: ', Mailer::configured($s) ? $s['smtp_user'] . ' @ ' . $s['smtp_host'] . ':' . $s['smtp_port'] . ' (' . $s['smtp_secure'] . ')' : "none (PHP's mail())", "\n";
+        echo 'Sender: ', Mailer::from($s) !== '' ? Mailer::from($s) : '-', "\n";
+        echo 'Password: ', is_file(Mailer::passwordFile()) ? 'saved' : 'not saved', "\n";
+        $waiting = Mailer::waiting($this->base());
+        echo 'Waiting: ', $waiting === [] ? '0' : implode(', ', array_map(static fn ($u, $n) => "$u $n", array_keys($waiting), $waiting)), "\n";
+        $st = Mailer::status($this->base());
+        if ($st !== []) {
+            echo 'Last: ', gmdate('Y-m-d H:i', (int) ($st['at'] ?? 0)), ' UTC', isset($st['sent']) ? ' · sent ' . $st['sent'] . ', waiting ' . $st['failed'] . ', dropped ' . $st['dropped'] : ' · test ' . ($st['test'] ?? '?'), ($st['error'] ?? '') !== '' ? ' · ' . $st['error'] : '', "\n";
+        }
+
+        return 0;
     }
 
     /** Asks one's own site, from outside, for what must never be public. Only with --mine. */

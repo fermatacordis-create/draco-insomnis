@@ -254,6 +254,30 @@ msgstr "Il firewall è spento: accendilo, salva e prova di nuovo."
 msgid "The test could not reach the site from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts."
 msgstr "Il test non ha potuto raggiungere il sito dal server stesso (alcuni hosting non lo permettono). Il firewall può comunque funzionare: guarda gli ultimi tentativi."
 
+msgid "Site mail"
+msgstr "Posta del sito"
+
+msgid "Send a test"
+msgstr "Invia una prova"
+
+msgid "None yet."
+msgstr "Ancora nessuno."
+
+msgid "When"
+msgstr "Quando"
+
+msgid "To"
+msgstr "A"
+
+msgid "Subject"
+msgstr "Oggetto"
+
+msgid "Result"
+msgstr "Risultato"
+
+msgid "Sent"
+msgstr "Inviato"
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "Mai un amministratore, né il tuo indirizzo. Intervalli non più ampi di /16 (IPv4) o /32 (IPv6)."
 
@@ -295,6 +319,99 @@ msgstr "Revisione: @email"
 
 msgid "The test was stopped before it reached Drupal, by the hosting's own firewall. Good: two layers."
 msgstr "Il test è stato fermato prima di arrivare a Drupal, dal firewall dell’hosting. Bene: due livelli."
+
+msgid "Drupal sends its mail with PHP's mail(), which often ends in spam or never leaves the server. Here it goes through a real mailbox: your e-mail provider's server, with your user and password. The password is kept encrypted."
+msgstr "Drupal invia la posta con mail() di PHP, che spesso finisce nello spam o non lascia mai il server. Qui passa da una vera casella: il server del tuo provider di posta, con il tuo utente e la tua password. La password viene conservata cifrata."
+
+msgid "The site mail goes through this mailbox."
+msgstr "La posta del sito passa da questa casella."
+
+msgid "The site mail does not go through this mailbox yet: PHP's mail() is used."
+msgstr "La posta del sito non passa ancora da questa casella: si usa mail() di PHP."
+
+msgid "Mail server (SMTP)"
+msgstr "Server di posta (SMTP)"
+
+msgid "For example smtp.gmail.com, smtp.office365.com or smtp.hostinger.com."
+msgstr "Ad esempio smtp.gmail.com, smtp.office365.com o smtp.hostinger.com."
+
+msgid "Encryption"
+msgstr "Crittografia"
+
+msgid "STARTTLS (port 587)"
+msgstr "STARTTLS (porta 587)"
+
+msgid "SSL/TLS (port 465)"
+msgstr "SSL/TLS (porta 465)"
+
+msgid "None (only a relay on this same server)"
+msgstr "Nessuna (solo un relay su questo stesso server)"
+
+msgid "Port"
+msgstr "Porta"
+
+msgid "User"
+msgstr "Utente"
+
+msgid "Usually the whole e-mail address of the mailbox."
+msgstr "Di solito l'indirizzo e-mail completo della casella."
+
+msgid "Password"
+msgstr "Password"
+
+msgid "Saved. Leave it empty to keep it."
+msgstr "Salvata. Lasciala vuota per mantenerla."
+
+msgid "With Gmail or Microsoft 365, an app password."
+msgstr "Con Gmail o Microsoft 365, una password per le app."
+
+msgid "Sender address"
+msgstr "Indirizzo del mittente"
+
+msgid "An address of that mailbox. Empty: the user name, if it is an address."
+msgstr "Un indirizzo di quella casella. Vuoto: il nome utente, se è un indirizzo."
+
+msgid "Sender name"
+msgstr "Nome del mittente"
+
+msgid "Empty: the site name."
+msgstr "Vuoto: il nome del sito."
+
+msgid "Send all the site mail through this mailbox"
+msgstr "Invia tutta la posta del sito tramite questa casella"
+
+msgid "Switched off, the mail system there was before comes back."
+msgstr "Se disattivato, torna il sistema di posta che c'era prima."
+
+msgid "First send a test with these settings: it can only be switched on after a test that went through."
+msgstr "Prima invia una prova con queste impostazioni: si può attivare solo dopo una prova andata a buon fine."
+
+msgid "Save and send a test"
+msgstr "Salva e invia una prova"
+
+msgid "Only the server name, like smtp.example.com."
+msgstr "Solo il nome del server, come smtp.example.com."
+
+msgid "The password is never sent without encryption to another server. Choose STARTTLS or SSL/TLS."
+msgstr "La password non viene mai inviata senza crittografia a un altro server. Scegli STARTTLS o SSL/TLS."
+
+msgid "The settings changed since the last test: the site mail went back to the previous system until a new test goes through."
+msgstr "Le impostazioni sono cambiate dall'ultima prova: la posta del sito è tornata al sistema precedente finché una nuova prova non va a buon fine."
+
+msgid "Mail test · @site"
+msgstr "Prova di posta · @site"
+
+msgid "If you can read this, the mail of your site leaves correctly through this mailbox."
+msgstr "Se leggi questo messaggio, la posta del tuo sito esce correttamente tramite questa casella."
+
+msgid "Test sent to @to. When it arrives, switch on «Send all the site mail through this mailbox»."
+msgstr "Prova inviata a @to. Quando arriva, attiva «Invia tutta la posta del sito tramite questa casella»."
+
+msgid "Not sent: @error"
+msgstr "Non inviato: @error"
+
+msgid "Last messages through the mailbox"
+msgstr "Ultimi messaggi tramite la casella"
 
 msgid "Your address as the module sees it: %ip (connection address: %remote). If the site is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in \"Visitor address\"."
 msgstr "Il tuo indirizzo come lo vede il modulo: %ip (indirizzo della connessione: %remote). Se il sito è dietro Cloudflare o un altro proxy e non corrispondono al tuo indirizzo reale, scegli l’opzione adatta in «Indirizzo del visitatore»."
@@ -367,4 +484,7 @@ msgstr "Cambiare le impostazioni, vedere le prove e sbloccare indirizzi."
 
 msgid "Requests of these users are never inspected. Give it to editors who write code or SQL in their content."
 msgstr "Le richieste di questi utenti non vengono mai ispezionate. Dallo ai redattori che scrivono codice o SQL nei contenuti."
+
+msgid "Protection"
+msgstr "Protezione"
 

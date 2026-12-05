@@ -254,6 +254,30 @@ msgstr "ফায়ারওয়াল বন্ধ: চালু করু�
 msgid "The test could not reach the site from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts."
 msgstr "পরীক্ষাটি সার্ভার থেকেই সাইটে পৌঁছাতে পারেনি (কিছু হোস্টিং এটি করতে দেয় না)। ফায়ারওয়াল তবুও কাজ করতে পারে: সাম্প্রতিক চেষ্টা দেখুন।"
 
+msgid "Site mail"
+msgstr "সাইটের মেইল"
+
+msgid "Send a test"
+msgstr "পরীক্ষা পাঠান"
+
+msgid "None yet."
+msgstr "এখনো কিছু নেই।"
+
+msgid "When"
+msgstr "কখন"
+
+msgid "To"
+msgstr "প্রাপক"
+
+msgid "Subject"
+msgstr "বিষয়"
+
+msgid "Result"
+msgstr "ফলাফল"
+
+msgid "Sent"
+msgstr "পাঠানো হয়েছে"
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "কখনো কোনো অ্যাডমিন নয়, আপনার নিজের ঠিকানাও নয়। পরিসর /16 (IPv4) বা /32 (IPv6)-এর চেয়ে বড় নয়।"
 
@@ -295,6 +319,99 @@ msgstr "পর্যালোচনা: @email"
 
 msgid "The test was stopped before it reached Drupal, by the hosting's own firewall. Good: two layers."
 msgstr "পরীক্ষাটি Drupal-এ পৌঁছানোর আগেই হোস্টিংয়ের নিজস্ব ফায়ারওয়াল থামিয়ে দিয়েছে। ভালো: দুই স্তর।"
+
+msgid "Drupal sends its mail with PHP's mail(), which often ends in spam or never leaves the server. Here it goes through a real mailbox: your e-mail provider's server, with your user and password. The password is kept encrypted."
+msgstr "Drupal PHP-এর mail() দিয়ে মেইল পাঠায়, যা প্রায়ই স্প্যামে যায় বা সার্ভার থেকে বেরই হয় না। এখানে তা একটি আসল মেইলবক্স দিয়ে যায়: আপনার ইমেল প্রদানকারীর সার্ভার, আপনার ব্যবহারকারী ও পাসওয়ার্ড দিয়ে। পাসওয়ার্ড এনক্রিপ্ট করে রাখা হয়।"
+
+msgid "The site mail goes through this mailbox."
+msgstr "সাইটের মেইল এই মেইলবক্স দিয়ে যায়।"
+
+msgid "The site mail does not go through this mailbox yet: PHP's mail() is used."
+msgstr "সাইটের মেইল এখনো এই মেইলবক্স দিয়ে যায় না: PHP-এর mail() ব্যবহার হচ্ছে।"
+
+msgid "Mail server (SMTP)"
+msgstr "মেইল সার্ভার (SMTP)"
+
+msgid "For example smtp.gmail.com, smtp.office365.com or smtp.hostinger.com."
+msgstr "যেমন smtp.gmail.com, smtp.office365.com বা smtp.hostinger.com।"
+
+msgid "Encryption"
+msgstr "এনক্রিপশন"
+
+msgid "STARTTLS (port 587)"
+msgstr "STARTTLS (পোর্ট 587)"
+
+msgid "SSL/TLS (port 465)"
+msgstr "SSL/TLS (পোর্ট 465)"
+
+msgid "None (only a relay on this same server)"
+msgstr "কিছু না (শুধু এই একই সার্ভারে একটি রিলে)"
+
+msgid "Port"
+msgstr "পোর্ট"
+
+msgid "User"
+msgstr "ব্যবহারকারী"
+
+msgid "Usually the whole e-mail address of the mailbox."
+msgstr "সাধারণত মেইলবক্সের পুরো ইমেল ঠিকানা।"
+
+msgid "Password"
+msgstr "পাসওয়ার্ড"
+
+msgid "Saved. Leave it empty to keep it."
+msgstr "সংরক্ষিত। রেখে দিতে ফাঁকা রাখুন।"
+
+msgid "With Gmail or Microsoft 365, an app password."
+msgstr "Gmail বা Microsoft 365-এ, একটি অ্যাপ পাসওয়ার্ড।"
+
+msgid "Sender address"
+msgstr "প্রেরকের ঠিকানা"
+
+msgid "An address of that mailbox. Empty: the user name, if it is an address."
+msgstr "ওই মেইলবক্সের একটি ঠিকানা। ফাঁকা: ব্যবহারকারীর নাম, যদি তা একটি ঠিকানা হয়।"
+
+msgid "Sender name"
+msgstr "প্রেরকের নাম"
+
+msgid "Empty: the site name."
+msgstr "ফাঁকা: সাইটের নাম।"
+
+msgid "Send all the site mail through this mailbox"
+msgstr "সাইটের সব মেইল এই মেইলবক্স দিয়ে পাঠান"
+
+msgid "Switched off, the mail system there was before comes back."
+msgstr "বন্ধ করলে আগের মেইল ব্যবস্থা ফিরে আসে।"
+
+msgid "First send a test with these settings: it can only be switched on after a test that went through."
+msgstr "আগে এই সেটিংস দিয়ে একটি পরীক্ষা পাঠান: সফল পরীক্ষার পরেই কেবল এটি চালু করা যায়।"
+
+msgid "Save and send a test"
+msgstr "সংরক্ষণ করে পরীক্ষা পাঠান"
+
+msgid "Only the server name, like smtp.example.com."
+msgstr "শুধু সার্ভারের নাম, যেমন smtp.example.com।"
+
+msgid "The password is never sent without encryption to another server. Choose STARTTLS or SSL/TLS."
+msgstr "পাসওয়ার্ড কখনো এনক্রিপশন ছাড়া অন্য সার্ভারে পাঠানো হয় না। STARTTLS বা SSL/TLS বেছে নিন।"
+
+msgid "The settings changed since the last test: the site mail went back to the previous system until a new test goes through."
+msgstr "শেষ পরীক্ষার পর সেটিংস বদলেছে: নতুন পরীক্ষা সফল না হওয়া পর্যন্ত সাইটের মেইল আগের ব্যবস্থায় ফিরে গেছে।"
+
+msgid "Mail test · @site"
+msgstr "মেইল পরীক্ষা · @site"
+
+msgid "If you can read this, the mail of your site leaves correctly through this mailbox."
+msgstr "আপনি এটি পড়তে পারলে, আপনার সাইটের মেইল এই মেইলবক্স দিয়ে ঠিকভাবে বের হচ্ছে।"
+
+msgid "Test sent to @to. When it arrives, switch on «Send all the site mail through this mailbox»."
+msgstr "পরীক্ষা পাঠানো হয়েছে: @to। পৌঁছালে «সাইটের সব মেইল এই মেইলবক্স দিয়ে পাঠান» চালু করুন।"
+
+msgid "Not sent: @error"
+msgstr "পাঠানো হয়নি: @error"
+
+msgid "Last messages through the mailbox"
+msgstr "মেইলবক্স দিয়ে পাঠানো শেষ বার্তাগুলো"
 
 msgid "Your address as the module sees it: %ip (connection address: %remote). If the site is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in \"Visitor address\"."
 msgstr "মডিউল যেভাবে আপনার ঠিকানা দেখে: %ip (সংযোগের ঠিকানা: %remote)। সাইট যদি Cloudflare বা অন্য প্রক্সির পেছনে থাকে এবং এগুলো আপনার আসল ঠিকানা থেকে আলাদা হয়, তবে «দর্শকের ঠিকানা»-তে মিলে যাওয়া বিকল্পটি বেছে নিন।"
@@ -367,4 +484,7 @@ msgstr "সেটিংস বদলানো, প্রমাণ দেখা �
 
 msgid "Requests of these users are never inspected. Give it to editors who write code or SQL in their content."
 msgstr "এই ব্যবহারকারীদের অনুরোধ কখনো পরীক্ষা করা হয় না। যে সম্পাদকরা তাদের বিষয়বস্তুতে কোড বা SQL লেখেন তাদের দিন।"
+
+msgid "Protection"
+msgstr "সুরক্ষা"
 

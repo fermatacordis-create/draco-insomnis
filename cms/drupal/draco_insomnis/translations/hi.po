@@ -254,6 +254,30 @@ msgstr "फ़ायरवॉल बंद है: इसे चालू कर
 msgid "The test could not reach the site from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts."
 msgstr "परीक्षण सर्वर से ही साइट तक नहीं पहुँच सका (कुछ होस्टिंग इसकी अनुमति नहीं देतीं)। फ़ायरवॉल फिर भी काम कर रहा हो सकता है: हाल के प्रयास देखें।"
 
+msgid "Site mail"
+msgstr "साइट मेल"
+
+msgid "Send a test"
+msgstr "परीक्षण भेजें"
+
+msgid "None yet."
+msgstr "अभी कोई नहीं।"
+
+msgid "When"
+msgstr "कब"
+
+msgid "To"
+msgstr "प्राप्तकर्ता"
+
+msgid "Subject"
+msgstr "विषय"
+
+msgid "Result"
+msgstr "परिणाम"
+
+msgid "Sent"
+msgstr "भेजा गया"
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "कभी कोई एडमिन नहीं, न आपका अपना पता। रेंज /16 (IPv4) या /32 (IPv6) से चौड़ी नहीं।"
 
@@ -295,6 +319,99 @@ msgstr "समीक्षा: @email"
 
 msgid "The test was stopped before it reached Drupal, by the hosting's own firewall. Good: two layers."
 msgstr "परीक्षण Drupal तक पहुँचने से पहले होस्टिंग के अपने फ़ायरवॉल ने रोक दिया। अच्छा: दो परतें।"
+
+msgid "Drupal sends its mail with PHP's mail(), which often ends in spam or never leaves the server. Here it goes through a real mailbox: your e-mail provider's server, with your user and password. The password is kept encrypted."
+msgstr "Drupal PHP के mail() से मेल भेजता है, जो अक्सर स्पैम में चला जाता है या सर्वर से बाहर ही नहीं निकलता। यहाँ मेल एक असली मेलबॉक्स से जाता है: आपके ईमेल प्रदाता का सर्वर, आपके यूज़र और पासवर्ड के साथ। पासवर्ड एन्क्रिप्ट करके रखा जाता है।"
+
+msgid "The site mail goes through this mailbox."
+msgstr "साइट मेल इस मेलबॉक्स से जाता है।"
+
+msgid "The site mail does not go through this mailbox yet: PHP's mail() is used."
+msgstr "साइट मेल अभी इस मेलबॉक्स से नहीं जाता: PHP का mail() इस्तेमाल हो रहा है।"
+
+msgid "Mail server (SMTP)"
+msgstr "मेल सर्वर (SMTP)"
+
+msgid "For example smtp.gmail.com, smtp.office365.com or smtp.hostinger.com."
+msgstr "उदाहरण के लिए smtp.gmail.com, smtp.office365.com या smtp.hostinger.com।"
+
+msgid "Encryption"
+msgstr "एन्क्रिप्शन"
+
+msgid "STARTTLS (port 587)"
+msgstr "STARTTLS (पोर्ट 587)"
+
+msgid "SSL/TLS (port 465)"
+msgstr "SSL/TLS (पोर्ट 465)"
+
+msgid "None (only a relay on this same server)"
+msgstr "कोई नहीं (केवल इसी सर्वर पर रिले)"
+
+msgid "Port"
+msgstr "पोर्ट"
+
+msgid "User"
+msgstr "यूज़र"
+
+msgid "Usually the whole e-mail address of the mailbox."
+msgstr "आमतौर पर मेलबॉक्स का पूरा ईमेल पता।"
+
+msgid "Password"
+msgstr "पासवर्ड"
+
+msgid "Saved. Leave it empty to keep it."
+msgstr "सहेजा गया। इसे रखने के लिए ख़ाली छोड़ दें।"
+
+msgid "With Gmail or Microsoft 365, an app password."
+msgstr "Gmail या Microsoft 365 के साथ, एक ऐप पासवर्ड।"
+
+msgid "Sender address"
+msgstr "भेजने वाले का पता"
+
+msgid "An address of that mailbox. Empty: the user name, if it is an address."
+msgstr "उसी मेलबॉक्स का कोई पता। ख़ाली: यूज़र नाम, अगर वह एक पता है।"
+
+msgid "Sender name"
+msgstr "भेजने वाले का नाम"
+
+msgid "Empty: the site name."
+msgstr "ख़ाली: साइट का नाम।"
+
+msgid "Send all the site mail through this mailbox"
+msgstr "साइट का सारा मेल इस मेलबॉक्स से भेजें"
+
+msgid "Switched off, the mail system there was before comes back."
+msgstr "बंद करने पर पहले वाला मेल सिस्टम वापस आ जाता है।"
+
+msgid "First send a test with these settings: it can only be switched on after a test that went through."
+msgstr "पहले इन सेटिंग्स से एक परीक्षण भेजें: सफल परीक्षण के बाद ही इसे चालू किया जा सकता है।"
+
+msgid "Save and send a test"
+msgstr "सहेजें और परीक्षण भेजें"
+
+msgid "Only the server name, like smtp.example.com."
+msgstr "केवल सर्वर का नाम, जैसे smtp.example.com।"
+
+msgid "The password is never sent without encryption to another server. Choose STARTTLS or SSL/TLS."
+msgstr "पासवर्ड कभी भी बिना एन्क्रिप्शन के किसी दूसरे सर्वर पर नहीं भेजा जाता। STARTTLS या SSL/TLS चुनें।"
+
+msgid "The settings changed since the last test: the site mail went back to the previous system until a new test goes through."
+msgstr "पिछले परीक्षण के बाद सेटिंग्स बदल गईं: जब तक नया परीक्षण सफल न हो, साइट मेल पिछले सिस्टम पर लौट गया है।"
+
+msgid "Mail test · @site"
+msgstr "मेल परीक्षण · @site"
+
+msgid "If you can read this, the mail of your site leaves correctly through this mailbox."
+msgstr "अगर आप यह पढ़ पा रहे हैं, तो आपकी साइट का मेल इस मेलबॉक्स से सही तरह से बाहर जा रहा है।"
+
+msgid "Test sent to @to. When it arrives, switch on «Send all the site mail through this mailbox»."
+msgstr "परीक्षण @to को भेजा गया। जब यह पहुँचे, तो «साइट का सारा मेल इस मेलबॉक्स से भेजें» चालू करें।"
+
+msgid "Not sent: @error"
+msgstr "नहीं भेजा गया: @error"
+
+msgid "Last messages through the mailbox"
+msgstr "मेलबॉक्स से भेजे गए आख़िरी संदेश"
 
 msgid "Your address as the module sees it: %ip (connection address: %remote). If the site is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in \"Visitor address\"."
 msgstr "मॉड्यूल को दिखने वाला आपका पता: %ip (कनेक्शन का पता: %remote)। अगर साइट Cloudflare या किसी दूसरे प्रॉक्सी के पीछे है और ये आपके असली पते से अलग हैं, तो “आगंतुक का पता” में सही विकल्प चुनें।"
@@ -367,4 +484,7 @@ msgstr "सेटिंग्स बदलना, सबूत देखना �
 
 msgid "Requests of these users are never inspected. Give it to editors who write code or SQL in their content."
 msgstr "इन उपयोगकर्ताओं के अनुरोधों की कभी जाँच नहीं होती। इसे उन संपादकों को दें जो अपनी सामग्री में कोड या SQL लिखते हैं।"
+
+msgid "Protection"
+msgstr "सुरक्षा"
 

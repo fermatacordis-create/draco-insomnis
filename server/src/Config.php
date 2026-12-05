@@ -39,6 +39,11 @@ final class Config
         'crowdsec_log' => '0',
         'clam_mode' => 'off',
         'clam_socket' => '',
+        'smtp_host' => '',
+        'smtp_port' => '587',
+        'smtp_secure' => 'tls',
+        'smtp_user' => '',
+        'smtp_from' => '',
         'state_dir' => '',
     ];
 

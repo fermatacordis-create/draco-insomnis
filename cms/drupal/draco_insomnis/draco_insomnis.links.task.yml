@@ -1,0 +1,11 @@
+draco_insomnis.settings_tab:
+  title: 'Protection'
+  route_name: draco_insomnis.settings
+  base_route: draco_insomnis.settings
+  weight: 0
+
+draco_insomnis.mail_tab:
+  title: 'Site mail'
+  route_name: draco_insomnis.mail
+  base_route: draco_insomnis.settings
+  weight: 10

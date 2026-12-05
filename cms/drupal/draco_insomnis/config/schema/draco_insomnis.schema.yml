@@ -53,3 +53,30 @@ draco_insomnis.settings:
     pwd_breached:
       type: boolean
       label: 'Refuse passwords found in data breaches'
+    smtp_host:
+      type: string
+      label: 'Mail server (SMTP)'
+    smtp_port:
+      type: integer
+      label: 'Mail server port'
+    smtp_secure:
+      type: string
+      label: 'Encryption: tls, ssl or none'
+    smtp_user:
+      type: string
+      label: 'Mailbox user'
+    smtp_pass:
+      type: string
+      label: 'Mailbox password, encrypted with the hash salt'
+    smtp_from:
+      type: string
+      label: 'Sender address'
+    smtp_from_name:
+      type: string
+      label: 'Sender name'
+    smtp_tested:
+      type: string
+      label: 'Fingerprint of the settings of the last test that went through'
+    smtp_previous:
+      type: string
+      label: 'Mail system to put back when Draco SMTP is switched off'

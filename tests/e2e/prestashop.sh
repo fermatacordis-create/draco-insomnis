@@ -156,6 +156,30 @@ echo "$h" | grep -qi '^x-draco-test-result:' && ko "a forged test header was ans
 setcfg DRACO_WAF_MODE off
 reset
 
+echo "== site mail"
+FIX="$(cd "$(dirname "$0")/.." && pwd)/fixtures/fake-smtp.php"
+psphp() { if [ -n "${DOCKER_SHOP:-}" ]; then docker exec -u www-data -w /var/www/html "$DOCKER_SHOP" php -r "$1"; else $PHP -r "$1"; fi; }
+BOOT='require "config/config.inc.php"; Module::getInstanceByName("dracoinsomnis");'
+H='\DracoInsomnis\Presta\PsHost'
+method=$(sql "SELECT value FROM ps_configuration WHERE name='PS_MAIL_METHOD'")
+setcfg PS_MAIL_METHOD 1
+v=$(psphp "$BOOT echo $H::mailVerdict();" 2>&1); [ "$v" = local ] && ok "PHP mail() is called out" || ko "verdict for mail(): [$v]"
+setcfg PS_MAIL_METHOD 3
+r=$(psphp "$BOOT echo $H::mail('Draco e2e', 'b', 'test');" 2>&1)
+case "$r" in *never*) ok "mail switched off: not sent, and it says why";; *) ko "off: [$r]";; esac
+tr=$(mktemp); chmod 666 "$tr"
+"$PHP" "$FIX" "$tr" plain e2e-pass > "$tr.port" & sp=$!
+for _ in $(seq 1 25); do [ -s "$tr.port" ] && break; sleep 0.2; done
+setcfg PS_MAIL_METHOD 2; setcfg PS_MAIL_SERVER 127.0.0.1; setcfg PS_MAIL_SMTP_PORT "$(cat "$tr.port")"; setcfg PS_MAIL_SMTP_ENCRYPTION off; setcfg PS_MAIL_USER ''
+v=$(psphp "$BOOT echo $H::mailVerdict();" 2>&1); [ "$v" = smtp ] && ok "a mail server on this machine is fine" || ko "verdict for smtp: [$v]"
+r=$(psphp "$BOOT echo '[', $H::mail('Draco e2e', 'b', 'test'), ']';" 2>&1); wait $sp
+[ "$r" = "[]" ] && ok "test sent through the shop's own SMTP" || ko "smtp test: [$r]"
+grep -q '^RCPT TO:<' "$tr" && ok "the mail server got it" || ko "transcript: $(head -c 300 "$tr")"
+n=$(psphp "$BOOT echo count(array_filter(\DracoInsomnis\Core\MailCheck::decode(\DracoInsomnis\Presta\Settings::get(\DracoInsomnis\Presta\Settings::MAIL_LOG)), fn (\$r) => \$r['subject'] === 'Draco e2e'));" 2>&1)
+[ "$n" = 2 ] && ok "both attempts in the log" || ko "log rows: [$n]"
+setcfg PS_MAIL_METHOD "${method:-1}"; setcfg PS_MAIL_SERVER ''; sql "DELETE FROM ps_configuration WHERE name='DRACO_MAIL_LOG'"
+rm -f "$tr" "$tr.port"
+
 echo "== password rules"
 setcfg DRACO_SHIELD 0
 preg() { # jar password email
