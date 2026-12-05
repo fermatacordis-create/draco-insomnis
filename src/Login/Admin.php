@@ -55,6 +55,7 @@ final class Admin
         update_option(Mfa::OPTION_ENABLED, $wanted ? 'yes' : 'no');
         $who = sanitize_key((string) ($_POST['who'] ?? 'admins'));
         update_option(Mfa::OPTION_WHO, in_array($who, ['admins', 'editors', 'all'], true) ? $who : 'admins');
+        update_option(Mfa::OPTION_OPTIONAL, empty($_POST['optional']) ? 'no' : 'yes');
         update_option(Mfa::OPTION_TRUST, empty($_POST['trust']) ? 'no' : 'yes');
         update_option(PasskeyLogin::OPTION, empty($_POST['passkey_login']) ? 'no' : 'yes');
         $cosign = !empty($_POST['cosign']);
@@ -179,6 +180,7 @@ final class Admin
             'editors' => [__('Anyone who can write or edit content', 'draco-insomnis'), '', 'edit'],
             'all' => [__('Every user', 'draco-insomnis'), '', 'groups'],
         ], 'draco-modes--stack');
+        Brand::toggle('optional', Mfa::optional(), __('Everyone else can switch it on for themselves', 'draco-insomnis'), __('Customers, subscribers and anyone else not chosen above can add a passkey or set up the login app (Users → Passkeys and Users → Login app; with WooCommerce, from My account → Account details). From then on their login asks for it too.', 'draco-insomnis'));
         /* translators: %d: days */
         Brand::toggle('trust', get_option(Mfa::OPTION_TRUST, 'yes') === 'yes', sprintf(__('Offer "Trust this device for %d days"', 'draco-insomnis'), TrustedDevice::DAYS), __('Trusted devices skip only the verification code. A second administrator approval is still required when CoSign is enabled.', 'draco-insomnis'));
         Brand::toggle('passkey_login', PasskeyLogin::enabled(), __('Show «Log in with a passkey» on the login page', 'draco-insomnis'), __('People who added a passkey (Users → Passkeys) can log in with it alone: it checks their fingerprint, face or PIN, so it counts as both steps. Accounts that need a co-signature log in with their password.', 'draco-insomnis'));

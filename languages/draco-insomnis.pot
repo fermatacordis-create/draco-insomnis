@@ -5996,3 +5996,55 @@ msgstr ""
 #: src/Mail/Admin.php
 msgid "Sent · expired without confirmation"
 msgstr ""
+
+#: src/Login/Admin.php
+msgid "Everyone else can switch it on for themselves"
+msgstr ""
+
+#: src/Login/Admin.php
+msgid "Customers, subscribers and anyone else not chosen above can add a passkey or set up the login app (Users → Passkeys and Users → Login app; with WooCommerce, from My account → Account details). From then on their login asks for it too."
+msgstr ""
+
+#: src/Login/AppScreen.php
+msgid "Optional: once it is on, your login asks for a code from the app after the password."
+msgstr ""
+
+#: src/Login/AccountCard.php
+msgid "← Back to My account"
+msgstr ""
+
+#: src/Login/AccountCard.php
+msgid "Passkeys and login app"
+msgstr ""
+
+#: src/Login/AccountCard.php
+msgid "Your account asks for a second step after the password. A passkey or the login app makes it quicker than waiting for an e-mail."
+msgstr ""
+
+#: src/Login/AccountCard.php
+msgid "Your login asks for a second step after the password, so a stolen password alone is not enough to get into your account."
+msgstr ""
+
+#: src/Login/AccountCard.php
+msgid "Optional: add a passkey (your fingerprint, face or PIN) or set up an authenticator app, and a stolen password alone will no longer be enough to get into your account."
+msgstr ""
+
+#: src/Login/AccountCard.php
+msgid "No passkey yet"
+msgstr ""
+
+#: src/Login/AccountCard.php
+msgid "Manage passkeys"
+msgstr ""
+
+#: src/Login/AccountCard.php
+msgid "Login app: on"
+msgstr ""
+
+#: src/Login/AccountCard.php
+msgid "Login app: off"
+msgstr ""
+
+#: src/Login/AccountCard.php
+msgid "Manage the login app"
+msgstr ""

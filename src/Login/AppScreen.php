@@ -91,7 +91,7 @@ final class AppScreen
         $id = (int) $user->ID;
         $do = Input::post('do');
         $result = 'cancelled';
-        if (!Mfa::requiredFor($user)) {
+        if (!Mfa::active() || !Mfa::canEnrol($user)) {
             $result = 'notneeded';
         } elseif ($do === 'begin') {
             if (AppFactor::enabled($id)) {
@@ -165,7 +165,7 @@ final class AppScreen
     public static function profileSection(\WP_User $user): void
     {
         $id = (int) $user->ID;
-        if (!current_user_can('manage_options') || $id === get_current_user_id() || !Mfa::requiredFor($user)) {
+        if (!current_user_can('manage_options') || $id === get_current_user_id() || !Mfa::appliesTo($user)) {
             return;
         }
         echo '<h2 id="draco-login-app">' . esc_html__('Login app', 'draco-insomnis') . '</h2><table class="form-table" role="presentation"><tr><th>' . esc_html__('Draco Insomnis', 'draco-insomnis') . '</th><td>';
@@ -204,7 +204,8 @@ final class AppScreen
         if (isset($messages[$result])) {
             Brand::notice($messages[$result][0], $messages[$result][1]);
         }
-        if (!Mfa::active() || !Mfa::requiredFor($user)) {
+        AccountCard::backLink();
+        if (!Mfa::active() || !Mfa::canEnrol($user)) {
             Brand::notice('info', __('Your account does not use the two-step login on this site, so there is nothing to set up here.', 'draco-insomnis'));
             Brand::close();
 
@@ -220,7 +221,7 @@ final class AppScreen
         } elseif ($secret !== '') {
             self::setupCard($user, $secret);
         } else {
-            self::offCard($id);
+            self::offCard($id, Mfa::requiredFor($user));
         }
         Brand::card('lightbulb', __('Good to know', 'draco-insomnis'), '', '', 'info');
         echo '<ul class="draco-list">';
@@ -314,12 +315,12 @@ final class AppScreen
         Brand::cardEnd();
     }
 
-    private static function offCard(int $id): void
+    private static function offCard(int $id, bool $required = true): void
     {
         if (AppFactor::unreadable($id)) {
             Brand::notice('warning', __('Your login app has to be set up again: this site\'s security keys (wp-config.php) changed, so its secret can no longer be read. Until then your code goes by e-mail.', 'draco-insomnis'));
         }
-        Brand::card('smartphone', __('Login app', 'draco-insomnis'), __('Your login code now goes by e-mail.', 'draco-insomnis'), Brand::pill(Brand::stateLabel('off')));
+        Brand::card('smartphone', __('Login app', 'draco-insomnis'), $required ? __('Your login code now goes by e-mail.', 'draco-insomnis') : __('Optional: once it is on, your login asks for a code from the app after the password.', 'draco-insomnis'), Brand::pill(Brand::stateLabel('off')));
         self::open('begin', '');
         submit_button(__('Set up the login app', 'draco-insomnis'), 'primary', 'submit', false, ['id' => 'draco-app-begin']);
         echo '</form>';
