@@ -73,6 +73,8 @@ if ($hassiteconfig) {
         get_string('pwdbreached_desc', 'local_dracoinsomnis'), 0));
     $ADMIN->add('localplugins', $settings);
 
+    $ADMIN->add('localplugins', new admin_externalpage('local_dracoinsomnis_mail',
+        get_string('mail', 'local_dracoinsomnis'), new moodle_url('/local/dracoinsomnis/mail.php'), 'moodle/site:config'));
     $ADMIN->add('localplugins', new admin_externalpage('local_dracoinsomnis_evidence',
         get_string('evidence', 'local_dracoinsomnis'), new moodle_url('/local/dracoinsomnis/evidence.php'), 'moodle/site:config'));
 }

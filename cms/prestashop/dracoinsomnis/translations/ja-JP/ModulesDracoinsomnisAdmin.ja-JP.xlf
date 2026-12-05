@@ -339,142 +339,222 @@
         <target>ファイアウォールはオフです。オンにして保存し、もう一度テストしてください。</target>
       </trans-unit>
       <trans-unit id="85">
+        <source>Site mail</source>
+        <target>サイトのメール</target>
+      </trans-unit>
+      <trans-unit id="86">
+        <source>The site sends its mail through a mail server (SMTP).</source>
+        <target>サイトはメールサーバー（SMTP）経由でメールを送信します。</target>
+      </trans-unit>
+      <trans-unit id="87">
+        <source>The mail server is set without encryption: the mailbox password travels in clear. Choose TLS or SSL in the mail settings of the site.</source>
+        <target>メールサーバーが暗号化なしで設定されています。メールボックスのパスワードが平文で送られます。サイトのメール設定で TLS または SSL を選んでください。</target>
+      </trans-unit>
+      <trans-unit id="88">
+        <source>The site is set never to send mail: Draco's notices and the customers' messages are not sent.</source>
+        <target>サイトはメールを一切送信しない設定になっています。Draco の通知も顧客からのメッセージも送信されません。</target>
+      </trans-unit>
+      <trans-unit id="89">
+        <source>The site sends its mail with PHP's mail(): it often ends in spam or never leaves the server. Set a real mailbox (SMTP) in the mail settings of the site.</source>
+        <target>サイトは PHP の mail() でメールを送信しています。迷惑メールになったり、サーバーから出なかったりすることがよくあります。サイトのメール設定で実際のメールボックス（SMTP）を設定してください。</target>
+      </trans-unit>
+      <trans-unit id="90">
+        <source>Send a test</source>
+        <target>テストを送信</target>
+      </trans-unit>
+      <trans-unit id="91">
+        <source>Sends a message to the site's address through the site's own mail settings, and writes down the result.</source>
+        <target>サイト自身のメール設定を使ってサイトのアドレスにメッセージを送り、結果を記録します。</target>
+      </trans-unit>
+      <trans-unit id="92">
+        <source>Open the mail settings</source>
+        <target>メール設定を開く</target>
+      </trans-unit>
+      <trans-unit id="93">
+        <source>Last messages sent by Draco</source>
+        <target>Draco が最近送信したメッセージ</target>
+      </trans-unit>
+      <trans-unit id="94">
+        <source>None yet.</source>
+        <target>まだありません。</target>
+      </trans-unit>
+      <trans-unit id="95">
+        <source>When</source>
+        <target>日時</target>
+      </trans-unit>
+      <trans-unit id="96">
+        <source>To</source>
+        <target>宛先</target>
+      </trans-unit>
+      <trans-unit id="97">
+        <source>Subject</source>
+        <target>件名</target>
+      </trans-unit>
+      <trans-unit id="98">
+        <source>Result</source>
+        <target>結果</target>
+      </trans-unit>
+      <trans-unit id="99">
+        <source>Sent</source>
+        <target>送信済み</target>
+      </trans-unit>
+      <trans-unit id="100">
+        <source>Not sent</source>
+        <target>未送信</target>
+      </trans-unit>
+      <trans-unit id="101">
+        <source>Mail test from Draco Insomnis</source>
+        <target>Draco Insomnis からのメールテスト</target>
+      </trans-unit>
+      <trans-unit id="102">
+        <source>If you can read this, the mail of your site leaves correctly.</source>
+        <target>これが読めれば、サイトのメールは正しく送信されています。</target>
+      </trans-unit>
+      <trans-unit id="103">
+        <source>Test sent to %s. If it does not arrive, look in the spam folder and at the mail settings of the site.</source>
+        <target>%s にテストを送信しました。届かない場合は、迷惑メールフォルダとサイトのメール設定を確認してください。</target>
+      </trans-unit>
+      <trans-unit id="104">
+        <source>Not sent: %s</source>
+        <target>未送信：%s</target>
+      </trans-unit>
+      <trans-unit id="105">
         <source>Draco Insomnis</source>
         <target>Draco Insomnis</target>
       </trans-unit>
-      <trans-unit id="86">
+      <trans-unit id="106">
         <source>Works: a database injection was recognised. In "Log only" it is written down but not stopped; switch to "Block" when you are ready.</source>
         <target>動作しています: データベースへのインジェクションを認識しました。「記録のみ」では記録されますが止めません。準備ができたら「ブロック」に切り替えてください。</target>
       </trans-unit>
-      <trans-unit id="87">
+      <trans-unit id="107">
         <source>Settings</source>
         <target>設定</target>
       </trans-unit>
-      <trans-unit id="88">
+      <trans-unit id="108">
         <source>Save</source>
         <target>保存</target>
       </trans-unit>
-      <trans-unit id="89">
+      <trans-unit id="109">
         <source>Stops fake customer sign-ups without captchas, firewall and anti-copy limits. Open source.</source>
         <target>CAPTCHA なしで偽の顧客登録を止め、ファイアウォールとコピー対策の制限を備えます。オープンソース。</target>
       </trans-unit>
-      <trans-unit id="90">
+      <trans-unit id="110">
         <source>Settings saved.</source>
         <target>設定を保存しました。</target>
       </trans-unit>
-      <trans-unit id="91">
+      <trans-unit id="111">
         <source>Stops fake customer sign-ups without captchas: bots get no account, and every suspicious attempt is kept for 90 days as evidence for an abuse report. Nothing is ever sent back to the attacker.</source>
         <target>CAPTCHA なしで偽の顧客登録を止めます。ボットはアカウントを得られず、疑わしい試行はすべて不正利用の報告用の証拠として 90 日間保存されます。攻撃者に何かを送り返すことはありません。</target>
       </trans-unit>
-      <trans-unit id="92">
+      <trans-unit id="112">
         <source>Your address as the module sees it:</source>
         <target>モジュールから見たあなたのアドレス:</target>
       </trans-unit>
-      <trans-unit id="93">
+      <trans-unit id="113">
         <source>(connection address:</source>
         <target>（接続元アドレス:</target>
       </trans-unit>
-      <trans-unit id="94">
+      <trans-unit id="114">
         <source>If the shop is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in "Visitor address".</source>
         <target>ショップが Cloudflare などのプロキシの背後にあり、これらが実際のアドレスと異なる場合は、「訪問者のアドレス」で該当する項目を選んでください。</target>
       </trans-unit>
-      <trans-unit id="95">
+      <trans-unit id="115">
         <source>Protect customer sign-ups</source>
         <target>顧客登録を保護する</target>
       </trans-unit>
-      <trans-unit id="96">
+      <trans-unit id="116">
         <source>Adds an invisible trap and a signed page stamp to the sign-up form (account page and checkout). Bots get no account; three bot attempts in a day block the address for a week.</source>
         <target>登録フォーム（アカウントページとチェックアウト）に見えない罠と署名付きのページスタンプを加えます。ボットはアカウントを得られず、1 日に 3 回ボットと判定されたアドレスは 1 週間ブロックされます。</target>
       </trans-unit>
-      <trans-unit id="97">
+      <trans-unit id="117">
         <source>Yes</source>
         <target>はい</target>
       </trans-unit>
-      <trans-unit id="98">
+      <trans-unit id="118">
         <source>No</source>
         <target>いいえ</target>
       </trans-unit>
-      <trans-unit id="99">
+      <trans-unit id="119">
         <source>Stops requests with the shape of an attack (database injection, reading server files, running code, scripts in links) and scanners such as sqlmap or Nikto. Start with "Log only" and move to "Block" after a few days. Five attacks in 10 minutes block the address for a week; blocked addresses can still browse, but not post. Emergency exit: define('DRACO_WAF_OFF', true); in config/defines_custom.inc.php.</source>
         <target>攻撃の形をしたリクエスト（データベースへのインジェクション、サーバーファイルの読み取り、コードの実行、リンク内のスクリプト）と、sqlmap や Nikto などのスキャナーを止めます。まず「記録のみ」で始め、数日後に「ブロック」に切り替えてください。10 分間に 5 回の攻撃でそのアドレスは 1 週間ブロックされます。ブロックされたアドレスも閲覧はできますが、送信はできません。非常口: config/defines_custom.inc.php に define('DRACO_WAF_OFF', true); と書きます。</target>
       </trans-unit>
-      <trans-unit id="100">
+      <trans-unit id="120">
         <source>More pages per minute than a person reads get "429 Too many requests" until the minute ends. Logged-in customers, your own addresses and search engines verified by DNS (Google, Bing, Apple, Yandex) are never limited.</source>
         <target>人が読める以上のページを 1 分間に要求すると、その 1 分が終わるまで「429 Too many requests」が返されます。ログイン中の顧客、あなた自身のアドレス、DNS で確認された検索エンジン（Google、Bing、Apple、Yandex）は制限されません。</target>
       </trans-unit>
-      <trans-unit id="101">
+      <trans-unit id="121">
         <source>Leave "Connection address" unless the shop is behind a proxy: a header can be forged by anyone.</source>
         <target>ショップがプロキシの背後にない限り「接続元アドレス」のままにしてください。ヘッダーは誰でも偽装できます。</target>
       </trans-unit>
-      <trans-unit id="102">
+      <trans-unit id="122">
         <source>One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot.</source>
         <target>1 行に 1 つの範囲（CIDR）。モジュールが既に知っている範囲に追加されます。このリストに載っていても点数が加わるだけで、それだけでボットと判定されることはありません。</target>
       </trans-unit>
-      <trans-unit id="103">
+      <trans-unit id="123">
         <source>This request was stopped for security reasons. If you think this is a mistake, contact the owner of the shop.</source>
         <target>このリクエストはセキュリティ上の理由で止められました。誤りだと思われる場合は、ショップの運営者に連絡してください。</target>
       </trans-unit>
-      <trans-unit id="104">
+      <trans-unit id="124">
         <source>The header is ignored: this connection (%s) does not come from Cloudflare or from a trusted proxy. If your proxy is on the internet, add its addresses in "Trusted proxies".</source>
         <target>ヘッダーは無視されます: この接続（%s）は Cloudflare からも信頼するプロキシからも来ていません。プロキシがインターネット上にある場合は、「信頼するプロキシ」にそのアドレスを追加してください。</target>
       </trans-unit>
-      <trans-unit id="105">
+      <trans-unit id="125">
         <source>Nothing was blocked: the value is not valid, belongs to an employee, or is your own address.</source>
         <target>何もブロックされませんでした: 値が正しくないか、従業員のものか、あなた自身のアドレスです。</target>
       </trans-unit>
-      <trans-unit id="106">
+      <trans-unit id="126">
         <source>Most of your customers may come from many countries, and an attacker changes country with a VPN. Filter only logging in, signing up and forms, and start with "Log only". Employees, people you let through and search engines are never filtered. Needs the firewall on (log or block).</source>
         <target>顧客は多くの国から来る可能性があり、攻撃者は VPN で国を変えます。ログイン、登録、フォームだけを対象にし、まず「記録のみ」で始めてください。従業員、あなたが通した人、検索エンジンはフィルタされません。ファイアウォールを有効（記録またはブロック）にする必要があります。</target>
       </trans-unit>
-      <trans-unit id="107">
+      <trans-unit id="127">
         <source>The whole shop</source>
         <target>ショップ全体</target>
       </trans-unit>
-      <trans-unit id="108">
+      <trans-unit id="128">
         <source>On shop pages: no sniffing of file types, no framing by other sites, less referrer data, no camera, microphone or location for embedded content. Never one already sent.</source>
         <target>ショップのページで: ファイル形式の推測をさせない、他サイトへの埋め込みを許さない、参照元の情報を減らす、埋め込みコンテンツにカメラ・マイク・位置情報を使わせない。既に送られているものは重ねて送りません。</target>
       </trans-unit>
-      <trans-unit id="109">
+      <trans-unit id="129">
         <source>Only when the whole shop works on HTTPS and will keep working: browsers remember it and refuse plain HTTP until it expires.</source>
         <target>ショップ全体が HTTPS で動いていて今後もそうである場合だけ: ブラウザがこれを記憶し、期限が切れるまで HTTP を拒否します。</target>
       </trans-unit>
-      <trans-unit id="110">
+      <trans-unit id="130">
         <source>Never an employee, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6).</source>
         <target>従業員やあなた自身のアドレスは対象外です。範囲は /16（IPv4）または /32（IPv6）より広くできません。</target>
       </trans-unit>
-      <trans-unit id="111">
+      <trans-unit id="131">
         <source>A visitor stopped by the firewall asks for a review. Open the Draco Insomnis module to let them through or not.</source>
         <target>ファイアウォールに止められた訪問者が確認を依頼しています。Draco Insomnis モジュールを開いて、通すかどうか決めてください。</target>
       </trans-unit>
-      <trans-unit id="112">
+      <trans-unit id="132">
         <source>Thank you. The owner of the shop will look at it and, if it was a mistake, let you through.</source>
         <target>ありがとうございます。ショップの運営者が確認し、誤りだった場合は通過できるようにします。</target>
       </trans-unit>
-      <trans-unit id="113">
+      <trans-unit id="133">
         <source>This request was stopped for security reasons. If you think this is a mistake, tell the owner of the shop what you were doing:</source>
         <target>このリクエストはセキュリティ上の理由で止められました。誤りだと思われる場合は、何をしていたかをショップの運営者に伝えてください:</target>
       </trans-unit>
-      <trans-unit id="114">
+      <trans-unit id="134">
         <source>The test could not reach the shop from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts.</source>
         <target>サーバー自身からショップに到達できませんでした（一部のホスティングでは許可されていません）。それでもファイアウォールは動作している可能性があります。最近の試行を確認してください。</target>
       </trans-unit>
-      <trans-unit id="115">
+      <trans-unit id="135">
         <source>The test was stopped before it reached PrestaShop, by the hosting's own firewall. Good: two layers.</source>
         <target>テストは PrestaShop に届く前に、ホスティング側のファイアウォールで止められました。良好です: 二重の防御です。</target>
       </trans-unit>
-      <trans-unit id="116">
+      <trans-unit id="136">
         <source>%1$d attacks seen, %2$d blocked.</source>
         <target>攻撃 %1$d 件、うちブロック %2$d 件。</target>
       </trans-unit>
-      <trans-unit id="117">
+      <trans-unit id="137">
         <source>Sends a harmless attack-shaped request to the shop and tells you what happened. It is not logged.</source>
         <target>攻撃の形をした無害なリクエストをショップに送り、何が起きたかを知らせます。記録はされません。</target>
       </trans-unit>
-      <trans-unit id="118">
+      <trans-unit id="138">
         <source>From 8 to 64 characters; 0 leaves only the shop's own rules. Applied when a customer creates an account or changes the password.</source>
         <target>8～64 文字。0 にするとショップ自身の規則だけが残ります。顧客がアカウントを作るときとパスワードを変更するときに適用されます。</target>
       </trans-unit>
-      <trans-unit id="119">
+      <trans-unit id="139">
         <source>Asks Have I Been Pwned with k-anonymity: only 5 characters of the password's SHA-1 leave the shop, never the password. If the service does not answer in 3 seconds, the password is accepted.</source>
         <target>k-匿名性で Have I Been Pwned に問い合わせます。ショップから出るのはパスワードの SHA-1 の 5 文字だけで、パスワードそのものは送りません。3 秒以内に応答がなければ、パスワードは受け入れられます。</target>
       </trans-unit>

@@ -339,142 +339,222 @@
         <target>دیوار آتش خاموش است: روشنش کنید، ذخیره کنید و دوباره آزمایش کنید.</target>
       </trans-unit>
       <trans-unit id="85">
+        <source>Site mail</source>
+        <target>ایمیل سایت</target>
+      </trans-unit>
+      <trans-unit id="86">
+        <source>The site sends its mail through a mail server (SMTP).</source>
+        <target>سایت ایمیل‌هایش را از راه یک سرور ایمیل (SMTP) می‌فرستد.</target>
+      </trans-unit>
+      <trans-unit id="87">
+        <source>The mail server is set without encryption: the mailbox password travels in clear. Choose TLS or SSL in the mail settings of the site.</source>
+        <target>سرور ایمیل بدون رمزگذاری تنظیم شده است: گذرواژهٔ صندوق ایمیل بی‌رمز جابه‌جا می‌شود. در تنظیمات ایمیل سایت TLS یا SSL را برگزینید.</target>
+      </trans-unit>
+      <trans-unit id="88">
+        <source>The site is set never to send mail: Draco's notices and the customers' messages are not sent.</source>
+        <target>سایت طوری تنظیم شده که هرگز ایمیل نفرستد: هشدارهای Draco و پیام‌های مشتریان فرستاده نمی‌شوند.</target>
+      </trans-unit>
+      <trans-unit id="89">
+        <source>The site sends its mail with PHP's mail(): it often ends in spam or never leaves the server. Set a real mailbox (SMTP) in the mail settings of the site.</source>
+        <target>سایت ایمیل‌هایش را با mail() در PHP می‌فرستد: اغلب در هرزنامه می‌افتد یا هرگز از سرور بیرون نمی‌رود. در تنظیمات ایمیل سایت یک صندوق ایمیل واقعی (SMTP) تنظیم کنید.</target>
+      </trans-unit>
+      <trans-unit id="90">
+        <source>Send a test</source>
+        <target>فرستادن آزمایش</target>
+      </trans-unit>
+      <trans-unit id="91">
+        <source>Sends a message to the site's address through the site's own mail settings, and writes down the result.</source>
+        <target>پیامی را با تنظیمات ایمیل خود سایت به نشانی سایت می‌فرستد و نتیجه را ثبت می‌کند.</target>
+      </trans-unit>
+      <trans-unit id="92">
+        <source>Open the mail settings</source>
+        <target>باز کردن تنظیمات ایمیل</target>
+      </trans-unit>
+      <trans-unit id="93">
+        <source>Last messages sent by Draco</source>
+        <target>آخرین پیام‌های فرستاده‌شده از Draco</target>
+      </trans-unit>
+      <trans-unit id="94">
+        <source>None yet.</source>
+        <target>هنوز هیچ.</target>
+      </trans-unit>
+      <trans-unit id="95">
+        <source>When</source>
+        <target>زمان</target>
+      </trans-unit>
+      <trans-unit id="96">
+        <source>To</source>
+        <target>گیرنده</target>
+      </trans-unit>
+      <trans-unit id="97">
+        <source>Subject</source>
+        <target>موضوع</target>
+      </trans-unit>
+      <trans-unit id="98">
+        <source>Result</source>
+        <target>نتیجه</target>
+      </trans-unit>
+      <trans-unit id="99">
+        <source>Sent</source>
+        <target>فرستاده شد</target>
+      </trans-unit>
+      <trans-unit id="100">
+        <source>Not sent</source>
+        <target>فرستاده نشد</target>
+      </trans-unit>
+      <trans-unit id="101">
+        <source>Mail test from Draco Insomnis</source>
+        <target>آزمایش ایمیل از Draco Insomnis</target>
+      </trans-unit>
+      <trans-unit id="102">
+        <source>If you can read this, the mail of your site leaves correctly.</source>
+        <target>اگر این را می‌خوانید، ایمیل سایت شما درست بیرون می‌رود.</target>
+      </trans-unit>
+      <trans-unit id="103">
+        <source>Test sent to %s. If it does not arrive, look in the spam folder and at the mail settings of the site.</source>
+        <target>آزمایش به %s فرستاده شد. اگر نرسید، پوشهٔ هرزنامه و تنظیمات ایمیل سایت را بررسی کنید.</target>
+      </trans-unit>
+      <trans-unit id="104">
+        <source>Not sent: %s</source>
+        <target>فرستاده نشد: %s</target>
+      </trans-unit>
+      <trans-unit id="105">
         <source>Draco Insomnis</source>
         <target>Draco Insomnis</target>
       </trans-unit>
-      <trans-unit id="86">
+      <trans-unit id="106">
         <source>Works: a database injection was recognised. In "Log only" it is written down but not stopped; switch to "Block" when you are ready.</source>
         <target>کار می‌کند: یک تزریق به پایگاه داده شناخته شد. در «فقط ثبت» یادداشت می‌شود اما متوقف نمی‌شود؛ وقتی آماده بودید به «مسدود کردن» بروید.</target>
       </trans-unit>
-      <trans-unit id="87">
+      <trans-unit id="107">
         <source>Settings</source>
         <target>تنظیمات</target>
       </trans-unit>
-      <trans-unit id="88">
+      <trans-unit id="108">
         <source>Save</source>
         <target>ذخیره</target>
       </trans-unit>
-      <trans-unit id="89">
+      <trans-unit id="109">
         <source>Stops fake customer sign-ups without captchas, firewall and anti-copy limits. Open source.</source>
         <target>ثبت‌نام‌های جعلی مشتریان را بدون کپچا متوقف می‌کند، با دیوار آتش و محدودیت‌های ضد کپی. متن‌باز.</target>
       </trans-unit>
-      <trans-unit id="90">
+      <trans-unit id="110">
         <source>Settings saved.</source>
         <target>تنظیمات ذخیره شد.</target>
       </trans-unit>
-      <trans-unit id="91">
+      <trans-unit id="111">
         <source>Stops fake customer sign-ups without captchas: bots get no account, and every suspicious attempt is kept for 90 days as evidence for an abuse report. Nothing is ever sent back to the attacker.</source>
         <target>ثبت‌نام‌های جعلی مشتریان را بدون کپچا متوقف می‌کند: ربات‌ها حساب نمی‌گیرند و هر تلاش مشکوک ۹۰ روز به‌عنوان مدرک برای گزارش سوءاستفاده نگه داشته می‌شود. هرگز چیزی برای مهاجم پس فرستاده نمی‌شود.</target>
       </trans-unit>
-      <trans-unit id="92">
+      <trans-unit id="112">
         <source>Your address as the module sees it:</source>
         <target>نشانی شما از دید ماژول:</target>
       </trans-unit>
-      <trans-unit id="93">
+      <trans-unit id="113">
         <source>(connection address:</source>
         <target>(نشانی اتصال:</target>
       </trans-unit>
-      <trans-unit id="94">
+      <trans-unit id="114">
         <source>If the shop is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in "Visitor address".</source>
         <target>اگر فروشگاه پشت Cloudflare یا پراکسی دیگری است و این‌ها با نشانی واقعی شما فرق دارند، گزینهٔ مناسب را در «نشانی بازدیدکننده» انتخاب کنید.</target>
       </trans-unit>
-      <trans-unit id="95">
+      <trans-unit id="115">
         <source>Protect customer sign-ups</source>
         <target>محافظت از ثبت‌نام مشتریان</target>
       </trans-unit>
-      <trans-unit id="96">
+      <trans-unit id="116">
         <source>Adds an invisible trap and a signed page stamp to the sign-up form (account page and checkout). Bots get no account; three bot attempts in a day block the address for a week.</source>
         <target>یک تله نامرئی و یک مهر امضاشدهٔ صفحه به فرم ثبت‌نام (صفحهٔ حساب و پرداخت) اضافه می‌کند. ربات‌ها حساب نمی‌گیرند؛ سه تلاش ربات در یک روز آن نشانی را یک هفته مسدود می‌کند.</target>
       </trans-unit>
-      <trans-unit id="97">
+      <trans-unit id="117">
         <source>Yes</source>
         <target>بله</target>
       </trans-unit>
-      <trans-unit id="98">
+      <trans-unit id="118">
         <source>No</source>
         <target>خیر</target>
       </trans-unit>
-      <trans-unit id="99">
+      <trans-unit id="119">
         <source>Stops requests with the shape of an attack (database injection, reading server files, running code, scripts in links) and scanners such as sqlmap or Nikto. Start with "Log only" and move to "Block" after a few days. Five attacks in 10 minutes block the address for a week; blocked addresses can still browse, but not post. Emergency exit: define('DRACO_WAF_OFF', true); in config/defines_custom.inc.php.</source>
         <target>درخواست‌هایی را که شکل حمله دارند (تزریق به پایگاه داده، خواندن پرونده‌های سرور، اجرای کد، اسکریپت در پیوندها) و پویشگرهایی مانند sqlmap یا Nikto را متوقف می‌کند. با «فقط ثبت» شروع کنید و پس از چند روز به «مسدود کردن» بروید. پنج حمله در ۱۰ دقیقه نشانی را یک هفته مسدود می‌کند؛ نشانی‌های مسدودشده هنوز می‌توانند مرور کنند، اما نمی‌توانند چیزی بفرستند. راه خروج اضطراری: define('DRACO_WAF_OFF', true); در config/defines_custom.inc.php.</target>
       </trans-unit>
-      <trans-unit id="100">
+      <trans-unit id="120">
         <source>More pages per minute than a person reads get "429 Too many requests" until the minute ends. Logged-in customers, your own addresses and search engines verified by DNS (Google, Bing, Apple, Yandex) are never limited.</source>
         <target>هر که در دقیقه بیش از آنچه یک انسان می‌خواند صفحه بخواهد، تا پایان آن دقیقه «429 Too many requests» می‌گیرد. مشتریان واردشده، نشانی‌های خودتان و موتورهای جست‌وجوی تأییدشده با DNS (Google، Bing، Apple، Yandex) هرگز محدود نمی‌شوند.</target>
       </trans-unit>
-      <trans-unit id="101">
+      <trans-unit id="121">
         <source>Leave "Connection address" unless the shop is behind a proxy: a header can be forged by anyone.</source>
         <target>«نشانی اتصال» را نگه دارید مگر فروشگاه پشت پراکسی باشد: سرآیند را هر کسی می‌تواند جعل کند.</target>
       </trans-unit>
-      <trans-unit id="102">
+      <trans-unit id="122">
         <source>One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot.</source>
         <target>یک بازه در هر خط (CIDR) که به بازه‌هایی که ماژول از پیش می‌شناسد افزوده می‌شود. بودن در این فهرست فقط امتیاز می‌افزاید: به‌تنهایی هرگز کسی را ربات نمی‌کند.</target>
       </trans-unit>
-      <trans-unit id="103">
+      <trans-unit id="123">
         <source>This request was stopped for security reasons. If you think this is a mistake, contact the owner of the shop.</source>
         <target>این درخواست به دلایل امنیتی متوقف شد. اگر فکر می‌کنید اشتباه است، با صاحب فروشگاه تماس بگیرید.</target>
       </trans-unit>
-      <trans-unit id="104">
+      <trans-unit id="124">
         <source>The header is ignored: this connection (%s) does not come from Cloudflare or from a trusted proxy. If your proxy is on the internet, add its addresses in "Trusted proxies".</source>
         <target>سرآیند نادیده گرفته می‌شود: این اتصال (%s) نه از Cloudflare می‌آید و نه از پراکسی مورد اعتماد. اگر پراکسی شما روی اینترنت است، نشانی‌هایش را در «پراکسی‌های مورد اعتماد» بیفزایید.</target>
       </trans-unit>
-      <trans-unit id="105">
+      <trans-unit id="125">
         <source>Nothing was blocked: the value is not valid, belongs to an employee, or is your own address.</source>
         <target>چیزی مسدود نشد: مقدار نامعتبر است، متعلق به یک کارمند است، یا نشانی خود شماست.</target>
       </trans-unit>
-      <trans-unit id="106">
+      <trans-unit id="126">
         <source>Most of your customers may come from many countries, and an attacker changes country with a VPN. Filter only logging in, signing up and forms, and start with "Log only". Employees, people you let through and search engines are never filtered. Needs the firewall on (log or block).</source>
         <target>مشتریان شما ممکن است از کشورهای زیادی بیایند و مهاجم با VPN کشورش را عوض می‌کند. فقط ورود، ثبت‌نام و فرم‌ها را پالایش کنید و با «فقط ثبت» شروع کنید. کارمندان، کسانی که اجازهٔ عبور داده‌اید و موتورهای جست‌وجو هرگز پالایش نمی‌شوند. دیوار آتش باید روشن باشد (ثبت یا مسدود کردن).</target>
       </trans-unit>
-      <trans-unit id="107">
+      <trans-unit id="127">
         <source>The whole shop</source>
         <target>کل فروشگاه</target>
       </trans-unit>
-      <trans-unit id="108">
+      <trans-unit id="128">
         <source>On shop pages: no sniffing of file types, no framing by other sites, less referrer data, no camera, microphone or location for embedded content. Never one already sent.</source>
         <target>در صفحه‌های فروشگاه: بدون حدس زدن نوع پرونده، بدون جاسازی در سایت‌های دیگر، دادهٔ ارجاع کمتر، بدون دوربین، میکروفون یا مکان برای محتوای جاسازی‌شده. هرگز سرآیندی که پیش‌تر فرستاده شده.</target>
       </trans-unit>
-      <trans-unit id="109">
+      <trans-unit id="129">
         <source>Only when the whole shop works on HTTPS and will keep working: browsers remember it and refuse plain HTTP until it expires.</source>
         <target>فقط وقتی کل فروشگاه روی HTTPS کار می‌کند و همین‌طور خواهد ماند: مرورگرها آن را به خاطر می‌سپارند و تا پایان مهلت HTTP ساده را رد می‌کنند.</target>
       </trans-unit>
-      <trans-unit id="110">
+      <trans-unit id="130">
         <source>Never an employee, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6).</source>
         <target>هرگز یک کارمند و هرگز نشانی خودتان. بازه‌ها نه پهن‌تر از /16 (IPv4) یا /32 (IPv6).</target>
       </trans-unit>
-      <trans-unit id="111">
+      <trans-unit id="131">
         <source>A visitor stopped by the firewall asks for a review. Open the Draco Insomnis module to let them through or not.</source>
         <target>بازدیدکننده‌ای که دیوار آتش متوقفش کرده درخواست بازبینی دارد. ماژول Draco Insomnis را باز کنید تا اجازهٔ عبور بدهید یا ندهید.</target>
       </trans-unit>
-      <trans-unit id="112">
+      <trans-unit id="132">
         <source>Thank you. The owner of the shop will look at it and, if it was a mistake, let you through.</source>
         <target>سپاسگزاریم. صاحب فروشگاه بررسی می‌کند و اگر اشتباه بوده، اجازهٔ عبور می‌دهد.</target>
       </trans-unit>
-      <trans-unit id="113">
+      <trans-unit id="133">
         <source>This request was stopped for security reasons. If you think this is a mistake, tell the owner of the shop what you were doing:</source>
         <target>این درخواست به دلایل امنیتی متوقف شد. اگر فکر می‌کنید اشتباه است، به صاحب فروشگاه بگویید چه کاری می‌کردید:</target>
       </trans-unit>
-      <trans-unit id="114">
+      <trans-unit id="134">
         <source>The test could not reach the shop from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts.</source>
         <target>آزمایش نتوانست از خود سرور به فروشگاه برسد (برخی میزبان‌ها اجازه نمی‌دهند). دیوار آتش ممکن است همچنان کار کند: آخرین تلاش‌ها را ببینید.</target>
       </trans-unit>
-      <trans-unit id="115">
+      <trans-unit id="135">
         <source>The test was stopped before it reached PrestaShop, by the hosting's own firewall. Good: two layers.</source>
         <target>آزمایش پیش از رسیدن به PrestaShop با دیوار آتش خود میزبان متوقف شد. خوب است: دو لایه.</target>
       </trans-unit>
-      <trans-unit id="116">
+      <trans-unit id="136">
         <source>%1$d attacks seen, %2$d blocked.</source>
         <target>%1$d حمله دیده شد، %2$d مسدود شد.</target>
       </trans-unit>
-      <trans-unit id="117">
+      <trans-unit id="137">
         <source>Sends a harmless attack-shaped request to the shop and tells you what happened. It is not logged.</source>
         <target>یک درخواست بی‌خطر به شکل حمله به فروشگاه می‌فرستد و می‌گوید چه شد. ثبت نمی‌شود.</target>
       </trans-unit>
-      <trans-unit id="118">
+      <trans-unit id="138">
         <source>From 8 to 64 characters; 0 leaves only the shop's own rules. Applied when a customer creates an account or changes the password.</source>
         <target>از ۸ تا ۶۴ نویسه؛ ۰ فقط قواعد خود فروشگاه را نگه می‌دارد. وقتی مشتری حساب می‌سازد یا گذرواژه را عوض می‌کند اعمال می‌شود.</target>
       </trans-unit>
-      <trans-unit id="119">
+      <trans-unit id="139">
         <source>Asks Have I Been Pwned with k-anonymity: only 5 characters of the password's SHA-1 leave the shop, never the password. If the service does not answer in 3 seconds, the password is accepted.</source>
         <target>با ناشناسی k از Have I Been Pwned می‌پرسد: فقط ۵ نویسه از SHA-1 گذرواژه از فروشگاه بیرون می‌رود، هرگز خود گذرواژه. اگر سرویس در ۳ ثانیه پاسخ ندهد، گذرواژه پذیرفته می‌شود.</target>
       </trans-unit>

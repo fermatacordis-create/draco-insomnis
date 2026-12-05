@@ -254,6 +254,30 @@ msgstr "Tembok api dimatikan: hidupkan, simpan, kemudian uji lagi."
 msgid "The test could not reach the site from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts."
 msgstr "Ujian tidak dapat mencapai laman dari pelayan itu sendiri (sesetengah hos tidak membenarkannya). Tembok api mungkin masih berfungsi: lihat cubaan terkini."
 
+msgid "Site mail"
+msgstr "E-mel laman"
+
+msgid "Send a test"
+msgstr "Hantar ujian"
+
+msgid "None yet."
+msgstr "Belum ada."
+
+msgid "When"
+msgstr "Bila"
+
+msgid "To"
+msgstr "Kepada"
+
+msgid "Subject"
+msgstr "Subjek"
+
+msgid "Result"
+msgstr "Hasil"
+
+msgid "Sent"
+msgstr "Dihantar"
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "Tidak pernah pentadbir, dan bukan alamat anda sendiri. Julat tidak lebih luas daripada /16 (IPv4) atau /32 (IPv6)."
 
@@ -295,6 +319,99 @@ msgstr "Semakan: @email"
 
 msgid "The test was stopped before it reached Drupal, by the hosting's own firewall. Good: two layers."
 msgstr "Ujian dihalang sebelum sampai ke Drupal, oleh tembok api hos itu sendiri. Bagus: dua lapisan."
+
+msgid "Drupal sends its mail with PHP's mail(), which often ends in spam or never leaves the server. Here it goes through a real mailbox: your e-mail provider's server, with your user and password. The password is kept encrypted."
+msgstr "Drupal menghantar e-melnya dengan mail() PHP, yang selalunya masuk ke spam atau tidak pernah keluar dari pelayan. Di sini ia melalui peti mel sebenar: pelayan penyedia e-mel anda, dengan nama pengguna dan kata laluan anda. Kata laluan disimpan dalam bentuk tersulit."
+
+msgid "The site mail goes through this mailbox."
+msgstr "E-mel laman melalui peti mel ini."
+
+msgid "The site mail does not go through this mailbox yet: PHP's mail() is used."
+msgstr "E-mel laman belum melalui peti mel ini: mail() PHP digunakan."
+
+msgid "Mail server (SMTP)"
+msgstr "Pelayan mel (SMTP)"
+
+msgid "For example smtp.gmail.com, smtp.office365.com or smtp.hostinger.com."
+msgstr "Contohnya smtp.gmail.com, smtp.office365.com atau smtp.hostinger.com."
+
+msgid "Encryption"
+msgstr "Penyulitan"
+
+msgid "STARTTLS (port 587)"
+msgstr "STARTTLS (port 587)"
+
+msgid "SSL/TLS (port 465)"
+msgstr "SSL/TLS (port 465)"
+
+msgid "None (only a relay on this same server)"
+msgstr "Tiada (hanya geganti pada pelayan yang sama ini)"
+
+msgid "Port"
+msgstr "Port"
+
+msgid "User"
+msgstr "Pengguna"
+
+msgid "Usually the whole e-mail address of the mailbox."
+msgstr "Biasanya alamat e-mel penuh peti mel itu."
+
+msgid "Password"
+msgstr "Kata laluan"
+
+msgid "Saved. Leave it empty to keep it."
+msgstr "Disimpan. Biarkan kosong untuk mengekalkannya."
+
+msgid "With Gmail or Microsoft 365, an app password."
+msgstr "Dengan Gmail atau Microsoft 365, kata laluan aplikasi."
+
+msgid "Sender address"
+msgstr "Alamat pengirim"
+
+msgid "An address of that mailbox. Empty: the user name, if it is an address."
+msgstr "Alamat peti mel itu. Kosong: nama pengguna, jika ia alamat."
+
+msgid "Sender name"
+msgstr "Nama pengirim"
+
+msgid "Empty: the site name."
+msgstr "Kosong: nama laman."
+
+msgid "Send all the site mail through this mailbox"
+msgstr "Hantar semua e-mel laman melalui peti mel ini"
+
+msgid "Switched off, the mail system there was before comes back."
+msgstr "Jika dimatikan, sistem e-mel yang digunakan sebelum ini kembali."
+
+msgid "First send a test with these settings: it can only be switched on after a test that went through."
+msgstr "Hantar ujian dahulu dengan tetapan ini: ia hanya boleh dihidupkan selepas ujian yang berjaya."
+
+msgid "Save and send a test"
+msgstr "Simpan dan hantar ujian"
+
+msgid "Only the server name, like smtp.example.com."
+msgstr "Hanya nama pelayan, seperti smtp.example.com."
+
+msgid "The password is never sent without encryption to another server. Choose STARTTLS or SSL/TLS."
+msgstr "Kata laluan tidak pernah dihantar tanpa penyulitan ke pelayan lain. Pilih STARTTLS atau SSL/TLS."
+
+msgid "The settings changed since the last test: the site mail went back to the previous system until a new test goes through."
+msgstr "Tetapan berubah sejak ujian terakhir: e-mel laman kembali ke sistem sebelumnya sehingga ujian baharu berjaya."
+
+msgid "Mail test · @site"
+msgstr "Ujian e-mel · @site"
+
+msgid "If you can read this, the mail of your site leaves correctly through this mailbox."
+msgstr "Jika anda boleh membaca ini, e-mel laman anda keluar dengan betul melalui peti mel ini."
+
+msgid "Test sent to @to. When it arrives, switch on «Send all the site mail through this mailbox»."
+msgstr "Ujian dihantar kepada @to. Apabila ia sampai, hidupkan «Hantar semua e-mel laman melalui peti mel ini»."
+
+msgid "Not sent: @error"
+msgstr "Tidak dihantar: @error"
+
+msgid "Last messages through the mailbox"
+msgstr "Mesej terakhir melalui peti mel"
 
 msgid "Your address as the module sees it: %ip (connection address: %remote). If the site is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in \"Visitor address\"."
 msgstr "Alamat anda seperti yang dilihat oleh modul: %ip (alamat sambungan: %remote). Jika laman berada di belakang Cloudflare atau proksi lain dan alamat ini berbeza daripada alamat sebenar anda, pilih pilihan yang sepadan dalam “Alamat pelawat”."
@@ -367,4 +484,7 @@ msgstr "Menukar tetapan, melihat bukti dan membuka sekatan alamat."
 
 msgid "Requests of these users are never inspected. Give it to editors who write code or SQL in their content."
 msgstr "Permintaan pengguna ini tidak pernah diperiksa. Berikannya kepada editor yang menulis kod atau SQL dalam kandungan mereka."
+
+msgid "Protection"
+msgstr "Perlindungan"
 

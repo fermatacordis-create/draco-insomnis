@@ -179,6 +179,13 @@ final class DracoInsomnis extends CMSPlugin implements SubscriberInterface
             $this->test();
             $app->redirect($back);
         }
+        if ($action === 'mailtest') {
+            $error = JoomlaHost::mail(Text::_('PLG_SYSTEM_DRACOINSOMNIS_MAIL_TEST_SUBJECT'), Text::_('PLG_SYSTEM_DRACOINSOMNIS_MAIL_TEST_BODY'), 'test');
+            $error === ''
+                ? $app->enqueueMessage(Text::sprintf('PLG_SYSTEM_DRACOINSOMNIS_MAIL_TEST_SENT', (string) $app->get('mailfrom')))
+                : $app->enqueueMessage(Text::sprintf('PLG_SYSTEM_DRACOINSOMNIS_MAIL_TEST_FAILED', $error), 'error');
+            $app->redirect($back);
+        }
         if ($action === 'unblock') {
             Store::unblock($input->getInt('id'));
             $app->enqueueMessage(Text::_('PLG_SYSTEM_DRACOINSOMNIS_UNBLOCKED'));

@@ -176,7 +176,16 @@ final class ServerHost implements Host
     public function notifyOwner(string $subject, string $body): void
     {
         $to = trim($this->setting('notify'));
-        if ($to === '' || filter_var($to, FILTER_VALIDATE_EMAIL) === false || !function_exists('mail')) {
+        if ($to === '' || filter_var($to, FILTER_VALIDATE_EMAIL) === false) {
+            return;
+        }
+        if (Mailer::configured($this->settings)) {
+            // This PHP user cannot read the password: root's timer sends it (draco mail flush).
+            Mailer::queue($this->dir, $to, $subject, $body);
+
+            return;
+        }
+        if (!function_exists('mail')) {
             return;
         }
         $from = 'draco@' . (preg_replace('/[^a-z0-9.-]/', '', strtolower((string) ($_SERVER['HTTP_HOST'] ?? 'localhost'))) ?: 'localhost');

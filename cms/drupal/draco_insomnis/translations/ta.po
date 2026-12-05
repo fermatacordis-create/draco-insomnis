@@ -254,6 +254,30 @@ msgstr "ஃபயர்வால் அணைக்கப்பட்டுள�
 msgid "The test could not reach the site from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts."
 msgstr "சோதனை சேவையகத்திலிருந்தே தளத்தை அடைய முடியவில்லை (சில ஹோஸ்டிங்குகள் இதை அனுமதிப்பதில்லை). ஃபயர்வால் இன்னும் வேலை செய்யக்கூடும்: சமீபத்திய முயற்சிகளைப் பாருங்கள்."
 
+msgid "Site mail"
+msgstr "தள மின்னஞ்சல்"
+
+msgid "Send a test"
+msgstr "சோதனை அனுப்பு"
+
+msgid "None yet."
+msgstr "இன்னும் இல்லை."
+
+msgid "When"
+msgstr "எப்போது"
+
+msgid "To"
+msgstr "பெறுநர்"
+
+msgid "Subject"
+msgstr "பொருள்"
+
+msgid "Result"
+msgstr "முடிவு"
+
+msgid "Sent"
+msgstr "அனுப்பப்பட்டது"
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "ஒருபோதும் நிர்வாகி இல்லை, உங்கள் சொந்த முகவரியும் இல்லை. வரம்புகள் /16 (IPv4) அல்லது /32 (IPv6)-ஐ விட அகலமாக இருக்கக் கூடாது."
 
@@ -295,6 +319,99 @@ msgstr "மறுபரிசீலனை: @email"
 
 msgid "The test was stopped before it reached Drupal, by the hosting's own firewall. Good: two layers."
 msgstr "சோதனை Drupal-ஐ அடையும் முன்பே ஹோஸ்டிங்கின் சொந்த ஃபயர்வாலால் நிறுத்தப்பட்டது. நல்லது: இரண்டு அடுக்குகள்."
+
+msgid "Drupal sends its mail with PHP's mail(), which often ends in spam or never leaves the server. Here it goes through a real mailbox: your e-mail provider's server, with your user and password. The password is kept encrypted."
+msgstr "Drupal தன் மின்னஞ்சலை PHP-இன் mail() மூலம் அனுப்புகிறது, அது அடிக்கடி ஸ்பேமில் சேர்கிறது அல்லது சேவையகத்தை விட்டு வெளியேறுவதே இல்லை. இங்கே அது ஒரு உண்மையான அஞ்சல்பெட்டி வழியாகச் செல்கிறது: உங்கள் மின்னஞ்சல் வழங்குநரின் சேவையகம், உங்கள் பயனர்பெயர் மற்றும் கடவுச்சொல்லுடன். கடவுச்சொல் குறியாக்கம் செய்யப்பட்டுச் சேமிக்கப்படுகிறது."
+
+msgid "The site mail goes through this mailbox."
+msgstr "தள மின்னஞ்சல் இந்த அஞ்சல்பெட்டி வழியாகச் செல்கிறது."
+
+msgid "The site mail does not go through this mailbox yet: PHP's mail() is used."
+msgstr "தள மின்னஞ்சல் இன்னும் இந்த அஞ்சல்பெட்டி வழியாகச் செல்லவில்லை: PHP-இன் mail() பயன்படுத்தப்படுகிறது."
+
+msgid "Mail server (SMTP)"
+msgstr "மின்னஞ்சல் சேவையகம் (SMTP)"
+
+msgid "For example smtp.gmail.com, smtp.office365.com or smtp.hostinger.com."
+msgstr "எடுத்துக்காட்டாக smtp.gmail.com, smtp.office365.com அல்லது smtp.hostinger.com."
+
+msgid "Encryption"
+msgstr "குறியாக்கம்"
+
+msgid "STARTTLS (port 587)"
+msgstr "STARTTLS (போர்ட் 587)"
+
+msgid "SSL/TLS (port 465)"
+msgstr "SSL/TLS (போர்ட் 465)"
+
+msgid "None (only a relay on this same server)"
+msgstr "எதுவும் இல்லை (இதே சேவையகத்தில் உள்ள ரிலே மட்டும்)"
+
+msgid "Port"
+msgstr "போர்ட்"
+
+msgid "User"
+msgstr "பயனர்"
+
+msgid "Usually the whole e-mail address of the mailbox."
+msgstr "பொதுவாக அஞ்சல்பெட்டியின் முழு மின்னஞ்சல் முகவரி."
+
+msgid "Password"
+msgstr "கடவுச்சொல்"
+
+msgid "Saved. Leave it empty to keep it."
+msgstr "சேமிக்கப்பட்டது. அதையே வைத்திருக்கக் காலியாக விடவும்."
+
+msgid "With Gmail or Microsoft 365, an app password."
+msgstr "Gmail அல்லது Microsoft 365 என்றால், ஒரு ஆப் கடவுச்சொல்."
+
+msgid "Sender address"
+msgstr "அனுப்புநர் முகவரி"
+
+msgid "An address of that mailbox. Empty: the user name, if it is an address."
+msgstr "அந்த அஞ்சல்பெட்டியின் ஒரு முகவரி. காலியாக இருந்தால்: பயனர்பெயர், அது ஒரு முகவரியாக இருந்தால்."
+
+msgid "Sender name"
+msgstr "அனுப்புநர் பெயர்"
+
+msgid "Empty: the site name."
+msgstr "காலியாக இருந்தால்: தளத்தின் பெயர்."
+
+msgid "Send all the site mail through this mailbox"
+msgstr "தளத்தின் எல்லா மின்னஞ்சலையும் இந்த அஞ்சல்பெட்டி வழியாக அனுப்பு"
+
+msgid "Switched off, the mail system there was before comes back."
+msgstr "அணைத்தால், முன்பு இருந்த மின்னஞ்சல் அமைப்பு திரும்பி வரும்."
+
+msgid "First send a test with these settings: it can only be switched on after a test that went through."
+msgstr "முதலில் இந்த அமைப்புகளுடன் ஒரு சோதனையை அனுப்பவும்: வெற்றிகரமான சோதனைக்குப் பிறகே இதை இயக்க முடியும்."
+
+msgid "Save and send a test"
+msgstr "சேமித்துச் சோதனை அனுப்பு"
+
+msgid "Only the server name, like smtp.example.com."
+msgstr "சேவையகத்தின் பெயர் மட்டும், smtp.example.com போல."
+
+msgid "The password is never sent without encryption to another server. Choose STARTTLS or SSL/TLS."
+msgstr "கடவுச்சொல் ஒருபோதும் குறியாக்கம் இல்லாமல் வேறு சேவையகத்துக்கு அனுப்பப்படாது. STARTTLS அல்லது SSL/TLS-ஐத் தேர்ந்தெடுக்கவும்."
+
+msgid "The settings changed since the last test: the site mail went back to the previous system until a new test goes through."
+msgstr "கடைசிச் சோதனைக்குப் பிறகு அமைப்புகள் மாறிவிட்டன: புதிய சோதனை வெற்றிபெறும் வரை தள மின்னஞ்சல் முந்தைய அமைப்புக்குத் திரும்பியுள்ளது."
+
+msgid "Mail test · @site"
+msgstr "மின்னஞ்சல் சோதனை · @site"
+
+msgid "If you can read this, the mail of your site leaves correctly through this mailbox."
+msgstr "இதை நீங்கள் படிக்க முடிந்தால், உங்கள் தளத்தின் மின்னஞ்சல் இந்த அஞ்சல்பெட்டி வழியாகச் சரியாக வெளியேறுகிறது."
+
+msgid "Test sent to @to. When it arrives, switch on «Send all the site mail through this mailbox»."
+msgstr "சோதனை @to-க்கு அனுப்பப்பட்டது. அது வந்ததும், «தளத்தின் எல்லா மின்னஞ்சலையும் இந்த அஞ்சல்பெட்டி வழியாக அனுப்பு» என்பதை இயக்கவும்."
+
+msgid "Not sent: @error"
+msgstr "அனுப்பப்படவில்லை: @error"
+
+msgid "Last messages through the mailbox"
+msgstr "அஞ்சல்பெட்டி வழியாக அனுப்பிய கடைசிச் செய்திகள்"
 
 msgid "Your address as the module sees it: %ip (connection address: %remote). If the site is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in \"Visitor address\"."
 msgstr "தொகுதி காணும் உங்கள் முகவரி: %ip (இணைப்பு முகவரி: %remote). தளம் Cloudflare அல்லது வேறு பதிலாளுக்குப் பின்னால் இருந்து, இவை உங்கள் உண்மையான முகவரியிலிருந்து வேறுபட்டால், «பார்வையாளர் முகவரி»-யில் பொருந்தும் தேர்வைத் தேர்ந்தெடுக்கவும்."
@@ -367,4 +484,7 @@ msgstr "அமைப்புகளை மாற்றுதல், சான்
 
 msgid "Requests of these users are never inspected. Give it to editors who write code or SQL in their content."
 msgstr "இந்தப் பயனர்களின் கோரிக்கைகள் ஒருபோதும் சோதிக்கப்படுவதில்லை. தங்கள் உள்ளடக்கத்தில் குறியீடு அல்லது SQL எழுதும் தொகுப்பாசிரியர்களுக்கு இதை வழங்கவும்."
+
+msgid "Protection"
+msgstr "பாதுகாப்பு"
 

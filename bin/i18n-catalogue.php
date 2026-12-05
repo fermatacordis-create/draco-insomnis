@@ -67,7 +67,7 @@ foreach ($files as $file) {
     }
 }
 // Drupal YAML labels shown to the site's owner.
-foreach (['draco_insomnis.info.yml' => ['name', 'description'], 'draco_insomnis.links.menu.yml' => ['title', 'description'], 'draco_insomnis.permissions.yml' => ['title', 'description'], 'draco_insomnis.routing.yml' => ['_title']] as $yml => $keys) {
+foreach (['draco_insomnis.info.yml' => ['name', 'description'], 'draco_insomnis.links.menu.yml' => ['title', 'description'], 'draco_insomnis.permissions.yml' => ['title', 'description'], 'draco_insomnis.routing.yml' => ['_title'], 'draco_insomnis.links.task.yml' => ['title']] as $yml => $keys) {
     foreach (file("$root/cms/drupal/draco_insomnis/$yml") ?: [] as $line) {
         if (preg_match('/^\s*(' . implode('|', $keys) . "):\s*'?(.*?)'?\s*$/", $line, $m) && $m[2] !== '') {
             $add(str_replace("''", "'", $m[2]), 'drupal:yml');

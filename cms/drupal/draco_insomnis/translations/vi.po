@@ -254,6 +254,30 @@ msgstr "Tường lửa đang tắt: hãy bật, lưu rồi thử lại."
 msgid "The test could not reach the site from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts."
 msgstr "Bài thử không thể kết nối tới trang từ chính máy chủ (một số dịch vụ lưu trữ không cho phép). Tường lửa vẫn có thể đang hoạt động: hãy xem các lần thử gần đây."
 
+msgid "Site mail"
+msgstr "Email của trang"
+
+msgid "Send a test"
+msgstr "Gửi thử"
+
+msgid "None yet."
+msgstr "Chưa có."
+
+msgid "When"
+msgstr "Khi nào"
+
+msgid "To"
+msgstr "Đến"
+
+msgid "Subject"
+msgstr "Tiêu đề"
+
+msgid "Result"
+msgstr "Kết quả"
+
+msgid "Sent"
+msgstr "Đã gửi"
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "Không bao giờ là quản trị viên hay địa chỉ của chính bạn. Dải không rộng hơn /16 (IPv4) hoặc /32 (IPv6)."
 
@@ -295,6 +319,99 @@ msgstr "Xem xét: @email"
 
 msgid "The test was stopped before it reached Drupal, by the hosting's own firewall. Good: two layers."
 msgstr "Bài thử đã bị tường lửa của chính dịch vụ lưu trữ chặn trước khi tới Drupal. Tốt: hai lớp."
+
+msgid "Drupal sends its mail with PHP's mail(), which often ends in spam or never leaves the server. Here it goes through a real mailbox: your e-mail provider's server, with your user and password. The password is kept encrypted."
+msgstr "Drupal gửi email bằng mail() của PHP, thư thường vào spam hoặc không bao giờ rời khỏi máy chủ. Ở đây thư đi qua một hộp thư thật: máy chủ của nhà cung cấp email của bạn, với tên người dùng và mật khẩu của bạn. Mật khẩu được lưu ở dạng mã hóa."
+
+msgid "The site mail goes through this mailbox."
+msgstr "Email của trang đi qua hộp thư này."
+
+msgid "The site mail does not go through this mailbox yet: PHP's mail() is used."
+msgstr "Email của trang chưa đi qua hộp thư này: đang dùng mail() của PHP."
+
+msgid "Mail server (SMTP)"
+msgstr "Máy chủ thư (SMTP)"
+
+msgid "For example smtp.gmail.com, smtp.office365.com or smtp.hostinger.com."
+msgstr "Ví dụ smtp.gmail.com, smtp.office365.com hoặc smtp.hostinger.com."
+
+msgid "Encryption"
+msgstr "Mã hóa"
+
+msgid "STARTTLS (port 587)"
+msgstr "STARTTLS (cổng 587)"
+
+msgid "SSL/TLS (port 465)"
+msgstr "SSL/TLS (cổng 465)"
+
+msgid "None (only a relay on this same server)"
+msgstr "Không (chỉ chuyển tiếp trên chính máy chủ này)"
+
+msgid "Port"
+msgstr "Cổng"
+
+msgid "User"
+msgstr "Người dùng"
+
+msgid "Usually the whole e-mail address of the mailbox."
+msgstr "Thường là toàn bộ địa chỉ email của hộp thư."
+
+msgid "Password"
+msgstr "Mật khẩu"
+
+msgid "Saved. Leave it empty to keep it."
+msgstr "Đã lưu. Để trống để giữ nguyên."
+
+msgid "With Gmail or Microsoft 365, an app password."
+msgstr "Với Gmail hoặc Microsoft 365, dùng mật khẩu ứng dụng."
+
+msgid "Sender address"
+msgstr "Địa chỉ người gửi"
+
+msgid "An address of that mailbox. Empty: the user name, if it is an address."
+msgstr "Một địa chỉ của hộp thư đó. Để trống: tên người dùng, nếu đó là một địa chỉ."
+
+msgid "Sender name"
+msgstr "Tên người gửi"
+
+msgid "Empty: the site name."
+msgstr "Để trống: tên trang."
+
+msgid "Send all the site mail through this mailbox"
+msgstr "Gửi toàn bộ email của trang qua hộp thư này"
+
+msgid "Switched off, the mail system there was before comes back."
+msgstr "Khi tắt, hệ thống email trước đây sẽ quay lại."
+
+msgid "First send a test with these settings: it can only be switched on after a test that went through."
+msgstr "Hãy gửi thử với các cài đặt này trước: chỉ bật được sau khi thư thử gửi thành công."
+
+msgid "Save and send a test"
+msgstr "Lưu và gửi thử"
+
+msgid "Only the server name, like smtp.example.com."
+msgstr "Chỉ tên máy chủ, ví dụ smtp.example.com."
+
+msgid "The password is never sent without encryption to another server. Choose STARTTLS or SSL/TLS."
+msgstr "Mật khẩu không bao giờ được gửi đến máy chủ khác mà không mã hóa. Hãy chọn STARTTLS hoặc SSL/TLS."
+
+msgid "The settings changed since the last test: the site mail went back to the previous system until a new test goes through."
+msgstr "Cài đặt đã thay đổi từ lần thử cuối: email của trang đã quay về hệ thống trước cho đến khi một lần thử mới thành công."
+
+msgid "Mail test · @site"
+msgstr "Thư thử · @site"
+
+msgid "If you can read this, the mail of your site leaves correctly through this mailbox."
+msgstr "Nếu bạn đọc được thư này, email của trang bạn đang gửi đi đúng qua hộp thư này."
+
+msgid "Test sent to @to. When it arrives, switch on «Send all the site mail through this mailbox»."
+msgstr "Đã gửi thư thử đến @to. Khi nhận được, hãy bật «Gửi toàn bộ email của trang qua hộp thư này»."
+
+msgid "Not sent: @error"
+msgstr "Chưa gửi được: @error"
+
+msgid "Last messages through the mailbox"
+msgstr "Tin nhắn gần nhất qua hộp thư"
 
 msgid "Your address as the module sees it: %ip (connection address: %remote). If the site is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in \"Visitor address\"."
 msgstr "Địa chỉ của bạn theo mô-đun thấy: %ip (địa chỉ kết nối: %remote). Nếu trang web nằm sau Cloudflare hoặc proxy khác và hai địa chỉ này khác địa chỉ thật của bạn, hãy chọn tùy chọn phù hợp trong “Địa chỉ khách truy cập”."
@@ -367,4 +484,7 @@ msgstr "Thay đổi cài đặt, xem bằng chứng và bỏ chặn địa chỉ
 
 msgid "Requests of these users are never inspected. Give it to editors who write code or SQL in their content."
 msgstr "Yêu cầu của những người dùng này không bao giờ bị kiểm tra. Hãy cấp cho biên tập viên viết mã hoặc SQL trong nội dung."
+
+msgid "Protection"
+msgstr "Bảo vệ"
 

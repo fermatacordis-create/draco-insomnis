@@ -254,6 +254,30 @@ msgstr "Ngome imezimwa: iwashe, hifadhi, kisha jaribu tena."
 msgid "The test could not reach the site from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts."
 msgstr "Jaribio halikuweza kufikia tovuti kutoka kwenye seva yenyewe (baadhi ya wahudumu wa tovuti hawaruhusu hilo). Ngome ya mtandao bado inaweza kuwa inafanya kazi: angalia majaribio ya hivi karibuni."
 
+msgid "Site mail"
+msgstr "Barua pepe ya tovuti"
+
+msgid "Send a test"
+msgstr "Tuma jaribio"
+
+msgid "None yet."
+msgstr "Bado hakuna."
+
+msgid "When"
+msgstr "Lini"
+
+msgid "To"
+msgstr "Kwa"
+
+msgid "Subject"
+msgstr "Mada"
+
+msgid "Result"
+msgstr "Matokeo"
+
+msgid "Sent"
+msgstr "Imetumwa"
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "Kamwe si msimamizi, wala anwani yako mwenyewe. Safu zisizo pana kuliko /16 (IPv4) au /32 (IPv6)."
 
@@ -295,6 +319,99 @@ msgstr "Ukaguzi: @email"
 
 msgid "The test was stopped before it reached Drupal, by the hosting's own firewall. Good: two layers."
 msgstr "Jaribio lilizuiwa kabla ya kufika Drupal, na ngome ya mtandao ya mhudumu wa tovuti mwenyewe. Vizuri: tabaka mbili."
+
+msgid "Drupal sends its mail with PHP's mail(), which often ends in spam or never leaves the server. Here it goes through a real mailbox: your e-mail provider's server, with your user and password. The password is kept encrypted."
+msgstr "Drupal hutuma barua pepe zake kwa mail() ya PHP, ambayo mara nyingi huishia kwenye barua taka au haitoki kwenye seva kabisa. Hapa zinapita kupitia kisanduku halisi cha barua: seva ya mtoa huduma wako wa barua pepe, kwa jina lako la mtumiaji na nenosiri. Nenosiri huhifadhiwa likiwa limesimbwa kwa njia fiche."
+
+msgid "The site mail goes through this mailbox."
+msgstr "Barua pepe ya tovuti inapita kupitia kisanduku hiki."
+
+msgid "The site mail does not go through this mailbox yet: PHP's mail() is used."
+msgstr "Barua pepe ya tovuti bado haipiti kupitia kisanduku hiki: mail() ya PHP inatumika."
+
+msgid "Mail server (SMTP)"
+msgstr "Seva ya barua pepe (SMTP)"
+
+msgid "For example smtp.gmail.com, smtp.office365.com or smtp.hostinger.com."
+msgstr "Kwa mfano smtp.gmail.com, smtp.office365.com au smtp.hostinger.com."
+
+msgid "Encryption"
+msgstr "Usimbaji fiche"
+
+msgid "STARTTLS (port 587)"
+msgstr "STARTTLS (mlango 587)"
+
+msgid "SSL/TLS (port 465)"
+msgstr "SSL/TLS (mlango 465)"
+
+msgid "None (only a relay on this same server)"
+msgstr "Hakuna (kipitishi tu kwenye seva hii hii)"
+
+msgid "Port"
+msgstr "Mlango"
+
+msgid "User"
+msgstr "Mtumiaji"
+
+msgid "Usually the whole e-mail address of the mailbox."
+msgstr "Kwa kawaida anwani kamili ya barua pepe ya kisanduku."
+
+msgid "Password"
+msgstr "Nenosiri"
+
+msgid "Saved. Leave it empty to keep it."
+msgstr "Imehifadhiwa. Iache tupu ili kuibakiza."
+
+msgid "With Gmail or Microsoft 365, an app password."
+msgstr "Kwa Gmail au Microsoft 365, nenosiri la programu."
+
+msgid "Sender address"
+msgstr "Anwani ya mtumaji"
+
+msgid "An address of that mailbox. Empty: the user name, if it is an address."
+msgstr "Anwani ya kisanduku hicho. Tupu: jina la mtumiaji, ikiwa ni anwani."
+
+msgid "Sender name"
+msgstr "Jina la mtumaji"
+
+msgid "Empty: the site name."
+msgstr "Tupu: jina la tovuti."
+
+msgid "Send all the site mail through this mailbox"
+msgstr "Tuma barua pepe zote za tovuti kupitia kisanduku hiki"
+
+msgid "Switched off, the mail system there was before comes back."
+msgstr "Ikizimwa, mfumo wa barua pepe uliokuwepo awali unarudi."
+
+msgid "First send a test with these settings: it can only be switched on after a test that went through."
+msgstr "Kwanza tuma jaribio kwa mipangilio hii: inaweza kuwashwa tu baada ya jaribio lililofaulu."
+
+msgid "Save and send a test"
+msgstr "Hifadhi na utume jaribio"
+
+msgid "Only the server name, like smtp.example.com."
+msgstr "Jina la seva tu, kama smtp.example.com."
+
+msgid "The password is never sent without encryption to another server. Choose STARTTLS or SSL/TLS."
+msgstr "Nenosiri halitumwi kamwe bila usimbaji fiche kwa seva nyingine. Chagua STARTTLS au SSL/TLS."
+
+msgid "The settings changed since the last test: the site mail went back to the previous system until a new test goes through."
+msgstr "Mipangilio imebadilika tangu jaribio la mwisho: barua pepe ya tovuti imerudi kwenye mfumo wa awali hadi jaribio jipya lifaulu."
+
+msgid "Mail test · @site"
+msgstr "Jaribio la barua pepe · @site"
+
+msgid "If you can read this, the mail of your site leaves correctly through this mailbox."
+msgstr "Ukiweza kusoma hii, barua pepe ya tovuti yako inatoka vizuri kupitia kisanduku hiki."
+
+msgid "Test sent to @to. When it arrives, switch on «Send all the site mail through this mailbox»."
+msgstr "Jaribio limetumwa kwa @to. Likifika, washa «Tuma barua pepe zote za tovuti kupitia kisanduku hiki»."
+
+msgid "Not sent: @error"
+msgstr "Haijatumwa: @error"
+
+msgid "Last messages through the mailbox"
+msgstr "Ujumbe wa mwisho kupitia kisanduku"
 
 msgid "Your address as the module sees it: %ip (connection address: %remote). If the site is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in \"Visitor address\"."
 msgstr "Anwani yako kama moduli inavyoiona: %ip (anwani ya muunganisho: %remote). Ikiwa tovuti iko nyuma ya Cloudflare au proksi nyingine na hizi zinatofautiana na anwani yako halisi, chagua chaguo linalofaa katika “Anwani ya mgeni”."
@@ -367,4 +484,7 @@ msgstr "Kubadilisha mipangilio, kuona ushahidi na kuondoa vizuizi vya anwani."
 
 msgid "Requests of these users are never inspected. Give it to editors who write code or SQL in their content."
 msgstr "Maombi ya watumiaji hawa hayakaguliwi kamwe. Wape wahariri wanaoandika msimbo au SQL katika maudhui yao."
+
+msgid "Protection"
+msgstr "Ulinzi"
 

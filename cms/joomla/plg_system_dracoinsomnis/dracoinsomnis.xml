@@ -172,6 +172,7 @@
 					<option value="0">JNO</option>
 					<option value="1">JYES</option>
 				</field>
+				<field name="mail" type="dracomail" label="" />
 				<field name="block_note" type="note" label="PLG_SYSTEM_DRACOINSOMNIS_BLOCK_LABEL" description="PLG_SYSTEM_DRACOINSOMNIS_BLOCK_DESC" />
 				<field name="block_value" type="text" label="PLG_SYSTEM_DRACOINSOMNIS_BLOCK_VALUE" filter="string" />
 				<field name="block_days" type="list" label="PLG_SYSTEM_DRACOINSOMNIS_BLOCK_DAYS" default="30" filter="integer">

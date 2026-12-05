@@ -2,6 +2,12 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## Unreleased
+
+* Drupal — new tab «Site mail»: the site's mail through a real mailbox (SMTP) instead of PHP's mail(). The password is kept encrypted with the site's hash salt; the switch that makes it the mail system of the whole site only works after a test that went through with the same settings, and switching it off, or removing the module, puts back the mail system there was before. The last 30 messages are listed with their result.
+* PrestaShop, Joomla and Moodle — a «Site mail» section: whether the site's own mail settings are likely to reach an inbox (PHP's mail(), a server without encryption, mail switched off), a «Send a test» button through them, and the last 20 messages Draco sent with their result. Their SMTP stays in the CMS's own settings.
+* Server edition — mail through a real mailbox: `smtp_*` keys in draco.ini, the password apart in a root-only file (`sudo draco mail password`), `draco mail test <addr>`, and a systemd timer that sends what the sites queued, so the PHP users never see the password.
+
 ## 0.4.2
 
 * Two-step login — a new switch, off by default: «Everyone else can switch it on for themselves». With it on, customers, subscribers and anyone the site does not require it of can add a passkey or set up the login app; from then on their login asks for it too, and without one they log in with the password alone. With WooCommerce, a «Passkeys and login app» card in My account → Account details leads to the two set-up screens, the only part of wp-admin customers are let into.

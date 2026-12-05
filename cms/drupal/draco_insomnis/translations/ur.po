@@ -254,6 +254,30 @@ msgstr "فائر وال بند ہے: اسے چالو کریں، محفوظ کر�
 msgid "The test could not reach the site from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts."
 msgstr "ٹیسٹ سرور سے ہی سائٹ تک نہیں پہنچ سکا (کچھ ہوسٹنگ اس کی اجازت نہیں دیتیں)۔ فائر وال پھر بھی کام کر رہا ہو سکتا ہے: حالیہ کوششیں دیکھیں۔"
 
+msgid "Site mail"
+msgstr "سائٹ کی میل"
+
+msgid "Send a test"
+msgstr "ٹیسٹ بھیجیں"
+
+msgid "None yet."
+msgstr "ابھی کوئی نہیں۔"
+
+msgid "When"
+msgstr "کب"
+
+msgid "To"
+msgstr "بنام"
+
+msgid "Subject"
+msgstr "موضوع"
+
+msgid "Result"
+msgstr "نتیجہ"
+
+msgid "Sent"
+msgstr "بھیج دیا گیا"
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "کبھی کوئی ایڈمن نہیں، نہ آپ کا اپنا پتا۔ رینج /16 (IPv4) یا /32 (IPv6) سے زیادہ وسیع نہیں۔"
 
@@ -295,6 +319,99 @@ msgstr "نظرثانی: @email"
 
 msgid "The test was stopped before it reached Drupal, by the hosting's own firewall. Good: two layers."
 msgstr "ٹیسٹ Drupal تک پہنچنے سے پہلے ہوسٹنگ کے اپنے فائر وال نے روک دیا۔ اچھا: دو تہیں۔"
+
+msgid "Drupal sends its mail with PHP's mail(), which often ends in spam or never leaves the server. Here it goes through a real mailbox: your e-mail provider's server, with your user and password. The password is kept encrypted."
+msgstr "Drupal اپنی میل PHP کے mail() سے بھیجتا ہے، جو اکثر اسپام میں جاتی ہے یا سرور سے نکلتی ہی نہیں۔ یہاں یہ ایک اصلی میل باکس سے جاتی ہے: آپ کے ای میل فراہم کنندہ کا سرور، آپ کے صارف اور پاس ورڈ کے ساتھ۔ پاس ورڈ انکرپٹ کر کے رکھا جاتا ہے۔"
+
+msgid "The site mail goes through this mailbox."
+msgstr "سائٹ کی میل اس میل باکس سے جاتی ہے۔"
+
+msgid "The site mail does not go through this mailbox yet: PHP's mail() is used."
+msgstr "سائٹ کی میل ابھی اس میل باکس سے نہیں جاتی: PHP کا mail() استعمال ہو رہا ہے۔"
+
+msgid "Mail server (SMTP)"
+msgstr "میل سرور (SMTP)"
+
+msgid "For example smtp.gmail.com, smtp.office365.com or smtp.hostinger.com."
+msgstr "مثلاً smtp.gmail.com، smtp.office365.com یا smtp.hostinger.com۔"
+
+msgid "Encryption"
+msgstr "انکرپشن"
+
+msgid "STARTTLS (port 587)"
+msgstr "STARTTLS (پورٹ 587)"
+
+msgid "SSL/TLS (port 465)"
+msgstr "SSL/TLS (پورٹ 465)"
+
+msgid "None (only a relay on this same server)"
+msgstr "کوئی نہیں (صرف اسی سرور پر ایک ریلے)"
+
+msgid "Port"
+msgstr "پورٹ"
+
+msgid "User"
+msgstr "صارف"
+
+msgid "Usually the whole e-mail address of the mailbox."
+msgstr "عموماً میل باکس کا پورا ای میل پتہ۔"
+
+msgid "Password"
+msgstr "پاس ورڈ"
+
+msgid "Saved. Leave it empty to keep it."
+msgstr "محفوظ ہے۔ برقرار رکھنے کے لیے خالی چھوڑ دیں۔"
+
+msgid "With Gmail or Microsoft 365, an app password."
+msgstr "Gmail یا Microsoft 365 کے ساتھ، ایپ پاس ورڈ۔"
+
+msgid "Sender address"
+msgstr "بھیجنے والے کا پتہ"
+
+msgid "An address of that mailbox. Empty: the user name, if it is an address."
+msgstr "اسی میل باکس کا ایک پتہ۔ خالی: صارف کا نام، اگر وہ پتہ ہو۔"
+
+msgid "Sender name"
+msgstr "بھیجنے والے کا نام"
+
+msgid "Empty: the site name."
+msgstr "خالی: سائٹ کا نام۔"
+
+msgid "Send all the site mail through this mailbox"
+msgstr "سائٹ کی ساری میل اس میل باکس سے بھیجیں"
+
+msgid "Switched off, the mail system there was before comes back."
+msgstr "بند کرنے پر پہلے والا میل نظام واپس آ جاتا ہے۔"
+
+msgid "First send a test with these settings: it can only be switched on after a test that went through."
+msgstr "پہلے ان ترتیبات کے ساتھ ٹیسٹ بھیجیں: اسے صرف کامیاب ٹیسٹ کے بعد چالو کیا جا سکتا ہے۔"
+
+msgid "Save and send a test"
+msgstr "محفوظ کریں اور ٹیسٹ بھیجیں"
+
+msgid "Only the server name, like smtp.example.com."
+msgstr "صرف سرور کا نام، جیسے smtp.example.com۔"
+
+msgid "The password is never sent without encryption to another server. Choose STARTTLS or SSL/TLS."
+msgstr "پاس ورڈ کبھی بھی بغیر انکرپشن کے کسی دوسرے سرور کو نہیں بھیجا جاتا۔ STARTTLS یا SSL/TLS منتخب کریں۔"
+
+msgid "The settings changed since the last test: the site mail went back to the previous system until a new test goes through."
+msgstr "آخری ٹیسٹ کے بعد ترتیبات بدل گئیں: نیا ٹیسٹ کامیاب ہونے تک سائٹ کی میل پچھلے نظام پر واپس چلی گئی ہے۔"
+
+msgid "Mail test · @site"
+msgstr "میل ٹیسٹ · @site"
+
+msgid "If you can read this, the mail of your site leaves correctly through this mailbox."
+msgstr "اگر آپ یہ پڑھ سکتے ہیں تو آپ کی سائٹ کی میل اس میل باکس سے درست طریقے سے نکل رہی ہے۔"
+
+msgid "Test sent to @to. When it arrives, switch on «Send all the site mail through this mailbox»."
+msgstr "ٹیسٹ @to کو بھیج دیا گیا۔ پہنچنے پر «سائٹ کی ساری میل اس میل باکس سے بھیجیں» چالو کریں۔"
+
+msgid "Not sent: @error"
+msgstr "نہیں بھیجا گیا: @error"
+
+msgid "Last messages through the mailbox"
+msgstr "میل باکس سے گزرے آخری پیغامات"
 
 msgid "Your address as the module sees it: %ip (connection address: %remote). If the site is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in \"Visitor address\"."
 msgstr "ماڈیول کو نظر آنے والا آپ کا پتا: %ip (کنکشن کا پتا: %remote)۔ اگر سائٹ Cloudflare یا کسی دوسرے پراکسی کے پیچھے ہے اور یہ آپ کے اصل پتے سے مختلف ہیں تو «مہمان کا پتا» میں مناسب انتخاب کریں۔"
@@ -367,4 +484,7 @@ msgstr "ترتیبات بدلنا، ثبوت دیکھنا اور پتوں سے �
 
 msgid "Requests of these users are never inspected. Give it to editors who write code or SQL in their content."
 msgstr "ان صارفین کی درخواستوں کی کبھی جانچ نہیں ہوتی۔ یہ ان مدیروں کو دیں جو اپنے مواد میں کوڈ یا SQL لکھتے ہیں۔"
+
+msgid "Protection"
+msgstr "تحفظ"
 
