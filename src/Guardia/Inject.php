@@ -12,6 +12,11 @@ namespace DracoInsomnis\Guardia;
  * its own code (eval, atob, unescape, long String.fromCharCode lists, «_0x…» names, long \x runs), a
  * <script> loaded from a bare IP address, and an <iframe> nobody can see. Analytics, video and form
  * embeds do none of these.
+ *
+ * Decoding alone is not enough: sliders and lazy loaders decode image addresses with atob (Slider
+ * Revolution on sant-francesc.eu, 5-dic-2026). «decode» needs what was decoded to reach something that
+ * runs it in the same <script>: eval, Function, document.write, setTimeout/setInterval, innerHTML,
+ * outerHTML, insertAdjacentHTML, or the src or text of a <script> the code creates itself.
  */
 final class Inject
 {
@@ -32,7 +37,6 @@ final class Inject
 
     private const BODY_RULES = [
         self::EVAL => '/\beval\s*\(/i',
-        self::DECODE => '/\b(atob|unescape)\s*\(/i',
         self::CHAR_CODES => '/String\s*\.\s*fromCharCode\s*\(\s*\d+(\s*,\s*\d+){9,}/i',
         self::OBFUSCATED => '/\b_0x[0-9a-f]{4,}\b/i',
         self::HEX => '/(\\\\x[0-9a-f]{2}){20,}/i',
@@ -146,9 +150,46 @@ final class Inject
             if (preg_match($re, $body) === 1) {
                 return $rule;
             }
+            if ($rule === self::EVAL && self::decodedRuns($body)) {
+                return self::DECODE;
+            }
         }
 
         return '';
+    }
+
+    /** A decode call, optionally inside decodeURIComponent: the start of what a sink receives. */
+    private const DECODE_CALL = '(?:decodeURIComponent\s*\(\s*)?(?:atob|unescape)\s*\(';
+
+    /**
+     * Whether something decoded with atob or unescape reaches code that runs it: straight into a sink,
+     * or through a variable it was stored in.
+     */
+    private static function decodedRuns(string $body): bool
+    {
+        if (preg_match('/\b(?:atob|unescape)\s*\(/i', $body) !== 1) {
+            return false;
+        }
+        $args = [self::DECODE_CALL];
+        if (preg_match_all('/(?<![\w$.])([A-Za-z_$][\w$]*)\s*=(?!=)\s*' . self::DECODE_CALL . '/i', $body, $m) > 0) {
+            foreach (array_unique($m[1]) as $var) {
+                $args[] = preg_quote($var, '/') . '(?![\w$])';
+            }
+        }
+        $sinks = [
+            '\beval\s*\(',
+            '\bFunction\s*\((?:[^()]*,)?',
+            'document\s*\.\s*write(?:ln)?\s*\(',
+            '\bset(?:Timeout|Interval)\s*\(',
+            'insertAdjacentHTML\s*\(\s*[^,()]{1,40},',
+            '\.(?:inner|outer)HTML\s*=(?!=)',
+        ];
+        if (preg_match('/createElement\s*\(\s*["\'`]script["\'`]\s*\)/i', $body) === 1) {
+            $sinks[] = '\.(?:src|text|textContent|innerText)\s*=(?!=)';
+            $sinks[] = 'setAttribute\s*\(\s*["\']src["\']\s*,';
+        }
+
+        return preg_match('/(?:' . implode('|', $sinks) . ')\s*(?:' . implode('|', $args) . ')/i', $body) === 1;
     }
 
     /** An iframe of zero or one pixel, or hidden by its style. */
