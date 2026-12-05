@@ -11,7 +11,7 @@ from .review import ReviewRequest, open_sealed, seal, sign
 from .store import Blocks, DracoEvent, MemoryStore, Store, valid_net
 from .waf import flatten, inspect
 
-__version__ = "0.4.3"
+__version__ = "0.4.4"
 
 __all__ = [
     "Answer", "Blocks", "Clam", "ClamResult", "CrowdSec", "DracoEvent", "DracoRequest", "Gatekeeper", "GeoFile", "MemoryStore",
