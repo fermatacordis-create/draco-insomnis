@@ -89,6 +89,8 @@ final class Plugin
         wp_clear_scheduled_hook(Gate::HOOK_CLEANUP);
         \DracoInsomnis\Guardia\Scanner::unschedule();
         wp_clear_scheduled_hook(\DracoInsomnis\Guardia\Advisories\Advisories::HOOK);
+        // The media folder's section stays while Draco is switched off, like Guardia's blocks; uninstalling removes it.
+        wp_clear_scheduled_hook(\DracoInsomnis\Guardia\UploadsGuard::HOOK);
     }
 
     /**
