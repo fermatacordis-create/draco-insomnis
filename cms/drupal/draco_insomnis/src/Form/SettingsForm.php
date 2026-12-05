@@ -10,6 +10,8 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;
 use Drupal\draco_insomnis\DrupalHost;
 use Drupal\draco_insomnis\Store;
+use Drupal\draco_insomnis\Uploads;
+use DracoInsomnis\Core\UploadsLock;
 
 /**
  * Settings, the block list and the evidence of the last attempts (with a CSV per address).
@@ -173,6 +175,7 @@ final class SettingsForm extends ConfigFormBase {
 
     $form = parent::buildForm($form, $form_state);
     $form['summary'] = $this->summary() + ['#weight' => 190];
+    $form['uploads'] = $this->uploads() + ['#weight' => 192];
     $form['reviews'] = $this->reviewsTable() + ['#weight' => 195];
     $form['blocks'] = $this->blocksTable() + ['#weight' => 200];
     $form['events'] = $this->eventsTable() + ['#weight' => 210];
@@ -212,6 +215,33 @@ final class SettingsForm extends ConfigFormBase {
       $done = (new Store())->block('ip', $value, (int) $form_state->getValue('block_days'), (string) $form_state->getValue('block_reason'));
       $done ? $this->messenger()->addStatus($this->t('Blocked: @value', ['@value' => $value])) : $this->messenger()->addError($this->t('Nothing was blocked: the value is not valid, belongs to an administrator, or is your own address.'));
     }
+  }
+
+  /** The files folder: Drupal's own rule against PHP, and whether the server obeys it. */
+  private function uploads(): array {
+    $s = Uploads::state();
+    [$type, $text] = match ($s['state'] ?? '') {
+      UploadsLock::ALREADY => ['status', $this->t("PHP files in the files folder are refused from the web: Drupal's own .htaccess rule works.")],
+      UploadsLock::NOT_EFFECTIVE => ['error', $this->t("The server does not obey Drupal's .htaccess in the files folder (nginx?): a PHP file written there could be run. Add a server rule that denies .php under sites/*/files.")],
+      UploadsLock::NO_WRITE => ['warning', $this->t('The files folder could not be checked: it cannot be written, or the site cannot ask itself.')],
+      default => ['warning', $this->t('Not checked yet.')],
+    };
+    return [
+      '#type' => 'details',
+      '#title' => $this->t('Files folder'),
+      '#open' => ($s['state'] ?? '') !== UploadsLock::ALREADY,
+      'state' => ['#markup' => '<div class="messages messages--' . $type . '">' . $text . ($s !== NULL ? ' <small>(' . gmdate('Y-m-d H:i', $s['at']) . ' UTC)</small>' : '') . '</div>'],
+      'check' => [
+        '#type' => 'submit',
+        '#value' => $this->t('Check the files folder'),
+        '#submit' => ['::checkUploads'],
+        '#limit_validation_errors' => [],
+      ],
+    ];
+  }
+
+  public function checkUploads(array &$form, FormStateInterface $form_state): void {
+    Uploads::check();
   }
 
   private function summary(): array {

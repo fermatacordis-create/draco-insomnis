@@ -110,6 +110,9 @@ function draco_insomnis_locale_translation_projects_alter(array &$projects): voi
  */
 function draco_insomnis_cron(): void {
   Store::cleanup();
+  if (\Drupal\draco_insomnis\Uploads::due(time())) {
+    \Drupal\draco_insomnis\Uploads::check();
+  }
   $host = \Drupal\draco_insomnis\DrupalHost::get();
   if ($host->setting('geo_mode') !== '' && $host->setting('geo_mode') !== 'off' && \DracoInsomnis\Core\GeoUpdate::stale($host->setting('geo_file'), time())) {
     \DracoInsomnis\Core\GeoUpdate::update($host->setting('geo_file'));
