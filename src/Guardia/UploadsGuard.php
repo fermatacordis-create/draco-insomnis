@@ -234,7 +234,7 @@ final class UploadsGuard
     /** The newest picture in the media library, to check that media still loads. */
     private static function picture(): string
     {
-        $ids = get_posts(['post_type' => 'attachment', 'post_status' => 'inherit', 'post_mime_type' => 'image', 'numberposts' => 1, 'fields' => 'ids', 'orderby' => 'ID', 'order' => 'DESC', 'suppress_filters' => true]);
+        $ids = get_posts(['post_type' => 'attachment', 'post_status' => 'inherit', 'post_mime_type' => 'image', 'numberposts' => 1, 'fields' => 'ids', 'orderby' => 'ID', 'order' => 'DESC']);
         $url = $ids !== [] ? wp_get_attachment_url((int) $ids[0]) : false;
 
         return is_string($url) ? $url : '';
