@@ -2,7 +2,7 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
-## Unreleased
+## 0.4.3
 
 * Drupal — new tab «Site mail»: the site's mail through a real mailbox (SMTP) instead of PHP's mail(). The password is kept encrypted with the site's hash salt; the switch that makes it the mail system of the whole site only works after a test that went through with the same settings, and switching it off, or removing the module, puts back the mail system there was before. The last 30 messages are listed with their result.
 * PrestaShop, Joomla and Moodle — a «Site mail» section: whether the site's own mail settings are likely to reach an inbox (PHP's mail(), a server without encryption, mail switched off), a «Send a test» button through them, and the last 20 messages Draco sent with their result. Their SMTP stays in the CMS's own settings.
