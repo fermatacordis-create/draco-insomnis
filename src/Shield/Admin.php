@@ -195,7 +195,7 @@ final class Admin
         $reasons = [
             'blocked' => __('already blocked', 'draco-insomnis'), 'privileged_role' => __('asked for an admin role', 'draco-insomnis'),
             'unknown_role' => __('role that does not exist', 'draco-insomnis'), 'honeypot' => __('filled the trap field', 'draco-insomnis'),
-            'stamp_invalid' => __('forged page stamp', 'draco-insomnis'), 'stamp_missing' => __('never loaded the page', 'draco-insomnis'),
+            'stamp_invalid' => __('forged page stamp', 'draco-insomnis'), 'stamp_missing' => __('never loaded the page', 'draco-insomnis'), 'stamp_expired' => __('page stamp too old', 'draco-insomnis'),
             'too_fast' => __('too fast', 'draco-insomnis'), 'random_username' => __('random username', 'draco-insomnis'),
             'hosting_network' => __('rented server', 'draco-insomnis'), 'repeat_offender' => __('repeat offender', 'draco-insomnis'),
             'script_client' => __('a script, not a browser', 'draco-insomnis'),

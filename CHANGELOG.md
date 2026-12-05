@@ -5,6 +5,11 @@ Every version of Draco Insomnis. The WordPress.org page shows only the latest on
 ## Unreleased
 
 * PrestaShop, Joomla, Drupal and Moodle — an e-mail as soon as a new administrator appears (on by default), as in WordPress: who the account is, who made the change (someone logged in, the server's command line, or nobody) and from which address. Draco keeps the list of administrators (SuperAdmin employees, Super Users, Drupal's admin roles and user 1, Moodle's site administrators) and compares it when the CMS saves a user and every 10 minutes (Drupal also on cron; Moodle on every request at no cost and in its daily task), so an account written straight into the database is found too. The first check only keeps the list; each account is told once; at most 20 e-mails a day, and every one is in the events list as `admin:new`. A switch in each edition's settings turns the e-mail off.
+* Speed — the switches Draco reads on every visit are saved with their defaults when it is activated or updated, and loaded with WordPress's other options: a site that never opened Draco's settings no longer asks the database once per switch on each request. Values a site already chose stay as they are. The addresses administrators used, the CSP report switch and the country list are loaded the same way, and the country list is no longer read at all while the country filter is off.
+* Speed — with a persistent object cache (Redis, Memcached) the anti-copy and firewall counters live in the cache instead of the database (filter `draco_insomnis_counters_in_cache` to keep them in the database).
+* Firewall — with «Hide the user list» on, the users sitemap (`wp-sitemap-users-1.xml`) is gone too: it listed every author's login slug, the same list `?author=` gives away.
+* Security headers — `interest-cohort=()` is no longer in the Permissions-Policy (all editions): FLoC is gone from every browser and naming it only adds a warning in the console.
+* Forms — a page stamp older than 30 days counts as «page stamp too old», a small mark (15 points) that alone never makes a bot: a stamp harvested once and replayed for months stops passing as a fresh visit, while a page cached for a week still does. The setting `stamp_max_days` (option `draco_stamp_max_days` in WordPress) changes the days; 0 means never.
 
 ## 0.4.3
 

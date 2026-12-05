@@ -329,7 +329,7 @@ class Gatekeeper:
                 "X-Content-Type-Options": "nosniff",
                 "X-Frame-Options": "SAMEORIGIN",
                 "Referrer-Policy": "strict-origin-when-cross-origin",
-                "Permissions-Policy": "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+                "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
             })
         if https and self.hsts:
             out["Strict-Transport-Security"] = "max-age=15552000"

@@ -203,7 +203,7 @@ export class Gatekeeper {
       out['X-Content-Type-Options'] = 'nosniff';
       out['X-Frame-Options'] = 'SAMEORIGIN';
       out['Referrer-Policy'] = 'strict-origin-when-cross-origin';
-      out['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=(), interest-cohort=()';
+      out['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=()';
     }
     if (https && this.options.hsts) out['Strict-Transport-Security'] = 'max-age=15552000';
     return out;

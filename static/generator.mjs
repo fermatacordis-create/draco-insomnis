@@ -65,7 +65,7 @@ export function headers(options = {}) {
     out.push(['X-Content-Type-Options', 'nosniff']);
     out.push(['X-Frame-Options', o.frame === 'DENY' ? 'DENY' : 'SAMEORIGIN']);
     out.push(['Referrer-Policy', 'strict-origin-when-cross-origin']);
-    out.push(['Permissions-Policy', 'camera=(), microphone=(), geolocation=(), interest-cohort=()']);
+    out.push(['Permissions-Policy', 'camera=(), microphone=(), geolocation=()']);
   }
   if (o.csp) {
     out.push([o.csp.enforce ? 'Content-Security-Policy' : 'Content-Security-Policy-Report-Only', cspValue(o.csp, o.frame)]);

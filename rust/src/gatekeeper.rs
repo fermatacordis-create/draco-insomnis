@@ -534,7 +534,7 @@ impl Gatekeeper {
             o.push(("x-content-type-options", "nosniff"));
             o.push(("x-frame-options", "SAMEORIGIN"));
             o.push(("referrer-policy", "strict-origin-when-cross-origin"));
-            o.push(("permissions-policy", "camera=(), microphone=(), geolocation=(), interest-cohort=()"));
+            o.push(("permissions-policy", "camera=(), microphone=(), geolocation=()"));
         }
         if https && self.options.hsts {
             o.push(("strict-transport-security", "max-age=15552000"));

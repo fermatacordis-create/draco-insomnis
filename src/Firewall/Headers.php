@@ -52,7 +52,8 @@ final class Headers
     {
         $mic = get_option(self::OPTION_MIC, 'no') === 'yes' ? 'microphone=(self)' : 'microphone=()';
 
-        return 'camera=(), ' . $mic . ', geolocation=(), interest-cohort=()';
+        // FLoC («interest-cohort») is gone from every browser: naming it only adds a console warning.
+        return 'camera=(), ' . $mic . ', geolocation=()';
     }
 
     /** @return array<string, string> The headers this site sends now, by name. */

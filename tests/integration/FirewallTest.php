@@ -77,6 +77,31 @@ final class FirewallTest extends TestCase
         $this->assertCount(3, Waf::hideUserEndpoints($endpoints));
     }
 
+    public function test_the_users_sitemap_goes_with_the_user_list(): void
+    {
+        $provider = new \stdClass();
+        $this->assertFalse(Waf::hideUserSitemap($provider, 'users'));
+        $this->assertSame($provider, Waf::hideUserSitemap($provider, 'posts'));
+        Waf::boot();
+        $this->assertFalse(apply_filters('wp_sitemaps_add_provider', $provider, 'users'));
+    }
+
+    public function test_activation_saves_the_defaults_autoloaded_and_keeps_chosen_values(): void
+    {
+        global $wpdb;
+        update_option(Waf::OPTION_HIDE_USERS, 'no', false);
+        update_option(Plugin::OPTION_ADMIN_IPS, ['192.0.2.1'], false);
+        \DracoInsomnis\Defaults::save();
+        $this->assertSame('no', get_option(Waf::OPTION_HIDE_USERS), 'a value the site chose stays');
+        $this->assertSame('off', get_option(\DracoInsomnis\Firewall\GeoFilter::OPTION_MODE));
+        $autoload = $wpdb->get_col("SELECT autoload FROM {$wpdb->options} WHERE option_name IN ('draco_waf_hide_users', 'draco_admin_ips', 'draco_geo_mode')"); // phpcs:ignore WordPress.DB
+        $this->assertCount(3, $autoload);
+        foreach ($autoload as $value) {
+            $this->assertContains($value, ['yes', 'on'], 'loaded with the other options');
+        }
+        $this->assertSame(DRACO_INSOMNIS_VERSION, get_option(\DracoInsomnis\Defaults::OPTION_VERSION));
+    }
+
     public function test_ten_failed_logins_lock_the_address_for_a_while(): void
     {
         for ($i = 0; $i < 9; $i++) {
