@@ -23,6 +23,8 @@ final class Mfa
 {
     public const OPTION_ENABLED = 'draco_mfa_enabled';
     public const OPTION_WHO = 'draco_mfa_who';
+    /** 'yes': people the site does not require it of may turn it on for themselves. */
+    public const OPTION_OPTIONAL = 'draco_mfa_optional';
     public const OPTION_TRUST = 'draco_mfa_trust';
     public const ACTION = 'draco_mfa';
     private const COOKIE = 'draco_mfa_cid';
@@ -64,6 +66,7 @@ final class Mfa
         Recovery::register();
         AppScreen::register();
         PasskeyScreen::register();
+        AccountCard::register();
         PasskeyLogin::boot();
     }
 
@@ -110,6 +113,30 @@ final class Mfa
         return (bool) apply_filters('draco_insomnis_mfa_required', $required, $user);
     }
 
+    /** Everyone else may turn the second step on for themselves, with a passkey or the login app. */
+    public static function optional(): bool
+    {
+        return get_option(self::OPTION_OPTIONAL, 'no') === 'yes';
+    }
+
+    /** Not required of this person, but they turned it on: they have a passkey or the login app. */
+    public static function chosenBy(\WP_User $user): bool
+    {
+        return self::optional() && (AppFactor::enabled((int) $user->ID) || Passkeys::has((int) $user->ID));
+    }
+
+    /** The login asks this person for the second step: the site requires it, or they chose it. */
+    public static function appliesTo(\WP_User $user): bool
+    {
+        return self::requiredFor($user) || self::chosenBy($user);
+    }
+
+    /** This person may set up a passkey or the login app. */
+    public static function canEnrol(\WP_User $user): bool
+    {
+        return self::requiredFor($user) || self::optional();
+    }
+
     /**
      * @param \WP_User|\WP_Error $user
      * @param string $password
@@ -128,7 +155,7 @@ final class Mfa
         if (!wp_check_password((string) $password, (string) $user->user_pass, (int) $user->ID)) {
             return $user;
         }
-        if (!self::requiredFor($user) || !is_email((string) $user->user_email)) {
+        if (!self::appliesTo($user) || !is_email((string) $user->user_email)) {
             return $user;
         }
         // CoSign must complete first when enabled; never send a code without it.

@@ -61,7 +61,7 @@ final class PasskeyScreen
         $id = (int) $user->ID;
         $do = Input::post('do');
         $result = 'cancelled';
-        if (!Mfa::active() || !Mfa::requiredFor($user) || !Passkeys::available()) {
+        if (!Mfa::active() || !Mfa::canEnrol($user) || !Passkeys::available()) {
             $result = 'notneeded';
         } elseif ($do === 'add') {
             $result = self::add($user);
@@ -135,7 +135,7 @@ final class PasskeyScreen
     public static function profileSection(\WP_User $user): void
     {
         $id = (int) $user->ID;
-        if (!current_user_can('manage_options') || $id === get_current_user_id() || !Mfa::requiredFor($user)) {
+        if (!current_user_can('manage_options') || $id === get_current_user_id() || !Mfa::appliesTo($user)) {
             return;
         }
         echo '<h2 id="draco-passkeys">' . esc_html__('Passkeys', 'draco-insomnis') . '</h2><table class="form-table" role="presentation"><tr><th>' . esc_html__('Draco Insomnis', 'draco-insomnis') . '</th><td>';
@@ -177,7 +177,8 @@ final class PasskeyScreen
                 Brand::notice($messages[$result][0], $messages[$result][1]);
             });
         }
-        if (!Mfa::active() || !Mfa::requiredFor($user)) {
+        AccountCard::backLink();
+        if (!Mfa::active() || !Mfa::canEnrol($user)) {
             Brand::notice('info', __('Your account does not use the two-step login on this site, so there is nothing to set up here.', 'draco-insomnis'));
             Brand::close();
 

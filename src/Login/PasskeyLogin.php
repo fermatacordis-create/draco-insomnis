@@ -110,7 +110,7 @@ final class PasskeyLogin
             return $refuse();
         }
         // A passkey proves who it is, but not that the account may log in now.
-        if (!Mfa::requiredFor($account)) {
+        if (!Mfa::appliesTo($account)) {
             return $refuse();
         }
         if (AccountLock::active() && AccountLock::refused($account)) {
