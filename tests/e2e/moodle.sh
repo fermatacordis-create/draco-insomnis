@@ -170,6 +170,28 @@ n=$($P -r 'define("CLI_SCRIPT", true); require getcwd()."/config.php"; echo \Dra
 cfg waf_mode off
 reset
 
+echo "== site mail"
+mphp() { $P -r 'define("CLI_SCRIPT", true); require getcwd() . "/config.php"; '"$1"; }
+H='\local_dracoinsomnis\moodle_host'
+v=$(mphp "echo $H::mail_verdict();" 2>&1); [ "$v" = off ] && ok "noemailever is called out" || ko "verdict with noemailever: [$v]"
+r=$(mphp "echo $H::mail('Draco e2e', 'b', 'test');" 2>&1)
+case "$r" in *never*) ok "mail switched off: not sent, and it says why";; *) ko "off: [$r]";; esac
+tr=$(mktemp); chmod 666 "$tr"
+"$P" "$HERE/../fixtures/fake-smtp.php" "$tr" plain e2e-pass > "$tr.port" & sp=$!
+for _ in $(seq 1 25); do [ -s "$tr.port" ] && break; sleep 0.2; done
+$P admin/cli/cfg.php --name=noemailever --set=0 >/dev/null
+$P admin/cli/cfg.php --name=smtphosts --set="127.0.0.1:$(cat "$tr.port")" >/dev/null
+v=$(mphp "echo $H::mail_verdict();" 2>&1); [ "$v" = smtp ] && ok "a mail server on this machine is fine" || ko "verdict for smtp: [$v]"
+r=$(mphp "echo '[', $H::mail('Draco e2e', 'b', 'test'), ']';" 2>&1); wait $sp
+[ "$r" = "[]" ] && ok "test sent through Moodle's own SMTP" || ko "smtp test: [$r]"
+grep -q '^RCPT TO:<' "$tr" && ok "the mail server got it" || ko "transcript: $(head -c 300 "$tr")"
+n=$(mphp "echo count($H::mail_log());" 2>&1); [ "$n" = 2 ] && ok "both attempts in the log" || ko "log rows: [$n]"
+c=$(code "$BASE/local/dracoinsomnis/mail.php?$(cb)"); [ "$c" = 303 ] || [ "$c" = 302 ] && ok "mail page asks for a login ($c)" || ko "mail page anonymous $c"
+$P admin/cli/cfg.php --name=smtphosts --unset >/dev/null
+$P admin/cli/cfg.php --name=noemailever --set=1 >/dev/null
+$P admin/cli/cfg.php --component=local_dracoinsomnis --name=mail_log --unset >/dev/null
+rm -f "$tr" "$tr.port"
+
 echo "== password rules"
 # Through Moodle's own check_password_policy(), as every password form calls it.
 pw() { $P -r 'define("CLI_SCRIPT", true); require getcwd()."/config.php"; $e = ""; check_password_policy($argv[1], $e); echo strip_tags(str_replace("</div>", " | ", (string) $e));' "$1"; }
