@@ -72,6 +72,9 @@ On WordPress it installs from [WordPress.org](https://wordpress.org/plugins/drac
   And passkeys (Users → Passkeys): first as the second step, and «Log in with a passkey» without a
   password when the passkey checks the person; checked on the server with no library, only the public
   key is kept (docs/adr/0009). Identity stays on WordPress; see `docs/identity/`.
+  Who must use it: administrators, everyone who can edit content, or every user. An optional switch
+  lets everyone else turn it on for themselves with a passkey or the app; with WooCommerce they do it
+  from a card in My account → Account details.
 - **Anti-copy** — closes the bulk JSON door (/wp-json/wp/v2/) to anonymous visitors with an allow
   list, and limits pages per minute per address and network; verified search engines are never limited.
   Its log says the kind of route asked for (content, search, user accounts), the answer the visitor

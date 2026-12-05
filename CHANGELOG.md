@@ -2,6 +2,13 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## 0.4.2
+
+* Two-step login — a new switch, off by default: «Everyone else can switch it on for themselves». With it on, customers, subscribers and anyone the site does not require it of can add a passkey or set up the login app; from then on their login asks for it too, and without one they log in with the password alone. With WooCommerce, a «Passkeys and login app» card in My account → Account details leads to the two set-up screens, the only part of wp-admin customers are let into.
+* Integrity — PHP in the media folder never runs from the web (on by default): a section in `wp-content/uploads/.htaccess` refuses `.php`, `.phtml`, `.phar` and double extensions such as `.php.jpg`. Each write keeps a copy of the previous file and is checked with harmless probes; it is undone by itself if the server does not obey (nginx), the home page stops answering or a picture stops loading. A switch in Integrity turns it off, and uninstalling removes the section.
+* Integrity — scheduled tasks name the plugin they belong to; tasks of active plugins, and tasks that come back after their plugin re-creates them, are no longer findings.
+* Integrity — «decode» is only reported when the decoded text is run, not when a plugin merely decodes data.
+
 ## 0.4.1
 
 * Forms — no confirmation e-mail goes to strangers any more. Bots write other people's addresses in contact forms, comments and sign-ups; Draco now holds, without sending the confirmation, what comes from rented-server networks (Vultr and EDIS ranges added) and anything past 20 confirmations an hour (filter `draco_insomnis_gate_mails_per_hour`). The visitor sees the usual answer, and «Deliver now» still lets a real one through.
