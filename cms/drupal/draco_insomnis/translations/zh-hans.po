@@ -254,6 +254,30 @@ msgstr "防火墙已关闭：请开启并保存，然后再测试。"
 msgid "The test could not reach the site from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts."
 msgstr "测试无法从服务器本身访问网站（部分主机不允许这样做）。防火墙仍可能在工作：请查看最近的尝试。"
 
+msgid "Site mail"
+msgstr "网站邮件"
+
+msgid "Send a test"
+msgstr "发送测试"
+
+msgid "None yet."
+msgstr "暂无。"
+
+msgid "When"
+msgstr "时间"
+
+msgid "To"
+msgstr "收件人"
+
+msgid "Subject"
+msgstr "主题"
+
+msgid "Result"
+msgstr "结果"
+
+msgid "Sent"
+msgstr "已发送"
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "绝不封锁管理员，也不封锁你自己的地址。范围不得宽于 /16（IPv4）或 /32（IPv6）。"
 
@@ -295,6 +319,99 @@ msgstr "复核：@email"
 
 msgid "The test was stopped before it reached Drupal, by the hosting's own firewall. Good: two layers."
 msgstr "测试在到达 Drupal 之前就被主机自己的防火墙拦下了。很好：两层防护。"
+
+msgid "Drupal sends its mail with PHP's mail(), which often ends in spam or never leaves the server. Here it goes through a real mailbox: your e-mail provider's server, with your user and password. The password is kept encrypted."
+msgstr "Drupal 用 PHP 的 mail() 发送邮件，常常进入垃圾邮件，或根本出不了服务器。这里改为通过真实邮箱发送：你的邮件服务商的服务器，使用你的用户名和密码。密码加密保存。"
+
+msgid "The site mail goes through this mailbox."
+msgstr "网站邮件通过此邮箱发送。"
+
+msgid "The site mail does not go through this mailbox yet: PHP's mail() is used."
+msgstr "网站邮件尚未通过此邮箱发送：正在使用 PHP 的 mail()。"
+
+msgid "Mail server (SMTP)"
+msgstr "邮件服务器（SMTP）"
+
+msgid "For example smtp.gmail.com, smtp.office365.com or smtp.hostinger.com."
+msgstr "例如 smtp.gmail.com、smtp.office365.com 或 smtp.hostinger.com。"
+
+msgid "Encryption"
+msgstr "加密"
+
+msgid "STARTTLS (port 587)"
+msgstr "STARTTLS（端口 587）"
+
+msgid "SSL/TLS (port 465)"
+msgstr "SSL/TLS（端口 465）"
+
+msgid "None (only a relay on this same server)"
+msgstr "无（仅限本服务器上的中继）"
+
+msgid "Port"
+msgstr "端口"
+
+msgid "User"
+msgstr "用户名"
+
+msgid "Usually the whole e-mail address of the mailbox."
+msgstr "通常是邮箱的完整邮件地址。"
+
+msgid "Password"
+msgstr "密码"
+
+msgid "Saved. Leave it empty to keep it."
+msgstr "已保存。留空则保持不变。"
+
+msgid "With Gmail or Microsoft 365, an app password."
+msgstr "使用 Gmail 或 Microsoft 365 时，请用应用专用密码。"
+
+msgid "Sender address"
+msgstr "发件人地址"
+
+msgid "An address of that mailbox. Empty: the user name, if it is an address."
+msgstr "该邮箱的一个地址。留空：用户名（如果它是一个地址）。"
+
+msgid "Sender name"
+msgstr "发件人名称"
+
+msgid "Empty: the site name."
+msgstr "留空：网站名称。"
+
+msgid "Send all the site mail through this mailbox"
+msgstr "通过此邮箱发送网站的所有邮件"
+
+msgid "Switched off, the mail system there was before comes back."
+msgstr "关闭后，恢复之前的邮件系统。"
+
+msgid "First send a test with these settings: it can only be switched on after a test that went through."
+msgstr "请先用这些设置发送测试：只有测试成功后才能开启。"
+
+msgid "Save and send a test"
+msgstr "保存并发送测试"
+
+msgid "Only the server name, like smtp.example.com."
+msgstr "只填服务器名称，例如 smtp.example.com。"
+
+msgid "The password is never sent without encryption to another server. Choose STARTTLS or SSL/TLS."
+msgstr "密码绝不会以不加密的方式发送到其他服务器。请选择 STARTTLS 或 SSL/TLS。"
+
+msgid "The settings changed since the last test: the site mail went back to the previous system until a new test goes through."
+msgstr "自上次测试以来设置已更改：在新的测试成功之前，网站邮件已恢复为之前的系统。"
+
+msgid "Mail test · @site"
+msgstr "邮件测试 · @site"
+
+msgid "If you can read this, the mail of your site leaves correctly through this mailbox."
+msgstr "如果你能读到这封邮件，说明你网站的邮件能通过此邮箱正常发出。"
+
+msgid "Test sent to @to. When it arrives, switch on «Send all the site mail through this mailbox»."
+msgstr "测试邮件已发送到 @to。收到后，请开启「通过此邮箱发送网站的所有邮件」。"
+
+msgid "Not sent: @error"
+msgstr "未发送：@error"
+
+msgid "Last messages through the mailbox"
+msgstr "通过此邮箱发送的最近邮件"
 
 msgid "Your address as the module sees it: %ip (connection address: %remote). If the site is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in \"Visitor address\"."
 msgstr "模块看到的你的地址：%ip（连接地址：%remote）。如果网站位于 Cloudflare 或其他代理之后，且它们与你的真实地址不同，请在“访客地址”中选择相应选项。"
@@ -367,4 +484,7 @@ msgstr "修改设置、查看证据并解除地址封锁。"
 
 msgid "Requests of these users are never inspected. Give it to editors who write code or SQL in their content."
 msgstr "这些用户的请求永远不会被检查。请授予在内容中编写代码或 SQL 的编辑。"
+
+msgid "Protection"
+msgstr "防护"
 

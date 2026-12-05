@@ -339,142 +339,222 @@
         <target>Ngome imezimwa: iwashe, hifadhi, kisha jaribu tena.</target>
       </trans-unit>
       <trans-unit id="85">
+        <source>Site mail</source>
+        <target>Barua pepe ya tovuti</target>
+      </trans-unit>
+      <trans-unit id="86">
+        <source>The site sends its mail through a mail server (SMTP).</source>
+        <target>Tovuti hutuma barua pepe zake kupitia seva ya barua pepe (SMTP).</target>
+      </trans-unit>
+      <trans-unit id="87">
+        <source>The mail server is set without encryption: the mailbox password travels in clear. Choose TLS or SSL in the mail settings of the site.</source>
+        <target>Seva ya barua pepe imewekwa bila usimbaji fiche: nenosiri la kisanduku cha barua husafiri wazi. Chagua TLS au SSL kwenye mipangilio ya barua pepe ya tovuti.</target>
+      </trans-unit>
+      <trans-unit id="88">
+        <source>The site is set never to send mail: Draco's notices and the customers' messages are not sent.</source>
+        <target>Tovuti imewekwa isitume barua pepe kamwe: arifa za Draco na ujumbe wa wateja hautumwi.</target>
+      </trans-unit>
+      <trans-unit id="89">
+        <source>The site sends its mail with PHP's mail(): it often ends in spam or never leaves the server. Set a real mailbox (SMTP) in the mail settings of the site.</source>
+        <target>Tovuti hutuma barua pepe zake kwa mail() ya PHP: mara nyingi huishia kwenye barua taka au haitoki kwenye seva kabisa. Weka kisanduku halisi cha barua (SMTP) kwenye mipangilio ya barua pepe ya tovuti.</target>
+      </trans-unit>
+      <trans-unit id="90">
+        <source>Send a test</source>
+        <target>Tuma jaribio</target>
+      </trans-unit>
+      <trans-unit id="91">
+        <source>Sends a message to the site's address through the site's own mail settings, and writes down the result.</source>
+        <target>Hutuma ujumbe kwa anwani ya tovuti kupitia mipangilio ya barua pepe ya tovuti yenyewe, na huandika matokeo.</target>
+      </trans-unit>
+      <trans-unit id="92">
+        <source>Open the mail settings</source>
+        <target>Fungua mipangilio ya barua pepe</target>
+      </trans-unit>
+      <trans-unit id="93">
+        <source>Last messages sent by Draco</source>
+        <target>Ujumbe wa mwisho uliotumwa na Draco</target>
+      </trans-unit>
+      <trans-unit id="94">
+        <source>None yet.</source>
+        <target>Bado hakuna.</target>
+      </trans-unit>
+      <trans-unit id="95">
+        <source>When</source>
+        <target>Lini</target>
+      </trans-unit>
+      <trans-unit id="96">
+        <source>To</source>
+        <target>Kwa</target>
+      </trans-unit>
+      <trans-unit id="97">
+        <source>Subject</source>
+        <target>Mada</target>
+      </trans-unit>
+      <trans-unit id="98">
+        <source>Result</source>
+        <target>Matokeo</target>
+      </trans-unit>
+      <trans-unit id="99">
+        <source>Sent</source>
+        <target>Imetumwa</target>
+      </trans-unit>
+      <trans-unit id="100">
+        <source>Not sent</source>
+        <target>Haijatumwa</target>
+      </trans-unit>
+      <trans-unit id="101">
+        <source>Mail test from Draco Insomnis</source>
+        <target>Jaribio la barua pepe kutoka Draco Insomnis</target>
+      </trans-unit>
+      <trans-unit id="102">
+        <source>If you can read this, the mail of your site leaves correctly.</source>
+        <target>Ukiweza kusoma hii, barua pepe ya tovuti yako inatoka vizuri.</target>
+      </trans-unit>
+      <trans-unit id="103">
+        <source>Test sent to %s. If it does not arrive, look in the spam folder and at the mail settings of the site.</source>
+        <target>Jaribio limetumwa kwa %s. Lisipofika, angalia folda ya barua taka na mipangilio ya barua pepe ya tovuti.</target>
+      </trans-unit>
+      <trans-unit id="104">
+        <source>Not sent: %s</source>
+        <target>Haijatumwa: %s</target>
+      </trans-unit>
+      <trans-unit id="105">
         <source>Draco Insomnis</source>
         <target>Draco Insomnis</target>
       </trans-unit>
-      <trans-unit id="86">
+      <trans-unit id="106">
         <source>Works: a database injection was recognised. In "Log only" it is written down but not stopped; switch to "Block" when you are ready.</source>
         <target>Inafanya kazi: uingizaji kwenye hifadhidata umetambuliwa. Katika "Rekodi tu" unaandikwa lakini hauzuiwi; hamia "Zuia" ukiwa tayari.</target>
       </trans-unit>
-      <trans-unit id="87">
+      <trans-unit id="107">
         <source>Settings</source>
         <target>Mipangilio</target>
       </trans-unit>
-      <trans-unit id="88">
+      <trans-unit id="108">
         <source>Save</source>
         <target>Hifadhi</target>
       </trans-unit>
-      <trans-unit id="89">
+      <trans-unit id="109">
         <source>Stops fake customer sign-ups without captchas, firewall and anti-copy limits. Open source.</source>
         <target>Huzuia usajili bandia wa wateja bila captcha, ngome ya mtandao na vikomo dhidi ya kunakili. Chanzo huria.</target>
       </trans-unit>
-      <trans-unit id="90">
+      <trans-unit id="110">
         <source>Settings saved.</source>
         <target>Mipangilio imehifadhiwa.</target>
       </trans-unit>
-      <trans-unit id="91">
+      <trans-unit id="111">
         <source>Stops fake customer sign-ups without captchas: bots get no account, and every suspicious attempt is kept for 90 days as evidence for an abuse report. Nothing is ever sent back to the attacker.</source>
         <target>Huzuia usajili bandia wa wateja bila captcha: roboti hazipati akaunti, na kila jaribio la kutiliwa shaka huhifadhiwa siku 90 kama ushahidi wa ripoti ya matumizi mabaya. Hakuna kinachorudishwa kwa mshambuliaji.</target>
       </trans-unit>
-      <trans-unit id="92">
+      <trans-unit id="112">
         <source>Your address as the module sees it:</source>
         <target>Anwani yako kama moduli inavyoiona:</target>
       </trans-unit>
-      <trans-unit id="93">
+      <trans-unit id="113">
         <source>(connection address:</source>
         <target>(anwani ya muunganisho:</target>
       </trans-unit>
-      <trans-unit id="94">
+      <trans-unit id="114">
         <source>If the shop is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in "Visitor address".</source>
         <target>Ikiwa duka liko nyuma ya Cloudflare au proksi nyingine na hizi zinatofautiana na anwani yako halisi, chagua chaguo linalofaa katika “Anwani ya mgeni”.</target>
       </trans-unit>
-      <trans-unit id="95">
+      <trans-unit id="115">
         <source>Protect customer sign-ups</source>
         <target>Linda usajili wa wateja</target>
       </trans-unit>
-      <trans-unit id="96">
+      <trans-unit id="116">
         <source>Adds an invisible trap and a signed page stamp to the sign-up form (account page and checkout). Bots get no account; three bot attempts in a day block the address for a week.</source>
         <target>Huongeza mtego usioonekana na muhuri wa ukurasa uliotiwa saini kwenye fomu ya usajili (ukurasa wa akaunti na malipo). Roboti hazipati akaunti; majaribio matatu ya roboti kwa siku moja huzuia anwani kwa wiki moja.</target>
       </trans-unit>
-      <trans-unit id="97">
+      <trans-unit id="117">
         <source>Yes</source>
         <target>Ndiyo</target>
       </trans-unit>
-      <trans-unit id="98">
+      <trans-unit id="118">
         <source>No</source>
         <target>Hapana</target>
       </trans-unit>
-      <trans-unit id="99">
+      <trans-unit id="119">
         <source>Stops requests with the shape of an attack (database injection, reading server files, running code, scripts in links) and scanners such as sqlmap or Nikto. Start with "Log only" and move to "Block" after a few days. Five attacks in 10 minutes block the address for a week; blocked addresses can still browse, but not post. Emergency exit: define('DRACO_WAF_OFF', true); in config/defines_custom.inc.php.</source>
         <target>Huzuia maombi yenye umbo la shambulio (kudunga hifadhidata, kusoma faili za seva, kuendesha msimbo, hati katika viungo) na vichanganuzi kama sqlmap au Nikto. Anza na “Rekodi tu” kisha badilisha kuwa “Zuia” baada ya siku chache. Mashambulio matano ndani ya dakika 10 huzuia anwani kwa wiki moja; anwani zilizozuiwa bado zinaweza kuvinjari, lakini haziwezi kutuma. Njia ya dharura: define('DRACO_WAF_OFF', true); katika config/defines_custom.inc.php.</target>
       </trans-unit>
-      <trans-unit id="100">
+      <trans-unit id="120">
         <source>More pages per minute than a person reads get "429 Too many requests" until the minute ends. Logged-in customers, your own addresses and search engines verified by DNS (Google, Bing, Apple, Yandex) are never limited.</source>
         <target>Anayeomba kurasa nyingi kwa dakika kuliko anavyosoma mtu hupata “429 Too many requests” hadi dakika iishe. Wateja walioingia, anwani zako mwenyewe na injini za utafutaji zilizothibitishwa kwa DNS (Google, Bing, Apple, Yandex) hawawekewi kikomo kamwe.</target>
       </trans-unit>
-      <trans-unit id="101">
+      <trans-unit id="121">
         <source>Leave "Connection address" unless the shop is behind a proxy: a header can be forged by anyone.</source>
         <target>Acha “Anwani ya muunganisho” isipokuwa duka liko nyuma ya proksi: kichwa kinaweza kughushiwa na yeyote.</target>
       </trans-unit>
-      <trans-unit id="102">
+      <trans-unit id="122">
         <source>One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot.</source>
         <target>Safu moja kwa kila mstari (CIDR), inayoongezwa kwa zile moduli inazozijua tayari. Kuwa kwenye orodha hii huongeza alama tu: peke yake haimfanyi mtu yeyote kuwa roboti.</target>
       </trans-unit>
-      <trans-unit id="103">
+      <trans-unit id="123">
         <source>This request was stopped for security reasons. If you think this is a mistake, contact the owner of the shop.</source>
         <target>Ombi hili limezuiwa kwa sababu za usalama. Ikiwa unadhani ni kosa, wasiliana na mmiliki wa duka.</target>
       </trans-unit>
-      <trans-unit id="104">
+      <trans-unit id="124">
         <source>The header is ignored: this connection (%s) does not come from Cloudflare or from a trusted proxy. If your proxy is on the internet, add its addresses in "Trusted proxies".</source>
         <target>Kichwa kinapuuzwa: muunganisho huu (%s) haukutoka Cloudflare wala kwa proksi inayoaminika. Ikiwa proksi yako iko kwenye intaneti, ongeza anwani zake katika “Proksi zinazoaminika”.</target>
       </trans-unit>
-      <trans-unit id="105">
+      <trans-unit id="125">
         <source>Nothing was blocked: the value is not valid, belongs to an employee, or is your own address.</source>
         <target>Hakuna kilichozuiwa: thamani si sahihi, ni ya mfanyakazi, au ni anwani yako mwenyewe.</target>
       </trans-unit>
-      <trans-unit id="106">
+      <trans-unit id="126">
         <source>Most of your customers may come from many countries, and an attacker changes country with a VPN. Filter only logging in, signing up and forms, and start with "Log only". Employees, people you let through and search engines are never filtered. Needs the firewall on (log or block).</source>
         <target>Wateja wako wanaweza kutoka nchi nyingi, na mshambuliaji hubadilisha nchi kwa VPN. Chuja kuingia, usajili na fomu tu, na uanze na “Rekodi tu”. Wafanyakazi, watu unaowaruhusu kupita na injini za utafutaji hawachujwi kamwe. Inahitaji ngome ya mtandao iwashwe (rekodi au zuia).</target>
       </trans-unit>
-      <trans-unit id="107">
+      <trans-unit id="127">
         <source>The whole shop</source>
         <target>Duka zima</target>
       </trans-unit>
-      <trans-unit id="108">
+      <trans-unit id="128">
         <source>On shop pages: no sniffing of file types, no framing by other sites, less referrer data, no camera, microphone or location for embedded content. Never one already sent.</source>
         <target>Kwenye kurasa za duka: hakuna kukisia aina za faili, hakuna kupachikwa ndani ya tovuti nyingine, data ndogo ya kirejeleo, hakuna kamera, maikrofoni wala mahali kwa maudhui yaliyopachikwa. Kamwe kichwa ambacho tayari kimetumwa.</target>
       </trans-unit>
-      <trans-unit id="109">
+      <trans-unit id="129">
         <source>Only when the whole shop works on HTTPS and will keep working: browsers remember it and refuse plain HTTP until it expires.</source>
         <target>Tu ikiwa duka zima linafanya kazi kwa HTTPS na litaendelea hivyo: vivinjari hukumbuka hilo na hukataa HTTP ya kawaida hadi muda uishe.</target>
       </trans-unit>
-      <trans-unit id="110">
+      <trans-unit id="130">
         <source>Never an employee, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6).</source>
         <target>Kamwe si mfanyakazi, wala anwani yako mwenyewe. Safu zisizo pana kuliko /16 (IPv4) au /32 (IPv6).</target>
       </trans-unit>
-      <trans-unit id="111">
+      <trans-unit id="131">
         <source>A visitor stopped by the firewall asks for a review. Open the Draco Insomnis module to let them through or not.</source>
         <target>Mgeni aliyezuiwa na ngome ya mtandao anaomba ukaguzi. Fungua moduli ya Draco Insomnis ili umruhusu kupita au la.</target>
       </trans-unit>
-      <trans-unit id="112">
+      <trans-unit id="132">
         <source>Thank you. The owner of the shop will look at it and, if it was a mistake, let you through.</source>
         <target>Asante. Mmiliki wa duka ataliangalia na, ikiwa lilikuwa kosa, atakuruhusu kupita.</target>
       </trans-unit>
-      <trans-unit id="113">
+      <trans-unit id="133">
         <source>This request was stopped for security reasons. If you think this is a mistake, tell the owner of the shop what you were doing:</source>
         <target>Ombi hili limezuiwa kwa sababu za usalama. Ikiwa unadhani ni kosa, mweleze mmiliki wa duka ulichokuwa ukifanya:</target>
       </trans-unit>
-      <trans-unit id="114">
+      <trans-unit id="134">
         <source>The test could not reach the shop from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts.</source>
         <target>Jaribio halikuweza kufikia duka kutoka kwenye seva yenyewe (baadhi ya wahudumu wa tovuti hawaruhusu hilo). Ngome ya mtandao bado inaweza kuwa inafanya kazi: angalia majaribio ya hivi karibuni.</target>
       </trans-unit>
-      <trans-unit id="115">
+      <trans-unit id="135">
         <source>The test was stopped before it reached PrestaShop, by the hosting's own firewall. Good: two layers.</source>
         <target>Jaribio lilizuiwa kabla ya kufika PrestaShop, na ngome ya mtandao ya mhudumu wa tovuti mwenyewe. Vizuri: tabaka mbili.</target>
       </trans-unit>
-      <trans-unit id="116">
+      <trans-unit id="136">
         <source>%1$d attacks seen, %2$d blocked.</source>
         <target>Mashambulizi %1$d yameonekana, %2$d yamezuiwa.</target>
       </trans-unit>
-      <trans-unit id="117">
+      <trans-unit id="137">
         <source>Sends a harmless attack-shaped request to the shop and tells you what happened. It is not logged.</source>
         <target>Hutuma kwa duka ombi lisilo na madhara lenye umbo la shambulio na kukueleza kilichotokea. Halirekodiwi.</target>
       </trans-unit>
-      <trans-unit id="118">
+      <trans-unit id="138">
         <source>From 8 to 64 characters; 0 leaves only the shop's own rules. Applied when a customer creates an account or changes the password.</source>
         <target>Herufi 8 hadi 64; 0 huacha sheria za duka lenyewe pekee. Hutumika mteja anapounda akaunti au kubadilisha nywila.</target>
       </trans-unit>
-      <trans-unit id="119">
+      <trans-unit id="139">
         <source>Asks Have I Been Pwned with k-anonymity: only 5 characters of the password's SHA-1 leave the shop, never the password. If the service does not answer in 3 seconds, the password is accepted.</source>
         <target>Huuliza Have I Been Pwned kwa k-utambulisho fiche: ni herufi 5 tu za SHA-1 ya nywila zinazotoka kwenye duka, kamwe si nywila yenyewe. Huduma isipojibu ndani ya sekunde 3, nywila hukubaliwa.</target>
       </trans-unit>

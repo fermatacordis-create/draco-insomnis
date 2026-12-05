@@ -339,142 +339,222 @@
         <target>El tallafoc està apagat: engega'l, desa i torna a provar.</target>
       </trans-unit>
       <trans-unit id="85">
+        <source>Site mail</source>
+        <target>Correu del lloc</target>
+      </trans-unit>
+      <trans-unit id="86">
+        <source>The site sends its mail through a mail server (SMTP).</source>
+        <target>El lloc envia el correu a través d’un servidor de correu (SMTP).</target>
+      </trans-unit>
+      <trans-unit id="87">
+        <source>The mail server is set without encryption: the mailbox password travels in clear. Choose TLS or SSL in the mail settings of the site.</source>
+        <target>El servidor de correu està configurat sense xifratge: la contrasenya de la bústia viatja en clar. Tria TLS o SSL a la configuració de correu del lloc.</target>
+      </trans-unit>
+      <trans-unit id="88">
+        <source>The site is set never to send mail: Draco's notices and the customers' messages are not sent.</source>
+        <target>El lloc està configurat per no enviar mai correu: els avisos de Draco i els missatges dels clients no s’envien.</target>
+      </trans-unit>
+      <trans-unit id="89">
+        <source>The site sends its mail with PHP's mail(): it often ends in spam or never leaves the server. Set a real mailbox (SMTP) in the mail settings of the site.</source>
+        <target>El lloc envia el correu amb mail() de PHP: sovint acaba a l’spam o no surt mai del servidor. Configura una bústia real (SMTP) a la configuració de correu del lloc.</target>
+      </trans-unit>
+      <trans-unit id="90">
+        <source>Send a test</source>
+        <target>Envia una prova</target>
+      </trans-unit>
+      <trans-unit id="91">
+        <source>Sends a message to the site's address through the site's own mail settings, and writes down the result.</source>
+        <target>Envia un missatge a l’adreça del lloc amb la configuració de correu del mateix lloc i n’anota el resultat.</target>
+      </trans-unit>
+      <trans-unit id="92">
+        <source>Open the mail settings</source>
+        <target>Obre la configuració de correu</target>
+      </trans-unit>
+      <trans-unit id="93">
+        <source>Last messages sent by Draco</source>
+        <target>Últims missatges enviats per Draco</target>
+      </trans-unit>
+      <trans-unit id="94">
+        <source>None yet.</source>
+        <target>Encara cap.</target>
+      </trans-unit>
+      <trans-unit id="95">
+        <source>When</source>
+        <target>Quan</target>
+      </trans-unit>
+      <trans-unit id="96">
+        <source>To</source>
+        <target>A</target>
+      </trans-unit>
+      <trans-unit id="97">
+        <source>Subject</source>
+        <target>Assumpte</target>
+      </trans-unit>
+      <trans-unit id="98">
+        <source>Result</source>
+        <target>Resultat</target>
+      </trans-unit>
+      <trans-unit id="99">
+        <source>Sent</source>
+        <target>Enviat</target>
+      </trans-unit>
+      <trans-unit id="100">
+        <source>Not sent</source>
+        <target>No enviat</target>
+      </trans-unit>
+      <trans-unit id="101">
+        <source>Mail test from Draco Insomnis</source>
+        <target>Prova de correu de Draco Insomnis</target>
+      </trans-unit>
+      <trans-unit id="102">
+        <source>If you can read this, the mail of your site leaves correctly.</source>
+        <target>Si pots llegir això, el correu del teu lloc surt correctament.</target>
+      </trans-unit>
+      <trans-unit id="103">
+        <source>Test sent to %s. If it does not arrive, look in the spam folder and at the mail settings of the site.</source>
+        <target>Prova enviada a %s. Si no arriba, mira la carpeta de correu brossa i la configuració de correu del lloc.</target>
+      </trans-unit>
+      <trans-unit id="104">
+        <source>Not sent: %s</source>
+        <target>No enviat: %s</target>
+      </trans-unit>
+      <trans-unit id="105">
         <source>Draco Insomnis</source>
         <target>Draco Insomnis</target>
       </trans-unit>
-      <trans-unit id="86">
+      <trans-unit id="106">
         <source>Works: a database injection was recognised. In "Log only" it is written down but not stopped; switch to "Block" when you are ready.</source>
         <target>Funciona: s'ha reconegut una injecció a la base de dades. En «Només registrar» s'anota però no s'atura; passa a «Bloquejar» quan estiguis a punt.</target>
       </trans-unit>
-      <trans-unit id="87">
+      <trans-unit id="107">
         <source>Settings</source>
         <target>Configuració</target>
       </trans-unit>
-      <trans-unit id="88">
+      <trans-unit id="108">
         <source>Save</source>
         <target>Desa</target>
       </trans-unit>
-      <trans-unit id="89">
+      <trans-unit id="109">
         <source>Stops fake customer sign-ups without captchas, firewall and anti-copy limits. Open source.</source>
         <target>Atura els registres falsos de clients sense captcha, tallafoc i límits anticòpia. Codi obert.</target>
       </trans-unit>
-      <trans-unit id="90">
+      <trans-unit id="110">
         <source>Settings saved.</source>
         <target>S’ha desat la configuració.</target>
       </trans-unit>
-      <trans-unit id="91">
+      <trans-unit id="111">
         <source>Stops fake customer sign-ups without captchas: bots get no account, and every suspicious attempt is kept for 90 days as evidence for an abuse report. Nothing is ever sent back to the attacker.</source>
         <target>Atura els registres falsos de clients sense captcha: els bots no obtenen compte i cada intent sospitós es guarda 90 dies com a prova per a una denúncia d’abús. Mai no s’envia res a l’atacant.</target>
       </trans-unit>
-      <trans-unit id="92">
+      <trans-unit id="112">
         <source>Your address as the module sees it:</source>
         <target>La teva adreça tal com la veu el mòdul:</target>
       </trans-unit>
-      <trans-unit id="93">
+      <trans-unit id="113">
         <source>(connection address:</source>
         <target>(adreça de la connexió:</target>
       </trans-unit>
-      <trans-unit id="94">
+      <trans-unit id="114">
         <source>If the shop is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in "Visitor address".</source>
         <target>Si la botiga és darrere de Cloudflare o d’un altre proxy i no coincideixen amb la teva adreça real, tria l’opció corresponent a «IP del visitant».</target>
       </trans-unit>
-      <trans-unit id="95">
+      <trans-unit id="115">
         <source>Protect customer sign-ups</source>
         <target>Protegir els registres de clients</target>
       </trans-unit>
-      <trans-unit id="96">
+      <trans-unit id="116">
         <source>Adds an invisible trap and a signed page stamp to the sign-up form (account page and checkout). Bots get no account; three bot attempts in a day block the address for a week.</source>
         <target>Afegeix una trampa invisible i un segell signat de la pàgina al formulari de registre (pàgina del compte i pagament). Els bots no obtenen compte; tres intents de bot en un dia bloquegen l’adreça una setmana.</target>
       </trans-unit>
-      <trans-unit id="97">
+      <trans-unit id="117">
         <source>Yes</source>
         <target>Sí</target>
       </trans-unit>
-      <trans-unit id="98">
+      <trans-unit id="118">
         <source>No</source>
         <target>No</target>
       </trans-unit>
-      <trans-unit id="99">
+      <trans-unit id="119">
         <source>Stops requests with the shape of an attack (database injection, reading server files, running code, scripts in links) and scanners such as sqlmap or Nikto. Start with "Log only" and move to "Block" after a few days. Five attacks in 10 minutes block the address for a week; blocked addresses can still browse, but not post. Emergency exit: define('DRACO_WAF_OFF', true); in config/defines_custom.inc.php.</source>
         <target>Atura les peticions amb forma d’atac (injecció a la base de dades, lectura de fitxers del servidor, execució de codi, scripts als enllaços) i els escàners com sqlmap o Nikto. Comença amb «Només registrar» i passa a «Bloqueja» al cap d’uns dies. Cinc atacs en 10 minuts bloquegen l’adreça una setmana; les adreces bloquejades poden continuar navegant, però no enviar res. Sortida d’emergència: define('DRACO_WAF_OFF', true); a config/defines_custom.inc.php.</target>
       </trans-unit>
-      <trans-unit id="100">
+      <trans-unit id="120">
         <source>More pages per minute than a person reads get "429 Too many requests" until the minute ends. Logged-in customers, your own addresses and search engines verified by DNS (Google, Bing, Apple, Yandex) are never limited.</source>
         <target>Qui demana més pàgines per minut de les que llegeix una persona rep «429 Too many requests» fins que acaba el minut. Els clients amb la sessió iniciada, les teves pròpies adreces i els cercadors verificats per DNS (Google, Bing, Apple, Yandex) no es limiten mai.</target>
       </trans-unit>
-      <trans-unit id="101">
+      <trans-unit id="121">
         <source>Leave "Connection address" unless the shop is behind a proxy: a header can be forged by anyone.</source>
         <target>Deixa «Adreça de la connexió» llevat que la botiga sigui darrere d’un proxy: qualsevol pot falsificar una capçalera.</target>
       </trans-unit>
-      <trans-unit id="102">
+      <trans-unit id="122">
         <source>One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot.</source>
         <target>Un rang per línia (CIDR), afegit als que el mòdul ja coneix. Ser en aquesta llista només suma punts: per si sola, mai no converteix ningú en bot.</target>
       </trans-unit>
-      <trans-unit id="103">
+      <trans-unit id="123">
         <source>This request was stopped for security reasons. If you think this is a mistake, contact the owner of the shop.</source>
         <target>Aquesta petició s’ha aturat per motius de seguretat. Si creus que és un error, contacta amb el responsable de la botiga.</target>
       </trans-unit>
-      <trans-unit id="104">
+      <trans-unit id="124">
         <source>The header is ignored: this connection (%s) does not come from Cloudflare or from a trusted proxy. If your proxy is on the internet, add its addresses in "Trusted proxies".</source>
         <target>La capçalera s’ignora: aquesta connexió (%s) no ve de Cloudflare ni d’un proxy de confiança. Si el teu proxy és a internet, afegeix-ne les adreces a «Proxies de confiança».</target>
       </trans-unit>
-      <trans-unit id="105">
+      <trans-unit id="125">
         <source>Nothing was blocked: the value is not valid, belongs to an employee, or is your own address.</source>
         <target>No s’ha bloquejat res: el valor no és vàlid, pertany a un treballador o és la teva pròpia adreça.</target>
       </trans-unit>
-      <trans-unit id="106">
+      <trans-unit id="126">
         <source>Most of your customers may come from many countries, and an attacker changes country with a VPN. Filter only logging in, signing up and forms, and start with "Log only". Employees, people you let through and search engines are never filtered. Needs the firewall on (log or block).</source>
         <target>Els teus clients poden venir de molts països, i un atacant canvia de país amb una VPN. Filtra només l’inici de sessió, el registre i els formularis, i comença amb «Només registrar». Els treballadors, les persones que deixes passar i els cercadors no es filtren mai. Cal el tallafoc engegat (registrar o bloquejar).</target>
       </trans-unit>
-      <trans-unit id="107">
+      <trans-unit id="127">
         <source>The whole shop</source>
         <target>Tota la botiga</target>
       </trans-unit>
-      <trans-unit id="108">
+      <trans-unit id="128">
         <source>On shop pages: no sniffing of file types, no framing by other sites, less referrer data, no camera, microphone or location for embedded content. Never one already sent.</source>
         <target>A les pàgines de la botiga: sense endevinar tipus de fitxer, sense incrustar-les en altres llocs, menys dades de procedència, sense càmera, micròfon ni ubicació per al contingut incrustat. Mai una que ja s’enviï.</target>
       </trans-unit>
-      <trans-unit id="109">
+      <trans-unit id="129">
         <source>Only when the whole shop works on HTTPS and will keep working: browsers remember it and refuse plain HTTP until it expires.</source>
         <target>Només si tota la botiga funciona amb HTTPS i hi continuarà funcionant: els navegadors ho recorden i rebutgen l’HTTP fins que caduca.</target>
       </trans-unit>
-      <trans-unit id="110">
+      <trans-unit id="130">
         <source>Never an employee, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6).</source>
         <target>Mai un treballador ni la teva pròpia adreça. Rangs no més amplis que /16 (IPv4) o /32 (IPv6).</target>
       </trans-unit>
-      <trans-unit id="111">
+      <trans-unit id="131">
         <source>A visitor stopped by the firewall asks for a review. Open the Draco Insomnis module to let them through or not.</source>
         <target>Un visitant aturat pel tallafoc demana una revisió. Obre el mòdul Draco Insomnis per deixar-lo passar o no.</target>
       </trans-unit>
-      <trans-unit id="112">
+      <trans-unit id="132">
         <source>Thank you. The owner of the shop will look at it and, if it was a mistake, let you through.</source>
         <target>Gràcies. El responsable de la botiga ho mirarà i, si ha estat un error, et deixarà passar.</target>
       </trans-unit>
-      <trans-unit id="113">
+      <trans-unit id="133">
         <source>This request was stopped for security reasons. If you think this is a mistake, tell the owner of the shop what you were doing:</source>
         <target>Aquesta petició s’ha aturat per motius de seguretat. Si creus que és un error, explica al responsable de la botiga què estaves fent:</target>
       </trans-unit>
-      <trans-unit id="114">
+      <trans-unit id="134">
         <source>The test could not reach the shop from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts.</source>
         <target>La prova no ha pogut arribar a la botiga des del mateix servidor (alguns allotjaments no ho permeten). El tallafoc pot funcionar igualment: mira els últims intents.</target>
       </trans-unit>
-      <trans-unit id="115">
+      <trans-unit id="135">
         <source>The test was stopped before it reached PrestaShop, by the hosting's own firewall. Good: two layers.</source>
         <target>La prova s’ha aturat abans d’arribar a PrestaShop, al tallafoc del mateix allotjament. Bé: dues capes.</target>
       </trans-unit>
-      <trans-unit id="116">
+      <trans-unit id="136">
         <source>%1$d attacks seen, %2$d blocked.</source>
         <target>%1$d atacs vistos, %2$d bloquejats.</target>
       </trans-unit>
-      <trans-unit id="117">
+      <trans-unit id="137">
         <source>Sends a harmless attack-shaped request to the shop and tells you what happened. It is not logged.</source>
         <target>Envia a la botiga una petició inofensiva amb forma d’atac i t’explica què ha passat. No queda registrada.</target>
       </trans-unit>
-      <trans-unit id="118">
+      <trans-unit id="138">
         <source>From 8 to 64 characters; 0 leaves only the shop's own rules. Applied when a customer creates an account or changes the password.</source>
         <target>De 8 a 64 caràcters; amb 0 queden només les regles de la botiga. S’aplica quan un client crea un compte o canvia la contrasenya.</target>
       </trans-unit>
-      <trans-unit id="119">
+      <trans-unit id="139">
         <source>Asks Have I Been Pwned with k-anonymity: only 5 characters of the password's SHA-1 leave the shop, never the password. If the service does not answer in 3 seconds, the password is accepted.</source>
         <target>Pregunta a Have I Been Pwned amb k-anonimat: de la botiga només en surten 5 caràcters de l’SHA-1 de la contrasenya, mai la contrasenya. Si el servei no respon en 3 segons, la contrasenya s’accepta.</target>
       </trans-unit>

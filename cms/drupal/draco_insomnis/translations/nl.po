@@ -254,6 +254,30 @@ msgstr "De firewall staat uit: zet hem aan, sla op en test opnieuw."
 msgid "The test could not reach the site from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts."
 msgstr "De test kon de site niet bereiken vanaf de server zelf (sommige hosts staan dat niet toe). De firewall kan toch werken: bekijk de laatste pogingen."
 
+msgid "Site mail"
+msgstr "E-mail van de site"
+
+msgid "Send a test"
+msgstr "Test versturen"
+
+msgid "None yet."
+msgstr "Nog geen."
+
+msgid "When"
+msgstr "Wanneer"
+
+msgid "To"
+msgstr "Aan"
+
+msgid "Subject"
+msgstr "Onderwerp"
+
+msgid "Result"
+msgstr "Resultaat"
+
+msgid "Sent"
+msgstr "Verstuurd"
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "Nooit een beheerder, en nooit uw eigen adres. Bereiken niet breder dan /16 (IPv4) of /32 (IPv6)."
 
@@ -295,6 +319,99 @@ msgstr "Controle: @email"
 
 msgid "The test was stopped before it reached Drupal, by the hosting's own firewall. Good: two layers."
 msgstr "De test werd vóór Drupal gestopt door de firewall van de host. Goed: twee lagen."
+
+msgid "Drupal sends its mail with PHP's mail(), which often ends in spam or never leaves the server. Here it goes through a real mailbox: your e-mail provider's server, with your user and password. The password is kept encrypted."
+msgstr "Drupal verstuurt zijn e-mail met mail() van PHP, die vaak in de spam belandt of de server nooit verlaat. Hier gaat hij via een echte mailbox: de server van je e-mailprovider, met je gebruikersnaam en wachtwoord. Het wachtwoord wordt versleuteld bewaard."
+
+msgid "The site mail goes through this mailbox."
+msgstr "De e-mail van de site gaat via deze mailbox."
+
+msgid "The site mail does not go through this mailbox yet: PHP's mail() is used."
+msgstr "De e-mail van de site gaat nog niet via deze mailbox: mail() van PHP wordt gebruikt."
+
+msgid "Mail server (SMTP)"
+msgstr "Mailserver (SMTP)"
+
+msgid "For example smtp.gmail.com, smtp.office365.com or smtp.hostinger.com."
+msgstr "Bijvoorbeeld smtp.gmail.com, smtp.office365.com of smtp.hostinger.com."
+
+msgid "Encryption"
+msgstr "Versleuteling"
+
+msgid "STARTTLS (port 587)"
+msgstr "STARTTLS (poort 587)"
+
+msgid "SSL/TLS (port 465)"
+msgstr "SSL/TLS (poort 465)"
+
+msgid "None (only a relay on this same server)"
+msgstr "Geen (alleen een relay op deze zelfde server)"
+
+msgid "Port"
+msgstr "Poort"
+
+msgid "User"
+msgstr "Gebruiker"
+
+msgid "Usually the whole e-mail address of the mailbox."
+msgstr "Meestal het volledige e-mailadres van de mailbox."
+
+msgid "Password"
+msgstr "Wachtwoord"
+
+msgid "Saved. Leave it empty to keep it."
+msgstr "Opgeslagen. Laat leeg om het te behouden."
+
+msgid "With Gmail or Microsoft 365, an app password."
+msgstr "Bij Gmail of Microsoft 365: een app-wachtwoord."
+
+msgid "Sender address"
+msgstr "Afzenderadres"
+
+msgid "An address of that mailbox. Empty: the user name, if it is an address."
+msgstr "Een adres van die mailbox. Leeg: de gebruikersnaam, als dat een adres is."
+
+msgid "Sender name"
+msgstr "Afzendernaam"
+
+msgid "Empty: the site name."
+msgstr "Leeg: de naam van de site."
+
+msgid "Send all the site mail through this mailbox"
+msgstr "Alle e-mail van de site via deze mailbox versturen"
+
+msgid "Switched off, the mail system there was before comes back."
+msgstr "Uitgeschakeld komt het vorige mailsysteem terug."
+
+msgid "First send a test with these settings: it can only be switched on after a test that went through."
+msgstr "Verstuur eerst een test met deze instellingen: inschakelen kan pas na een geslaagde test."
+
+msgid "Save and send a test"
+msgstr "Opslaan en test versturen"
+
+msgid "Only the server name, like smtp.example.com."
+msgstr "Alleen de servernaam, zoals smtp.example.com."
+
+msgid "The password is never sent without encryption to another server. Choose STARTTLS or SSL/TLS."
+msgstr "Het wachtwoord wordt nooit onversleuteld naar een andere server gestuurd. Kies STARTTLS of SSL/TLS."
+
+msgid "The settings changed since the last test: the site mail went back to the previous system until a new test goes through."
+msgstr "De instellingen zijn gewijzigd sinds de laatste test: de e-mail van de site is teruggezet naar het vorige systeem tot een nieuwe test slaagt."
+
+msgid "Mail test · @site"
+msgstr "Mailtest · @site"
+
+msgid "If you can read this, the mail of your site leaves correctly through this mailbox."
+msgstr "Als je dit kunt lezen, vertrekt de e-mail van je site correct via deze mailbox."
+
+msgid "Test sent to @to. When it arrives, switch on «Send all the site mail through this mailbox»."
+msgstr "Test verstuurd naar @to. Schakel «Alle e-mail van de site via deze mailbox versturen» in zodra hij aankomt."
+
+msgid "Not sent: @error"
+msgstr "Niet verstuurd: @error"
+
+msgid "Last messages through the mailbox"
+msgstr "Laatste berichten via de mailbox"
 
 msgid "Your address as the module sees it: %ip (connection address: %remote). If the site is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in \"Visitor address\"."
 msgstr "Uw adres zoals de module het ziet: %ip (verbindingsadres: %remote). Als de site achter Cloudflare of een andere proxy staat en deze verschillen van uw echte adres, kies dan de passende optie bij ‘Bezoekersadres’."
@@ -367,4 +484,7 @@ msgstr "Instellingen wijzigen, bewijs bekijken en adressen deblokkeren."
 
 msgid "Requests of these users are never inspected. Give it to editors who write code or SQL in their content."
 msgstr "Verzoeken van deze gebruikers worden nooit gecontroleerd. Geef het aan redacteuren die code of SQL in hun inhoud schrijven."
+
+msgid "Protection"
+msgstr "Beveiliging"
 

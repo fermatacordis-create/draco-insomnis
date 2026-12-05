@@ -339,142 +339,222 @@
         <target>Die Firewall ist aus: schalte sie ein, speichere und teste erneut.</target>
       </trans-unit>
       <trans-unit id="85">
+        <source>Site mail</source>
+        <target>Website-Mail</target>
+      </trans-unit>
+      <trans-unit id="86">
+        <source>The site sends its mail through a mail server (SMTP).</source>
+        <target>Die Website versendet ihre Mails über einen Mailserver (SMTP).</target>
+      </trans-unit>
+      <trans-unit id="87">
+        <source>The mail server is set without encryption: the mailbox password travels in clear. Choose TLS or SSL in the mail settings of the site.</source>
+        <target>Der Mailserver ist ohne Verschlüsselung eingestellt: Das Passwort des Postfachs wird im Klartext übertragen. Wählen Sie TLS oder SSL in den Mail-Einstellungen der Website.</target>
+      </trans-unit>
+      <trans-unit id="88">
+        <source>The site is set never to send mail: Draco's notices and the customers' messages are not sent.</source>
+        <target>Die Website ist so eingestellt, dass sie nie Mails versendet: Die Hinweise von Draco und die Nachrichten der Kunden werden nicht versendet.</target>
+      </trans-unit>
+      <trans-unit id="89">
+        <source>The site sends its mail with PHP's mail(): it often ends in spam or never leaves the server. Set a real mailbox (SMTP) in the mail settings of the site.</source>
+        <target>Die Website versendet ihre Mails mit mail() von PHP: Sie landen oft im Spam oder verlassen nie den Server. Richten Sie ein echtes Postfach (SMTP) in den Mail-Einstellungen der Website ein.</target>
+      </trans-unit>
+      <trans-unit id="90">
+        <source>Send a test</source>
+        <target>Test senden</target>
+      </trans-unit>
+      <trans-unit id="91">
+        <source>Sends a message to the site's address through the site's own mail settings, and writes down the result.</source>
+        <target>Sendet eine Nachricht an die Adresse der Website über deren eigene Mail-Einstellungen und notiert das Ergebnis.</target>
+      </trans-unit>
+      <trans-unit id="92">
+        <source>Open the mail settings</source>
+        <target>Mail-Einstellungen öffnen</target>
+      </trans-unit>
+      <trans-unit id="93">
+        <source>Last messages sent by Draco</source>
+        <target>Letzte von Draco gesendete Nachrichten</target>
+      </trans-unit>
+      <trans-unit id="94">
+        <source>None yet.</source>
+        <target>Noch keine.</target>
+      </trans-unit>
+      <trans-unit id="95">
+        <source>When</source>
+        <target>Wann</target>
+      </trans-unit>
+      <trans-unit id="96">
+        <source>To</source>
+        <target>An</target>
+      </trans-unit>
+      <trans-unit id="97">
+        <source>Subject</source>
+        <target>Betreff</target>
+      </trans-unit>
+      <trans-unit id="98">
+        <source>Result</source>
+        <target>Ergebnis</target>
+      </trans-unit>
+      <trans-unit id="99">
+        <source>Sent</source>
+        <target>Gesendet</target>
+      </trans-unit>
+      <trans-unit id="100">
+        <source>Not sent</source>
+        <target>Nicht gesendet</target>
+      </trans-unit>
+      <trans-unit id="101">
+        <source>Mail test from Draco Insomnis</source>
+        <target>Mailtest von Draco Insomnis</target>
+      </trans-unit>
+      <trans-unit id="102">
+        <source>If you can read this, the mail of your site leaves correctly.</source>
+        <target>Wenn Sie dies lesen können, wird die Mail Ihrer Website korrekt versendet.</target>
+      </trans-unit>
+      <trans-unit id="103">
+        <source>Test sent to %s. If it does not arrive, look in the spam folder and at the mail settings of the site.</source>
+        <target>Test an %s gesendet. Falls er nicht ankommt, sehen Sie im Spam-Ordner und in den Mail-Einstellungen der Website nach.</target>
+      </trans-unit>
+      <trans-unit id="104">
+        <source>Not sent: %s</source>
+        <target>Nicht gesendet: %s</target>
+      </trans-unit>
+      <trans-unit id="105">
         <source>Draco Insomnis</source>
         <target>Draco Insomnis</target>
       </trans-unit>
-      <trans-unit id="86">
+      <trans-unit id="106">
         <source>Works: a database injection was recognised. In "Log only" it is written down but not stopped; switch to "Block" when you are ready.</source>
         <target>Funktioniert: eine Datenbank-Injektion wurde erkannt. Bei „Nur protokollieren“ wird sie notiert, aber nicht gestoppt; wechsle zu „Blockieren“, wenn du so weit bist.</target>
       </trans-unit>
-      <trans-unit id="87">
+      <trans-unit id="107">
         <source>Settings</source>
         <target>Einstellungen</target>
       </trans-unit>
-      <trans-unit id="88">
+      <trans-unit id="108">
         <source>Save</source>
         <target>Speichern</target>
       </trans-unit>
-      <trans-unit id="89">
+      <trans-unit id="109">
         <source>Stops fake customer sign-ups without captchas, firewall and anti-copy limits. Open source.</source>
         <target>Stoppt gefälschte Kundenregistrierungen ohne Captchas, Firewall und Anti-Kopier-Limits. Open Source.</target>
       </trans-unit>
-      <trans-unit id="90">
+      <trans-unit id="110">
         <source>Settings saved.</source>
         <target>Einstellungen gespeichert.</target>
       </trans-unit>
-      <trans-unit id="91">
+      <trans-unit id="111">
         <source>Stops fake customer sign-ups without captchas: bots get no account, and every suspicious attempt is kept for 90 days as evidence for an abuse report. Nothing is ever sent back to the attacker.</source>
         <target>Stoppt gefälschte Kundenregistrierungen ohne Captchas: Bots bekommen kein Konto, und jeder verdächtige Versuch wird 90 Tage als Beweis für eine Missbrauchsmeldung aufbewahrt. Dem Angreifer wird nie etwas zurückgeschickt.</target>
       </trans-unit>
-      <trans-unit id="92">
+      <trans-unit id="112">
         <source>Your address as the module sees it:</source>
         <target>Ihre Adresse, wie das Modul sie sieht:</target>
       </trans-unit>
-      <trans-unit id="93">
+      <trans-unit id="113">
         <source>(connection address:</source>
         <target>(Verbindungsadresse:</target>
       </trans-unit>
-      <trans-unit id="94">
+      <trans-unit id="114">
         <source>If the shop is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in "Visitor address".</source>
         <target>Wenn der Shop hinter Cloudflare oder einem anderen Proxy liegt und diese von Ihrer echten Adresse abweichen, wählen Sie die passende Option unter „Besucheradresse“.</target>
       </trans-unit>
-      <trans-unit id="95">
+      <trans-unit id="115">
         <source>Protect customer sign-ups</source>
         <target>Kundenregistrierungen schützen</target>
       </trans-unit>
-      <trans-unit id="96">
+      <trans-unit id="116">
         <source>Adds an invisible trap and a signed page stamp to the sign-up form (account page and checkout). Bots get no account; three bot attempts in a day block the address for a week.</source>
         <target>Fügt dem Registrierungsformular eine unsichtbare Falle und einen signierten Seitenstempel hinzu (Kontoseite und Kasse). Bots bekommen kein Konto; drei Bot-Versuche an einem Tag sperren die Adresse für eine Woche.</target>
       </trans-unit>
-      <trans-unit id="97">
+      <trans-unit id="117">
         <source>Yes</source>
         <target>Ja</target>
       </trans-unit>
-      <trans-unit id="98">
+      <trans-unit id="118">
         <source>No</source>
         <target>Nein</target>
       </trans-unit>
-      <trans-unit id="99">
+      <trans-unit id="119">
         <source>Stops requests with the shape of an attack (database injection, reading server files, running code, scripts in links) and scanners such as sqlmap or Nikto. Start with "Log only" and move to "Block" after a few days. Five attacks in 10 minutes block the address for a week; blocked addresses can still browse, but not post. Emergency exit: define('DRACO_WAF_OFF', true); in config/defines_custom.inc.php.</source>
         <target>Stoppt Anfragen in Form eines Angriffs (Datenbank-Injektion, Lesen von Serverdateien, Ausführen von Code, Skripte in Links) und Scanner wie sqlmap oder Nikto. Beginnen Sie mit „Nur protokollieren“ und wechseln Sie nach ein paar Tagen zu „Blockieren“. Fünf Angriffe in 10 Minuten sperren die Adresse für eine Woche; gesperrte Adressen können weiter stöbern, aber nichts absenden. Notausgang: define('DRACO_WAF_OFF', true); in config/defines_custom.inc.php.</target>
       </trans-unit>
-      <trans-unit id="100">
+      <trans-unit id="120">
         <source>More pages per minute than a person reads get "429 Too many requests" until the minute ends. Logged-in customers, your own addresses and search engines verified by DNS (Google, Bing, Apple, Yandex) are never limited.</source>
         <target>Wer mehr Seiten pro Minute abruft, als ein Mensch liest, bekommt „429 Too many requests“, bis die Minute vorbei ist. Angemeldete Kunden, Ihre eigenen Adressen und per DNS geprüfte Suchmaschinen (Google, Bing, Apple, Yandex) werden nie begrenzt.</target>
       </trans-unit>
-      <trans-unit id="101">
+      <trans-unit id="121">
         <source>Leave "Connection address" unless the shop is behind a proxy: a header can be forged by anyone.</source>
         <target>Lassen Sie „Verbindungsadresse“, außer der Shop liegt hinter einem Proxy: einen Header kann jeder fälschen.</target>
       </trans-unit>
-      <trans-unit id="102">
+      <trans-unit id="122">
         <source>One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot.</source>
         <target>Ein Bereich pro Zeile (CIDR), zusätzlich zu denen, die das Modul schon kennt. Auf dieser Liste zu stehen gibt nur Punkte: Allein macht sie niemanden zum Bot.</target>
       </trans-unit>
-      <trans-unit id="103">
+      <trans-unit id="123">
         <source>This request was stopped for security reasons. If you think this is a mistake, contact the owner of the shop.</source>
         <target>Diese Anfrage wurde aus Sicherheitsgründen gestoppt. Wenn Sie glauben, dass das ein Fehler ist, wenden Sie sich an den Betreiber des Shops.</target>
       </trans-unit>
-      <trans-unit id="104">
+      <trans-unit id="124">
         <source>The header is ignored: this connection (%s) does not come from Cloudflare or from a trusted proxy. If your proxy is on the internet, add its addresses in "Trusted proxies".</source>
         <target>Der Header wird ignoriert: Diese Verbindung (%s) kommt weder von Cloudflare noch von einem vertrauenswürdigen Proxy. Wenn Ihr Proxy im Internet steht, tragen Sie seine Adressen unter „Vertrauenswürdige Proxys“ ein.</target>
       </trans-unit>
-      <trans-unit id="105">
+      <trans-unit id="125">
         <source>Nothing was blocked: the value is not valid, belongs to an employee, or is your own address.</source>
         <target>Nichts wurde gesperrt: Der Wert ist ungültig, gehört einem Mitarbeiter oder ist Ihre eigene Adresse.</target>
       </trans-unit>
-      <trans-unit id="106">
+      <trans-unit id="126">
         <source>Most of your customers may come from many countries, and an attacker changes country with a VPN. Filter only logging in, signing up and forms, and start with "Log only". Employees, people you let through and search engines are never filtered. Needs the firewall on (log or block).</source>
         <target>Ihre Kunden können aus vielen Ländern kommen, und ein Angreifer wechselt das Land mit einem VPN. Filtern Sie nur Anmeldung, Registrierung und Formulare, und beginnen Sie mit „Nur protokollieren“. Mitarbeiter, Personen, die Sie durchlassen, und Suchmaschinen werden nie gefiltert. Die Firewall muss an sein (protokollieren oder blockieren).</target>
       </trans-unit>
-      <trans-unit id="107">
+      <trans-unit id="127">
         <source>The whole shop</source>
         <target>Der ganze Shop</target>
       </trans-unit>
-      <trans-unit id="108">
+      <trans-unit id="128">
         <source>On shop pages: no sniffing of file types, no framing by other sites, less referrer data, no camera, microphone or location for embedded content. Never one already sent.</source>
         <target>Auf Shop-Seiten: kein Erraten von Dateitypen, keine Einbettung in fremde Websites, weniger Herkunftsdaten, keine Kamera, kein Mikrofon und kein Standort für eingebettete Inhalte. Nie einer, der schon gesendet wird.</target>
       </trans-unit>
-      <trans-unit id="109">
+      <trans-unit id="129">
         <source>Only when the whole shop works on HTTPS and will keep working: browsers remember it and refuse plain HTTP until it expires.</source>
         <target>Nur wenn der ganze Shop über HTTPS läuft und weiter laufen wird: Browser merken es sich und lehnen einfaches HTTP ab, bis es abläuft.</target>
       </trans-unit>
-      <trans-unit id="110">
+      <trans-unit id="130">
         <source>Never an employee, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6).</source>
         <target>Nie ein Mitarbeiter und nie Ihre eigene Adresse. Bereiche nicht größer als /16 (IPv4) oder /32 (IPv6).</target>
       </trans-unit>
-      <trans-unit id="111">
+      <trans-unit id="131">
         <source>A visitor stopped by the firewall asks for a review. Open the Draco Insomnis module to let them through or not.</source>
         <target>Ein von der Firewall gestoppter Besucher bittet um Überprüfung. Öffnen Sie das Modul Draco Insomnis, um ihn durchzulassen oder nicht.</target>
       </trans-unit>
-      <trans-unit id="112">
+      <trans-unit id="132">
         <source>Thank you. The owner of the shop will look at it and, if it was a mistake, let you through.</source>
         <target>Danke. Der Betreiber des Shops sieht es sich an und lässt Sie durch, wenn es ein Fehler war.</target>
       </trans-unit>
-      <trans-unit id="113">
+      <trans-unit id="133">
         <source>This request was stopped for security reasons. If you think this is a mistake, tell the owner of the shop what you were doing:</source>
         <target>Diese Anfrage wurde aus Sicherheitsgründen gestoppt. Wenn Sie glauben, dass das ein Fehler ist, schreiben Sie dem Betreiber des Shops, was Sie getan haben:</target>
       </trans-unit>
-      <trans-unit id="114">
+      <trans-unit id="134">
         <source>The test could not reach the shop from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts.</source>
         <target>Der Test konnte den Shop vom Server selbst aus nicht erreichen (manche Hoster erlauben das nicht). Die Firewall kann trotzdem arbeiten: Sehen Sie sich die letzten Versuche an.</target>
       </trans-unit>
-      <trans-unit id="115">
+      <trans-unit id="135">
         <source>The test was stopped before it reached PrestaShop, by the hosting's own firewall. Good: two layers.</source>
         <target>Der Test wurde vor PrestaShop gestoppt, von der Firewall des Hosters. Gut: zwei Schichten.</target>
       </trans-unit>
-      <trans-unit id="116">
+      <trans-unit id="136">
         <source>%1$d attacks seen, %2$d blocked.</source>
         <target>%1$d Angriffe gesehen, %2$d blockiert.</target>
       </trans-unit>
-      <trans-unit id="117">
+      <trans-unit id="137">
         <source>Sends a harmless attack-shaped request to the shop and tells you what happened. It is not logged.</source>
         <target>Schickt dem Shop eine harmlose Anfrage in Angriffsform und sagt Ihnen, was passiert ist. Sie wird nicht protokolliert.</target>
       </trans-unit>
-      <trans-unit id="118">
+      <trans-unit id="138">
         <source>From 8 to 64 characters; 0 leaves only the shop's own rules. Applied when a customer creates an account or changes the password.</source>
         <target>8 bis 64 Zeichen; 0 lässt nur die eigenen Regeln des Shops. Gilt, wenn ein Kunde ein Konto anlegt oder sein Passwort ändert.</target>
       </trans-unit>
-      <trans-unit id="119">
+      <trans-unit id="139">
         <source>Asks Have I Been Pwned with k-anonymity: only 5 characters of the password's SHA-1 leave the shop, never the password. If the service does not answer in 3 seconds, the password is accepted.</source>
         <target>Fragt Have I Been Pwned mit k-Anonymität: Nur 5 Zeichen des SHA-1 des Passworts verlassen den Shop, nie das Passwort. Antwortet der Dienst nicht innerhalb von 3 Sekunden, wird das Passwort akzeptiert.</target>
       </trans-unit>

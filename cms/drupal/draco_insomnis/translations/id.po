@@ -254,6 +254,30 @@ msgstr "Firewall mati: nyalakan, simpan, lalu uji lagi."
 msgid "The test could not reach the site from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts."
 msgstr "Pengujian tidak dapat menjangkau situs dari server itu sendiri (sebagian hosting tidak mengizinkannya). Firewall mungkin tetap bekerja: lihat percobaan terakhir."
 
+msgid "Site mail"
+msgstr "Email situs"
+
+msgid "Send a test"
+msgstr "Kirim tes"
+
+msgid "None yet."
+msgstr "Belum ada."
+
+msgid "When"
+msgstr "Kapan"
+
+msgid "To"
+msgstr "Kepada"
+
+msgid "Subject"
+msgstr "Subjek"
+
+msgid "Result"
+msgstr "Hasil"
+
+msgid "Sent"
+msgstr "Terkirim"
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "Tidak pernah administrator, juga bukan alamat Anda sendiri. Rentang tidak lebih lebar dari /16 (IPv4) atau /32 (IPv6)."
 
@@ -295,6 +319,99 @@ msgstr "Peninjauan: @email"
 
 msgid "The test was stopped before it reached Drupal, by the hosting's own firewall. Good: two layers."
 msgstr "Pengujian dihentikan sebelum mencapai Drupal, oleh firewall milik hosting. Bagus: dua lapis."
+
+msgid "Drupal sends its mail with PHP's mail(), which often ends in spam or never leaves the server. Here it goes through a real mailbox: your e-mail provider's server, with your user and password. The password is kept encrypted."
+msgstr "Drupal mengirim emailnya dengan mail() PHP, yang sering masuk spam atau tidak pernah keluar dari server. Di sini email melewati kotak surat sungguhan: server penyedia email Anda, dengan nama pengguna dan kata sandi Anda. Kata sandi disimpan terenkripsi."
+
+msgid "The site mail goes through this mailbox."
+msgstr "Email situs melewati kotak surat ini."
+
+msgid "The site mail does not go through this mailbox yet: PHP's mail() is used."
+msgstr "Email situs belum melewati kotak surat ini: yang digunakan adalah mail() PHP."
+
+msgid "Mail server (SMTP)"
+msgstr "Server email (SMTP)"
+
+msgid "For example smtp.gmail.com, smtp.office365.com or smtp.hostinger.com."
+msgstr "Misalnya smtp.gmail.com, smtp.office365.com, atau smtp.hostinger.com."
+
+msgid "Encryption"
+msgstr "Enkripsi"
+
+msgid "STARTTLS (port 587)"
+msgstr "STARTTLS (port 587)"
+
+msgid "SSL/TLS (port 465)"
+msgstr "SSL/TLS (port 465)"
+
+msgid "None (only a relay on this same server)"
+msgstr "Tidak ada (hanya relay di server yang sama ini)"
+
+msgid "Port"
+msgstr "Port"
+
+msgid "User"
+msgstr "Pengguna"
+
+msgid "Usually the whole e-mail address of the mailbox."
+msgstr "Biasanya alamat email lengkap kotak surat."
+
+msgid "Password"
+msgstr "Kata sandi"
+
+msgid "Saved. Leave it empty to keep it."
+msgstr "Tersimpan. Biarkan kosong untuk mempertahankannya."
+
+msgid "With Gmail or Microsoft 365, an app password."
+msgstr "Dengan Gmail atau Microsoft 365, kata sandi aplikasi."
+
+msgid "Sender address"
+msgstr "Alamat pengirim"
+
+msgid "An address of that mailbox. Empty: the user name, if it is an address."
+msgstr "Alamat dari kotak surat itu. Kosong: nama pengguna, jika berupa alamat."
+
+msgid "Sender name"
+msgstr "Nama pengirim"
+
+msgid "Empty: the site name."
+msgstr "Kosong: nama situs."
+
+msgid "Send all the site mail through this mailbox"
+msgstr "Kirim semua email situs melalui kotak surat ini"
+
+msgid "Switched off, the mail system there was before comes back."
+msgstr "Jika dimatikan, sistem email sebelumnya kembali digunakan."
+
+msgid "First send a test with these settings: it can only be switched on after a test that went through."
+msgstr "Kirim tes dulu dengan pengaturan ini: fitur ini hanya bisa dinyalakan setelah tes berhasil."
+
+msgid "Save and send a test"
+msgstr "Simpan dan kirim tes"
+
+msgid "Only the server name, like smtp.example.com."
+msgstr "Hanya nama server, seperti smtp.example.com."
+
+msgid "The password is never sent without encryption to another server. Choose STARTTLS or SSL/TLS."
+msgstr "Kata sandi tidak pernah dikirim tanpa enkripsi ke server lain. Pilih STARTTLS atau SSL/TLS."
+
+msgid "The settings changed since the last test: the site mail went back to the previous system until a new test goes through."
+msgstr "Pengaturan berubah sejak tes terakhir: email situs kembali ke sistem sebelumnya sampai tes baru berhasil."
+
+msgid "Mail test · @site"
+msgstr "Tes email · @site"
+
+msgid "If you can read this, the mail of your site leaves correctly through this mailbox."
+msgstr "Jika Anda dapat membaca ini, email situs Anda keluar dengan benar melalui kotak surat ini."
+
+msgid "Test sent to @to. When it arrives, switch on «Send all the site mail through this mailbox»."
+msgstr "Tes dikirim ke @to. Saat sudah sampai, nyalakan «Kirim semua email situs melalui kotak surat ini»."
+
+msgid "Not sent: @error"
+msgstr "Tidak terkirim: @error"
+
+msgid "Last messages through the mailbox"
+msgstr "Pesan terakhir melalui kotak surat"
 
 msgid "Your address as the module sees it: %ip (connection address: %remote). If the site is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in \"Visitor address\"."
 msgstr "Alamat Anda menurut modul: %ip (alamat koneksi: %remote). Jika situs berada di belakang Cloudflare atau proxy lain dan keduanya berbeda dari alamat asli Anda, pilih opsi yang sesuai di “Alamat pengunjung”."
@@ -367,4 +484,7 @@ msgstr "Mengubah pengaturan, melihat bukti, dan membuka blokir alamat."
 
 msgid "Requests of these users are never inspected. Give it to editors who write code or SQL in their content."
 msgstr "Permintaan pengguna ini tidak pernah diperiksa. Berikan kepada editor yang menulis kode atau SQL dalam konten mereka."
+
+msgid "Protection"
+msgstr "Perlindungan"
 

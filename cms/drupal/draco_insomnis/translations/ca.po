@@ -254,6 +254,30 @@ msgstr "El tallafoc està apagat: engega'l, desa i torna a provar."
 msgid "The test could not reach the site from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts."
 msgstr "La prova no ha pogut arribar al lloc des del mateix servidor (alguns allotjaments no ho permeten). El tallafoc pot funcionar igualment: mira els últims intents."
 
+msgid "Site mail"
+msgstr "Correu del lloc"
+
+msgid "Send a test"
+msgstr "Envia una prova"
+
+msgid "None yet."
+msgstr "Encara cap."
+
+msgid "When"
+msgstr "Quan"
+
+msgid "To"
+msgstr "A"
+
+msgid "Subject"
+msgstr "Assumpte"
+
+msgid "Result"
+msgstr "Resultat"
+
+msgid "Sent"
+msgstr "Enviat"
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "Mai un administrador ni la teva pròpia adreça. Rangs no més amplis que /16 (IPv4) o /32 (IPv6)."
 
@@ -295,6 +319,99 @@ msgstr "Revisió: @email"
 
 msgid "The test was stopped before it reached Drupal, by the hosting's own firewall. Good: two layers."
 msgstr "La prova s’ha aturat abans d’arribar a Drupal, al tallafoc del mateix allotjament. Bé: dues capes."
+
+msgid "Drupal sends its mail with PHP's mail(), which often ends in spam or never leaves the server. Here it goes through a real mailbox: your e-mail provider's server, with your user and password. The password is kept encrypted."
+msgstr "Drupal envia el correu amb mail() de PHP, que sovint acaba a l’spam o no surt mai del servidor. Aquí passa per una bústia real: el servidor del teu proveïdor de correu, amb el teu usuari i contrasenya. La contrasenya es desa xifrada."
+
+msgid "The site mail goes through this mailbox."
+msgstr "El correu del lloc passa per aquesta bústia."
+
+msgid "The site mail does not go through this mailbox yet: PHP's mail() is used."
+msgstr "El correu del lloc encara no passa per aquesta bústia: s’utilitza mail() de PHP."
+
+msgid "Mail server (SMTP)"
+msgstr "Servidor de correu (SMTP)"
+
+msgid "For example smtp.gmail.com, smtp.office365.com or smtp.hostinger.com."
+msgstr "Per exemple smtp.gmail.com, smtp.office365.com o smtp.hostinger.com."
+
+msgid "Encryption"
+msgstr "Xifratge"
+
+msgid "STARTTLS (port 587)"
+msgstr "STARTTLS (port 587)"
+
+msgid "SSL/TLS (port 465)"
+msgstr "SSL/TLS (port 465)"
+
+msgid "None (only a relay on this same server)"
+msgstr "Cap (només un relé en aquest mateix servidor)"
+
+msgid "Port"
+msgstr "Port"
+
+msgid "User"
+msgstr "Usuari"
+
+msgid "Usually the whole e-mail address of the mailbox."
+msgstr "Normalment, l’adreça de correu completa de la bústia."
+
+msgid "Password"
+msgstr "Contrasenya"
+
+msgid "Saved. Leave it empty to keep it."
+msgstr "Desada. Deixa-la buida per conservar-la."
+
+msgid "With Gmail or Microsoft 365, an app password."
+msgstr "Amb Gmail o Microsoft 365, una contrasenya d’aplicació."
+
+msgid "Sender address"
+msgstr "Adreça del remitent"
+
+msgid "An address of that mailbox. Empty: the user name, if it is an address."
+msgstr "Una adreça d’aquesta bústia. Buit: el nom d’usuari, si és una adreça."
+
+msgid "Sender name"
+msgstr "Nom del remitent"
+
+msgid "Empty: the site name."
+msgstr "Buit: el nom del lloc."
+
+msgid "Send all the site mail through this mailbox"
+msgstr "Envia tot el correu del lloc per aquesta bústia"
+
+msgid "Switched off, the mail system there was before comes back."
+msgstr "En desactivar-ho, torna el sistema de correu que hi havia abans."
+
+msgid "First send a test with these settings: it can only be switched on after a test that went through."
+msgstr "Primer envia una prova amb aquesta configuració: només es pot activar després d’una prova que hagi funcionat."
+
+msgid "Save and send a test"
+msgstr "Desa i envia una prova"
+
+msgid "Only the server name, like smtp.example.com."
+msgstr "Només el nom del servidor, com smtp.example.com."
+
+msgid "The password is never sent without encryption to another server. Choose STARTTLS or SSL/TLS."
+msgstr "La contrasenya mai no s’envia sense xifratge a un altre servidor. Tria STARTTLS o SSL/TLS."
+
+msgid "The settings changed since the last test: the site mail went back to the previous system until a new test goes through."
+msgstr "La configuració ha canviat des de l’última prova: el correu del lloc ha tornat al sistema anterior fins que una nova prova funcioni."
+
+msgid "Mail test · @site"
+msgstr "Prova de correu · @site"
+
+msgid "If you can read this, the mail of your site leaves correctly through this mailbox."
+msgstr "Si pots llegir això, el correu del teu lloc surt correctament per aquesta bústia."
+
+msgid "Test sent to @to. When it arrives, switch on «Send all the site mail through this mailbox»."
+msgstr "Prova enviada a @to. Quan arribi, activa «Envia tot el correu del lloc per aquesta bústia»."
+
+msgid "Not sent: @error"
+msgstr "No enviat: @error"
+
+msgid "Last messages through the mailbox"
+msgstr "Últims missatges per la bústia"
 
 msgid "Your address as the module sees it: %ip (connection address: %remote). If the site is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in \"Visitor address\"."
 msgstr "La teva adreça tal com la veu el mòdul: %ip (adreça de la connexió: %remote). Si el lloc és darrere de Cloudflare o d’un altre proxy i no coincideixen amb la teva adreça real, tria l’opció corresponent a «IP del visitant»."
@@ -367,4 +484,7 @@ msgstr "Canviar la configuració, veure les proves i desbloquejar adreces."
 
 msgid "Requests of these users are never inspected. Give it to editors who write code or SQL in their content."
 msgstr "Les peticions d’aquests usuaris no s’inspeccionen mai. Dona-ho als editors que escriuen codi o SQL en el seu contingut."
+
+msgid "Protection"
+msgstr "Protecció"
 

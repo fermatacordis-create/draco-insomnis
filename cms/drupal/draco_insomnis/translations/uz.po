@@ -254,6 +254,30 @@ msgstr "Firewall oʻchiq: uni yoqing va saqlang, keyin yana sinang."
 msgid "The test could not reach the site from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts."
 msgstr "Sinov serverning oʻzidan saytga yeta olmadi (baʻzi hostinglar bunga ruxsat bermaydi). Firewall baribir ishlashi mumkin: soʻnggi urinishlarga qarang."
 
+msgid "Site mail"
+msgstr "Sayt pochtasi"
+
+msgid "Send a test"
+msgstr "Test yuborish"
+
+msgid "None yet."
+msgstr "Hozircha yoʻq."
+
+msgid "When"
+msgstr "Qachon"
+
+msgid "To"
+msgstr "Kimga"
+
+msgid "Subject"
+msgstr "Mavzu"
+
+msgid "Result"
+msgstr "Natija"
+
+msgid "Sent"
+msgstr "Yuborildi"
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "Hech qachon administratorni yoki oʻz manzilingizni emas. Diapazonlar /16 (IPv4) yoki /32 (IPv6) dan keng boʻlmasligi kerak."
 
@@ -295,6 +319,99 @@ msgstr "Koʻrib chiqish: @email"
 
 msgid "The test was stopped before it reached Drupal, by the hosting's own firewall. Good: two layers."
 msgstr "Sinov Drupal ga yetmasdan, hostingning oʻz firewall tomonidan toʻxtatildi. Yaxshi: ikki qatlam."
+
+msgid "Drupal sends its mail with PHP's mail(), which often ends in spam or never leaves the server. Here it goes through a real mailbox: your e-mail provider's server, with your user and password. The password is kept encrypted."
+msgstr "Drupal pochtasini PHP ning mail() funksiyasi bilan yuboradi, u esa koʻpincha spamga tushadi yoki serverdan umuman chiqmaydi. Bu yerda u haqiqiy pochta qutisi orqali ketadi: email provayderingiz serveri, foydalanuvchingiz va passwordingiz bilan. Password shifrlangan holda saqlanadi."
+
+msgid "The site mail goes through this mailbox."
+msgstr "Sayt pochtasi shu pochta qutisi orqali ketadi."
+
+msgid "The site mail does not go through this mailbox yet: PHP's mail() is used."
+msgstr "Sayt pochtasi hali shu pochta qutisi orqali ketmaydi: PHP ning mail() funksiyasi ishlatiladi."
+
+msgid "Mail server (SMTP)"
+msgstr "Pochta serveri (SMTP)"
+
+msgid "For example smtp.gmail.com, smtp.office365.com or smtp.hostinger.com."
+msgstr "Masalan, smtp.gmail.com, smtp.office365.com yoki smtp.hostinger.com."
+
+msgid "Encryption"
+msgstr "Shifrlash"
+
+msgid "STARTTLS (port 587)"
+msgstr "STARTTLS (port 587)"
+
+msgid "SSL/TLS (port 465)"
+msgstr "SSL/TLS (port 465)"
+
+msgid "None (only a relay on this same server)"
+msgstr "Yoʻq (faqat shu serverning oʻzidagi relay)"
+
+msgid "Port"
+msgstr "Port"
+
+msgid "User"
+msgstr "Foydalanuvchi"
+
+msgid "Usually the whole e-mail address of the mailbox."
+msgstr "Odatda pochta qutisining toʻliq email manzili."
+
+msgid "Password"
+msgstr "Password"
+
+msgid "Saved. Leave it empty to keep it."
+msgstr "Saqlangan. Oʻzgartirmaslik uchun boʻsh qoldiring."
+
+msgid "With Gmail or Microsoft 365, an app password."
+msgstr "Gmail yoki Microsoft 365 da ilova passwordi."
+
+msgid "Sender address"
+msgstr "Joʻnatuvchi manzili"
+
+msgid "An address of that mailbox. Empty: the user name, if it is an address."
+msgstr "Shu pochta qutisining manzili. Boʻsh boʻlsa: foydalanuvchi nomi, agar u manzil boʻlsa."
+
+msgid "Sender name"
+msgstr "Joʻnatuvchi nomi"
+
+msgid "Empty: the site name."
+msgstr "Boʻsh boʻlsa: sayt nomi."
+
+msgid "Send all the site mail through this mailbox"
+msgstr "Saytning barcha pochtasini shu pochta qutisi orqali yuborish"
+
+msgid "Switched off, the mail system there was before comes back."
+msgstr "Oʻchirilsa, avvalgi pochta tizimi qaytadi."
+
+msgid "First send a test with these settings: it can only be switched on after a test that went through."
+msgstr "Avval shu sozlamalar bilan test yuboring: uni faqat muvaffaqiyatli testdan keyin yoqish mumkin."
+
+msgid "Save and send a test"
+msgstr "Saqlash va test yuborish"
+
+msgid "Only the server name, like smtp.example.com."
+msgstr "Faqat server nomi, masalan smtp.example.com."
+
+msgid "The password is never sent without encryption to another server. Choose STARTTLS or SSL/TLS."
+msgstr "Password hech qachon boshqa serverga shifrlashsiz yuborilmaydi. STARTTLS yoki SSL/TLS ni tanlang."
+
+msgid "The settings changed since the last test: the site mail went back to the previous system until a new test goes through."
+msgstr "Oxirgi testdan beri sozlamalar oʻzgardi: yangi test muvaffaqiyatli oʻtguncha sayt pochtasi avvalgi tizimga qaytdi."
+
+msgid "Mail test · @site"
+msgstr "Pochta testi · @site"
+
+msgid "If you can read this, the mail of your site leaves correctly through this mailbox."
+msgstr "Buni oʻqiy olsangiz, saytingiz pochtasi shu pochta qutisi orqali toʻgʻri chiqyapti."
+
+msgid "Test sent to @to. When it arrives, switch on «Send all the site mail through this mailbox»."
+msgstr "Test @to manziliga yuborildi. Kelganda «Saytning barcha pochtasini shu pochta qutisi orqali yuborish» ni yoqing."
+
+msgid "Not sent: @error"
+msgstr "Yuborilmadi: @error"
+
+msgid "Last messages through the mailbox"
+msgstr "Pochta qutisi orqali oxirgi xabarlar"
 
 msgid "Your address as the module sees it: %ip (connection address: %remote). If the site is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in \"Visitor address\"."
 msgstr "Module koʻrayotgan manzilingiz: %ip (ulanish manzili: %remote). Agar sayt Cloudflare yoki boshqa proxy ortida boʻlsa va bular haqiqiy manzilingizdan farq qilsa, «Visitor address» boʻlimida mos variantni tanlang."
@@ -367,4 +484,7 @@ msgstr "Sozlamalarni oʻzgartirish, dalillarni koʻrish va manzillarni blokdan c
 
 msgid "Requests of these users are never inspected. Give it to editors who write code or SQL in their content."
 msgstr "Bu foydalanuvchilarning soʻrovlari hech qachon tekshirilmaydi. Buni kontentida kod yoki SQL yozadigan muharrirlarga bering."
+
+msgid "Protection"
+msgstr "Himoya"
 

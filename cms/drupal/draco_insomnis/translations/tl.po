@@ -254,6 +254,30 @@ msgstr "Patay ang firewall: buksan ito, i-save, at subukang muli."
 msgid "The test could not reach the site from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts."
 msgstr "Hindi maabot ng pagsubok ang site mula sa mismong server (may mga hosting na hindi ito pinapayagan). Maaaring gumagana pa rin ang firewall: tingnan ang mga huling pagtatangka."
 
+msgid "Site mail"
+msgstr "Mail ng site"
+
+msgid "Send a test"
+msgstr "Magpadala ng test"
+
+msgid "None yet."
+msgstr "Wala pa."
+
+msgid "When"
+msgstr "Kailan"
+
+msgid "To"
+msgstr "Para kay"
+
+msgid "Subject"
+msgstr "Paksa"
+
+msgid "Result"
+msgstr "Resulta"
+
+msgid "Sent"
+msgstr "Naipadala"
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "Hindi kailanman ang administrator, at hindi rin ang sarili mong address. Mga saklaw na hindi lalawak sa /16 (IPv4) o /32 (IPv6)."
 
@@ -295,6 +319,99 @@ msgstr "Pagsusuri: @email"
 
 msgid "The test was stopped before it reached Drupal, by the hosting's own firewall. Good: two layers."
 msgstr "Napigilan ang pagsubok bago umabot sa Drupal, ng sariling firewall ng hosting. Mabuti: dalawang patong."
+
+msgid "Drupal sends its mail with PHP's mail(), which often ends in spam or never leaves the server. Here it goes through a real mailbox: your e-mail provider's server, with your user and password. The password is kept encrypted."
+msgstr "Ipinapadala ng Drupal ang mail nito gamit ang mail() ng PHP, na madalas napupunta sa spam o hindi umaalis sa server. Dito, dumadaan ito sa tunay na mailbox: ang server ng iyong email provider, gamit ang iyong user at password. Naka-encrypt na iniimbak ang password."
+
+msgid "The site mail goes through this mailbox."
+msgstr "Dumadaan sa mailbox na ito ang mail ng site."
+
+msgid "The site mail does not go through this mailbox yet: PHP's mail() is used."
+msgstr "Hindi pa dumadaan sa mailbox na ito ang mail ng site: mail() ng PHP ang ginagamit."
+
+msgid "Mail server (SMTP)"
+msgstr "Mail server (SMTP)"
+
+msgid "For example smtp.gmail.com, smtp.office365.com or smtp.hostinger.com."
+msgstr "Halimbawa smtp.gmail.com, smtp.office365.com o smtp.hostinger.com."
+
+msgid "Encryption"
+msgstr "Encryption"
+
+msgid "STARTTLS (port 587)"
+msgstr "STARTTLS (port 587)"
+
+msgid "SSL/TLS (port 465)"
+msgstr "SSL/TLS (port 465)"
+
+msgid "None (only a relay on this same server)"
+msgstr "Wala (relay lang sa parehong server na ito)"
+
+msgid "Port"
+msgstr "Port"
+
+msgid "User"
+msgstr "User"
+
+msgid "Usually the whole e-mail address of the mailbox."
+msgstr "Karaniwan ang buong email address ng mailbox."
+
+msgid "Password"
+msgstr "Password"
+
+msgid "Saved. Leave it empty to keep it."
+msgstr "Naka-save. Iwanang walang laman para panatilihin ito."
+
+msgid "With Gmail or Microsoft 365, an app password."
+msgstr "Sa Gmail o Microsoft 365, isang app password."
+
+msgid "Sender address"
+msgstr "Address ng nagpapadala"
+
+msgid "An address of that mailbox. Empty: the user name, if it is an address."
+msgstr "Isang address ng mailbox na iyon. Walang laman: ang user name, kung ito ay isang address."
+
+msgid "Sender name"
+msgstr "Pangalan ng nagpapadala"
+
+msgid "Empty: the site name."
+msgstr "Walang laman: ang pangalan ng site."
+
+msgid "Send all the site mail through this mailbox"
+msgstr "Ipadala ang lahat ng mail ng site sa mailbox na ito"
+
+msgid "Switched off, the mail system there was before comes back."
+msgstr "Kapag pinatay, babalik ang dating sistema ng mail."
+
+msgid "First send a test with these settings: it can only be switched on after a test that went through."
+msgstr "Magpadala muna ng test gamit ang mga setting na ito: mabubuksan lang ito pagkatapos ng test na nakalusot."
+
+msgid "Save and send a test"
+msgstr "I-save at magpadala ng test"
+
+msgid "Only the server name, like smtp.example.com."
+msgstr "Pangalan lang ng server, gaya ng smtp.example.com."
+
+msgid "The password is never sent without encryption to another server. Choose STARTTLS or SSL/TLS."
+msgstr "Hindi kailanman ipinapadala ang password nang walang encryption sa ibang server. Piliin ang STARTTLS o SSL/TLS."
+
+msgid "The settings changed since the last test: the site mail went back to the previous system until a new test goes through."
+msgstr "Nagbago ang mga setting mula sa huling test: bumalik ang mail ng site sa dating sistema hanggang may bagong test na makalusot."
+
+msgid "Mail test · @site"
+msgstr "Test ng mail · @site"
+
+msgid "If you can read this, the mail of your site leaves correctly through this mailbox."
+msgstr "Kung nababasa mo ito, maayos na lumalabas ang mail ng iyong site sa mailbox na ito."
+
+msgid "Test sent to @to. When it arrives, switch on «Send all the site mail through this mailbox»."
+msgstr "Naipadala ang test sa @to. Pagdating nito, buksan ang «Ipadala ang lahat ng mail ng site sa mailbox na ito»."
+
+msgid "Not sent: @error"
+msgstr "Hindi naipadala: @error"
+
+msgid "Last messages through the mailbox"
+msgstr "Mga huling mensahe sa mailbox"
 
 msgid "Your address as the module sees it: %ip (connection address: %remote). If the site is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in \"Visitor address\"."
 msgstr "Ang address mo ayon sa nakikita ng module: %ip (address ng koneksyon: %remote). Kung ang site ay nasa likod ng Cloudflare o ibang proxy at iba ang mga ito sa totoong address mo, piliin ang katugmang opsyon sa “Address ng bisita”."
@@ -367,4 +484,7 @@ msgstr "Baguhin ang mga setting, tingnan ang ebidensya at alisin ang harang sa m
 
 msgid "Requests of these users are never inspected. Give it to editors who write code or SQL in their content."
 msgstr "Hindi kailanman sinusuri ang mga request ng mga user na ito. Ibigay ito sa mga editor na sumusulat ng code o SQL sa kanilang nilalaman."
+
+msgid "Protection"
+msgstr "Proteksyon"
 

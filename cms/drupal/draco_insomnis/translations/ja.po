@@ -254,6 +254,30 @@ msgstr "ファイアウォールはオフです。オンにして保存し、も
 msgid "The test could not reach the site from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts."
 msgstr "サーバー自身からサイトに到達できませんでした（一部のホスティングでは許可されていません）。それでもファイアウォールは動作している可能性があります。最近の試行を確認してください。"
 
+msgid "Site mail"
+msgstr "サイトのメール"
+
+msgid "Send a test"
+msgstr "テストを送信"
+
+msgid "None yet."
+msgstr "まだありません。"
+
+msgid "When"
+msgstr "日時"
+
+msgid "To"
+msgstr "宛先"
+
+msgid "Subject"
+msgstr "件名"
+
+msgid "Result"
+msgstr "結果"
+
+msgid "Sent"
+msgstr "送信済み"
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "管理者やあなた自身のアドレスは対象外です。範囲は /16（IPv4）または /32（IPv6）より広くできません。"
 
@@ -295,6 +319,99 @@ msgstr "確認: @email"
 
 msgid "The test was stopped before it reached Drupal, by the hosting's own firewall. Good: two layers."
 msgstr "テストは Drupal に届く前に、ホスティング側のファイアウォールで止められました。良好です: 二重の防御です。"
+
+msgid "Drupal sends its mail with PHP's mail(), which often ends in spam or never leaves the server. Here it goes through a real mailbox: your e-mail provider's server, with your user and password. The password is kept encrypted."
+msgstr "Drupal は PHP の mail() でメールを送信しますが、迷惑メールになったり、サーバーから出なかったりすることがよくあります。ここでは実際のメールボックス、つまりメールプロバイダーのサーバーを、あなたのユーザー名とパスワードで使います。パスワードは暗号化して保存されます。"
+
+msgid "The site mail goes through this mailbox."
+msgstr "サイトのメールはこのメールボックスを経由します。"
+
+msgid "The site mail does not go through this mailbox yet: PHP's mail() is used."
+msgstr "サイトのメールはまだこのメールボックスを経由していません。PHP の mail() が使われています。"
+
+msgid "Mail server (SMTP)"
+msgstr "メールサーバー（SMTP）"
+
+msgid "For example smtp.gmail.com, smtp.office365.com or smtp.hostinger.com."
+msgstr "例：smtp.gmail.com、smtp.office365.com、smtp.hostinger.com。"
+
+msgid "Encryption"
+msgstr "暗号化"
+
+msgid "STARTTLS (port 587)"
+msgstr "STARTTLS（ポート 587）"
+
+msgid "SSL/TLS (port 465)"
+msgstr "SSL/TLS（ポート 465）"
+
+msgid "None (only a relay on this same server)"
+msgstr "なし（同じサーバー上のリレーのみ）"
+
+msgid "Port"
+msgstr "ポート"
+
+msgid "User"
+msgstr "ユーザー"
+
+msgid "Usually the whole e-mail address of the mailbox."
+msgstr "通常はメールボックスのメールアドレス全体です。"
+
+msgid "Password"
+msgstr "パスワード"
+
+msgid "Saved. Leave it empty to keep it."
+msgstr "保存済みです。変更しない場合は空欄のままにしてください。"
+
+msgid "With Gmail or Microsoft 365, an app password."
+msgstr "Gmail または Microsoft 365 ではアプリパスワード。"
+
+msgid "Sender address"
+msgstr "送信者アドレス"
+
+msgid "An address of that mailbox. Empty: the user name, if it is an address."
+msgstr "そのメールボックスのアドレス。空欄の場合：ユーザー名（アドレスであれば）。"
+
+msgid "Sender name"
+msgstr "送信者名"
+
+msgid "Empty: the site name."
+msgstr "空欄の場合：サイト名。"
+
+msgid "Send all the site mail through this mailbox"
+msgstr "サイトのすべてのメールをこのメールボックスで送信する"
+
+msgid "Switched off, the mail system there was before comes back."
+msgstr "オフにすると、以前のメール方式に戻ります。"
+
+msgid "First send a test with these settings: it can only be switched on after a test that went through."
+msgstr "まずこの設定でテストを送信してください。テストが成功した後でのみオンにできます。"
+
+msgid "Save and send a test"
+msgstr "保存してテストを送信"
+
+msgid "Only the server name, like smtp.example.com."
+msgstr "サーバー名のみ。例：smtp.example.com。"
+
+msgid "The password is never sent without encryption to another server. Choose STARTTLS or SSL/TLS."
+msgstr "パスワードが暗号化なしで別のサーバーに送られることはありません。STARTTLS または SSL/TLS を選んでください。"
+
+msgid "The settings changed since the last test: the site mail went back to the previous system until a new test goes through."
+msgstr "前回のテスト以降に設定が変更されました。新しいテストが成功するまで、サイトのメールは以前の方式に戻っています。"
+
+msgid "Mail test · @site"
+msgstr "メールテスト · @site"
+
+msgid "If you can read this, the mail of your site leaves correctly through this mailbox."
+msgstr "これが読めれば、サイトのメールはこのメールボックスを通じて正しく送信されています。"
+
+msgid "Test sent to @to. When it arrives, switch on «Send all the site mail through this mailbox»."
+msgstr "@to にテストを送信しました。届いたら「サイトのすべてのメールをこのメールボックスで送信する」をオンにしてください。"
+
+msgid "Not sent: @error"
+msgstr "未送信：@error"
+
+msgid "Last messages through the mailbox"
+msgstr "メールボックス経由の最近のメッセージ"
 
 msgid "Your address as the module sees it: %ip (connection address: %remote). If the site is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in \"Visitor address\"."
 msgstr "モジュールから見たあなたのアドレス: %ip（接続元アドレス: %remote）。サイトが Cloudflare などのプロキシの背後にあり、これらが実際のアドレスと異なる場合は、「訪問者のアドレス」で該当する項目を選んでください。"
@@ -367,4 +484,7 @@ msgstr "設定の変更、証拠の閲覧、アドレスのブロック解除。
 
 msgid "Requests of these users are never inspected. Give it to editors who write code or SQL in their content."
 msgstr "これらのユーザーのリクエストは検査されません。コンテンツにコードや SQL を書く編集者に付与してください。"
+
+msgid "Protection"
+msgstr "保護"
 
