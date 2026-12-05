@@ -419,144 +419,184 @@
         <target>نہیں بھیجا گیا: %s</target>
       </trans-unit>
       <trans-unit id="105">
+        <source>Check again</source>
+        <target>دوبارہ جانچیں</target>
+      </trans-unit>
+      <trans-unit id="106">
         <source>Draco Insomnis</source>
         <target>Draco Insomnis</target>
       </trans-unit>
-      <trans-unit id="106">
+      <trans-unit id="107">
         <source>Works: a database injection was recognised. In "Log only" it is written down but not stopped; switch to "Block" when you are ready.</source>
         <target>کام کر رہا ہے: ڈیٹا بیس انجیکشن پہچانا گیا۔ "صرف ریکارڈ" میں یہ لکھا جاتا ہے مگر روکا نہیں جاتا؛ تیار ہوں تو "بلاک" پر جائیں۔</target>
       </trans-unit>
-      <trans-unit id="107">
+      <trans-unit id="108">
         <source>Settings</source>
         <target>ترتیبات</target>
       </trans-unit>
-      <trans-unit id="108">
+      <trans-unit id="109">
         <source>Save</source>
         <target>محفوظ کریں</target>
       </trans-unit>
-      <trans-unit id="109">
+      <trans-unit id="110">
         <source>Stops fake customer sign-ups without captchas, firewall and anti-copy limits. Open source.</source>
         <target>کیپچا کے بغیر جعلی گاہک رجسٹریشن روکتا ہے، ساتھ میں فائر وال اور نقل روکنے والی حدیں۔ اوپن سورس۔</target>
       </trans-unit>
-      <trans-unit id="110">
+      <trans-unit id="111">
         <source>Settings saved.</source>
         <target>ترتیبات محفوظ ہو گئیں۔</target>
       </trans-unit>
-      <trans-unit id="111">
+      <trans-unit id="112">
         <source>Stops fake customer sign-ups without captchas: bots get no account, and every suspicious attempt is kept for 90 days as evidence for an abuse report. Nothing is ever sent back to the attacker.</source>
         <target>کیپچا کے بغیر جعلی گاہک رجسٹریشن روکتا ہے: بوٹس کو اکاؤنٹ نہیں ملتا، اور ہر مشکوک کوشش غلط استعمال کی شکایت کے ثبوت کے طور پر 90 دن رکھی جاتی ہے۔ حملہ آور کو کبھی کچھ واپس نہیں بھیجا جاتا۔</target>
       </trans-unit>
-      <trans-unit id="112">
+      <trans-unit id="113">
         <source>Your address as the module sees it:</source>
         <target>ماڈیول کو نظر آنے والا آپ کا پتا:</target>
       </trans-unit>
-      <trans-unit id="113">
+      <trans-unit id="114">
         <source>(connection address:</source>
         <target>(کنکشن کا پتا:</target>
       </trans-unit>
-      <trans-unit id="114">
+      <trans-unit id="115">
         <source>If the shop is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in "Visitor address".</source>
         <target>اگر اسٹور Cloudflare یا کسی دوسرے پراکسی کے پیچھے ہے اور یہ آپ کے اصل پتے سے مختلف ہیں تو «مہمان کا پتا» میں مناسب انتخاب کریں۔</target>
       </trans-unit>
-      <trans-unit id="115">
+      <trans-unit id="116">
         <source>Protect customer sign-ups</source>
         <target>گاہکوں کی رجسٹریشن محفوظ کریں</target>
       </trans-unit>
-      <trans-unit id="116">
+      <trans-unit id="117">
         <source>Adds an invisible trap and a signed page stamp to the sign-up form (account page and checkout). Bots get no account; three bot attempts in a day block the address for a week.</source>
         <target>رجسٹریشن فارم (اکاؤنٹ صفحہ اور چیک آؤٹ) میں ایک نظر نہ آنے والا جال اور صفحے کی دستخط شدہ مہر شامل کرتا ہے۔ بوٹس کو اکاؤنٹ نہیں ملتا؛ ایک دن میں تین بوٹ کوششیں اس پتے کو ایک ہفتے کے لیے بلاک کر دیتی ہیں۔</target>
       </trans-unit>
-      <trans-unit id="117">
+      <trans-unit id="118">
         <source>Yes</source>
         <target>ہاں</target>
       </trans-unit>
-      <trans-unit id="118">
+      <trans-unit id="119">
         <source>No</source>
         <target>نہیں</target>
       </trans-unit>
-      <trans-unit id="119">
+      <trans-unit id="120">
         <source>Stops requests with the shape of an attack (database injection, reading server files, running code, scripts in links) and scanners such as sqlmap or Nikto. Start with "Log only" and move to "Block" after a few days. Five attacks in 10 minutes block the address for a week; blocked addresses can still browse, but not post. Emergency exit: define('DRACO_WAF_OFF', true); in config/defines_custom.inc.php.</source>
         <target>حملے جیسی درخواستیں (ڈیٹا بیس انجیکشن، سرور کی فائلیں پڑھنا، کوڈ چلانا، لنکس میں اسکرپٹ) اور sqlmap یا Nikto جیسے اسکینر روکتا ہے۔ «صرف ریکارڈ» سے شروع کریں اور چند دن بعد «بلاک» پر جائیں۔ 10 منٹ میں پانچ حملے پتے کو ایک ہفتے کے لیے بلاک کر دیتے ہیں؛ بلاک شدہ پتے براؤز کر سکتے ہیں، لیکن کچھ بھیج نہیں سکتے۔ ہنگامی راستہ: config/defines_custom.inc.php میں define('DRACO_WAF_OFF', true); لکھیں۔</target>
       </trans-unit>
-      <trans-unit id="120">
+      <trans-unit id="121">
         <source>More pages per minute than a person reads get "429 Too many requests" until the minute ends. Logged-in customers, your own addresses and search engines verified by DNS (Google, Bing, Apple, Yandex) are never limited.</source>
         <target>جو ایک منٹ میں کسی انسان کے پڑھنے سے زیادہ صفحات مانگے اسے منٹ ختم ہونے تک «429 Too many requests» ملتا ہے۔ لاگ ان گاہک، آپ کے اپنے پتے اور DNS سے تصدیق شدہ سرچ انجن (Google، Bing، Apple، Yandex) کبھی محدود نہیں ہوتے۔</target>
       </trans-unit>
-      <trans-unit id="121">
+      <trans-unit id="122">
         <source>Leave "Connection address" unless the shop is behind a proxy: a header can be forged by anyone.</source>
         <target>جب تک اسٹور کسی پراکسی کے پیچھے نہ ہو «کنکشن کا پتا» رہنے دیں: ہیڈر کوئی بھی جعلی بنا سکتا ہے۔</target>
       </trans-unit>
-      <trans-unit id="122">
+      <trans-unit id="123">
         <source>One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot.</source>
         <target>ہر سطر میں ایک رینج (CIDR)، جو ماڈیول کی پہلے سے معلوم رینجز میں شامل ہوتی ہے۔ اس فہرست میں ہونا صرف پوائنٹس بڑھاتا ہے: اکیلے یہ کسی کو بوٹ نہیں بناتا۔</target>
       </trans-unit>
-      <trans-unit id="123">
+      <trans-unit id="124">
         <source>This request was stopped for security reasons. If you think this is a mistake, contact the owner of the shop.</source>
         <target>یہ درخواست حفاظتی وجوہات سے روکی گئی۔ اگر آپ سمجھتے ہیں کہ یہ غلطی ہے تو اسٹور کے مالک سے رابطہ کریں۔</target>
       </trans-unit>
-      <trans-unit id="124">
+      <trans-unit id="125">
         <source>The header is ignored: this connection (%s) does not come from Cloudflare or from a trusted proxy. If your proxy is on the internet, add its addresses in "Trusted proxies".</source>
         <target>ہیڈر نظرانداز کیا جا رہا ہے: یہ کنکشن (%s) نہ Cloudflare سے آیا ہے نہ کسی قابلِ اعتماد پراکسی سے۔ اگر آپ کا پراکسی انٹرنیٹ پر ہے تو اس کے پتے «قابلِ اعتماد پراکسی» میں شامل کریں۔</target>
       </trans-unit>
-      <trans-unit id="125">
+      <trans-unit id="126">
         <source>Nothing was blocked: the value is not valid, belongs to an employee, or is your own address.</source>
         <target>کچھ بلاک نہیں ہوا: قدر درست نہیں، کسی ملازم کی ہے، یا آپ کا اپنا پتا ہے۔</target>
       </trans-unit>
-      <trans-unit id="126">
+      <trans-unit id="127">
         <source>Most of your customers may come from many countries, and an attacker changes country with a VPN. Filter only logging in, signing up and forms, and start with "Log only". Employees, people you let through and search engines are never filtered. Needs the firewall on (log or block).</source>
         <target>آپ کے گاہک کئی ملکوں سے آ سکتے ہیں، اور حملہ آور VPN سے ملک بدل لیتا ہے۔ صرف لاگ ان، رجسٹریشن اور فارم چھانیں، اور «صرف ریکارڈ» سے شروع کریں۔ ملازمین، جنہیں آپ آنے دیتے ہیں وہ لوگ اور سرچ انجن کبھی نہیں چھانے جاتے۔ فائر وال کا آن ہونا ضروری ہے (ریکارڈ یا بلاک)۔</target>
       </trans-unit>
-      <trans-unit id="127">
+      <trans-unit id="128">
         <source>The whole shop</source>
         <target>پورا اسٹور</target>
       </trans-unit>
-      <trans-unit id="128">
+      <trans-unit id="129">
         <source>On shop pages: no sniffing of file types, no framing by other sites, less referrer data, no camera, microphone or location for embedded content. Never one already sent.</source>
         <target>اسٹور کے صفحات پر: فائل کی قسم کا اندازہ نہیں، دوسری سائٹوں میں سرایت نہیں، کم حوالہ ڈیٹا، سرایت شدہ مواد کے لیے کیمرا، مائیکروفون یا مقام نہیں۔ پہلے سے بھیجا گیا ہیڈر کبھی دوبارہ نہیں۔</target>
       </trans-unit>
-      <trans-unit id="129">
+      <trans-unit id="130">
         <source>Only when the whole shop works on HTTPS and will keep working: browsers remember it and refuse plain HTTP until it expires.</source>
         <target>صرف تب جب پورا اسٹور HTTPS پر چلتا ہے اور چلتا رہے گا: براؤزر اسے یاد رکھتے ہیں اور مدت ختم ہونے تک سادہ HTTP مسترد کرتے ہیں۔</target>
       </trans-unit>
-      <trans-unit id="130">
+      <trans-unit id="131">
         <source>Never an employee, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6).</source>
         <target>کبھی کوئی ملازم نہیں، نہ آپ کا اپنا پتا۔ رینج /16 (IPv4) یا /32 (IPv6) سے زیادہ وسیع نہیں۔</target>
       </trans-unit>
-      <trans-unit id="131">
+      <trans-unit id="132">
         <source>A visitor stopped by the firewall asks for a review. Open the Draco Insomnis module to let them through or not.</source>
         <target>فائر وال کا روکا ہوا ایک مہمان نظرثانی مانگ رہا ہے۔ اسے آنے دینے یا نہ دینے کے لیے Draco Insomnis ماڈیول کھولیں۔</target>
       </trans-unit>
-      <trans-unit id="132">
+      <trans-unit id="133">
         <source>Thank you. The owner of the shop will look at it and, if it was a mistake, let you through.</source>
         <target>شکریہ۔ اسٹور کا مالک اسے دیکھے گا اور اگر غلطی تھی تو آپ کو آنے دے گا۔</target>
       </trans-unit>
-      <trans-unit id="133">
+      <trans-unit id="134">
         <source>This request was stopped for security reasons. If you think this is a mistake, tell the owner of the shop what you were doing:</source>
         <target>یہ درخواست حفاظتی وجوہات سے روکی گئی۔ اگر آپ سمجھتے ہیں کہ یہ غلطی ہے تو اسٹور کے مالک کو بتائیں کہ آپ کیا کر رہے تھے:</target>
       </trans-unit>
-      <trans-unit id="134">
+      <trans-unit id="135">
         <source>The test could not reach the shop from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts.</source>
         <target>ٹیسٹ سرور سے ہی اسٹور تک نہیں پہنچ سکا (کچھ ہوسٹنگ اس کی اجازت نہیں دیتیں)۔ فائر وال پھر بھی کام کر رہا ہو سکتا ہے: حالیہ کوششیں دیکھیں۔</target>
       </trans-unit>
-      <trans-unit id="135">
+      <trans-unit id="136">
         <source>The test was stopped before it reached PrestaShop, by the hosting's own firewall. Good: two layers.</source>
         <target>ٹیسٹ PrestaShop تک پہنچنے سے پہلے ہوسٹنگ کے اپنے فائر وال نے روک دیا۔ اچھا: دو تہیں۔</target>
       </trans-unit>
-      <trans-unit id="136">
+      <trans-unit id="137">
         <source>%1$d attacks seen, %2$d blocked.</source>
         <target>%1$d حملے دیکھے گئے، %2$d بلاک ہوئے۔</target>
       </trans-unit>
-      <trans-unit id="137">
+      <trans-unit id="138">
         <source>Sends a harmless attack-shaped request to the shop and tells you what happened. It is not logged.</source>
         <target>اسٹور کو حملے جیسی ایک بے ضرر درخواست بھیجتا ہے اور بتاتا ہے کہ کیا ہوا۔ یہ درج نہیں ہوتی۔</target>
       </trans-unit>
-      <trans-unit id="138">
+      <trans-unit id="139">
         <source>From 8 to 64 characters; 0 leaves only the shop's own rules. Applied when a customer creates an account or changes the password.</source>
         <target>8 سے 64 حروف؛ 0 رکھنے پر صرف اسٹور کے اپنے اصول رہتے ہیں۔ جب گاہک اکاؤنٹ بناتا ہے یا پاس ورڈ بدلتا ہے تب لاگو ہوتا ہے۔</target>
       </trans-unit>
-      <trans-unit id="139">
+      <trans-unit id="140">
         <source>Asks Have I Been Pwned with k-anonymity: only 5 characters of the password's SHA-1 leave the shop, never the password. If the service does not answer in 3 seconds, the password is accepted.</source>
         <target>k-گمنامی کے ساتھ Have I Been Pwned سے پوچھتا ہے: اسٹور سے پاس ورڈ کے SHA-1 کے صرف 5 حروف باہر جاتے ہیں، پاس ورڈ کبھی نہیں۔ اگر سروس 3 سیکنڈ میں جواب نہ دے تو پاس ورڈ قبول کر لیا جاتا ہے۔</target>
+      </trans-unit>
+      <trans-unit id="141">
+        <source>PHP never runs from the media folders</source>
+        <target>PHP میڈیا فولڈروں سے کبھی نہیں چلتا</target>
+      </trans-unit>
+      <trans-unit id="142">
+        <source>A rule in the .htaccess of img/ and upload/: a PHP file there is refused when someone asks for it from the web, which is how a file upload flaw is used. Checked with harmless requests and undone by itself if the server does not obey it (nginx) or the shop stops answering.</source>
+        <target>img/ اور upload/ کی .htaccess میں ایک اصول: وہاں موجود PHP فائل کو ویب سے مانگنے پر مسترد کر دیا جاتا ہے، اور فائل اپ لوڈ کی خامی اسی طرح استعمال ہوتی ہے۔ بے ضرر درخواستوں سے جانچا جاتا ہے اور اگر سرور اس پر عمل نہ کرے (nginx) یا شاپ جواب دینا بند کر دے تو خود بخود واپس لے لیا جاتا ہے۔</target>
+      </trans-unit>
+      <trans-unit id="143">
+        <source>PHP files in img/ and upload/ are refused from the web: checked with harmless requests.</source>
+        <target>img/ اور upload/ میں PHP فائلیں ویب سے مسترد ہوتی ہیں: بے ضرر درخواستوں سے جانچا گیا۔</target>
+      </trans-unit>
+      <trans-unit id="144">
+        <source>Switched off: a PHP file written in img/ or upload/ could be run from the web.</source>
+        <target>بند: img/ یا upload/ میں لکھی گئی PHP فائل ویب سے چلائی جا سکتی تھی۔</target>
+      </trans-unit>
+      <trans-unit id="145">
+        <source>The server does not obey the .htaccess rule (nginx?), so it was taken away again. Ask your hosting to deny .php in img/ and upload/.</source>
+        <target>سرور .htaccess کے اصول پر عمل نہیں کرتا (nginx؟)، اس لیے اسے دوبارہ ہٹا دیا گیا۔ اپنی ہوسٹنگ سے کہیں کہ img/ اور upload/ میں .php کو روک دے۔</target>
+      </trans-unit>
+      <trans-unit id="146">
+        <source>The .htaccess of img/ or upload/ cannot be written, or the shop cannot ask itself: nothing was changed.</source>
+        <target>img/ یا upload/ کی .htaccess میں لکھا نہیں جا سکتا، یا شاپ خود اپنے پتے پر درخواست نہیں کر سکتی: کچھ نہیں بدلا گیا۔</target>
+      </trans-unit>
+      <trans-unit id="147">
+        <source>With the rule, the shop or its pictures stopped answering, so it was taken away again.</source>
+        <target>اس اصول کے ساتھ شاپ یا اس کی تصاویر نے جواب دینا بند کر دیا، اس لیے اسے دوبارہ ہٹا دیا گیا۔</target>
+      </trans-unit>
+      <trans-unit id="148">
+        <source>Not checked yet.</source>
+        <target>ابھی جانچ نہیں ہوئی۔</target>
+      </trans-unit>
+      <trans-unit id="149">
+        <source>Media folders</source>
+        <target>میڈیا فولڈر</target>
       </trans-unit>
     </body>
   </file>

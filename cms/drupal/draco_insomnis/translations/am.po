@@ -299,6 +299,24 @@ msgstr "ይህ ጥያቄ ለደህንነት ሲባል ተገትቷል። ስህ�
 msgid "One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot."
 msgstr "በአንድ መስመር አንድ ክልል (CIDR)፣ ከModuleu አስቀድሞ ከሚያውቃቸው ጋር ይጨምራል። በዚህ ዝርዝር ውስጥ መሆን ነጥቦችን ብቻ ይጨምራል፡ በራሱ ማንንም Bot አያደርግም።"
 
+msgid "Not checked yet."
+msgstr "እስካሁን አልተፈተሸም።"
+
+msgid "Draco Insomnis: PHP in the files folder"
+msgstr "Draco Insomnis፦ PHP በፋይሎች አቃፊ ውስጥ"
+
+msgid "Can run from the web"
+msgstr "ከድር ሊሄድ ይችላል"
+
+msgid "Refused"
+msgstr "ውድቅ ተደርጓል"
+
+msgid "Not checked"
+msgstr "አልተፈተሸም"
+
+msgid "The server does not obey Drupal's .htaccess in the files folder (nginx?): a PHP file written there could be run. Add a server rule that denies .php under sites/*/files."
+msgstr "አገልጋዩ በፋይሎች አቃፊ ውስጥ ያለውን የDrupal .htaccess አይታዘዝም (nginx?)፦ እዚያ የተጻፈ የPHP ፋይል ሊሄድ ይችላል። በsites/*/files ስር .php የሚከለክል የአገልጋይ ደንብ ያክሉ።"
+
 msgid "The password must have at least @count characters."
 msgstr "Passwordu ቢያንስ @count ቁምፊዎች ሊኖሩት ይገባል።"
 
@@ -460,6 +478,18 @@ msgstr "የሀገሮች ዝርዝሩ ሊወርድ አልቻለም። እስኪ�
 
 msgid "Blocked: @value"
 msgstr "ታግዷል፡ @value"
+
+msgid "PHP files in the files folder are refused from the web: Drupal's own .htaccess rule works."
+msgstr "በፋይሎች አቃፊ ውስጥ ያሉ የPHP ፋይሎች ከድር ውድቅ ይደረጋሉ፦ የDrupal የራሱ .htaccess ደንብ ይሰራል።"
+
+msgid "The files folder could not be checked: it cannot be written, or the site cannot ask itself."
+msgstr "የፋይሎች አቃፊ ሊፈተሽ አልቻለም፦ መጻፍ አይቻልም፣ ወይም ጣቢያው ራሱን መጠየቅ አይችልም።"
+
+msgid "Files folder"
+msgstr "የፋይሎች አቃፊ"
+
+msgid "Check the files folder"
+msgstr "የፋይሎች አቃፊን ፈትሽ"
 
 msgid "@total attacks seen, @blocked blocked."
 msgstr "@total ጥቃቶች ታይተዋል፣ @blocked ታግደዋል።"

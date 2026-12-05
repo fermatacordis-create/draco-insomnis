@@ -299,6 +299,24 @@ msgstr "Cette requête a été arrêtée pour des raisons de sécurité. Si vous
 msgid "One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot."
 msgstr "Une plage par ligne (CIDR), ajoutée à celles que le module connaît déjà. Figurer sur cette liste ajoute seulement des points : à elle seule, elle ne fait jamais de quelqu’un un robot."
 
+msgid "Not checked yet."
+msgstr "Pas encore vérifié."
+
+msgid "Draco Insomnis: PHP in the files folder"
+msgstr "Draco Insomnis : PHP dans le dossier des fichiers"
+
+msgid "Can run from the web"
+msgstr "Peut s'exécuter depuis le web"
+
+msgid "Refused"
+msgstr "Refusé"
+
+msgid "Not checked"
+msgstr "Non vérifié"
+
+msgid "The server does not obey Drupal's .htaccess in the files folder (nginx?): a PHP file written there could be run. Add a server rule that denies .php under sites/*/files."
+msgstr "Le serveur ne respecte pas le .htaccess de Drupal dans le dossier des fichiers (nginx ?) : un fichier PHP écrit à cet endroit pourrait être exécuté. Ajoutez une règle serveur qui refuse .php sous sites/*/files."
+
 msgid "The password must have at least @count characters."
 msgstr "Le mot de passe doit avoir au moins @count caractères."
 
@@ -460,6 +478,18 @@ msgstr "La liste des pays n’a pas pu être téléchargée. Le filtre ne fait r
 
 msgid "Blocked: @value"
 msgstr "Bloqué : @value"
+
+msgid "PHP files in the files folder are refused from the web: Drupal's own .htaccess rule works."
+msgstr "Les fichiers PHP dans le dossier des fichiers sont refusés depuis le web : la règle .htaccess propre à Drupal fonctionne."
+
+msgid "The files folder could not be checked: it cannot be written, or the site cannot ask itself."
+msgstr "Le dossier des fichiers n'a pas pu être vérifié : il n'est pas accessible en écriture, ou le site ne peut pas interroger sa propre adresse."
+
+msgid "Files folder"
+msgstr "Dossier des fichiers"
+
+msgid "Check the files folder"
+msgstr "Vérifier le dossier des fichiers"
 
 msgid "@total attacks seen, @blocked blocked."
 msgstr "@total attaques vues, @blocked bloquées."

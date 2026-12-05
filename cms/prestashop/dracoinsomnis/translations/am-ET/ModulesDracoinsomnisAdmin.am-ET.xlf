@@ -419,144 +419,184 @@
         <target>አልተላከም፡ %s</target>
       </trans-unit>
       <trans-unit id="105">
+        <source>Check again</source>
+        <target>እንደገና ፈትሽ</target>
+      </trans-unit>
+      <trans-unit id="106">
         <source>Draco Insomnis</source>
         <target>Draco Insomnis</target>
       </trans-unit>
-      <trans-unit id="106">
+      <trans-unit id="107">
         <source>Works: a database injection was recognised. In "Log only" it is written down but not stopped; switch to "Block" when you are ready.</source>
         <target>ይሰራል፡ Database injection ታውቋል። በ"Log only" ውስጥ ይጻፋል ግን አይቆምም፤ ሲዘጋጁ ወደ "Block" ይቀይሩ።</target>
       </trans-unit>
-      <trans-unit id="107">
+      <trans-unit id="108">
         <source>Settings</source>
         <target>ቅንብሮች</target>
       </trans-unit>
-      <trans-unit id="108">
+      <trans-unit id="109">
         <source>Save</source>
         <target>አስቀምጥ</target>
       </trans-unit>
-      <trans-unit id="109">
+      <trans-unit id="110">
         <source>Stops fake customer sign-ups without captchas, firewall and anti-copy limits. Open source.</source>
         <target>ያለ captcha የሐሰት የደንበኛ ምዝገባዎችን ያቆማል፣ Firewall እና የቅጂ መከላከያ ገደቦች አሉት። ክፍት ምንጭ።</target>
       </trans-unit>
-      <trans-unit id="110">
+      <trans-unit id="111">
         <source>Settings saved.</source>
         <target>ቅንብሮች ተቀምጠዋል።</target>
       </trans-unit>
-      <trans-unit id="111">
+      <trans-unit id="112">
         <source>Stops fake customer sign-ups without captchas: bots get no account, and every suspicious attempt is kept for 90 days as evidence for an abuse report. Nothing is ever sent back to the attacker.</source>
         <target>ያለ captcha የሐሰት የደንበኛ ምዝገባዎችን ያቆማል፡ Bots መለያ አያገኙም፣ እያንዳንዱ አጠራጣሪ ሙከራ ደግሞ ለ90 ቀናት እንደ ማስረጃ ለአላግባብ መጠቀም ሪፖርት ይቀመጣል። ወደ አጥቂው ምንም ነገር በጭራሽ አይላክም።</target>
       </trans-unit>
-      <trans-unit id="112">
+      <trans-unit id="113">
         <source>Your address as the module sees it:</source>
         <target>አድራሻዎ Moduleu እንደሚያየው፡</target>
       </trans-unit>
-      <trans-unit id="113">
+      <trans-unit id="114">
         <source>(connection address:</source>
         <target>(የግንኙነት አድራሻ፡</target>
       </trans-unit>
-      <trans-unit id="114">
+      <trans-unit id="115">
         <source>If the shop is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in "Visitor address".</source>
         <target>ሱቁ ከCloudflare ወይም ከሌላ Proxy ጀርባ ከሆነ እና እነዚህ ከእውነተኛ አድራሻዎ የሚለዩ ከሆነ፣ በ"Visitor address" ውስጥ የሚዛመደውን አማራጭ ይምረጡ።</target>
       </trans-unit>
-      <trans-unit id="115">
+      <trans-unit id="116">
         <source>Protect customer sign-ups</source>
         <target>የደንበኛ ምዝገባዎችን ጠብቅ</target>
       </trans-unit>
-      <trans-unit id="116">
+      <trans-unit id="117">
         <source>Adds an invisible trap and a signed page stamp to the sign-up form (account page and checkout). Bots get no account; three bot attempts in a day block the address for a week.</source>
         <target>ወደ የምዝገባ ቅጽ (የመለያ ገጽ እና የክፍያ ማጠናቀቂያ) የማይታይ ወጥመድ እና የተፈረመ የገጽ ማህተም ይጨምራል። Bots መለያ አያገኙም፤ በአንድ ቀን ሦስት የBot ሙከራዎች አድራሻውን ለአንድ ሳምንት ያግዳሉ።</target>
       </trans-unit>
-      <trans-unit id="117">
+      <trans-unit id="118">
         <source>Yes</source>
         <target>አዎ</target>
       </trans-unit>
-      <trans-unit id="118">
+      <trans-unit id="119">
         <source>No</source>
         <target>አይ</target>
       </trans-unit>
-      <trans-unit id="119">
+      <trans-unit id="120">
         <source>Stops requests with the shape of an attack (database injection, reading server files, running code, scripts in links) and scanners such as sqlmap or Nikto. Start with "Log only" and move to "Block" after a few days. Five attacks in 10 minutes block the address for a week; blocked addresses can still browse, but not post. Emergency exit: define('DRACO_WAF_OFF', true); in config/defines_custom.inc.php.</source>
         <target>የጥቃት ቅርጽ ያላቸው ጥያቄዎች (Database injection፣ የServer Filesን ማንበብ፣ code ማስኬድ፣ በአገናኞች ውስጥ Scripts) እና እንደ sqlmap ወይም Nikto ያሉ Scannersን ያቆማል። በ"Log only" ይጀምሩ እና ከጥቂት ቀናት በኋላ ወደ "Block" ይሂዱ። አምስት ጥቃቶች በ10 ደቂቃዎች ውስጥ አድራሻውን ለአንድ ሳምንት ያግዳሉ፤ የታገዱ አድራሻዎች ማሰስ መቀጠል ይችላሉ፣ ግን መለጠፍ አይችሉም። የአደጋ ጊዜ መውጫ፡ define('DRACO_WAF_OFF', true); በconfig/defines_custom.inc.php ውስጥ።</target>
       </trans-unit>
-      <trans-unit id="120">
+      <trans-unit id="121">
         <source>More pages per minute than a person reads get "429 Too many requests" until the minute ends. Logged-in customers, your own addresses and search engines verified by DNS (Google, Bing, Apple, Yandex) are never limited.</source>
         <target>አንድ ሰው ከሚያነበው በላይ ገጾችን በደቂቃ የሚጠይቅ "429 Too many requests" ያገኛል፣ ደቂቃው እስኪያልቅ ድረስ። የገቡ ደንበኞች፣ የራስዎ አድራሻዎች እና በDNS የተረጋገጡ የፍለጋ ሞተሮች (Google, Bing, Apple, Yandex) በጭራሽ አይገደቡም።</target>
       </trans-unit>
-      <trans-unit id="121">
+      <trans-unit id="122">
         <source>Leave "Connection address" unless the shop is behind a proxy: a header can be forged by anyone.</source>
         <target>"Connection address" ን ይተዉት፣ ሱቁ ከProxy ጀርባ ካልሆነ በስተቀር፡ Header በማንም ሊፈጠር ይችላል።</target>
       </trans-unit>
-      <trans-unit id="122">
+      <trans-unit id="123">
         <source>One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot.</source>
         <target>በአንድ መስመር አንድ ክልል (CIDR)፣ ከModuleu አስቀድሞ ከሚያውቃቸው ጋር ይጨምራል። በዚህ ዝርዝር ውስጥ መሆን ነጥቦችን ብቻ ይጨምራል፡ በራሱ ማንንም Bot አያደርግም።</target>
       </trans-unit>
-      <trans-unit id="123">
+      <trans-unit id="124">
         <source>This request was stopped for security reasons. If you think this is a mistake, contact the owner of the shop.</source>
         <target>ይህ ጥያቄ ለደህንነት ሲባል ተገትቷል። ስህተት እንደሆነ ካሰቡ፣ የሱቁን ባለቤት ያነጋግሩ።</target>
       </trans-unit>
-      <trans-unit id="124">
+      <trans-unit id="125">
         <source>The header is ignored: this connection (%s) does not come from Cloudflare or from a trusted proxy. If your proxy is on the internet, add its addresses in "Trusted proxies".</source>
         <target>Headeru ችላ ይባላል፡ ይህ ግንኙነት (%s) ከCloudflare ወይም ከታመነ Proxy የመጣ አይደለም። Proxyዎ በኢንተርኔት ላይ ከሆነ፣ አድራሻዎቹን በ"Trusted proxies" ውስጥ ይጨምሩ።</target>
       </trans-unit>
-      <trans-unit id="125">
+      <trans-unit id="126">
         <source>Nothing was blocked: the value is not valid, belongs to an employee, or is your own address.</source>
         <target>ምንም አልታገደም፡ እሴቱ ትክክል አይደለም፣ የሰራተኛ ነው፣ ወይም የራስዎ አድራሻ ነው።</target>
       </trans-unit>
-      <trans-unit id="126">
+      <trans-unit id="127">
         <source>Most of your customers may come from many countries, and an attacker changes country with a VPN. Filter only logging in, signing up and forms, and start with "Log only". Employees, people you let through and search engines are never filtered. Needs the firewall on (log or block).</source>
         <target>ብዙዎቹ ደንበኞችዎ ከብዙ ሀገሮች ሊመጡ ይችላሉ፣ አጥቂ ደግሞ በVPN ሀገር ይቀይራል። መግቢያ፣ ምዝገባ እና ቅጾችን ብቻ ያጣሩ፣ እና በ"Log only" ይጀምሩ። ሰራተኞች፣ ያሳለፏቸው ሰዎች እና የፍለጋ ሞተሮች በጭራሽ አይጣሩም። Firewallu በርቶ መሆን አለበት (log ወይም እገዳ)።</target>
       </trans-unit>
-      <trans-unit id="127">
+      <trans-unit id="128">
         <source>The whole shop</source>
         <target>ሙሉ ሱቁ</target>
       </trans-unit>
-      <trans-unit id="128">
+      <trans-unit id="129">
         <source>On shop pages: no sniffing of file types, no framing by other sites, less referrer data, no camera, microphone or location for embedded content. Never one already sent.</source>
         <target>በሱቅ ገጾች ላይ፡ የFile አይነቶችን አለመጠቆም፣ በሌሎች ጣቢያዎች አለመቀረፅ፣ ያነሰ የማጣቀሻ መረጃ፣ ለተካተተ ይዘት ካሜራ፣ ማይክሮፎን ወይም ቦታ የለም። አስቀድሞ የሚላከውን በጭራሽ አይተካም።</target>
       </trans-unit>
-      <trans-unit id="129">
+      <trans-unit id="130">
         <source>Only when the whole shop works on HTTPS and will keep working: browsers remember it and refuse plain HTTP until it expires.</source>
         <target>ሙሉ ሱቁ በHTTPS ሲሰራ እና መስራቱን ሲቀጥል ብቻ፡ Browsers ያስታውሱታል እና እስኪያልቅ ድረስ ግልጽ HTTP አይቀበሉም።</target>
       </trans-unit>
-      <trans-unit id="130">
+      <trans-unit id="131">
         <source>Never an employee, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6).</source>
         <target>በጭራሽ ሰራተኛ ወይም የራስዎ አድራሻ አይደለም። ክልሎች ከ/16 (IPv4) ወይም /32 (IPv6) አይበልጡም።</target>
       </trans-unit>
-      <trans-unit id="131">
+      <trans-unit id="132">
         <source>A visitor stopped by the firewall asks for a review. Open the Draco Insomnis module to let them through or not.</source>
         <target>በFirewallu የተገታ ጎብኝ ግምገማ ይጠይቃል። እንዲያልፍ ወይም እንዳያልፍ ለመወሰን የDraco Insomnis Moduleuን ይክፈቱ።</target>
       </trans-unit>
-      <trans-unit id="132">
+      <trans-unit id="133">
         <source>Thank you. The owner of the shop will look at it and, if it was a mistake, let you through.</source>
         <target>አመሰግናለሁ። የሱቁ ባለቤት ይመረምረዋል እና ስህተት ከሆነ ያሳልፍዎታል።</target>
       </trans-unit>
-      <trans-unit id="133">
+      <trans-unit id="134">
         <source>This request was stopped for security reasons. If you think this is a mistake, tell the owner of the shop what you were doing:</source>
         <target>ይህ ጥያቄ ለደህንነት ሲባል ተገትቷል። ስህተት እንደሆነ ካሰቡ፣ ምን እያደረጉ እንደነበሩ ለሱቁ ባለቤት ይንገሩት፡</target>
       </trans-unit>
-      <trans-unit id="134">
+      <trans-unit id="135">
         <source>The test could not reach the shop from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts.</source>
         <target>ሙከራው ከአገልጋዩ ራሱ ወደ ሱቁ መድረስ አልቻለም (አንዳንድ አስተናጋጆች አይፈቅዱም)። Firewallu አሁንም ሊሰራ ይችላል፡ የመጨረሻዎቹን ሙከራዎች ይመልከቱ።</target>
       </trans-unit>
-      <trans-unit id="135">
+      <trans-unit id="136">
         <source>The test was stopped before it reached PrestaShop, by the hosting's own firewall. Good: two layers.</source>
         <target>ሙከራው ወደ PrestaShop ከመድረሱ በፊት፣ በአስተናጋጁ የራሱ Firewall ተገትቷል። ጥሩ ነው፡ ሁለት ሽፋኖች።</target>
       </trans-unit>
-      <trans-unit id="136">
+      <trans-unit id="137">
         <source>%1$d attacks seen, %2$d blocked.</source>
         <target>%1$d ጥቃቶች ታይተዋል፣ %2$d ታግደዋል።</target>
       </trans-unit>
-      <trans-unit id="137">
+      <trans-unit id="138">
         <source>Sends a harmless attack-shaped request to the shop and tells you what happened. It is not logged.</source>
         <target>ወደ ሱቁ ምንም ጉዳት የሌለው፣ የጥቃት ቅርጽ ያለው ጥያቄ ይልካል እና ምን እንደተፈጠረ ይነግርዎታል። አይመዘገብም።</target>
       </trans-unit>
-      <trans-unit id="138">
+      <trans-unit id="139">
         <source>From 8 to 64 characters; 0 leaves only the shop's own rules. Applied when a customer creates an account or changes the password.</source>
         <target>ከ8 እስከ 64 ቁምፊዎች፤ 0 የሱቁ የራሱን ደንቦች ብቻ ይተዋል። ደንበኛ መለያ ሲፈጥር ወይም Passworduን ሲቀይር ይተገበራል።</target>
       </trans-unit>
-      <trans-unit id="139">
+      <trans-unit id="140">
         <source>Asks Have I Been Pwned with k-anonymity: only 5 characters of the password's SHA-1 leave the shop, never the password. If the service does not answer in 3 seconds, the password is accepted.</source>
         <target>Have I Been Pwned ን በk-anonymity ይጠይቃል፡ ከሱቅ የሚወጣው Passwordu SHA-1 5 ቁምፊዎች ብቻ ነው፣ Passwordu በጭራሽ አይወጣም። አገልግሎቱ በ3 ሰከንድ ውስጥ ካልመለሰ፣ Passwordu ይቀበላል።</target>
+      </trans-unit>
+      <trans-unit id="141">
+        <source>PHP never runs from the media folders</source>
+        <target>PHP ከሚዲያ አቃፊዎች ፈጽሞ አይሰራም</target>
+      </trans-unit>
+      <trans-unit id="142">
+        <source>A rule in the .htaccess of img/ and upload/: a PHP file there is refused when someone asks for it from the web, which is how a file upload flaw is used. Checked with harmless requests and undone by itself if the server does not obey it (nginx) or the shop stops answering.</source>
+        <target>በimg/ እና upload/ .htaccess ውስጥ ያለ ደንብ፦ እዚያ ያለ የPHP ፋይል ከድር ሲጠየቅ ውድቅ ይደረጋል፤ የፋይል መጫን ድክመት የሚጠቀሙበት መንገድ ይህ ነው። ጉዳት በሌላቸው ጥያቄዎች ይፈተሻል፤ አገልጋዩ ካልታዘዘው (nginx) ወይም ሱቁ መልስ መስጠት ካቆመ በራሱ ይመለሳል።</target>
+      </trans-unit>
+      <trans-unit id="143">
+        <source>PHP files in img/ and upload/ are refused from the web: checked with harmless requests.</source>
+        <target>በimg/ እና upload/ ውስጥ ያሉ የPHP ፋይሎች ከድር ውድቅ ይደረጋሉ፦ ጉዳት በሌላቸው ጥያቄዎች ተፈትሿል።</target>
+      </trans-unit>
+      <trans-unit id="144">
+        <source>Switched off: a PHP file written in img/ or upload/ could be run from the web.</source>
+        <target>ጠፍቷል፦ በimg/ ወይም upload/ ውስጥ የተጻፈ የPHP ፋይል ከድር ሊሄድ ይችላል።</target>
+      </trans-unit>
+      <trans-unit id="145">
+        <source>The server does not obey the .htaccess rule (nginx?), so it was taken away again. Ask your hosting to deny .php in img/ and upload/.</source>
+        <target>አገልጋዩ የ.htaccess ደንቡን አይታዘዝም (nginx?)፣ ስለዚህ እንደገና ተወግዷል። አስተናጋጅዎን .php በimg/ እና upload/ እንዲከለክል ይጠይቁ።</target>
+      </trans-unit>
+      <trans-unit id="146">
+        <source>The .htaccess of img/ or upload/ cannot be written, or the shop cannot ask itself: nothing was changed.</source>
+        <target>የimg/ ወይም upload/ .htaccess መጻፍ አይቻልም፣ ወይም ሱቁ ራሱን መጠየቅ አይችልም፦ ምንም አልተቀየረም።</target>
+      </trans-unit>
+      <trans-unit id="147">
+        <source>With the rule, the shop or its pictures stopped answering, so it was taken away again.</source>
+        <target>በደንቡ ሱቁ ወይም ሥዕሎቹ መልስ መስጠት አቁመዋል፣ ስለዚህ እንደገና ተወግዷል።</target>
+      </trans-unit>
+      <trans-unit id="148">
+        <source>Not checked yet.</source>
+        <target>እስካሁን አልተፈተሸም።</target>
+      </trans-unit>
+      <trans-unit id="149">
+        <source>Media folders</source>
+        <target>የሚዲያ አቃፊዎች</target>
       </trans-unit>
     </body>
   </file>

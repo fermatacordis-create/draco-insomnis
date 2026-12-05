@@ -57,12 +57,22 @@ class DracoInsomnis extends Module
                 'actionSubmitAccountBefore',
                 'displayBackOfficeHeader',
                 'actionFrontControllerSetMedia',
-            ]);
+            ])
+            && $this->lockUploads();
+    }
+
+    /** PHP never runs from img/ and upload/; never fails the install (it is undone if the server does not obey). */
+    private function lockUploads(): bool
+    {
+        \DracoInsomnis\Presta\Uploads::apply();
+
+        return true;
     }
 
     public function uninstall(): bool
     {
         $ok = parent::uninstall();
+        \DracoInsomnis\Presta\Uploads::remove();
         Store::uninstall();
         Settings::uninstall();
 

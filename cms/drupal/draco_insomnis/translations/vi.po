@@ -299,6 +299,24 @@ msgstr "Yêu cầu này đã bị dừng vì lý do bảo mật. Nếu bạn ngh
 msgid "One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot."
 msgstr "Mỗi dòng một dải (CIDR), được thêm vào các dải mô-đun đã biết. Có tên trong danh sách này chỉ cộng thêm điểm: tự nó không bao giờ biến ai thành bot."
 
+msgid "Not checked yet."
+msgstr "Chưa kiểm tra."
+
+msgid "Draco Insomnis: PHP in the files folder"
+msgstr "Draco Insomnis: PHP trong thư mục files"
+
+msgid "Can run from the web"
+msgstr "Có thể chạy từ web"
+
+msgid "Refused"
+msgstr "Bị từ chối"
+
+msgid "Not checked"
+msgstr "Chưa kiểm tra"
+
+msgid "The server does not obey Drupal's .htaccess in the files folder (nginx?): a PHP file written there could be run. Add a server rule that denies .php under sites/*/files."
+msgstr "Máy chủ không tuân theo .htaccess của Drupal trong thư mục files (nginx?): một tệp PHP được ghi vào đó có thể bị chạy. Hãy thêm quy tắc máy chủ chặn .php trong sites/*/files."
+
 msgid "The password must have at least @count characters."
 msgstr "Mật khẩu phải có ít nhất @count ký tự."
 
@@ -460,6 +478,18 @@ msgstr "Không tải được danh sách quốc gia. Bộ lọc không làm gì 
 
 msgid "Blocked: @value"
 msgstr "Đã chặn: @value"
+
+msgid "PHP files in the files folder are refused from the web: Drupal's own .htaccess rule works."
+msgstr "Tệp PHP trong thư mục files bị từ chối từ web: quy tắc .htaccess riêng của Drupal đang hoạt động."
+
+msgid "The files folder could not be checked: it cannot be written, or the site cannot ask itself."
+msgstr "Không thể kiểm tra thư mục files: không ghi được vào đó, hoặc trang web không thể tự gửi yêu cầu đến chính địa chỉ của mình."
+
+msgid "Files folder"
+msgstr "Thư mục files"
+
+msgid "Check the files folder"
+msgstr "Kiểm tra thư mục files"
 
 msgid "@total attacks seen, @blocked blocked."
 msgstr "Thấy @total cuộc tấn công, đã chặn @blocked."

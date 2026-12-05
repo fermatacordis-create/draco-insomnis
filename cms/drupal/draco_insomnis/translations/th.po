@@ -299,6 +299,24 @@ msgstr "คำขอนี้ถูกหยุดด้วยเหตุผล
 msgid "One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot."
 msgstr "หนึ่งช่วงต่อบรรทัด (CIDR) โดยเพิ่มจากช่วงที่โมดูลรู้จักอยู่แล้ว การอยู่ในรายการนี้แค่เพิ่มคะแนน: ลำพังมันไม่ทำให้ใครกลายเป็นบอต"
 
+msgid "Not checked yet."
+msgstr "ยังไม่ได้ตรวจสอบ"
+
+msgid "Draco Insomnis: PHP in the files folder"
+msgstr "Draco Insomnis: PHP ในโฟลเดอร์ไฟล์"
+
+msgid "Can run from the web"
+msgstr "สั่งให้ทำงานจากเว็บได้"
+
+msgid "Refused"
+msgstr "ปฏิเสธ"
+
+msgid "Not checked"
+msgstr "ยังไม่ได้ตรวจสอบ"
+
+msgid "The server does not obey Drupal's .htaccess in the files folder (nginx?): a PHP file written there could be run. Add a server rule that denies .php under sites/*/files."
+msgstr "เซิร์ฟเวอร์ไม่ทำตาม .htaccess ของ Drupal ในโฟลเดอร์ไฟล์ (nginx?): ไฟล์ PHP ที่เขียนไว้ที่นั่นอาจถูกสั่งให้ทำงานได้ เพิ่มกฎของเซิร์ฟเวอร์ที่ปฏิเสธ .php ใต้ sites/*/files"
+
 msgid "The password must have at least @count characters."
 msgstr "รหัสผ่านต้องมีอย่างน้อย @count อักขระ"
 
@@ -460,6 +478,18 @@ msgstr "ดาวน์โหลดรายชื่อประเทศไม
 
 msgid "Blocked: @value"
 msgstr "บล็อกแล้ว: @value"
+
+msgid "PHP files in the files folder are refused from the web: Drupal's own .htaccess rule works."
+msgstr "ไฟล์ PHP ในโฟลเดอร์ไฟล์ถูกปฏิเสธจากเว็บ: กฎ .htaccess ของ Drupal เองทำงานอยู่"
+
+msgid "The files folder could not be checked: it cannot be written, or the site cannot ask itself."
+msgstr "ตรวจสอบโฟลเดอร์ไฟล์ไม่ได้: เขียนลงไปไม่ได้ หรือเว็บไซต์ไม่สามารถร้องขอไปยังตัวเองได้"
+
+msgid "Files folder"
+msgstr "โฟลเดอร์ไฟล์"
+
+msgid "Check the files folder"
+msgstr "ตรวจสอบโฟลเดอร์ไฟล์"
 
 msgid "@total attacks seen, @blocked blocked."
 msgstr "พบการโจมตี @total ครั้ง บล็อก @blocked ครั้ง"

@@ -299,6 +299,24 @@ msgstr "Ombi hili limesimamishwa kwa sababu za usalama. Ukidhani ni kosa, mwelez
 msgid "One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot."
 msgstr "Safu moja kwa kila mstari (CIDR), inayoongezwa kwa zile moduli inazozijua tayari. Kuwa kwenye orodha hii huongeza alama tu: peke yake haimfanyi mtu yeyote kuwa roboti."
 
+msgid "Not checked yet."
+msgstr "Bado haijakaguliwa."
+
+msgid "Draco Insomnis: PHP in the files folder"
+msgstr "Draco Insomnis: PHP katika folda ya faili"
+
+msgid "Can run from the web"
+msgstr "Inaweza kuendeshwa kutoka kwenye wavuti"
+
+msgid "Refused"
+msgstr "Imekataliwa"
+
+msgid "Not checked"
+msgstr "Haijakaguliwa"
+
+msgid "The server does not obey Drupal's .htaccess in the files folder (nginx?): a PHP file written there could be run. Add a server rule that denies .php under sites/*/files."
+msgstr "Seva haitii .htaccess ya Drupal katika folda ya faili (nginx?): faili ya PHP iliyoandikwa hapo ingeweza kuendeshwa. Ongeza kanuni ya seva inayokataa .php chini ya sites/*/files."
+
 msgid "The password must have at least @count characters."
 msgstr "Nywila lazima iwe na angalau herufi @count."
 
@@ -460,6 +478,18 @@ msgstr "Orodha ya nchi haikuweza kupakuliwa. Kichujio hakifanyi chochote hadi or
 
 msgid "Blocked: @value"
 msgstr "Imezuiwa: @value"
+
+msgid "PHP files in the files folder are refused from the web: Drupal's own .htaccess rule works."
+msgstr "Faili za PHP katika folda ya faili zinakataliwa kutoka kwenye wavuti: kanuni ya .htaccess ya Drupal yenyewe inafanya kazi."
+
+msgid "The files folder could not be checked: it cannot be written, or the site cannot ask itself."
+msgstr "Folda ya faili haikuweza kukaguliwa: haiwezi kuandikwa, au tovuti haiwezi kujiomba yenyewe."
+
+msgid "Files folder"
+msgstr "Folda ya faili"
+
+msgid "Check the files folder"
+msgstr "Kagua folda ya faili"
 
 msgid "@total attacks seen, @blocked blocked."
 msgstr "Mashambulio @total yameonekana, @blocked yamezuiwa."

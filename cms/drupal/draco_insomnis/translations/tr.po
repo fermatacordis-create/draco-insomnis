@@ -299,6 +299,24 @@ msgstr "Bu istek güvenlik nedeniyle durduruldu. Bunun bir hata olduğunu düş�
 msgid "One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot."
 msgstr "Her satıra bir aralık (CIDR); modülün zaten bildiklerine eklenir. Bu listede olmak yalnızca puan ekler: tek başına kimseyi bot yapmaz."
 
+msgid "Not checked yet."
+msgstr "Henüz denetlenmedi."
+
+msgid "Draco Insomnis: PHP in the files folder"
+msgstr "Draco Insomnis: dosyalar klasöründe PHP"
+
+msgid "Can run from the web"
+msgstr "Web'den çalıştırılabilir"
+
+msgid "Refused"
+msgstr "Reddedildi"
+
+msgid "Not checked"
+msgstr "Denetlenmedi"
+
+msgid "The server does not obey Drupal's .htaccess in the files folder (nginx?): a PHP file written there could be run. Add a server rule that denies .php under sites/*/files."
+msgstr "Sunucu dosyalar klasöründeki Drupal .htaccess dosyasına uymuyor (nginx?): oraya yazılan bir PHP dosyası çalıştırılabilir. sites/*/files altında .php'yi engelleyen bir sunucu kuralı ekleyin."
+
 msgid "The password must have at least @count characters."
 msgstr "Parola en az @count karakter olmalıdır."
 
@@ -460,6 +478,18 @@ msgstr "Ülke listesi indirilemedi. Liste gelene kadar filtre hiçbir şey yapma
 
 msgid "Blocked: @value"
 msgstr "Engellendi: @value"
+
+msgid "PHP files in the files folder are refused from the web: Drupal's own .htaccess rule works."
+msgstr "Dosyalar klasöründeki PHP dosyaları web'den reddediliyor: Drupal'ın kendi .htaccess kuralı çalışıyor."
+
+msgid "The files folder could not be checked: it cannot be written, or the site cannot ask itself."
+msgstr "Dosyalar klasörü denetlenemedi: yazılamıyor veya site kendi adresine istek yapamıyor."
+
+msgid "Files folder"
+msgstr "Dosyalar klasörü"
+
+msgid "Check the files folder"
+msgstr "Dosyalar klasörünü denetle"
 
 msgid "@total attacks seen, @blocked blocked."
 msgstr "@total saldırı görüldü, @blocked engellendi."

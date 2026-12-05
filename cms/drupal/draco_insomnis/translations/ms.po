@@ -299,6 +299,24 @@ msgstr "Permintaan ini dihentikan atas sebab keselamatan. Jika anda rasa ini sat
 msgid "One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot."
 msgstr "Satu julat setiap baris (CIDR), ditambah kepada julat yang sudah diketahui modul. Berada dalam senarai ini hanya menambah mata: dengan sendirinya ia tidak pernah menjadikan sesiapa bot."
 
+msgid "Not checked yet."
+msgstr "Belum diperiksa."
+
+msgid "Draco Insomnis: PHP in the files folder"
+msgstr "Draco Insomnis: PHP dalam folder fail"
+
+msgid "Can run from the web"
+msgstr "Boleh dijalankan dari web"
+
+msgid "Refused"
+msgstr "Ditolak"
+
+msgid "Not checked"
+msgstr "Tidak diperiksa"
+
+msgid "The server does not obey Drupal's .htaccess in the files folder (nginx?): a PHP file written there could be run. Add a server rule that denies .php under sites/*/files."
+msgstr "Pelayan tidak mematuhi .htaccess Drupal dalam folder fail (nginx?): fail PHP yang ditulis di situ boleh dijalankan. Tambah peraturan pelayan yang menolak .php di bawah sites/*/files."
+
 msgid "The password must have at least @count characters."
 msgstr "Kata laluan mesti mempunyai sekurang-kurangnya @count aksara."
 
@@ -460,6 +478,18 @@ msgstr "Senarai negara tidak dapat dimuat turun. Penapis tidak melakukan apa-apa
 
 msgid "Blocked: @value"
 msgstr "Disekat: @value"
+
+msgid "PHP files in the files folder are refused from the web: Drupal's own .htaccess rule works."
+msgstr "Fail PHP dalam folder fail ditolak dari web: peraturan .htaccess Drupal sendiri berfungsi."
+
+msgid "The files folder could not be checked: it cannot be written, or the site cannot ask itself."
+msgstr "Folder fail tidak dapat diperiksa: ia tidak boleh ditulis, atau laman tidak boleh membuat permintaan ke alamatnya sendiri."
+
+msgid "Files folder"
+msgstr "Folder fail"
+
+msgid "Check the files folder"
+msgstr "Periksa folder fail"
 
 msgid "@total attacks seen, @blocked blocked."
 msgstr "@total serangan dilihat, @blocked disekat."

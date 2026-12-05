@@ -299,6 +299,24 @@ msgstr "Dit verzoek is om veiligheidsredenen tegengehouden. Denk je dat het een 
 msgid "One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot."
 msgstr "Eén bereik per regel (CIDR), naast de bereiken die de module al kent. Op deze lijst staan geeft alleen punten: op zichzelf maakt het niemand tot bot."
 
+msgid "Not checked yet."
+msgstr "Nog niet gecontroleerd."
+
+msgid "Draco Insomnis: PHP in the files folder"
+msgstr "Draco Insomnis: PHP in de bestandenmap"
+
+msgid "Can run from the web"
+msgstr "Kan via het web worden uitgevoerd"
+
+msgid "Refused"
+msgstr "Geweigerd"
+
+msgid "Not checked"
+msgstr "Niet gecontroleerd"
+
+msgid "The server does not obey Drupal's .htaccess in the files folder (nginx?): a PHP file written there could be run. Add a server rule that denies .php under sites/*/files."
+msgstr "De server volgt de .htaccess van Drupal in de bestandenmap niet op (nginx?): een PHP-bestand dat daar is geschreven, kan worden uitgevoerd. Voeg een serverregel toe die .php onder sites/*/files weigert."
+
 msgid "The password must have at least @count characters."
 msgstr "Het wachtwoord moet minstens @count tekens hebben."
 
@@ -460,6 +478,18 @@ msgstr "De landenlijst kon niet worden gedownload. Het filter doet niets tot die
 
 msgid "Blocked: @value"
 msgstr "Geblokkeerd: @value"
+
+msgid "PHP files in the files folder are refused from the web: Drupal's own .htaccess rule works."
+msgstr "PHP-bestanden in de bestandenmap worden via het web geweigerd: de eigen .htaccess-regel van Drupal werkt."
+
+msgid "The files folder could not be checked: it cannot be written, or the site cannot ask itself."
+msgstr "De bestandenmap kon niet worden gecontroleerd: hij is niet beschrijfbaar, of de site kan zichzelf niet bereiken."
+
+msgid "Files folder"
+msgstr "Bestandenmap"
+
+msgid "Check the files folder"
+msgstr "Controleer de bestandenmap"
 
 msgid "@total attacks seen, @blocked blocked."
 msgstr "@total aanvallen gezien, @blocked geblokkeerd."

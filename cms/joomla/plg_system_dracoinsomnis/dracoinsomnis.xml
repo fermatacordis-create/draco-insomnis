@@ -159,6 +159,11 @@
 					<option value="block">PLG_SYSTEM_DRACOINSOMNIS_MODE_BLOCK</option>
 				</field>
 				<field name="geo_countries" type="text" label="PLG_SYSTEM_DRACOINSOMNIS_GEO_COUNTRIES" description="PLG_SYSTEM_DRACOINSOMNIS_GEO_CREDIT" filter="string" />
+				<field name="uploads_lock" type="radio" layout="joomla.form.field.radio.switcher" label="PLG_SYSTEM_DRACOINSOMNIS_UPLOADS_LABEL" description="PLG_SYSTEM_DRACOINSOMNIS_UPLOADS_DESC" default="1" filter="integer">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="uploads" type="dracouploads" label="" />
 				<field name="headers" type="radio" layout="joomla.form.field.radio.switcher" label="PLG_SYSTEM_DRACOINSOMNIS_HEADERS_LABEL" description="PLG_SYSTEM_DRACOINSOMNIS_HEADERS_DESC" default="0" filter="integer">
 					<option value="0">JNO</option>
 					<option value="1">JYES</option>

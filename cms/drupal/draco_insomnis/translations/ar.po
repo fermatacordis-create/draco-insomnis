@@ -299,6 +299,24 @@ msgstr "أُوقف هذا الطلب لأسباب أمنية. إن كنت تعت
 msgid "One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot."
 msgstr "نطاق واحد في كل سطر (CIDR)، يُضاف إلى النطاقات التي تعرفها الوحدة. الوجود في هذه القائمة يضيف نقاطًا فقط: وحده لا يجعل أحدًا روبوتًا أبدًا."
 
+msgid "Not checked yet."
+msgstr "لم يتم الفحص بعد."
+
+msgid "Draco Insomnis: PHP in the files folder"
+msgstr "Draco Insomnis: PHP في مجلد الملفات"
+
+msgid "Can run from the web"
+msgstr "يمكن تشغيله من الويب"
+
+msgid "Refused"
+msgstr "مرفوض"
+
+msgid "Not checked"
+msgstr "لم يُفحص"
+
+msgid "The server does not obey Drupal's .htaccess in the files folder (nginx?): a PHP file written there could be run. Add a server rule that denies .php under sites/*/files."
+msgstr "الخادم لا يلتزم بملف .htaccess الخاص بـ Drupal في مجلد الملفات (nginx؟): يمكن تشغيل ملف PHP مكتوب هناك. أضف قاعدة في الخادم تمنع .php تحت sites/*/files."
+
 msgid "The password must have at least @count characters."
 msgstr "يجب أن تتكون كلمة المرور من @count أحرف على الأقل."
 
@@ -460,6 +478,18 @@ msgstr "تعذر تنزيل قائمة البلدان. لا يفعل المرش�
 
 msgid "Blocked: @value"
 msgstr "محظور: @value"
+
+msgid "PHP files in the files folder are refused from the web: Drupal's own .htaccess rule works."
+msgstr "ملفات PHP في مجلد الملفات مرفوضة من الويب: قاعدة .htaccess الخاصة بـ Drupal تعمل."
+
+msgid "The files folder could not be checked: it cannot be written, or the site cannot ask itself."
+msgstr "تعذّر فحص مجلد الملفات: لا يمكن الكتابة فيه، أو أن الموقع لا يستطيع طلب عنوانه الخاص."
+
+msgid "Files folder"
+msgstr "مجلد الملفات"
+
+msgid "Check the files folder"
+msgstr "افحص مجلد الملفات"
 
 msgid "@total attacks seen, @blocked blocked."
 msgstr "رُصدت @total هجمات، حُظرت @blocked."

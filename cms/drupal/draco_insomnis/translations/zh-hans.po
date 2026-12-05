@@ -299,6 +299,24 @@ msgstr "出于安全原因，此请求已被拦截。如果你认为是误拦，
 msgid "One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot."
 msgstr "每行一个范围（CIDR），会添加到模块已知的范围中。出现在此列表中只会加分：单凭它永远不会把任何人判定为机器人。"
 
+msgid "Not checked yet."
+msgstr "尚未检查。"
+
+msgid "Draco Insomnis: PHP in the files folder"
+msgstr "Draco Insomnis：files 文件夹中的 PHP"
+
+msgid "Can run from the web"
+msgstr "可通过网络运行"
+
+msgid "Refused"
+msgstr "已拒绝"
+
+msgid "Not checked"
+msgstr "未检查"
+
+msgid "The server does not obey Drupal's .htaccess in the files folder (nginx?): a PHP file written there could be run. Add a server rule that denies .php under sites/*/files."
+msgstr "服务器不遵守 files 文件夹中 Drupal 的 .htaccess（nginx？）：写入该处的 PHP 文件可能被运行。请添加服务器规则，禁止 sites/*/files 下的 .php。"
+
 msgid "The password must have at least @count characters."
 msgstr "密码至少需要 @count 个字符。"
 
@@ -460,6 +478,18 @@ msgstr "无法下载国家列表。在列表到位之前过滤器不起作用；
 
 msgid "Blocked: @value"
 msgstr "已封锁：@value"
+
+msgid "PHP files in the files folder are refused from the web: Drupal's own .htaccess rule works."
+msgstr "files 文件夹中的 PHP 文件已拒绝网络访问：Drupal 自带的 .htaccess 规则有效。"
+
+msgid "The files folder could not be checked: it cannot be written, or the site cannot ask itself."
+msgstr "无法检查 files 文件夹：无法写入，或站点无法请求自己的地址。"
+
+msgid "Files folder"
+msgstr "files 文件夹"
+
+msgid "Check the files folder"
+msgstr "检查 files 文件夹"
 
 msgid "@total attacks seen, @blocked blocked."
 msgstr "发现 @total 次攻击，封锁 @blocked 次。"

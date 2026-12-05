@@ -60,6 +60,28 @@ function draco_insomnis_schema(): array {
 }
 
 /**
+ * Implements hook_requirements(): the status report says when the files folder lets PHP run.
+ */
+function draco_insomnis_requirements(string $phase): array {
+  if ($phase !== 'runtime') {
+    return [];
+  }
+  $s = \Drupal\draco_insomnis\Uploads::state();
+  if ($s === NULL) {
+    return [];
+  }
+  $bad = $s['state'] === \DracoInsomnis\Core\UploadsLock::NOT_EFFECTIVE;
+  return [
+    'draco_insomnis_uploads' => [
+      'title' => t('Draco Insomnis: PHP in the files folder'),
+      'value' => $bad ? t('Can run from the web') : ($s['state'] === \DracoInsomnis\Core\UploadsLock::ALREADY ? t('Refused') : t('Not checked')),
+      'description' => $bad ? t("The server does not obey Drupal's .htaccess in the files folder (nginx?): a PHP file written there could be run. Add a server rule that denies .php under sites/*/files.") : NULL,
+      'severity' => $bad ? REQUIREMENT_ERROR : REQUIREMENT_OK,
+    ],
+  ];
+}
+
+/**
  * Implements hook_install().
  */
 function draco_insomnis_install(): void {
@@ -73,5 +95,5 @@ function draco_insomnis_uninstall(): void {
   // The site's mail must not point at a plugin that is going away.
   \Drupal\draco_insomnis\Mail::stopUsing();
   \Drupal\draco_insomnis\Mail::clearLog();
-  \Drupal::state()->deleteMultiple(['draco_insomnis.secret', 'draco_insomnis.admin_ips']);
+  \Drupal::state()->deleteMultiple(['draco_insomnis.secret', 'draco_insomnis.admin_ips', \Drupal\draco_insomnis\Uploads::STATE]);
 }

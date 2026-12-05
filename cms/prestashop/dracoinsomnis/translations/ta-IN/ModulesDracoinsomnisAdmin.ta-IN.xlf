@@ -419,144 +419,184 @@
         <target>அனுப்பப்படவில்லை: %s</target>
       </trans-unit>
       <trans-unit id="105">
+        <source>Check again</source>
+        <target>மீண்டும் சரிபார்</target>
+      </trans-unit>
+      <trans-unit id="106">
         <source>Draco Insomnis</source>
         <target>Draco Insomnis</target>
       </trans-unit>
-      <trans-unit id="106">
+      <trans-unit id="107">
         <source>Works: a database injection was recognised. In "Log only" it is written down but not stopped; switch to "Block" when you are ready.</source>
         <target>வேலை செய்கிறது: ஒரு தரவுத்தள ஊடுருவல் அடையாளம் காணப்பட்டது. "பதிவு மட்டும்"-இல் அது எழுதிவைக்கப்படும், நிறுத்தப்படாது; தயாரானதும் "தடு"-க்கு மாறவும்.</target>
       </trans-unit>
-      <trans-unit id="107">
+      <trans-unit id="108">
         <source>Settings</source>
         <target>அமைப்புகள்</target>
       </trans-unit>
-      <trans-unit id="108">
+      <trans-unit id="109">
         <source>Save</source>
         <target>சேமி</target>
       </trans-unit>
-      <trans-unit id="109">
+      <trans-unit id="110">
         <source>Stops fake customer sign-ups without captchas, firewall and anti-copy limits. Open source.</source>
         <target>கேப்ட்சா இல்லாமல் போலி வாடிக்கையாளர் பதிவுகளைத் தடுக்கிறது, ஃபயர்வால் மற்றும் நகலெடுப்பைத் தடுக்கும் வரம்புகளுடன். திறந்த மூலம்.</target>
       </trans-unit>
-      <trans-unit id="110">
+      <trans-unit id="111">
         <source>Settings saved.</source>
         <target>அமைப்புகள் சேமிக்கப்பட்டன.</target>
       </trans-unit>
-      <trans-unit id="111">
+      <trans-unit id="112">
         <source>Stops fake customer sign-ups without captchas: bots get no account, and every suspicious attempt is kept for 90 days as evidence for an abuse report. Nothing is ever sent back to the attacker.</source>
         <target>கேப்ட்சா இல்லாமல் போலி வாடிக்கையாளர் பதிவுகளைத் தடுக்கிறது: பாட்களுக்குக் கணக்கு கிடைக்காது, சந்தேகமான ஒவ்வொரு முயற்சியும் துஷ்பிரயோகப் புகாருக்கான சான்றாக 90 நாள் வைக்கப்படும். தாக்குபவருக்கு எதுவும் திருப்பி அனுப்பப்படுவதில்லை.</target>
       </trans-unit>
-      <trans-unit id="112">
+      <trans-unit id="113">
         <source>Your address as the module sees it:</source>
         <target>தொகுதி காணும் உங்கள் முகவரி:</target>
       </trans-unit>
-      <trans-unit id="113">
+      <trans-unit id="114">
         <source>(connection address:</source>
         <target>(இணைப்பு முகவரி:</target>
       </trans-unit>
-      <trans-unit id="114">
+      <trans-unit id="115">
         <source>If the shop is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in "Visitor address".</source>
         <target>கடை Cloudflare அல்லது வேறு பதிலாளுக்குப் பின்னால் இருந்து, இவை உங்கள் உண்மையான முகவரியிலிருந்து வேறுபட்டால், «பார்வையாளர் முகவரி»-யில் பொருந்தும் தேர்வைத் தேர்ந்தெடுக்கவும்.</target>
       </trans-unit>
-      <trans-unit id="115">
+      <trans-unit id="116">
         <source>Protect customer sign-ups</source>
         <target>வாடிக்கையாளர் பதிவுகளைப் பாதுகாக்கவும்</target>
       </trans-unit>
-      <trans-unit id="116">
+      <trans-unit id="117">
         <source>Adds an invisible trap and a signed page stamp to the sign-up form (account page and checkout). Bots get no account; three bot attempts in a day block the address for a week.</source>
         <target>பதிவுப் படிவத்தில் (கணக்குப் பக்கம் மற்றும் செலுத்துதல்) கண்ணுக்குத் தெரியாத பொறியையும் கையொப்பமிட்ட பக்க முத்திரையையும் சேர்க்கிறது. பாட்களுக்குக் கணக்கு கிடைக்காது; ஒரே நாளில் மூன்று பாட் முயற்சிகள் அந்த முகவரியை ஒரு வாரம் தடுக்கும்.</target>
       </trans-unit>
-      <trans-unit id="117">
+      <trans-unit id="118">
         <source>Yes</source>
         <target>ஆம்</target>
       </trans-unit>
-      <trans-unit id="118">
+      <trans-unit id="119">
         <source>No</source>
         <target>இல்லை</target>
       </trans-unit>
-      <trans-unit id="119">
+      <trans-unit id="120">
         <source>Stops requests with the shape of an attack (database injection, reading server files, running code, scripts in links) and scanners such as sqlmap or Nikto. Start with "Log only" and move to "Block" after a few days. Five attacks in 10 minutes block the address for a week; blocked addresses can still browse, but not post. Emergency exit: define('DRACO_WAF_OFF', true); in config/defines_custom.inc.php.</source>
         <target>தாக்குதல் வடிவிலான கோரிக்கைகளையும் (தரவுத்தள உட்செலுத்தல், சேவையகக் கோப்புகளைப் படித்தல், குறியீட்டை இயக்குதல், இணைப்புகளில் ஸ்கிரிப்ட்) sqlmap அல்லது Nikto போன்ற வருடிகளையும் தடுக்கிறது. «பதிவு மட்டும்» உடன் தொடங்கி சில நாட்களுக்குப் பிறகு «தடு»-க்கு மாறவும். 10 நிமிடங்களில் ஐந்து தாக்குதல்கள் முகவரியை ஒரு வாரம் தடுக்கும்; தடுக்கப்பட்ட முகவரிகள் உலாவலாம், ஆனால் எதையும் அனுப்ப முடியாது. அவசர வழி: config/defines_custom.inc.php-இல் define('DRACO_WAF_OFF', true); எழுதவும்.</target>
       </trans-unit>
-      <trans-unit id="120">
+      <trans-unit id="121">
         <source>More pages per minute than a person reads get "429 Too many requests" until the minute ends. Logged-in customers, your own addresses and search engines verified by DNS (Google, Bing, Apple, Yandex) are never limited.</source>
         <target>ஒரு மனிதர் படிப்பதைவிட நிமிடத்துக்கு அதிகப் பக்கங்களைக் கேட்பவருக்கு, அந்த நிமிடம் முடியும் வரை «429 Too many requests» கிடைக்கும். உள்நுழைந்த வாடிக்கையாளர்கள், உங்கள் சொந்த முகவரிகள், DNS மூலம் சரிபார்க்கப்பட்ட தேடுபொறிகள் (Google, Bing, Apple, Yandex) ஒருபோதும் வரம்பிடப்படுவதில்லை.</target>
       </trans-unit>
-      <trans-unit id="121">
+      <trans-unit id="122">
         <source>Leave "Connection address" unless the shop is behind a proxy: a header can be forged by anyone.</source>
         <target>கடை ஒரு பதிலாளுக்குப் பின்னால் இல்லையென்றால் «இணைப்பு முகவரி»-யை அப்படியே விடவும்: தலைப்பை யார் வேண்டுமானாலும் போலியாக்கலாம்.</target>
       </trans-unit>
-      <trans-unit id="122">
+      <trans-unit id="123">
         <source>One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot.</source>
         <target>ஒரு வரிக்கு ஒரு வரம்பு (CIDR), தொகுதிக்கு ஏற்கெனவே தெரிந்தவற்றுடன் சேர்க்கப்படும். இந்தப் பட்டியலில் இருப்பது புள்ளிகளை மட்டுமே கூட்டும்: அது தனியாக யாரையும் பாட் ஆக்காது.</target>
       </trans-unit>
-      <trans-unit id="123">
+      <trans-unit id="124">
         <source>This request was stopped for security reasons. If you think this is a mistake, contact the owner of the shop.</source>
         <target>இந்தக் கோரிக்கை பாதுகாப்புக் காரணங்களுக்காக நிறுத்தப்பட்டது. இது தவறு என்று நினைத்தால், கடையின் உரிமையாளரைத் தொடர்புகொள்ளவும்.</target>
       </trans-unit>
-      <trans-unit id="124">
+      <trans-unit id="125">
         <source>The header is ignored: this connection (%s) does not come from Cloudflare or from a trusted proxy. If your proxy is on the internet, add its addresses in "Trusted proxies".</source>
         <target>தலைப்பு புறக்கணிக்கப்படுகிறது: இந்த இணைப்பு (%s) Cloudflare-இலிருந்தோ நம்பகமான பதிலாளிடமிருந்தோ வரவில்லை. உங்கள் பதிலாள் இணையத்தில் இருந்தால், அதன் முகவரிகளை «நம்பகமான பதிலாள்கள்»-இல் சேர்க்கவும்.</target>
       </trans-unit>
-      <trans-unit id="125">
+      <trans-unit id="126">
         <source>Nothing was blocked: the value is not valid, belongs to an employee, or is your own address.</source>
         <target>எதுவும் தடுக்கப்படவில்லை: மதிப்பு செல்லாதது, ஒரு ஊழியருடையது, அல்லது உங்கள் சொந்த முகவரி.</target>
       </trans-unit>
-      <trans-unit id="126">
+      <trans-unit id="127">
         <source>Most of your customers may come from many countries, and an attacker changes country with a VPN. Filter only logging in, signing up and forms, and start with "Log only". Employees, people you let through and search engines are never filtered. Needs the firewall on (log or block).</source>
         <target>உங்கள் வாடிக்கையாளர்கள் பல நாடுகளிலிருந்து வரலாம், தாக்குபவர் VPN மூலம் நாட்டை மாற்றுவார். உள்நுழைவு, பதிவு, படிவங்களை மட்டும் வடிகட்டி, «பதிவு மட்டும்» உடன் தொடங்கவும். ஊழியர்கள், நீங்கள் அனுமதிப்பவர்கள், தேடுபொறிகள் ஒருபோதும் வடிகட்டப்படுவதில்லை. ஃபயர்வால் இயக்கத்தில் இருக்க வேண்டும் (பதிவு அல்லது தடு).</target>
       </trans-unit>
-      <trans-unit id="127">
+      <trans-unit id="128">
         <source>The whole shop</source>
         <target>முழுக் கடை</target>
       </trans-unit>
-      <trans-unit id="128">
+      <trans-unit id="129">
         <source>On shop pages: no sniffing of file types, no framing by other sites, less referrer data, no camera, microphone or location for embedded content. Never one already sent.</source>
         <target>கடைப் பக்கங்களில்: கோப்பு வகையை ஊகித்தல் இல்லை, பிற தளங்களில் உட்பொதித்தல் இல்லை, குறைந்த பரிந்துரைத் தரவு, உட்பொதித்த உள்ளடக்கத்துக்குக் கேமரா, ஒலிவாங்கி அல்லது இருப்பிடம் இல்லை. ஏற்கெனவே அனுப்பிய தலைப்பு ஒருபோதும் மீண்டும் இல்லை.</target>
       </trans-unit>
-      <trans-unit id="129">
+      <trans-unit id="130">
         <source>Only when the whole shop works on HTTPS and will keep working: browsers remember it and refuse plain HTTP until it expires.</source>
         <target>முழுக் கடையும் HTTPS-இல் இயங்கி தொடர்ந்து அப்படியே இருக்கும்போது மட்டும்: உலாவிகள் இதை நினைவில் வைத்து, காலாவதியாகும் வரை சாதாரண HTTP-ஐ மறுக்கும்.</target>
       </trans-unit>
-      <trans-unit id="130">
+      <trans-unit id="131">
         <source>Never an employee, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6).</source>
         <target>ஒருபோதும் ஊழியர் இல்லை, உங்கள் சொந்த முகவரியும் இல்லை. வரம்புகள் /16 (IPv4) அல்லது /32 (IPv6)-ஐ விட அகலமாக இருக்கக் கூடாது.</target>
       </trans-unit>
-      <trans-unit id="131">
+      <trans-unit id="132">
         <source>A visitor stopped by the firewall asks for a review. Open the Draco Insomnis module to let them through or not.</source>
         <target>ஃபயர்வாலால் நிறுத்தப்பட்ட ஒரு பார்வையாளர் மறுபரிசீலனை கேட்கிறார். அவரை அனுமதிக்கலாமா வேண்டாமா என்று முடிவெடுக்க Draco Insomnis தொகுதியைத் திறக்கவும்.</target>
       </trans-unit>
-      <trans-unit id="132">
+      <trans-unit id="133">
         <source>Thank you. The owner of the shop will look at it and, if it was a mistake, let you through.</source>
         <target>நன்றி. கடையின் உரிமையாளர் இதைப் பார்த்து, தவறாக இருந்தால் உங்களை அனுமதிப்பார்.</target>
       </trans-unit>
-      <trans-unit id="133">
+      <trans-unit id="134">
         <source>This request was stopped for security reasons. If you think this is a mistake, tell the owner of the shop what you were doing:</source>
         <target>இந்தக் கோரிக்கை பாதுகாப்புக் காரணங்களுக்காக நிறுத்தப்பட்டது. இது தவறு என்று நினைத்தால், நீங்கள் என்ன செய்துகொண்டிருந்தீர்கள் என்று கடையின் உரிமையாளரிடம் சொல்லுங்கள்:</target>
       </trans-unit>
-      <trans-unit id="134">
+      <trans-unit id="135">
         <source>The test could not reach the shop from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts.</source>
         <target>சோதனை சேவையகத்திலிருந்தே கடையை அடைய முடியவில்லை (சில ஹோஸ்டிங்குகள் இதை அனுமதிப்பதில்லை). ஃபயர்வால் இன்னும் வேலை செய்யக்கூடும்: சமீபத்திய முயற்சிகளைப் பாருங்கள்.</target>
       </trans-unit>
-      <trans-unit id="135">
+      <trans-unit id="136">
         <source>The test was stopped before it reached PrestaShop, by the hosting's own firewall. Good: two layers.</source>
         <target>சோதனை PrestaShop-ஐ அடையும் முன்பே ஹோஸ்டிங்கின் சொந்த ஃபயர்வாலால் நிறுத்தப்பட்டது. நல்லது: இரண்டு அடுக்குகள்.</target>
       </trans-unit>
-      <trans-unit id="136">
+      <trans-unit id="137">
         <source>%1$d attacks seen, %2$d blocked.</source>
         <target>%1$d தாக்குதல்கள் காணப்பட்டன, %2$d தடுக்கப்பட்டன.</target>
       </trans-unit>
-      <trans-unit id="137">
+      <trans-unit id="138">
         <source>Sends a harmless attack-shaped request to the shop and tells you what happened. It is not logged.</source>
         <target>கடைக்குத் தாக்குதல் வடிவிலான தீங்கற்ற கோரிக்கையை அனுப்பி, என்ன நடந்தது என்று சொல்கிறது. அது பதிவு செய்யப்படாது.</target>
       </trans-unit>
-      <trans-unit id="138">
+      <trans-unit id="139">
         <source>From 8 to 64 characters; 0 leaves only the shop's own rules. Applied when a customer creates an account or changes the password.</source>
         <target>8 முதல் 64 எழுத்துகள்; 0 என்றால் கடையின் சொந்த விதிகள் மட்டுமே இருக்கும். வாடிக்கையாளர் கணக்கு உருவாக்கும்போதோ கடவுச்சொல் மாற்றும்போதோ பொருந்தும்.</target>
       </trans-unit>
-      <trans-unit id="139">
+      <trans-unit id="140">
         <source>Asks Have I Been Pwned with k-anonymity: only 5 characters of the password's SHA-1 leave the shop, never the password. If the service does not answer in 3 seconds, the password is accepted.</source>
         <target>k-அநாமதேயத்துடன் Have I Been Pwned-இடம் கேட்கிறது: கடவுச்சொல்லின் SHA-1-இன் 5 எழுத்துகள் மட்டுமே கடையை விட்டு வெளியேறும், கடவுச்சொல் ஒருபோதும் இல்லை. சேவை 3 வினாடிகளில் பதிலளிக்காவிட்டால், கடவுச்சொல் ஏற்கப்படும்.</target>
+      </trans-unit>
+      <trans-unit id="141">
+        <source>PHP never runs from the media folders</source>
+        <target>மீடியா கோப்புறைகளிலிருந்து PHP ஒருபோதும் இயங்காது</target>
+      </trans-unit>
+      <trans-unit id="142">
+        <source>A rule in the .htaccess of img/ and upload/: a PHP file there is refused when someone asks for it from the web, which is how a file upload flaw is used. Checked with harmless requests and undone by itself if the server does not obey it (nginx) or the shop stops answering.</source>
+        <target>img/ மற்றும் upload/ இன் .htaccess-இல் ஒரு விதி: அங்குள்ள PHP கோப்பை யாராவது வலையிலிருந்து கோரினால் அது மறுக்கப்படும்; கோப்பு பதிவேற்றக் குறைபாடு இப்படித்தான் பயன்படுத்தப்படுகிறது. தீங்கற்ற கோரிக்கைகளால் சரிபார்க்கப்படும்; சேவையகம் அதைப் பின்பற்றாவிட்டால் (nginx) அல்லது கடை பதிலளிப்பதை நிறுத்தினால் தானாகவே நீக்கப்படும்.</target>
+      </trans-unit>
+      <trans-unit id="143">
+        <source>PHP files in img/ and upload/ are refused from the web: checked with harmless requests.</source>
+        <target>img/ மற்றும் upload/ இல் உள்ள PHP கோப்புகள் வலையிலிருந்து மறுக்கப்படுகின்றன: தீங்கற்ற கோரிக்கைகளால் சரிபார்க்கப்பட்டது.</target>
+      </trans-unit>
+      <trans-unit id="144">
+        <source>Switched off: a PHP file written in img/ or upload/ could be run from the web.</source>
+        <target>அணைக்கப்பட்டது: img/ அல்லது upload/ இல் எழுதப்பட்ட PHP கோப்பு வலையிலிருந்து இயங்க முடியும்.</target>
+      </trans-unit>
+      <trans-unit id="145">
+        <source>The server does not obey the .htaccess rule (nginx?), so it was taken away again. Ask your hosting to deny .php in img/ and upload/.</source>
+        <target>சேவையகம் .htaccess விதியைப் பின்பற்றவில்லை (nginx?), எனவே அது மீண்டும் நீக்கப்பட்டது. img/ மற்றும் upload/ இல் .php-ஐ மறுக்குமாறு உங்கள் ஹோஸ்டிங்கிடம் கேளுங்கள்.</target>
+      </trans-unit>
+      <trans-unit id="146">
+        <source>The .htaccess of img/ or upload/ cannot be written, or the shop cannot ask itself: nothing was changed.</source>
+        <target>img/ அல்லது upload/ இன் .htaccess-ஐ எழுத முடியவில்லை, அல்லது கடை தன்னையே கோர முடியவில்லை: எதுவும் மாற்றப்படவில்லை.</target>
+      </trans-unit>
+      <trans-unit id="147">
+        <source>With the rule, the shop or its pictures stopped answering, so it was taken away again.</source>
+        <target>அந்த விதியால் கடை அல்லது அதன் படங்கள் பதிலளிப்பதை நிறுத்தின, எனவே அது மீண்டும் நீக்கப்பட்டது.</target>
+      </trans-unit>
+      <trans-unit id="148">
+        <source>Not checked yet.</source>
+        <target>இன்னும் சரிபார்க்கப்படவில்லை.</target>
+      </trans-unit>
+      <trans-unit id="149">
+        <source>Media folders</source>
+        <target>மீடியா கோப்புறைகள்</target>
       </trans-unit>
     </body>
   </file>

@@ -299,6 +299,24 @@ msgstr "பாதுகாப்புக் காரணங்களுக்�
 msgid "One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot."
 msgstr "ஒரு வரிக்கு ஒரு வரம்பு (CIDR), தொகுதிக்கு ஏற்கெனவே தெரிந்தவற்றுடன் சேர்க்கப்படும். இந்தப் பட்டியலில் இருப்பது புள்ளிகளை மட்டுமே கூட்டும்: அது தனியாக யாரையும் பாட் ஆக்காது."
 
+msgid "Not checked yet."
+msgstr "இன்னும் சரிபார்க்கப்படவில்லை."
+
+msgid "Draco Insomnis: PHP in the files folder"
+msgstr "Draco Insomnis: கோப்புகள் கோப்புறையில் PHP"
+
+msgid "Can run from the web"
+msgstr "வலையிலிருந்து இயங்க முடியும்"
+
+msgid "Refused"
+msgstr "மறுக்கப்பட்டது"
+
+msgid "Not checked"
+msgstr "சரிபார்க்கப்படவில்லை"
+
+msgid "The server does not obey Drupal's .htaccess in the files folder (nginx?): a PHP file written there could be run. Add a server rule that denies .php under sites/*/files."
+msgstr "கோப்புகள் கோப்புறையில் உள்ள Drupal-இன் .htaccess-ஐ சேவையகம் பின்பற்றவில்லை (nginx?): அங்கே எழுதப்பட்ட PHP கோப்பு இயங்க முடியும். sites/*/files இன் கீழ் .php-ஐ மறுக்கும் சேவையக விதியைச் சேர்க்கவும்."
+
 msgid "The password must have at least @count characters."
 msgstr "கடவுச்சொல்லில் குறைந்தது @count எழுத்துகள் இருக்க வேண்டும்."
 
@@ -460,6 +478,18 @@ msgstr "நாடுகளின் பட்டியலைப் பதிவ�
 
 msgid "Blocked: @value"
 msgstr "தடுக்கப்பட்டது: @value"
+
+msgid "PHP files in the files folder are refused from the web: Drupal's own .htaccess rule works."
+msgstr "கோப்புகள் கோப்புறையில் உள்ள PHP கோப்புகள் வலையிலிருந்து மறுக்கப்படுகின்றன: Drupal-இன் சொந்த .htaccess விதி செயல்படுகிறது."
+
+msgid "The files folder could not be checked: it cannot be written, or the site cannot ask itself."
+msgstr "கோப்புகள் கோப்புறையைச் சரிபார்க்க முடியவில்லை: அதில் எழுத முடியாது, அல்லது தளம் தன்னையே கோர முடியவில்லை."
+
+msgid "Files folder"
+msgstr "கோப்புகள் கோப்புறை"
+
+msgid "Check the files folder"
+msgstr "கோப்புகள் கோப்புறையைச் சரிபார்"
 
 msgid "@total attacks seen, @blocked blocked."
 msgstr "@total தாக்குதல்கள் காணப்பட்டன, @blocked தடுக்கப்பட்டன."

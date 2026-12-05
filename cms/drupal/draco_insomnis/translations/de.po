@@ -299,6 +299,24 @@ msgstr "Diese Anfrage wurde aus Sicherheitsgründen gestoppt. Wenn du denkst, da
 msgid "One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot."
 msgstr "Ein Bereich pro Zeile (CIDR), zusätzlich zu denen, die das Modul schon kennt. Auf dieser Liste zu stehen gibt nur Punkte: Allein macht sie niemanden zum Bot."
 
+msgid "Not checked yet."
+msgstr "Noch nicht geprüft."
+
+msgid "Draco Insomnis: PHP in the files folder"
+msgstr "Draco Insomnis: PHP im Dateiordner"
+
+msgid "Can run from the web"
+msgstr "Kann aus dem Web ausgeführt werden"
+
+msgid "Refused"
+msgstr "Abgewiesen"
+
+msgid "Not checked"
+msgstr "Nicht geprüft"
+
+msgid "The server does not obey Drupal's .htaccess in the files folder (nginx?): a PHP file written there could be run. Add a server rule that denies .php under sites/*/files."
+msgstr "Der Server befolgt die .htaccess von Drupal im Dateiordner nicht (nginx?): Eine dort geschriebene PHP-Datei könnte ausgeführt werden. Fügen Sie eine Serverregel hinzu, die .php unter sites/*/files sperrt."
+
 msgid "The password must have at least @count characters."
 msgstr "Das Passwort muss mindestens @count Zeichen haben."
 
@@ -460,6 +478,18 @@ msgstr "Die Länderliste konnte nicht heruntergeladen werden. Der Filter tut nic
 
 msgid "Blocked: @value"
 msgstr "Gesperrt: @value"
+
+msgid "PHP files in the files folder are refused from the web: Drupal's own .htaccess rule works."
+msgstr "PHP-Dateien im Dateiordner werden aus dem Web abgewiesen: Die eigene .htaccess-Regel von Drupal funktioniert."
+
+msgid "The files folder could not be checked: it cannot be written, or the site cannot ask itself."
+msgstr "Der Dateiordner konnte nicht geprüft werden: Er ist nicht beschreibbar, oder die Website kann sich nicht selbst abfragen."
+
+msgid "Files folder"
+msgstr "Dateiordner"
+
+msgid "Check the files folder"
+msgstr "Dateiordner prüfen"
 
 msgid "@total attacks seen, @blocked blocked."
 msgstr "@total Angriffe gesehen, @blocked blockiert."

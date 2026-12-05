@@ -299,6 +299,24 @@ msgstr "این درخواست به دلایل امنیتی متوقف شد. اگ
 msgid "One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot."
 msgstr "یک بازه در هر خط (CIDR) که به بازه‌هایی که ماژول از پیش می‌شناسد افزوده می‌شود. بودن در این فهرست فقط امتیاز می‌افزاید: به‌تنهایی هرگز کسی را ربات نمی‌کند."
 
+msgid "Not checked yet."
+msgstr "هنوز بررسی نشده است."
+
+msgid "Draco Insomnis: PHP in the files folder"
+msgstr "Draco Insomnis: PHP در پوشه فایل‌ها"
+
+msgid "Can run from the web"
+msgstr "از وب قابل اجراست"
+
+msgid "Refused"
+msgstr "رد می‌شود"
+
+msgid "Not checked"
+msgstr "بررسی نشده"
+
+msgid "The server does not obey Drupal's .htaccess in the files folder (nginx?): a PHP file written there could be run. Add a server rule that denies .php under sites/*/files."
+msgstr "سرور .htaccess مربوط به Drupal در پوشه فایل‌ها را اجرا نمی‌کند (nginx؟): فایل PHP نوشته‌شده آن‌جا می‌تواند اجرا شود. یک قانون سرور اضافه کنید که .php را زیر sites/*/files مسدود کند."
+
 msgid "The password must have at least @count characters."
 msgstr "گذرواژه باید دست‌کم @count نویسه داشته باشد."
 
@@ -460,6 +478,18 @@ msgstr "فهرست کشورها بارگیری نشد. تا وقتی فهرست 
 
 msgid "Blocked: @value"
 msgstr "مسدود شد: @value"
+
+msgid "PHP files in the files folder are refused from the web: Drupal's own .htaccess rule works."
+msgstr "فایل‌های PHP در پوشه فایل‌ها از وب رد می‌شوند: قانون .htaccess خود Drupal کار می‌کند."
+
+msgid "The files folder could not be checked: it cannot be written, or the site cannot ask itself."
+msgstr "پوشه فایل‌ها بررسی نشد: نوشتن در آن ممکن نیست، یا سایت نمی‌تواند به نشانی خودش درخواست بدهد."
+
+msgid "Files folder"
+msgstr "پوشه فایل‌ها"
+
+msgid "Check the files folder"
+msgstr "بررسی پوشه فایل‌ها"
 
 msgid "@total attacks seen, @blocked blocked."
 msgstr "@total حمله دیده شد، @blocked مسدود شد."

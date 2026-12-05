@@ -299,6 +299,24 @@ msgstr "To żądanie zostało zatrzymane ze względów bezpieczeństwa. Jeśli u
 msgid "One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot."
 msgstr "Jeden zakres w wierszu (CIDR), dodawany do tych, które moduł już zna. Obecność na tej liście tylko dodaje punkty: sama w sobie nigdy nie robi z nikogo bota."
 
+msgid "Not checked yet."
+msgstr "Jeszcze nie sprawdzono."
+
+msgid "Draco Insomnis: PHP in the files folder"
+msgstr "Draco Insomnis: PHP w folderze plików"
+
+msgid "Can run from the web"
+msgstr "Może być uruchomiony z sieci"
+
+msgid "Refused"
+msgstr "Odrzucone"
+
+msgid "Not checked"
+msgstr "Nie sprawdzono"
+
+msgid "The server does not obey Drupal's .htaccess in the files folder (nginx?): a PHP file written there could be run. Add a server rule that denies .php under sites/*/files."
+msgstr "Serwer nie respektuje pliku .htaccess Drupala w folderze plików (nginx?): zapisany tam plik PHP mógłby zostać uruchomiony. Dodaj regułę serwera blokującą .php w sites/*/files."
+
 msgid "The password must have at least @count characters."
 msgstr "Hasło musi mieć co najmniej @count znaków."
 
@@ -460,6 +478,18 @@ msgstr "Nie udało się pobrać listy krajów. Filtr nic nie robi, dopóki jej n
 
 msgid "Blocked: @value"
 msgstr "Zablokowano: @value"
+
+msgid "PHP files in the files folder are refused from the web: Drupal's own .htaccess rule works."
+msgstr "Pliki PHP w folderze plików są odrzucane z sieci: reguła .htaccess Drupala działa."
+
+msgid "The files folder could not be checked: it cannot be written, or the site cannot ask itself."
+msgstr "Nie można sprawdzić folderu plików: nie da się w nim zapisywać albo witryna nie może odpytać samej siebie."
+
+msgid "Files folder"
+msgstr "Folder plików"
+
+msgid "Check the files folder"
+msgstr "Sprawdź folder plików"
 
 msgid "@total attacks seen, @blocked blocked."
 msgstr "Wykryte ataki: @total, zablokowane: @blocked."

@@ -299,6 +299,24 @@ msgstr "নিরাপত্তার কারণে এই অনুরোধ
 msgid "One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot."
 msgstr "প্রতি লাইনে একটি পরিসর (CIDR), যা মডিউলের আগে থেকে জানা পরিসরের সঙ্গে যোগ হয়। এই তালিকায় থাকা কেবল পয়েন্ট বাড়ায়: একা এটি কাউকে বট বানায় না।"
 
+msgid "Not checked yet."
+msgstr "এখনো যাচাই করা হয়নি।"
+
+msgid "Draco Insomnis: PHP in the files folder"
+msgstr "Draco Insomnis: ফাইল ফোল্ডারে PHP"
+
+msgid "Can run from the web"
+msgstr "ওয়েব থেকে চালানো যায়"
+
+msgid "Refused"
+msgstr "প্রত্যাখ্যাত"
+
+msgid "Not checked"
+msgstr "যাচাই করা হয়নি"
+
+msgid "The server does not obey Drupal's .htaccess in the files folder (nginx?): a PHP file written there could be run. Add a server rule that denies .php under sites/*/files."
+msgstr "সার্ভার ফাইল ফোল্ডারে Drupal-এর .htaccess মানে না (nginx?): সেখানে লেখা একটি PHP ফাইল চালানো যেতে পারে। sites/*/files-এর নিচে .php বন্ধ করার একটি সার্ভার নিয়ম যোগ করুন।"
+
 msgid "The password must have at least @count characters."
 msgstr "পাসওয়ার্ডে অন্তত @count টি অক্ষর থাকতে হবে।"
 
@@ -460,6 +478,18 @@ msgstr "দেশের তালিকা ডাউনলোড করা য�
 
 msgid "Blocked: @value"
 msgstr "ব্লক করা হয়েছে: @value"
+
+msgid "PHP files in the files folder are refused from the web: Drupal's own .htaccess rule works."
+msgstr "ফাইল ফোল্ডারের PHP ফাইল ওয়েব থেকে প্রত্যাখ্যাত হয়: Drupal-এর নিজস্ব .htaccess নিয়ম কাজ করছে।"
+
+msgid "The files folder could not be checked: it cannot be written, or the site cannot ask itself."
+msgstr "ফাইল ফোল্ডার যাচাই করা যায়নি: এতে লেখা যায় না, অথবা সাইট নিজের ঠিকানায় অনুরোধ পাঠাতে পারে না।"
+
+msgid "Files folder"
+msgstr "ফাইল ফোল্ডার"
+
+msgid "Check the files folder"
+msgstr "ফাইল ফোল্ডার যাচাই করুন"
 
 msgid "@total attacks seen, @blocked blocked."
 msgstr "@total টি আক্রমণ দেখা গেছে, @blocked টি ব্লক করা হয়েছে।"
