@@ -226,11 +226,12 @@ reset
 echo "== new administrator"
 # Moodle's own screen logs the change of the site administrators list (config_log_created): told at once.
 # A list changed straight in the database is found by the daily task, which reads the database itself.
+# (Moodle reads «:new» in a query as a parameter, hence LIKE 'admin_new'.)
 mphp() { $P -r 'define("CLI_SCRIPT", true); require getcwd() . "/config.php"; '"$1"; }
 mphp '\local_dracoinsomnis\new_admin::check(true);' >/dev/null 2>&1
 mphp 'echo get_config("local_dracoinsomnis", "knownadmins");' | grep -q '^v1:' && ok "the site administrators there are kept" || ko "no list kept"
 mphp '$DB->delete_records("local_dracoinsomnis_events", ["endpoint" => "admin:new"]);'
-nev() { cnt "SELECT COUNT(*) FROM {local_dracoinsomnis_events} WHERE endpoint='admin:new' AND fields LIKE '%$1%'"; }
+nev() { cnt "SELECT COUNT(*) FROM {local_dracoinsomnis_events} WHERE endpoint LIKE 'admin_new' AND fields LIKE '%$1%'"; }
 mkuser() { mphp 'require_once $CFG->dirroot . "/user/lib.php"; echo user_create_user(["username" => "'"$1"'", "email" => "'"$2"'", "firstname" => "Draco", "lastname" => "E2E", "auth" => "manual", "confirmed" => 1, "mnethostid" => $CFG->mnet_localhost_id, "password" => "Draco-e2e-2026!x"]);'; }
 a=$(mkuser dracoscreen draco.screen@example.org)
 mphp '$old = $CFG->siteadmins; $new = $old . ",'"$a"'"; set_config("siteadmins", $new); add_to_config_log("siteadmins", $old, $new, "core");' >/dev/null 2>&1
