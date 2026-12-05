@@ -53,6 +53,9 @@ draco_insomnis.settings:
     pwd_breached:
       type: boolean
       label: 'Refuse passwords found in data breaches'
+    admin_alert:
+      type: boolean
+      label: 'E-mail when a new administrator appears'
     smtp_host:
       type: string
       label: 'Mail server (SMTP)'

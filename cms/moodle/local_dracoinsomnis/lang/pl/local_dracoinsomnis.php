@@ -15,6 +15,17 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['adminalert'] = 'E-mail, gdy pojawi się nowy administrator';
+$string['adminalert_desc'] = 'E-mail na adres witryny, gdy tylko jakieś konto zostanie administratorem, z informacją, kto to zrobił i skąd. Konto wpisane bezpośrednio do bazy danych również zostanie wykryte w ciągu kilku minut. Najwyżej 20 e-maili dziennie.';
+$string['adminnew_bycli'] = 'z wiersza poleceń serwera';
+$string['adminnew_bynobody'] = 'bez zalogowanego użytkownika';
+$string['adminnew_bytimer'] = 'wykryte podczas okresowej kontroli Draco: nie zrobiono tego przez ekrany witryny (być może bezpośrednio w bazie danych)';
+$string['adminnew_byuser'] = 'przez {$a}, po zalogowaniu';
+$string['adminnew_from'] = 'Z adresu: {$a}';
+$string['adminnew_intro'] = '{$a->user} ({$a->email}) został administratorem witryny {$a->site}, {$a->by}.';
+$string['adminnew_tail'] = 'Jeśli to zrobiłeś(-aś) Ty lub inny administrator, nie trzeba nic robić. Jeśli nie, natychmiast odbierz temu kontu uprawnienia administratora i zmień swoje hasło.';
+$string['adminnew_title'] = 'Nowy administrator';
+$string['adminnew_when'] = 'Kiedy: {$a} UTC';
 $string['autoblock'] = 'Automatycznie: {$a} prób bota w 24 h';
 $string['block'] = 'Zablokuj';
 $string['blockadd'] = 'Zablokuj adres lub zakres';

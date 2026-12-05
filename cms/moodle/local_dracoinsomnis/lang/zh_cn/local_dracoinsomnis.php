@@ -15,6 +15,17 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['adminalert'] = '出现新管理员时发送电子邮件';
+$string['adminalert_desc'] = '账户一成为管理员，就会向站点地址发送一封电子邮件，说明是谁操作的以及来自哪里。直接写入数据库的账户也会在几分钟内被发现。每天最多 20 封电子邮件。';
+$string['adminnew_bycli'] = '来自服务器的命令行';
+$string['adminnew_bynobody'] = '当时无人登录';
+$string['adminnew_bytimer'] = '由 Draco 的定期检查发现：并非通过站点自身的界面创建（可能是直接写入数据库）';
+$string['adminnew_byuser'] = '由 {$a} 操作，已登录';
+$string['adminnew_from'] = '来源地址：{$a}';
+$string['adminnew_intro'] = '{$a->user}（{$a->email}）成为了 {$a->site} 的管理员，{$a->by}。';
+$string['adminnew_tail'] = '如果这是你或其他管理员所做，无需处理。否则请立即收回其管理员权限并修改你的密码。';
+$string['adminnew_title'] = '新管理员';
+$string['adminnew_when'] = '时间：{$a} UTC';
 $string['autoblock'] = '自动：24 小时内 {$a} 次机器人尝试';
 $string['block'] = '封锁';
 $string['blockadd'] = '封锁一个地址或范围';

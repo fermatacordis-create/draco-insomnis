@@ -278,6 +278,39 @@ msgstr "نتیجہ"
 msgid "Sent"
 msgstr "بھیج دیا گیا"
 
+msgid "E-mail when a new administrator appears"
+msgstr "نیا ایڈمنسٹریٹر آنے پر ای میل"
+
+msgid "An e-mail to the site's address as soon as an account becomes an administrator, with who did it and from where. An account written straight into the database is found within minutes too. At most 20 e-mails a day."
+msgstr "جیسے ہی کوئی اکاؤنٹ ایڈمنسٹریٹر بنتا ہے، سائٹ کے پتے پر ایک ای میل بھیجی جاتی ہے، جس میں بتایا جاتا ہے کہ یہ کس نے اور کہاں سے کیا۔ ڈیٹا بیس میں براہ راست لکھا گیا اکاؤنٹ بھی چند منٹ میں پکڑ لیا جاتا ہے۔ روزانہ زیادہ سے زیادہ 20 ای میل۔"
+
+msgid "A new administrator"
+msgstr "نیا ایڈمنسٹریٹر"
+
+msgid "%1$s (%2$s) became an administrator of %3$s, %4$s."
+msgstr "%1$s (%2$s) %3$s کا ایڈمنسٹریٹر بن گیا، %4$s۔"
+
+msgid "by %s, logged in"
+msgstr "%s کے ذریعے، لاگ اِن ہونے کے بعد"
+
+msgid "from the server's command line"
+msgstr "سرور کی کمانڈ لائن سے"
+
+msgid "found by Draco's periodic check: it was not made through the site's own screens (perhaps straight in the database)"
+msgstr "Draco کی وقفے وقفے سے ہونے والی جانچ میں ملا: یہ سائٹ کی اپنی اسکرینوں سے نہیں بنایا گیا (شاید براہ راست ڈیٹا بیس میں)"
+
+msgid "with nobody logged in"
+msgstr "جبکہ کوئی لاگ اِن نہیں تھا"
+
+msgid "When: %s UTC"
+msgstr "وقت: %s UTC"
+
+msgid "From the address: %s"
+msgstr "اس پتے سے: %s"
+
+msgid "If you or another administrator did this, there is nothing to do. If not, take its administrator rights away at once and change your password."
+msgstr "اگر یہ آپ نے یا کسی دوسرے ایڈمنسٹریٹر نے کیا ہے تو کچھ کرنے کی ضرورت نہیں۔ اگر نہیں، تو اس کے ایڈمنسٹریٹر کے اختیارات فوراً ختم کریں اور اپنا پاس ورڈ بدل لیں۔"
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "کبھی کوئی ایڈمن نہیں، نہ آپ کا اپنا پتا۔ رینج /16 (IPv4) یا /32 (IPv6) سے زیادہ وسیع نہیں۔"
 

@@ -278,6 +278,39 @@ msgstr "Sonuç"
 msgid "Sent"
 msgstr "Gönderildi"
 
+msgid "E-mail when a new administrator appears"
+msgstr "Yeni bir yönetici ortaya çıktığında e-posta"
+
+msgid "An e-mail to the site's address as soon as an account becomes an administrator, with who did it and from where. An account written straight into the database is found within minutes too. At most 20 e-mails a day."
+msgstr "Bir hesap yönetici olur olmaz sitenin adresine, bunu kimin ve nereden yaptığını belirten bir e-posta gider. Doğrudan veritabanına yazılan bir hesap da dakikalar içinde bulunur. Günde en fazla 20 e-posta."
+
+msgid "A new administrator"
+msgstr "Yeni bir yönetici"
+
+msgid "%1$s (%2$s) became an administrator of %3$s, %4$s."
+msgstr "%1$s (%2$s), %3$s sitesinin yöneticisi oldu, %4$s."
+
+msgid "by %s, logged in"
+msgstr "%s tarafından, oturum açıkken"
+
+msgid "from the server's command line"
+msgstr "sunucunun komut satırından"
+
+msgid "found by Draco's periodic check: it was not made through the site's own screens (perhaps straight in the database)"
+msgstr "Draco'nun düzenli denetiminde bulundu: sitenin kendi ekranlarından yapılmadı (belki doğrudan veritabanında)"
+
+msgid "with nobody logged in"
+msgstr "kimse oturum açmamışken"
+
+msgid "When: %s UTC"
+msgstr "Zaman: %s UTC"
+
+msgid "From the address: %s"
+msgstr "Gelen adres: %s"
+
+msgid "If you or another administrator did this, there is nothing to do. If not, take its administrator rights away at once and change your password."
+msgstr "Bunu siz veya başka bir yönetici yaptıysa yapılacak bir şey yok. Yapmadıysanız yönetici yetkilerini hemen kaldırın ve parolanızı değiştirin."
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "Asla bir yönetici ya da kendi adresiniz değil. Aralıklar /16 (IPv4) veya /32 (IPv6) değerinden geniş olamaz."
 

@@ -42,6 +42,7 @@ final class hook_callbacks {
         $request = moodle_host::request();
         $proxy = $host->setting('proxy_header');
         $loggedin = isloggedin() && !isguestuser();
+        new_admin::compare();
 
         if ($loggedin && is_siteadmin()) {
             $host->remember_admin_ip($request->via($host));

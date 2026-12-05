@@ -278,6 +278,39 @@ msgstr "Resultaat"
 msgid "Sent"
 msgstr "Verstuurd"
 
+msgid "E-mail when a new administrator appears"
+msgstr "E-mail wanneer er een nieuwe beheerder verschijnt"
+
+msgid "An e-mail to the site's address as soon as an account becomes an administrator, with who did it and from where. An account written straight into the database is found within minutes too. At most 20 e-mails a day."
+msgstr "Een e-mail naar het adres van de site zodra een account beheerder wordt, met wie het deed en vanaf waar. Een account dat rechtstreeks in de database is geschreven, wordt ook binnen enkele minuten gevonden. Maximaal 20 e-mails per dag."
+
+msgid "A new administrator"
+msgstr "Een nieuwe beheerder"
+
+msgid "%1$s (%2$s) became an administrator of %3$s, %4$s."
+msgstr "%1$s (%2$s) is beheerder van %3$s geworden, %4$s."
+
+msgid "by %s, logged in"
+msgstr "door %s, ingelogd"
+
+msgid "from the server's command line"
+msgstr "vanaf de opdrachtregel van de server"
+
+msgid "found by Draco's periodic check: it was not made through the site's own screens (perhaps straight in the database)"
+msgstr "gevonden door de periodieke controle van Draco: het is niet via de eigen schermen van de site gemaakt (misschien rechtstreeks in de database)"
+
+msgid "with nobody logged in"
+msgstr "zonder dat iemand was ingelogd"
+
+msgid "When: %s UTC"
+msgstr "Wanneer: %s UTC"
+
+msgid "From the address: %s"
+msgstr "Van het adres: %s"
+
+msgid "If you or another administrator did this, there is nothing to do. If not, take its administrator rights away at once and change your password."
+msgstr "Als jij of een andere beheerder dit heeft gedaan, hoef je niets te doen. Zo niet, neem dan meteen de beheerdersrechten van dit account af en wijzig je wachtwoord."
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "Nooit een beheerder, en nooit uw eigen adres. Bereiken niet breder dan /16 (IPv4) of /32 (IPv6)."
 

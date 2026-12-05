@@ -106,10 +106,25 @@ function draco_insomnis_locale_translation_projects_alter(array &$projects): voi
 }
 
 /**
+ * Implements hook_user_insert(): a new account may already be an administrator.
+ */
+function draco_insomnis_user_insert(\Drupal\user\UserInterface $account): void {
+  \Drupal\draco_insomnis\NewAdmin::check(FALSE);
+}
+
+/**
+ * Implements hook_user_update(): a role marked «Is admin» may have been given.
+ */
+function draco_insomnis_user_update(\Drupal\user\UserInterface $account): void {
+  \Drupal\draco_insomnis\NewAdmin::check(FALSE);
+}
+
+/**
  * Implements hook_cron().
  */
 function draco_insomnis_cron(): void {
   Store::cleanup();
+  \Drupal\draco_insomnis\NewAdmin::timer();
   if (\Drupal\draco_insomnis\Uploads::due(time())) {
     \Drupal\draco_insomnis\Uploads::check();
   }

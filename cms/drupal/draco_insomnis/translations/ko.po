@@ -278,6 +278,39 @@ msgstr "결과"
 msgid "Sent"
 msgstr "전송됨"
 
+msgid "E-mail when a new administrator appears"
+msgstr "새 관리자가 나타나면 이메일 보내기"
+
+msgid "An e-mail to the site's address as soon as an account becomes an administrator, with who did it and from where. An account written straight into the database is found within minutes too. At most 20 e-mails a day."
+msgstr "계정이 관리자가 되는 즉시 사이트 주소로 이메일을 보내며, 누가 어디에서 했는지도 알려 줍니다. 데이터베이스에 직접 기록된 계정도 몇 분 안에 찾아냅니다. 하루에 최대 20통입니다."
+
+msgid "A new administrator"
+msgstr "새 관리자"
+
+msgid "%1$s (%2$s) became an administrator of %3$s, %4$s."
+msgstr "%1$s(%2$s) 님이 %3$s의 관리자가 되었습니다. %4$s."
+
+msgid "by %s, logged in"
+msgstr "%s 님이 로그인한 상태에서 실행"
+
+msgid "from the server's command line"
+msgstr "서버의 명령줄에서 실행"
+
+msgid "found by Draco's periodic check: it was not made through the site's own screens (perhaps straight in the database)"
+msgstr "Draco의 정기 점검에서 발견됨: 사이트 자체 화면으로 만들어진 것이 아닙니다(데이터베이스에 직접 만든 것일 수 있음)"
+
+msgid "with nobody logged in"
+msgstr "로그인한 사람 없이 실행"
+
+msgid "When: %s UTC"
+msgstr "시각: %s UTC"
+
+msgid "From the address: %s"
+msgstr "주소: %s"
+
+msgid "If you or another administrator did this, there is nothing to do. If not, take its administrator rights away at once and change your password."
+msgstr "본인이나 다른 관리자가 한 것이라면 할 일이 없습니다. 그렇지 않다면 즉시 이 계정의 관리자 권한을 회수하고 비밀번호를 변경하세요."
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "관리자와 내 주소는 차단하지 않습니다. 범위는 /16(IPv4) 또는 /32(IPv6)보다 넓을 수 없습니다."
 

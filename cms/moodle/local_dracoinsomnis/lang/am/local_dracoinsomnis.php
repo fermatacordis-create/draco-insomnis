@@ -15,6 +15,17 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['adminalert'] = 'አዲስ አስተዳዳሪ ሲመጣ የሚላክ ኢሜይል';
+$string['adminalert_desc'] = 'አንድ መለያ አስተዳዳሪ እንደሆነ ወዲያውኑ ወደ ድር ጣቢያው አድራሻ ኢሜይል ይላካል፤ ማን እና ከየት እንዳደረገው ይገልጻል። በቀጥታ በመረጃ ቋቱ ውስጥ የተጻፈ መለያም በደቂቃዎች ውስጥ ይገኛል። በቀን ቢበዛ 20 ኢሜይሎች።';
+$string['adminnew_bycli'] = 'ከአገልጋዩ የትዕዛዝ መስመር';
+$string['adminnew_bynobody'] = 'ማንም ሳይገባ';
+$string['adminnew_bytimer'] = 'በDraco ወቅታዊ ፍተሻ ተገኝቷል፤ በድር ጣቢያው የራሱ ገጾች አልተደረገም (ምናልባት በቀጥታ በመረጃ ቋቱ ውስጥ)';
+$string['adminnew_byuser'] = 'በ{$a}፣ ገብቶ ሳለ';
+$string['adminnew_from'] = 'ከአድራሻው፦ {$a}';
+$string['adminnew_intro'] = '{$a->user} ({$a->email}) የ{$a->site} አስተዳዳሪ ሆነ፣ {$a->by}።';
+$string['adminnew_tail'] = 'እርስዎ ወይም ሌላ አስተዳዳሪ ይህን ካደረጋችሁ ምንም ማድረግ አያስፈልግም። ካልሆነ የአስተዳዳሪ መብቱን ወዲያውኑ ያንሱ እና የይለፍ ቃልዎን ይቀይሩ።';
+$string['adminnew_title'] = 'አዲስ አስተዳዳሪ';
+$string['adminnew_when'] = 'መቼ፦ {$a} UTC';
 $string['autoblock'] = 'ራስ-ሰር፡ {$a} የBot ሙከራዎች በ24 ሰዓት';
 $string['block'] = 'እገድ';
 $string['blockadd'] = 'አድራሻ ወይም ክልል እገድ';

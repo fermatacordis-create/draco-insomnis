@@ -243,5 +243,28 @@ r=$(psphp "$UBOOT echo \DracoInsomnis\Presta\Uploads::apply();" 2>&1)
 [ "$r" = ok ] && [ "$(code "$BASE/img/draco-e2e.php.jpg")" = 403 ] && ok "switch on again: refused" || ko "on again: [$r]"
 del_file "$SHOPDIR/img/draco-e2e.php"; del_file "$SHOPDIR/img/draco-e2e.php.jpg"
 
+echo "== new administrator"
+# Through PrestaShop (here its command line) the e-mail goes at once; a SuperAdmin made straight in the
+# database is found by the next check, which runs on a request every 10 minutes (forced here).
+UB='require "config/config.inc.php"; Module::getInstanceByName("dracoinsomnis");'
+[[ "$(sql "SELECT value FROM ps_configuration WHERE name='DRACO_ADMINS'")" == v1:* ]] && ok "install kept the SuperAdmins there were" || ko "no list kept on install"
+sql "DELETE FROM ps_draco_events WHERE endpoint='admin:new'"
+mkemp() { psphp "$UB \$e = new Employee(); \$e->firstname = 'Draco'; \$e->lastname = '$1'; \$e->email = '$2'; \$e->passwd = password_hash('Draco-e2e-2026!x', PASSWORD_BCRYPT); \$e->id_profile = $3; \$e->id_lang = (int) Configuration::get('PS_LANG_DEFAULT'); \$e->active = 1; echo (int) \$e->add();" 2>&1; }
+nev() { sql "SELECT COUNT(*) FROM ps_draco_events WHERE endpoint='admin:new' AND fields LIKE '%$1%'"; }
+r=$(mkemp Nuevo draco.nuevo@example.org _PS_ADMIN_PROFILE_)
+[ "$(nev draco.nuevo@example.org)" = 1 ] && [ "$(nev '\"by\":\"cli\"')" = 1 ] && ok "a SuperAdmin created through PrestaShop: logged at once, from the command line" || ko "through PrestaShop: [$r] $(sql "SELECT fields FROM ps_draco_events WHERE endpoint='admin:new'")"
+sql "SELECT value FROM ps_configuration WHERE name='DRACO_MAIL_LOG'" | grep -q 'A new administrator' && ok "the e-mail went to the shop's address (mail log)" || ko "no e-mail in the log"
+r=$(mkemp Callado draco.sql@example.org 2)
+[ "$(nev draco.sql@example.org)" = 0 ] && ok "an employee who is not SuperAdmin is no news" || ko "non-admin employee reported"
+sql "UPDATE ps_employee SET id_profile=$(psphp "$UB echo _PS_ADMIN_PROFILE_;") WHERE email='draco.sql@example.org'"
+setcfg DRACO_ADMINS_AT 0
+code "$BASE/" >/dev/null
+[ "$(nev draco.sql@example.org)" = 1 ] && [ "$(nev '\"by\":\"timer\"')" = 1 ] && ok "made SuperAdmin straight in the database: found by the next check" || ko "SQL SuperAdmin not found: $(sql "SELECT fields FROM ps_draco_events WHERE endpoint='admin:new'")"
+setcfg DRACO_ADMINS_AT 0; code "$BASE/" >/dev/null
+[ "$(nev draco.sql@example.org)" = 1 ] && ok "told once" || ko "told twice"
+for id in $(sql "SELECT id_employee FROM ps_employee WHERE email LIKE 'draco.%@example.org'"); do psphp "$UB (new Employee($id))->delete();" >/dev/null 2>&1; done
+sql "DELETE FROM ps_employee WHERE email LIKE 'draco.%@example.org'"
+reset
+
 echo "== done: $pass ok, $fail failed"
 [ "$fail" = 0 ]

@@ -158,6 +158,12 @@ final class SettingsForm extends ConfigFormBase {
       '#description' => $this->t('Asks Have I Been Pwned with k-anonymity: only 5 characters of the password’s SHA-1 leave the site, never the password. If the service does not answer in 3 seconds, the password is accepted.'),
       '#default_value' => (bool) $config->get('pwd_breached'),
     ];
+    $form['admin_alert'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('E-mail when a new administrator appears'),
+      '#description' => $this->t("An e-mail to the site's address as soon as an account becomes an administrator, with who did it and from where. An account written straight into the database is found within minutes too. At most 20 e-mails a day."),
+      '#default_value' => $config->get('admin_alert') !== FALSE,
+    ];
     $form['block_add'] = [
       '#type' => 'details',
       '#title' => $this->t('Block an address or range'),
@@ -202,6 +208,7 @@ final class SettingsForm extends ConfigFormBase {
       ->set('hsts', (bool) $form_state->getValue('hsts'))
       ->set('pwd_min', max(0, min(64, (int) $form_state->getValue('pwd_min'))))
       ->set('pwd_breached', (bool) $form_state->getValue('pwd_breached'))
+      ->set('admin_alert', (bool) $form_state->getValue('admin_alert'))
       ->set('hosting_nets', implode("\n", NetList::parse((string) $form_state->getValue('hosting_nets'))))
       ->save();
     parent::submitForm($form, $form_state);

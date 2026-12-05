@@ -15,6 +15,17 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['adminalert'] = '新しい管理者が現れたときのメール';
+$string['adminalert_desc'] = 'アカウントが管理者になるとすぐに、サイトのアドレスへメールを送ります。誰がどこから行ったかも記載します。データベースに直接書き込まれたアカウントも数分以内に見つけます。1日あたり最大20通です。';
+$string['adminnew_bycli'] = 'サーバーのコマンドラインから';
+$string['adminnew_bynobody'] = '誰もログインしていない状態で';
+$string['adminnew_bytimer'] = 'Dracoの定期チェックで発見：サイト自身の画面から作られたものではありません（おそらくデータベースへの直接書き込み）';
+$string['adminnew_byuser'] = '{$a} がログイン中に操作';
+$string['adminnew_from'] = '送信元アドレス：{$a}';
+$string['adminnew_intro'] = '{$a->user}（{$a->email}）が {$a->site} の管理者になりました（{$a->by}）。';
+$string['adminnew_tail'] = 'あなたまたは他の管理者が行った場合は、何もする必要はありません。そうでない場合は、すぐにこのアカウントの管理者権限を外し、パスワードを変更してください。';
+$string['adminnew_title'] = '新しい管理者';
+$string['adminnew_when'] = '日時：{$a} UTC';
 $string['autoblock'] = '自動: 24 時間でボットの試行 {$a} 回';
 $string['block'] = 'ブロック';
 $string['blockadd'] = 'アドレスまたは範囲をブロックする';

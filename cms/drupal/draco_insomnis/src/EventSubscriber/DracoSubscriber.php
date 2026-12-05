@@ -28,6 +28,8 @@ final class DracoSubscriber implements EventSubscriberInterface {
       return;
     }
     $request = $event->getRequest();
+    // A new administrator written straight into the database: checked every 10 minutes.
+    \Drupal\draco_insomnis\NewAdmin::timer();
     if (!Guard::hasSession($request)) {
       // Already checked by DracoMiddleware.
       return;

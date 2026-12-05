@@ -15,6 +15,7 @@ headers: false
 hsts: false
 pwd_min: 0
 pwd_breached: false
+admin_alert: true
 smtp_host: ''
 smtp_port: 587
 smtp_secure: tls

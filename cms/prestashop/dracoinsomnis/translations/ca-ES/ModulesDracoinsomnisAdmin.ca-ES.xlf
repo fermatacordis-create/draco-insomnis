@@ -423,178 +423,222 @@
         <target>Torna a comprovar</target>
       </trans-unit>
       <trans-unit id="106">
+        <source>E-mail when a new administrator appears</source>
+        <target>Correu quan apareix un nou administrador</target>
+      </trans-unit>
+      <trans-unit id="107">
+        <source>An e-mail to the site's address as soon as an account becomes an administrator, with who did it and from where. An account written straight into the database is found within minutes too. At most 20 e-mails a day.</source>
+        <target>Un correu a l'adreça del web tan bon punt un compte passa a ser administrador, amb qui ho ha fet i des d'on. Un compte escrit directament a la base de dades també es detecta en pocs minuts. Com a màxim 20 correus al dia.</target>
+      </trans-unit>
+      <trans-unit id="108">
+        <source>A new administrator</source>
+        <target>Un nou administrador</target>
+      </trans-unit>
+      <trans-unit id="109">
+        <source>%1$s (%2$s) became an administrator of %3$s, %4$s.</source>
+        <target>%1$s (%2$s) ha passat a ser administrador de %3$s, %4$s.</target>
+      </trans-unit>
+      <trans-unit id="110">
+        <source>by %s, logged in</source>
+        <target>per %s, amb la sessió iniciada</target>
+      </trans-unit>
+      <trans-unit id="111">
+        <source>from the server's command line</source>
+        <target>des de la línia d'ordres del servidor</target>
+      </trans-unit>
+      <trans-unit id="112">
+        <source>found by Draco's periodic check: it was not made through the site's own screens (perhaps straight in the database)</source>
+        <target>detectat per la comprovació periòdica de Draco: no s'ha fet des de les pantalles del propi web (potser directament a la base de dades)</target>
+      </trans-unit>
+      <trans-unit id="113">
+        <source>with nobody logged in</source>
+        <target>sense cap sessió iniciada</target>
+      </trans-unit>
+      <trans-unit id="114">
+        <source>When: %s UTC</source>
+        <target>Quan: %s UTC</target>
+      </trans-unit>
+      <trans-unit id="115">
+        <source>From the address: %s</source>
+        <target>Des de l'adreça: %s</target>
+      </trans-unit>
+      <trans-unit id="116">
+        <source>If you or another administrator did this, there is nothing to do. If not, take its administrator rights away at once and change your password.</source>
+        <target>Si ho heu fet vós o un altre administrador, no cal fer res. Si no, traieu-li ara mateix els drets d'administrador i canvieu la contrasenya.</target>
+      </trans-unit>
+      <trans-unit id="117">
         <source>Draco Insomnis</source>
         <target>Draco Insomnis</target>
       </trans-unit>
-      <trans-unit id="107">
+      <trans-unit id="118">
         <source>Works: a database injection was recognised. In "Log only" it is written down but not stopped; switch to "Block" when you are ready.</source>
         <target>Funciona: s'ha reconegut una injecció a la base de dades. En «Només registrar» s'anota però no s'atura; passa a «Bloquejar» quan estiguis a punt.</target>
       </trans-unit>
-      <trans-unit id="108">
+      <trans-unit id="119">
         <source>Settings</source>
         <target>Configuració</target>
       </trans-unit>
-      <trans-unit id="109">
+      <trans-unit id="120">
         <source>Save</source>
         <target>Desa</target>
       </trans-unit>
-      <trans-unit id="110">
+      <trans-unit id="121">
         <source>Stops fake customer sign-ups without captchas, firewall and anti-copy limits. Open source.</source>
         <target>Atura els registres falsos de clients sense captcha, tallafoc i límits anticòpia. Codi obert.</target>
       </trans-unit>
-      <trans-unit id="111">
+      <trans-unit id="122">
         <source>Settings saved.</source>
         <target>S’ha desat la configuració.</target>
       </trans-unit>
-      <trans-unit id="112">
+      <trans-unit id="123">
         <source>Stops fake customer sign-ups without captchas: bots get no account, and every suspicious attempt is kept for 90 days as evidence for an abuse report. Nothing is ever sent back to the attacker.</source>
         <target>Atura els registres falsos de clients sense captcha: els bots no obtenen compte i cada intent sospitós es guarda 90 dies com a prova per a una denúncia d’abús. Mai no s’envia res a l’atacant.</target>
       </trans-unit>
-      <trans-unit id="113">
+      <trans-unit id="124">
         <source>Your address as the module sees it:</source>
         <target>La teva adreça tal com la veu el mòdul:</target>
       </trans-unit>
-      <trans-unit id="114">
+      <trans-unit id="125">
         <source>(connection address:</source>
         <target>(adreça de la connexió:</target>
       </trans-unit>
-      <trans-unit id="115">
+      <trans-unit id="126">
         <source>If the shop is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in "Visitor address".</source>
         <target>Si la botiga és darrere de Cloudflare o d’un altre proxy i no coincideixen amb la teva adreça real, tria l’opció corresponent a «IP del visitant».</target>
       </trans-unit>
-      <trans-unit id="116">
+      <trans-unit id="127">
         <source>Protect customer sign-ups</source>
         <target>Protegir els registres de clients</target>
       </trans-unit>
-      <trans-unit id="117">
+      <trans-unit id="128">
         <source>Adds an invisible trap and a signed page stamp to the sign-up form (account page and checkout). Bots get no account; three bot attempts in a day block the address for a week.</source>
         <target>Afegeix una trampa invisible i un segell signat de la pàgina al formulari de registre (pàgina del compte i pagament). Els bots no obtenen compte; tres intents de bot en un dia bloquegen l’adreça una setmana.</target>
       </trans-unit>
-      <trans-unit id="118">
+      <trans-unit id="129">
         <source>Yes</source>
         <target>Sí</target>
       </trans-unit>
-      <trans-unit id="119">
+      <trans-unit id="130">
         <source>No</source>
         <target>No</target>
       </trans-unit>
-      <trans-unit id="120">
+      <trans-unit id="131">
         <source>Stops requests with the shape of an attack (database injection, reading server files, running code, scripts in links) and scanners such as sqlmap or Nikto. Start with "Log only" and move to "Block" after a few days. Five attacks in 10 minutes block the address for a week; blocked addresses can still browse, but not post. Emergency exit: define('DRACO_WAF_OFF', true); in config/defines_custom.inc.php.</source>
         <target>Atura les peticions amb forma d’atac (injecció a la base de dades, lectura de fitxers del servidor, execució de codi, scripts als enllaços) i els escàners com sqlmap o Nikto. Comença amb «Només registrar» i passa a «Bloqueja» al cap d’uns dies. Cinc atacs en 10 minuts bloquegen l’adreça una setmana; les adreces bloquejades poden continuar navegant, però no enviar res. Sortida d’emergència: define('DRACO_WAF_OFF', true); a config/defines_custom.inc.php.</target>
       </trans-unit>
-      <trans-unit id="121">
+      <trans-unit id="132">
         <source>More pages per minute than a person reads get "429 Too many requests" until the minute ends. Logged-in customers, your own addresses and search engines verified by DNS (Google, Bing, Apple, Yandex) are never limited.</source>
         <target>Qui demana més pàgines per minut de les que llegeix una persona rep «429 Too many requests» fins que acaba el minut. Els clients amb la sessió iniciada, les teves pròpies adreces i els cercadors verificats per DNS (Google, Bing, Apple, Yandex) no es limiten mai.</target>
       </trans-unit>
-      <trans-unit id="122">
+      <trans-unit id="133">
         <source>Leave "Connection address" unless the shop is behind a proxy: a header can be forged by anyone.</source>
         <target>Deixa «Adreça de la connexió» llevat que la botiga sigui darrere d’un proxy: qualsevol pot falsificar una capçalera.</target>
       </trans-unit>
-      <trans-unit id="123">
+      <trans-unit id="134">
         <source>One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot.</source>
         <target>Un rang per línia (CIDR), afegit als que el mòdul ja coneix. Ser en aquesta llista només suma punts: per si sola, mai no converteix ningú en bot.</target>
       </trans-unit>
-      <trans-unit id="124">
+      <trans-unit id="135">
         <source>This request was stopped for security reasons. If you think this is a mistake, contact the owner of the shop.</source>
         <target>Aquesta petició s’ha aturat per motius de seguretat. Si creus que és un error, contacta amb el responsable de la botiga.</target>
       </trans-unit>
-      <trans-unit id="125">
+      <trans-unit id="136">
         <source>The header is ignored: this connection (%s) does not come from Cloudflare or from a trusted proxy. If your proxy is on the internet, add its addresses in "Trusted proxies".</source>
         <target>La capçalera s’ignora: aquesta connexió (%s) no ve de Cloudflare ni d’un proxy de confiança. Si el teu proxy és a internet, afegeix-ne les adreces a «Proxies de confiança».</target>
       </trans-unit>
-      <trans-unit id="126">
+      <trans-unit id="137">
         <source>Nothing was blocked: the value is not valid, belongs to an employee, or is your own address.</source>
         <target>No s’ha bloquejat res: el valor no és vàlid, pertany a un treballador o és la teva pròpia adreça.</target>
       </trans-unit>
-      <trans-unit id="127">
+      <trans-unit id="138">
         <source>Most of your customers may come from many countries, and an attacker changes country with a VPN. Filter only logging in, signing up and forms, and start with "Log only". Employees, people you let through and search engines are never filtered. Needs the firewall on (log or block).</source>
         <target>Els teus clients poden venir de molts països, i un atacant canvia de país amb una VPN. Filtra només l’inici de sessió, el registre i els formularis, i comença amb «Només registrar». Els treballadors, les persones que deixes passar i els cercadors no es filtren mai. Cal el tallafoc engegat (registrar o bloquejar).</target>
       </trans-unit>
-      <trans-unit id="128">
+      <trans-unit id="139">
         <source>The whole shop</source>
         <target>Tota la botiga</target>
       </trans-unit>
-      <trans-unit id="129">
+      <trans-unit id="140">
         <source>On shop pages: no sniffing of file types, no framing by other sites, less referrer data, no camera, microphone or location for embedded content. Never one already sent.</source>
         <target>A les pàgines de la botiga: sense endevinar tipus de fitxer, sense incrustar-les en altres llocs, menys dades de procedència, sense càmera, micròfon ni ubicació per al contingut incrustat. Mai una que ja s’enviï.</target>
       </trans-unit>
-      <trans-unit id="130">
+      <trans-unit id="141">
         <source>Only when the whole shop works on HTTPS and will keep working: browsers remember it and refuse plain HTTP until it expires.</source>
         <target>Només si tota la botiga funciona amb HTTPS i hi continuarà funcionant: els navegadors ho recorden i rebutgen l’HTTP fins que caduca.</target>
       </trans-unit>
-      <trans-unit id="131">
+      <trans-unit id="142">
         <source>Never an employee, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6).</source>
         <target>Mai un treballador ni la teva pròpia adreça. Rangs no més amplis que /16 (IPv4) o /32 (IPv6).</target>
       </trans-unit>
-      <trans-unit id="132">
+      <trans-unit id="143">
         <source>A visitor stopped by the firewall asks for a review. Open the Draco Insomnis module to let them through or not.</source>
         <target>Un visitant aturat pel tallafoc demana una revisió. Obre el mòdul Draco Insomnis per deixar-lo passar o no.</target>
       </trans-unit>
-      <trans-unit id="133">
+      <trans-unit id="144">
         <source>Thank you. The owner of the shop will look at it and, if it was a mistake, let you through.</source>
         <target>Gràcies. El responsable de la botiga ho mirarà i, si ha estat un error, et deixarà passar.</target>
       </trans-unit>
-      <trans-unit id="134">
+      <trans-unit id="145">
         <source>This request was stopped for security reasons. If you think this is a mistake, tell the owner of the shop what you were doing:</source>
         <target>Aquesta petició s’ha aturat per motius de seguretat. Si creus que és un error, explica al responsable de la botiga què estaves fent:</target>
       </trans-unit>
-      <trans-unit id="135">
+      <trans-unit id="146">
         <source>The test could not reach the shop from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts.</source>
         <target>La prova no ha pogut arribar a la botiga des del mateix servidor (alguns allotjaments no ho permeten). El tallafoc pot funcionar igualment: mira els últims intents.</target>
       </trans-unit>
-      <trans-unit id="136">
+      <trans-unit id="147">
         <source>The test was stopped before it reached PrestaShop, by the hosting's own firewall. Good: two layers.</source>
         <target>La prova s’ha aturat abans d’arribar a PrestaShop, al tallafoc del mateix allotjament. Bé: dues capes.</target>
       </trans-unit>
-      <trans-unit id="137">
+      <trans-unit id="148">
         <source>%1$d attacks seen, %2$d blocked.</source>
         <target>%1$d atacs vistos, %2$d bloquejats.</target>
       </trans-unit>
-      <trans-unit id="138">
+      <trans-unit id="149">
         <source>Sends a harmless attack-shaped request to the shop and tells you what happened. It is not logged.</source>
         <target>Envia a la botiga una petició inofensiva amb forma d’atac i t’explica què ha passat. No queda registrada.</target>
       </trans-unit>
-      <trans-unit id="139">
+      <trans-unit id="150">
         <source>From 8 to 64 characters; 0 leaves only the shop's own rules. Applied when a customer creates an account or changes the password.</source>
         <target>De 8 a 64 caràcters; amb 0 queden només les regles de la botiga. S’aplica quan un client crea un compte o canvia la contrasenya.</target>
       </trans-unit>
-      <trans-unit id="140">
+      <trans-unit id="151">
         <source>Asks Have I Been Pwned with k-anonymity: only 5 characters of the password's SHA-1 leave the shop, never the password. If the service does not answer in 3 seconds, the password is accepted.</source>
         <target>Pregunta a Have I Been Pwned amb k-anonimat: de la botiga només en surten 5 caràcters de l’SHA-1 de la contrasenya, mai la contrasenya. Si el servei no respon en 3 segons, la contrasenya s’accepta.</target>
       </trans-unit>
-      <trans-unit id="141">
+      <trans-unit id="152">
         <source>PHP never runs from the media folders</source>
         <target>El PHP mai s'executa des de les carpetes de mèdia</target>
       </trans-unit>
-      <trans-unit id="142">
+      <trans-unit id="153">
         <source>A rule in the .htaccess of img/ and upload/: a PHP file there is refused when someone asks for it from the web, which is how a file upload flaw is used. Checked with harmless requests and undone by itself if the server does not obey it (nginx) or the shop stops answering.</source>
         <target>Una regla al .htaccess d'img/ i upload/: un fitxer PHP d'allà es rebutja quan algú el demana des del web, que és com s'aprofita una fallada de pujada de fitxers. Es comprova amb peticions inofensives i es desfà sola si el servidor no l'obeeix (nginx) o la botiga deixa de respondre.</target>
       </trans-unit>
-      <trans-unit id="143">
+      <trans-unit id="154">
         <source>PHP files in img/ and upload/ are refused from the web: checked with harmless requests.</source>
         <target>Els fitxers PHP d'img/ i upload/ es rebutgen des del web: comprovat amb peticions inofensives.</target>
       </trans-unit>
-      <trans-unit id="144">
+      <trans-unit id="155">
         <source>Switched off: a PHP file written in img/ or upload/ could be run from the web.</source>
         <target>Desactivat: un fitxer PHP escrit a img/ o upload/ es podria executar des del web.</target>
       </trans-unit>
-      <trans-unit id="145">
+      <trans-unit id="156">
         <source>The server does not obey the .htaccess rule (nginx?), so it was taken away again. Ask your hosting to deny .php in img/ and upload/.</source>
         <target>El servidor no obeeix la regla .htaccess (nginx?), així que s'ha tret un altre cop. Demana al teu allotjament que denegui .php a img/ i upload/.</target>
       </trans-unit>
-      <trans-unit id="146">
+      <trans-unit id="157">
         <source>The .htaccess of img/ or upload/ cannot be written, or the shop cannot ask itself: nothing was changed.</source>
         <target>No es pot escriure el .htaccess d'img/ o upload/, o la botiga no pot fer una petició a la seva pròpia adreça: no s'ha canviat res.</target>
       </trans-unit>
-      <trans-unit id="147">
+      <trans-unit id="158">
         <source>With the rule, the shop or its pictures stopped answering, so it was taken away again.</source>
         <target>Amb la regla, la botiga o les seves imatges han deixat de respondre, així que s'ha tret un altre cop.</target>
       </trans-unit>
-      <trans-unit id="148">
+      <trans-unit id="159">
         <source>Not checked yet.</source>
         <target>Encara no comprovat.</target>
       </trans-unit>
-      <trans-unit id="149">
+      <trans-unit id="160">
         <source>Media folders</source>
         <target>Carpetes de mèdia</target>
       </trans-unit>

@@ -113,6 +113,7 @@ final class Admin
             Settings::set(Settings::UPLOADS, $uploads);
             Uploads::apply();
         }
+        Settings::set(Settings::ADMIN_ALERT, \Tools::getValue(Settings::ADMIN_ALERT) ? '1' : '0');
         Settings::set(Settings::PWD_MIN, (string) max(0, min(64, (int) \Tools::getValue(Settings::PWD_MIN))));
         Settings::set(Settings::PWD_BREACHED, \Tools::getValue(Settings::PWD_BREACHED) ? '1' : '0');
     }
@@ -238,6 +239,14 @@ final class Admin
                         'values' => [['id' => 'u_on', 'value' => 1, 'label' => $this->t('Yes')], ['id' => 'u_off', 'value' => 0, 'label' => $this->t('No')]],
                     ],
                     [
+                        'type' => 'switch',
+                        'label' => $this->t('E-mail when a new administrator appears'),
+                        'name' => Settings::ADMIN_ALERT,
+                        'is_bool' => true,
+                        'desc' => $this->t("An e-mail to the site's address as soon as an account becomes an administrator, with who did it and from where. An account written straight into the database is found within minutes too. At most 20 e-mails a day."),
+                        'values' => [['id' => 'a_on', 'value' => 1, 'label' => $this->t('Yes')], ['id' => 'a_off', 'value' => 0, 'label' => $this->t('No')]],
+                    ],
+                    [
                         'type' => 'text',
                         'label' => $this->t('Minimum password length'),
                         'name' => Settings::PWD_MIN,
@@ -294,6 +303,7 @@ final class Admin
             Settings::HEADERS => Settings::get(Settings::HEADERS) === '1',
             Settings::HSTS => Settings::get(Settings::HSTS) === '1',
             Settings::UPLOADS => Uploads::enabled(),
+            Settings::ADMIN_ALERT => NewAdmin::enabled(),
             Settings::PWD_MIN => Settings::get(Settings::PWD_MIN) ?: '0',
             Settings::PWD_BREACHED => Settings::get(Settings::PWD_BREACHED) === '1',
             Settings::NETS => Settings::get(Settings::NETS),

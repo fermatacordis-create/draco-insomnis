@@ -164,6 +164,10 @@
 					<option value="1">JYES</option>
 				</field>
 				<field name="uploads" type="dracouploads" label="" />
+				<field name="admin_alert" type="radio" layout="joomla.form.field.radio.switcher" label="PLG_SYSTEM_DRACOINSOMNIS_ADMIN_ALERT_LABEL" description="PLG_SYSTEM_DRACOINSOMNIS_ADMIN_ALERT_DESC" default="1" filter="integer">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
 				<field name="headers" type="radio" layout="joomla.form.field.radio.switcher" label="PLG_SYSTEM_DRACOINSOMNIS_HEADERS_LABEL" description="PLG_SYSTEM_DRACOINSOMNIS_HEADERS_DESC" default="0" filter="integer">
 					<option value="0">JNO</option>
 					<option value="1">JYES</option>

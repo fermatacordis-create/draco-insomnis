@@ -278,6 +278,39 @@ msgstr "परिणाम"
 msgid "Sent"
 msgstr "भेजा गया"
 
+msgid "E-mail when a new administrator appears"
+msgstr "नया एडमिनिस्ट्रेटर आने पर ई-मेल"
+
+msgid "An e-mail to the site's address as soon as an account becomes an administrator, with who did it and from where. An account written straight into the database is found within minutes too. At most 20 e-mails a day."
+msgstr "जैसे ही कोई खाता एडमिनिस्ट्रेटर बनता है, साइट के पते पर एक ई-मेल जाता है, जिसमें बताया जाता है कि यह किसने किया और कहाँ से किया। सीधे डेटाबेस में लिखा गया खाता भी कुछ ही मिनटों में पकड़ लिया जाता है। एक दिन में अधिकतम 20 ई-मेल।"
+
+msgid "A new administrator"
+msgstr "एक नया एडमिनिस्ट्रेटर"
+
+msgid "%1$s (%2$s) became an administrator of %3$s, %4$s."
+msgstr "%1$s (%2$s) %3$s का एडमिनिस्ट्रेटर बन गया, %4$s।"
+
+msgid "by %s, logged in"
+msgstr "%s द्वारा, लॉग इन रहते हुए"
+
+msgid "from the server's command line"
+msgstr "सर्वर की कमांड लाइन से"
+
+msgid "found by Draco's periodic check: it was not made through the site's own screens (perhaps straight in the database)"
+msgstr "Draco की नियमित जाँच में मिला: यह साइट की अपनी स्क्रीन से नहीं बनाया गया था (शायद सीधे डेटाबेस में)"
+
+msgid "with nobody logged in"
+msgstr "किसी के लॉग इन हुए बिना"
+
+msgid "When: %s UTC"
+msgstr "कब: %s UTC"
+
+msgid "From the address: %s"
+msgstr "इस पते से: %s"
+
+msgid "If you or another administrator did this, there is nothing to do. If not, take its administrator rights away at once and change your password."
+msgstr "अगर यह आपने या किसी दूसरे एडमिनिस्ट्रेटर ने किया है, तो कुछ करने की ज़रूरत नहीं है। अगर नहीं, तो तुरंत इसके एडमिनिस्ट्रेटर अधिकार हटा दें और अपना पासवर्ड बदलें।"
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "कभी कोई एडमिन नहीं, न आपका अपना पता। रेंज /16 (IPv4) या /32 (IPv6) से चौड़ी नहीं।"
 

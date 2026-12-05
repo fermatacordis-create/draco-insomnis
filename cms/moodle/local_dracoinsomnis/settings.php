@@ -71,6 +71,8 @@ if ($hassiteconfig) {
         get_string('pwdmin_desc', 'local_dracoinsomnis'), 0, PARAM_INT));
     $settings->add(new admin_setting_configcheckbox('local_dracoinsomnis/pwd_breached', get_string('pwdbreached', 'local_dracoinsomnis'),
         get_string('pwdbreached_desc', 'local_dracoinsomnis'), 0));
+    $settings->add(new admin_setting_configcheckbox('local_dracoinsomnis/admin_alert', get_string('adminalert', 'local_dracoinsomnis'),
+        get_string('adminalert_desc', 'local_dracoinsomnis'), 1));
     $ADMIN->add('localplugins', $settings);
 
     $ADMIN->add('localplugins', new admin_externalpage('local_dracoinsomnis_mail',

@@ -15,6 +15,17 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['adminalert'] = 'E-mail saat administrator baru muncul';
+$string['adminalert_desc'] = 'E-mail ke alamat situs begitu sebuah akun menjadi administrator, berisi siapa yang melakukannya dan dari mana. Akun yang ditulis langsung ke database juga ditemukan dalam hitungan menit. Maksimal 20 e-mail per hari.';
+$string['adminnew_bycli'] = 'dari baris perintah server';
+$string['adminnew_bynobody'] = 'tanpa ada yang masuk';
+$string['adminnew_bytimer'] = 'ditemukan oleh pemeriksaan berkala Draco: akun ini tidak dibuat melalui layar situs itu sendiri (mungkin langsung di database)';
+$string['adminnew_byuser'] = 'oleh {$a}, saat sedang masuk';
+$string['adminnew_from'] = 'Dari alamat: {$a}';
+$string['adminnew_intro'] = '{$a->user} ({$a->email}) menjadi administrator {$a->site}, {$a->by}.';
+$string['adminnew_tail'] = 'Jika Anda atau administrator lain yang melakukannya, tidak ada yang perlu dilakukan. Jika bukan, segera cabut hak administratornya dan ganti kata sandi Anda.';
+$string['adminnew_title'] = 'Administrator baru';
+$string['adminnew_when'] = 'Waktu: {$a} UTC';
 $string['autoblock'] = 'Otomatis: {$a} percobaan bot dalam 24 jam';
 $string['block'] = 'Blokir';
 $string['blockadd'] = 'Blokir alamat atau rentang';

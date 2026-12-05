@@ -278,6 +278,39 @@ msgstr "முடிவு"
 msgid "Sent"
 msgstr "அனுப்பப்பட்டது"
 
+msgid "E-mail when a new administrator appears"
+msgstr "புதிய நிர்வாகி தோன்றும்போது மின்னஞ்சல்"
+
+msgid "An e-mail to the site's address as soon as an account becomes an administrator, with who did it and from where. An account written straight into the database is found within minutes too. At most 20 e-mails a day."
+msgstr "ஒரு கணக்கு நிர்வாகியாக மாறியவுடன் தளத்தின் முகவரிக்கு ஒரு மின்னஞ்சல், அதை யார் செய்தார், எங்கிருந்து என்ற விவரத்துடன். தரவுத்தளத்தில் நேரடியாக எழுதப்பட்ட கணக்கும் சில நிமிடங்களுக்குள் கண்டறியப்படும். ஒரு நாளைக்கு அதிகபட்சம் 20 மின்னஞ்சல்கள்."
+
+msgid "A new administrator"
+msgstr "புதிய நிர்வாகி"
+
+msgid "%1$s (%2$s) became an administrator of %3$s, %4$s."
+msgstr "%1$s (%2$s) என்பவர் %3$s தளத்தின் நிர்வாகியாக ஆனார், %4$s."
+
+msgid "by %s, logged in"
+msgstr "%s மூலம், உள்நுழைந்த நிலையில்"
+
+msgid "from the server's command line"
+msgstr "சேவையகத்தின் கட்டளை வரியிலிருந்து"
+
+msgid "found by Draco's periodic check: it was not made through the site's own screens (perhaps straight in the database)"
+msgstr "Draco-வின் காலமுறை சோதனையில் கண்டறியப்பட்டது: இது தளத்தின் சொந்தத் திரைகள் வழியாகச் செய்யப்படவில்லை (ஒருவேளை நேரடியாகத் தரவுத்தளத்தில்)"
+
+msgid "with nobody logged in"
+msgstr "யாரும் உள்நுழையாத நிலையில்"
+
+msgid "When: %s UTC"
+msgstr "எப்போது: %s UTC"
+
+msgid "From the address: %s"
+msgstr "முகவரி: %s"
+
+msgid "If you or another administrator did this, there is nothing to do. If not, take its administrator rights away at once and change your password."
+msgstr "நீங்கள் அல்லது வேறு நிர்வாகி இதைச் செய்திருந்தால், செய்ய வேண்டியது எதுவும் இல்லை. இல்லையெனில், அதன் நிர்வாக உரிமைகளை உடனே நீக்கி, உங்கள் கடவுச்சொல்லை மாற்றுங்கள்."
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "ஒருபோதும் நிர்வாகி இல்லை, உங்கள் சொந்த முகவரியும் இல்லை. வரம்புகள் /16 (IPv4) அல்லது /32 (IPv6)-ஐ விட அகலமாக இருக்கக் கூடாது."
 

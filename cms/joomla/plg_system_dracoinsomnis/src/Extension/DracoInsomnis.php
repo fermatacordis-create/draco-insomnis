@@ -53,6 +53,7 @@ final class DracoInsomnis extends CMSPlugin implements SubscriberInterface
             'onExtensionAfterSave' => 'onExtensionAfterSave',
             'onExtensionBeforeUninstall' => 'onExtensionBeforeUninstall',
             'onUserBeforeSave' => 'onUserBeforeSave',
+            'onUserAfterSave' => 'onUserAfterSave',
         ];
     }
 
@@ -104,6 +105,11 @@ final class DracoInsomnis extends CMSPlugin implements SubscriberInterface
     public function onAfterRoute(Event $event): void
     {
         $app = $this->getApplication();
+        // A new administrator written straight into the database: every 10 minutes, checked on back-end
+        // requests and on one site request in 20.
+        if ($app->isClient('administrator') || random_int(1, 20) === 1) {
+            \Notorius\Plugin\System\DracoInsomnis\NewAdmin::timer($this->host(), (int) $this->params->get('admin_alert', 1) === 1);
+        }
         if ($app->isClient('administrator')) {
             $this->uploadsOnce();
 
@@ -245,6 +251,15 @@ final class DracoInsomnis extends CMSPlugin implements SubscriberInterface
         $problem = Passwords::problem($this->host(), $password);
         if ($problem !== '') {
             throw new \RuntimeException($problem);
+        }
+    }
+
+    /** A user was saved: if it can now administer the whole site, the owner hears of it at once. */
+    public function onUserAfterSave(Event $event): void
+    {
+        $ok = method_exists($event, 'getSavingResult') ? $event->getSavingResult() : ($event->getArguments()[2] ?? true);
+        if ($ok) {
+            \Notorius\Plugin\System\DracoInsomnis\NewAdmin::check($this->host(), (int) $this->params->get('admin_alert', 1) === 1, false);
         }
     }
 

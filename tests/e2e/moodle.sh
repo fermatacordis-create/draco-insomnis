@@ -222,7 +222,27 @@ echo "     fake Googlebot codes:$gcodes"
 cfg pace_mode off
 cfg anticopy_rate_ip 120
 reset
-rm -f "$jar" "$jar".* "$MDH" "$RESP"
 
+echo "== new administrator"
+# Moodle's own screen logs the change of the site administrators list (config_log_created): told at once.
+# A list changed straight in the database is found by the daily task, which reads the database itself.
+mphp() { $P -r 'define("CLI_SCRIPT", true); require getcwd() . "/config.php"; '"$1"; }
+mphp '\local_dracoinsomnis\new_admin::check(true);' >/dev/null 2>&1
+mphp 'echo get_config("local_dracoinsomnis", "knownadmins");' | grep -q '^v1:' && ok "the site administrators there are kept" || ko "no list kept"
+mphp '$DB->delete_records("local_dracoinsomnis_events", ["endpoint" => "admin:new"]);'
+nev() { cnt "SELECT COUNT(*) FROM {local_dracoinsomnis_events} WHERE endpoint='admin:new' AND fields LIKE '%$1%'"; }
+mkuser() { mphp 'require_once $CFG->dirroot . "/user/lib.php"; echo user_create_user(["username" => "'"$1"'", "email" => "'"$2"'", "firstname" => "Draco", "lastname" => "E2E", "auth" => "manual", "confirmed" => 1, "mnethostid" => $CFG->mnet_localhost_id, "password" => "Draco-e2e-2026!x"]);'; }
+a=$(mkuser dracoscreen draco.screen@example.org)
+mphp '$old = $CFG->siteadmins; $new = $old . ",'"$a"'"; set_config("siteadmins", $new); add_to_config_log("siteadmins", $old, $new, "core");' >/dev/null 2>&1
+[ "$(nev draco.screen@example.org)" = 1 ] && [ "$(nev '\"by\":\"cli\"')" = 1 ] && ok "a site administrator added the way Moodle's screen does it: logged at once" || ko "observer: $(nev draco.screen@example.org)"
+b=$(mkuser dracosql draco.sql@example.org)
+mphp '$DB->set_field("config", "value", $CFG->siteadmins . ",'"$b"'", ["name" => "siteadmins"]);'
+$P admin/cli/scheduled_task.php --execute='\local_dracoinsomnis\task\cleanup' >/dev/null 2>&1
+[ "$(nev draco.sql@example.org)" = 1 ] && [ "$(nev '\"by\":\"timer\"')" = 1 ] && ok "a site administrator written straight into the database: found by the daily task" || ko "SQL admin: $(nev draco.sql@example.org)"
+mphp 'echo get_config("local_dracoinsomnis", "mail_log");' | grep -q 'A new administrator' && ok "the e-mail went to the main administrator (mail log)" || ko "no e-mail in the log"
+mphp '$ids = array_diff(explode(",", $CFG->siteadmins), ["'"$a"'", "'"$b"'"]); $DB->set_field("config", "value", implode(",", $ids), ["name" => "siteadmins"]); purge_all_caches(); require_once $CFG->dirroot . "/user/lib.php"; foreach (["'"$a"'", "'"$b"'"] as $id) { if ($u = $DB->get_record("user", ["id" => $id])) { delete_user($u); } }' >/dev/null 2>&1
+reset
+
+rm -f "$jar" "$jar".* "$MDH" "$RESP"
 echo "== done: $pass ok, $fail failed"
 [ "$fail" = 0 ]

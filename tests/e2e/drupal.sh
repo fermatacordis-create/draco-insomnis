@@ -257,5 +257,29 @@ if [ "${I18N:-}" = 1 ]; then
   [ "$tr" = "Administrer Draco Insomnis" ] && ok "the module's French is imported: $tr" || ko "French not imported: [$tr]"
 fi
 
+echo "== new administrator"
+# Drupal saving a user tells at once (here from Drush: «the server's command line»); a role given straight
+# in the database is found by the next check (cron, and every 10 minutes on a request). Queries go through
+# Drupal's database API, so they work on SQLite too.
+dq() { Q="$1" A="${2:-}" $D php:eval 'echo \Drupal::database()->query(getenv("Q"), getenv("A") !== "" ? [":a" => getenv("A")] : [])->fetchField();' 2>/dev/null; }
+nev() { dq "SELECT COUNT(*) FROM {draco_insomnis_events} WHERE endpoint = 'admin:new' AND fields LIKE :a" "%$1%"; }
+$D php:eval '\Drupal\draco_insomnis\NewAdmin::check(TRUE);' >/dev/null 2>&1
+[[ "$($D sget draco_insomnis.admins 2>/dev/null)" == v1:* ]] && ok "the administrators there are kept" || ko "no list kept"
+dq "DELETE FROM {draco_insomnis_events} WHERE endpoint = 'admin:new'" >/dev/null
+$D user:create dracocli --mail=draco.cli@example.org --password='Draco-e2e-2026!x' >/dev/null 2>&1
+[ "$(nev draco.cli@example.org)" = 0 ] && ok "a plain new user is no news" || ko "plain user reported"
+$D user:role:add administrator dracocli >/dev/null 2>&1
+[ "$(nev draco.cli@example.org)" = 1 ] && [ "$(nev '"by":"cli"')" = 1 ] && ok "administrator role given through Drupal: logged at once, from the command line" || ko "role add: $(nev draco.cli@example.org) / $(nev '"by":"cli"')"
+$D user:create dracosql --mail=draco.sql@example.org --password='Draco-e2e-2026!x' >/dev/null 2>&1
+uid=$(dq "SELECT uid FROM {users_field_data} WHERE mail = :a" draco.sql@example.org)
+Q="$uid" $D php:eval '$u = (int) getenv("Q"); \Drupal::database()->insert("user__roles")->fields(["bundle" => "user", "deleted" => 0, "entity_id" => $u, "revision_id" => $u, "langcode" => "en", "delta" => 0, "roles_target_id" => "administrator"])->execute();' >/dev/null 2>&1
+$D sdel draco_insomnis.admins_at >/dev/null 2>&1
+$D cron >/dev/null 2>&1
+[ "$(nev draco.sql@example.org)" = 1 ] && [ "$(nev '"by":"timer"')" = 1 ] && ok "administrator role written straight into the database: found by cron" || ko "SQL role (uid [$uid]): $(nev draco.sql@example.org) / $(nev '"by":"timer"')"
+$D sdel draco_insomnis.admins_at >/dev/null 2>&1; $D cron >/dev/null 2>&1
+[ "$(nev draco.sql@example.org)" = 1 ] && ok "told once" || ko "told twice"
+$D user:cancel --delete-content -y dracocli >/dev/null 2>&1; $D user:cancel --delete-content -y dracosql >/dev/null 2>&1
+reset
+
 echo "== done: $pass ok, $fail failed"
 [ "$fail" = 0 ]

@@ -278,6 +278,39 @@ msgstr "ውጤት"
 msgid "Sent"
 msgstr "ተልኳል"
 
+msgid "E-mail when a new administrator appears"
+msgstr "አዲስ አስተዳዳሪ ሲመጣ የሚላክ ኢሜይል"
+
+msgid "An e-mail to the site's address as soon as an account becomes an administrator, with who did it and from where. An account written straight into the database is found within minutes too. At most 20 e-mails a day."
+msgstr "አንድ መለያ አስተዳዳሪ እንደሆነ ወዲያውኑ ወደ ድር ጣቢያው አድራሻ ኢሜይል ይላካል፤ ማን እና ከየት እንዳደረገው ይገልጻል። በቀጥታ በመረጃ ቋቱ ውስጥ የተጻፈ መለያም በደቂቃዎች ውስጥ ይገኛል። በቀን ቢበዛ 20 ኢሜይሎች።"
+
+msgid "A new administrator"
+msgstr "አዲስ አስተዳዳሪ"
+
+msgid "%1$s (%2$s) became an administrator of %3$s, %4$s."
+msgstr "%1$s (%2$s) የ%3$s አስተዳዳሪ ሆነ፣ %4$s።"
+
+msgid "by %s, logged in"
+msgstr "በ%s፣ ገብቶ ሳለ"
+
+msgid "from the server's command line"
+msgstr "ከአገልጋዩ የትዕዛዝ መስመር"
+
+msgid "found by Draco's periodic check: it was not made through the site's own screens (perhaps straight in the database)"
+msgstr "በDraco ወቅታዊ ፍተሻ ተገኝቷል፤ በድር ጣቢያው የራሱ ገጾች አልተደረገም (ምናልባት በቀጥታ በመረጃ ቋቱ ውስጥ)"
+
+msgid "with nobody logged in"
+msgstr "ማንም ሳይገባ"
+
+msgid "When: %s UTC"
+msgstr "መቼ፦ %s UTC"
+
+msgid "From the address: %s"
+msgstr "ከአድራሻው፦ %s"
+
+msgid "If you or another administrator did this, there is nothing to do. If not, take its administrator rights away at once and change your password."
+msgstr "እርስዎ ወይም ሌላ አስተዳዳሪ ይህን ካደረጋችሁ ምንም ማድረግ አያስፈልግም። ካልሆነ የአስተዳዳሪ መብቱን ወዲያውኑ ያንሱ እና የይለፍ ቃልዎን ይቀይሩ።"
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "በጭራሽ አስተዳዳሪ ወይም የራስዎ አድራሻ አይደለም። ክልሎች ከ/16 (IPv4) ወይም /32 (IPv6) አይበልጡም።"
 

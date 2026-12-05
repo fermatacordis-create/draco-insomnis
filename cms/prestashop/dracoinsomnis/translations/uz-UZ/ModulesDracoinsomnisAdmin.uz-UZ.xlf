@@ -423,178 +423,222 @@
         <target>Qayta tekshirish</target>
       </trans-unit>
       <trans-unit id="106">
+        <source>E-mail when a new administrator appears</source>
+        <target>Yangi administrator paydo bo‘lganda e-pochta</target>
+      </trans-unit>
+      <trans-unit id="107">
+        <source>An e-mail to the site's address as soon as an account becomes an administrator, with who did it and from where. An account written straight into the database is found within minutes too. At most 20 e-mails a day.</source>
+        <target>Hisob administrator bo‘lishi bilan sayt manziliga e-pochta yuboriladi: uni kim va qayerdan qilgani ko‘rsatiladi. To‘g‘ridan-to‘g‘ri ma’lumotlar bazasiga yozilgan hisob ham bir necha daqiqada topiladi. Kuniga ko‘pi bilan 20 ta e-pochta.</target>
+      </trans-unit>
+      <trans-unit id="108">
+        <source>A new administrator</source>
+        <target>Yangi administrator</target>
+      </trans-unit>
+      <trans-unit id="109">
+        <source>%1$s (%2$s) became an administrator of %3$s, %4$s.</source>
+        <target>%1$s (%2$s) %3$s saytining administratori bo‘ldi, %4$s.</target>
+      </trans-unit>
+      <trans-unit id="110">
+        <source>by %s, logged in</source>
+        <target>%s tomonidan, tizimga kirgan holda</target>
+      </trans-unit>
+      <trans-unit id="111">
+        <source>from the server's command line</source>
+        <target>serverning buyruq qatoridan</target>
+      </trans-unit>
+      <trans-unit id="112">
+        <source>found by Draco's periodic check: it was not made through the site's own screens (perhaps straight in the database)</source>
+        <target>Draco davriy tekshiruvida topildi: u saytning o‘z ekranlari orqali qilinmagan (ehtimol, to‘g‘ridan-to‘g‘ri ma’lumotlar bazasida)</target>
+      </trans-unit>
+      <trans-unit id="113">
+        <source>with nobody logged in</source>
+        <target>hech kim tizimga kirmagan holda</target>
+      </trans-unit>
+      <trans-unit id="114">
+        <source>When: %s UTC</source>
+        <target>Vaqt: %s UTC</target>
+      </trans-unit>
+      <trans-unit id="115">
+        <source>From the address: %s</source>
+        <target>Manzildan: %s</target>
+      </trans-unit>
+      <trans-unit id="116">
+        <source>If you or another administrator did this, there is nothing to do. If not, take its administrator rights away at once and change your password.</source>
+        <target>Buni siz yoki boshqa administrator qilgan bo‘lsangiz, hech narsa qilish shart emas. Aks holda, uning administrator huquqlarini darhol olib tashlang va parolingizni o‘zgartiring.</target>
+      </trans-unit>
+      <trans-unit id="117">
         <source>Draco Insomnis</source>
         <target>Draco Insomnis</target>
       </trans-unit>
-      <trans-unit id="107">
+      <trans-unit id="118">
         <source>Works: a database injection was recognised. In "Log only" it is written down but not stopped; switch to "Block" when you are ready.</source>
         <target>Ishlaydi: maʻlumotlar bazasiga inyeksiya tanildi. «Log only» rejimida u yozib boriladi, lekin toʻxtatilmaydi; tayyor boʻlganingizda «Bloklash» ga oʻting.</target>
       </trans-unit>
-      <trans-unit id="108">
+      <trans-unit id="119">
         <source>Settings</source>
         <target>Sozlamalar</target>
       </trans-unit>
-      <trans-unit id="109">
+      <trans-unit id="120">
         <source>Save</source>
         <target>Saqlash</target>
       </trans-unit>
-      <trans-unit id="110">
+      <trans-unit id="121">
         <source>Stops fake customer sign-ups without captchas, firewall and anti-copy limits. Open source.</source>
         <target>Soxta mijoz roʻyxatdan oʻtishlarni captchasiz, firewall va nusxa koʻchirishga qarshi cheklovlar bilan toʻxtatadi. Ochiq kodli.</target>
       </trans-unit>
-      <trans-unit id="111">
+      <trans-unit id="122">
         <source>Settings saved.</source>
         <target>Sozlamalar saqlandi.</target>
       </trans-unit>
-      <trans-unit id="112">
+      <trans-unit id="123">
         <source>Stops fake customer sign-ups without captchas: bots get no account, and every suspicious attempt is kept for 90 days as evidence for an abuse report. Nothing is ever sent back to the attacker.</source>
         <target>Soxta mijoz roʻyxatdan oʻtishlarni captchasiz toʻxtatadi: botlar hisob ocholmaydi, har bir shubhali urinish esa suiisteʻmol haqida xabar berish uchun dalil sifatida 90 kun saqlanadi. Hujumchiga hech narsa qaytarib yuborilmaydi.</target>
       </trans-unit>
-      <trans-unit id="113">
+      <trans-unit id="124">
         <source>Your address as the module sees it:</source>
         <target>Module koʻrayotgan manzilingiz:</target>
       </trans-unit>
-      <trans-unit id="114">
+      <trans-unit id="125">
         <source>(connection address:</source>
         <target>(ulanish manzili:</target>
       </trans-unit>
-      <trans-unit id="115">
+      <trans-unit id="126">
         <source>If the shop is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in "Visitor address".</source>
         <target>Agar doʻkon Cloudflare yoki boshqa proxy ortida boʻlsa va bular haqiqiy manzilingizdan farq qilsa, «Visitor address» boʻlimida mos variantni tanlang.</target>
       </trans-unit>
-      <trans-unit id="116">
+      <trans-unit id="127">
         <source>Protect customer sign-ups</source>
         <target>Mijozlar roʻyxatdan oʻtishini himoya qilish</target>
       </trans-unit>
-      <trans-unit id="117">
+      <trans-unit id="128">
         <source>Adds an invisible trap and a signed page stamp to the sign-up form (account page and checkout). Bots get no account; three bot attempts in a day block the address for a week.</source>
         <target>Roʻyxatdan oʻtish shakliga (hisob sahifasi va buyurtma berish) koʻrinmas tuzoq va imzolangan sahifa muhrini qoʻshadi. Botlar hisob ocholmaydi; bir kunda uchta bot urinishi manzilni bir haftaga bloklaydi.</target>
       </trans-unit>
-      <trans-unit id="118">
+      <trans-unit id="129">
         <source>Yes</source>
         <target>Ha</target>
       </trans-unit>
-      <trans-unit id="119">
+      <trans-unit id="130">
         <source>No</source>
         <target>Yoʻq</target>
       </trans-unit>
-      <trans-unit id="120">
+      <trans-unit id="131">
         <source>Stops requests with the shape of an attack (database injection, reading server files, running code, scripts in links) and scanners such as sqlmap or Nikto. Start with "Log only" and move to "Block" after a few days. Five attacks in 10 minutes block the address for a week; blocked addresses can still browse, but not post. Emergency exit: define('DRACO_WAF_OFF', true); in config/defines_custom.inc.php.</source>
         <target>Hujum shaklidagi soʻrovlarni (maʻlumotlar bazasiga inyeksiya, server fayllarini oʻqish, kod ishga tushirish, havolalardagi skriptlar) va sqlmap yoki Nikto kabi skanerlarni toʻxtatadi. «Log only» bilan boshlang va bir necha kundan keyin «Bloklash» ga oʻting. 10 daqiqada beshta hujum manzilni bir haftaga bloklaydi; bloklangan manzillar saytni koʻrishda davom etishi mumkin, lekin hech narsa yubora olmaydi. Favqulodda chiqish: define('DRACO_WAF_OFF', true); config/defines_custom.inc.php faylida.</target>
       </trans-unit>
-      <trans-unit id="121">
+      <trans-unit id="132">
         <source>More pages per minute than a person reads get "429 Too many requests" until the minute ends. Logged-in customers, your own addresses and search engines verified by DNS (Google, Bing, Apple, Yandex) are never limited.</source>
         <target>Bir daqiqada odam oʻqiy oladiganidan koʻp sahifa soʻraganlarga daqiqa tugaguncha «429 Too many requests» beriladi. Kirgan mijozlar, oʻz manzillaringiz va DNS orqali tasdiqlangan qidiruv tizimlari (Google, Bing, Apple, Yandex) hech qachon cheklanmaydi.</target>
       </trans-unit>
-      <trans-unit id="122">
+      <trans-unit id="133">
         <source>Leave "Connection address" unless the shop is behind a proxy: a header can be forged by anyone.</source>
         <target>Doʻkon proxy ortida boʻlmasa, «Connection address» ni qoldiring: headerni har kim soxtalashtirishi mumkin.</target>
       </trans-unit>
-      <trans-unit id="123">
+      <trans-unit id="134">
         <source>One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot.</source>
         <target>Har bir qatorda bitta diapazon (CIDR), module allaqachon biladiganlarga qoʻshiladi. Bu roʻyxatda boʻlish faqat ball qoʻshadi: oʻz-oʻzidan hech kimni botga aylantirmaydi.</target>
       </trans-unit>
-      <trans-unit id="124">
+      <trans-unit id="135">
         <source>This request was stopped for security reasons. If you think this is a mistake, contact the owner of the shop.</source>
         <target>Bu soʻrov xavfsizlik sababli toʻxtatildi. Agar xato deb oʻylasangiz, doʻkon egasi bilan bogʻlaning.</target>
       </trans-unit>
-      <trans-unit id="125">
+      <trans-unit id="136">
         <source>The header is ignored: this connection (%s) does not come from Cloudflare or from a trusted proxy. If your proxy is on the internet, add its addresses in "Trusted proxies".</source>
         <target>Header eʻtiborga olinmaydi: bu ulanish (%s) Cloudflare dan yoki ishonchli proxydan kelmagan. Agar proxyingiz internetda boʻlsa, uning manzillarini «Trusted proxies» ga qoʻshing.</target>
       </trans-unit>
-      <trans-unit id="126">
+      <trans-unit id="137">
         <source>Nothing was blocked: the value is not valid, belongs to an employee, or is your own address.</source>
         <target>Hech narsa bloklanmadi: qiymat notoʻgʻri, xodimga tegishli yoki oʻz manzilingiz.</target>
       </trans-unit>
-      <trans-unit id="127">
+      <trans-unit id="138">
         <source>Most of your customers may come from many countries, and an attacker changes country with a VPN. Filter only logging in, signing up and forms, and start with "Log only". Employees, people you let through and search engines are never filtered. Needs the firewall on (log or block).</source>
         <target>Mijozlaringiz koʻp mamlakatlardan kelishi mumkin, hujumchi esa VPN bilan mamlakatni oʻzgartiradi. Faqat kirish, roʻyxatdan oʻtish va shakllarni filtrlang va «Log only» bilan boshlang. Xodimlar, oʻtkazgan odamlaringiz va qidiruv tizimlari hech qachon filtrlanmaydi. Firewall yoqilgan boʻlishi kerak (log yoki bloklash).</target>
       </trans-unit>
-      <trans-unit id="128">
+      <trans-unit id="139">
         <source>The whole shop</source>
         <target>Butun doʻkon</target>
       </trans-unit>
-      <trans-unit id="129">
+      <trans-unit id="140">
         <source>On shop pages: no sniffing of file types, no framing by other sites, less referrer data, no camera, microphone or location for embedded content. Never one already sent.</source>
         <target>Doʻkon sahifalarida: fayl turlarini aniqlash yoʻq, boshqa saytlar tomonidan ramkaga olish yoʻq, kamroq yoʻnaltiruvchi maʻlumot, joylashtirilgan kontent uchun kamera, mikrofon yoki joylashuv yoʻq. Allaqachon yuborilgan header hech qachon yuborilmaydi.</target>
       </trans-unit>
-      <trans-unit id="130">
+      <trans-unit id="141">
         <source>Only when the whole shop works on HTTPS and will keep working: browsers remember it and refuse plain HTTP until it expires.</source>
         <target>Faqat butun doʻkon HTTPS da ishlaganda va shunday ishlashda davom etganda: browserlar buni eslab qoladi va muddati tugaguncha oddiy HTTP ni rad etadi.</target>
       </trans-unit>
-      <trans-unit id="131">
+      <trans-unit id="142">
         <source>Never an employee, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6).</source>
         <target>Hech qachon xodimni yoki oʻz manzilingizni emas. Diapazonlar /16 (IPv4) yoki /32 (IPv6) dan keng boʻlmasligi kerak.</target>
       </trans-unit>
-      <trans-unit id="132">
+      <trans-unit id="143">
         <source>A visitor stopped by the firewall asks for a review. Open the Draco Insomnis module to let them through or not.</source>
         <target>Firewall toʻxtatgan tashrif buyuruvchi koʻrib chiqishni soʻraydi. Uni oʻtkazish yoki oʻtkazmaslik uchun Draco Insomnis moduleni oching.</target>
       </trans-unit>
-      <trans-unit id="133">
+      <trans-unit id="144">
         <source>Thank you. The owner of the shop will look at it and, if it was a mistake, let you through.</source>
         <target>Rahmat. Doʻkon egasi buni koʻrib chiqadi va agar xato boʻlsa, sizni oʻtkazadi.</target>
       </trans-unit>
-      <trans-unit id="134">
+      <trans-unit id="145">
         <source>This request was stopped for security reasons. If you think this is a mistake, tell the owner of the shop what you were doing:</source>
         <target>Bu soʻrov xavfsizlik sababli toʻxtatildi. Agar xato deb oʻylasangiz, doʻkon egasiga nima qilayotganingizni ayting:</target>
       </trans-unit>
-      <trans-unit id="135">
+      <trans-unit id="146">
         <source>The test could not reach the shop from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts.</source>
         <target>Sinov serverning oʻzidan doʻkonga yeta olmadi (baʻzi hostinglar bunga ruxsat bermaydi). Firewall baribir ishlashi mumkin: soʻnggi urinishlarga qarang.</target>
       </trans-unit>
-      <trans-unit id="136">
+      <trans-unit id="147">
         <source>The test was stopped before it reached PrestaShop, by the hosting's own firewall. Good: two layers.</source>
         <target>Sinov PrestaShop ga yetmasdan, hostingning oʻz firewall tomonidan toʻxtatildi. Yaxshi: ikki qatlam.</target>
       </trans-unit>
-      <trans-unit id="137">
+      <trans-unit id="148">
         <source>%1$d attacks seen, %2$d blocked.</source>
         <target>%1$d ta hujum aniqlandi, %2$d tasi bloklandi.</target>
       </trans-unit>
-      <trans-unit id="138">
+      <trans-unit id="149">
         <source>Sends a harmless attack-shaped request to the shop and tells you what happened. It is not logged.</source>
         <target>Doʻkonga zararsiz, hujumga oʻxshash soʻrov yuboradi va nima boʻlganini aytadi. U logga yozilmaydi.</target>
       </trans-unit>
-      <trans-unit id="139">
+      <trans-unit id="150">
         <source>From 8 to 64 characters; 0 leaves only the shop's own rules. Applied when a customer creates an account or changes the password.</source>
         <target>8 dan 64 gacha belgi; 0 boʻlsa, faqat doʻkonning oʻz qoidalari qoladi. Mijoz hisob yaratganda yoki passwordni oʻzgartirganda qoʻllanadi.</target>
       </trans-unit>
-      <trans-unit id="140">
+      <trans-unit id="151">
         <source>Asks Have I Been Pwned with k-anonymity: only 5 characters of the password's SHA-1 leave the shop, never the password. If the service does not answer in 3 seconds, the password is accepted.</source>
         <target>Have I Been Pwned xizmatiga k-anonimlik bilan soʻrov yuboradi: doʻkondan passwordning SHA-1 dagi faqat 5 ta belgisi chiqadi, passwordning oʻzi hech qachon chiqmaydi. Xizmat 3 soniyada javob bermasa, password qabul qilinadi.</target>
       </trans-unit>
-      <trans-unit id="141">
+      <trans-unit id="152">
         <source>PHP never runs from the media folders</source>
         <target>PHP media papkalaridan hech qachon ishlamaydi</target>
       </trans-unit>
-      <trans-unit id="142">
+      <trans-unit id="153">
         <source>A rule in the .htaccess of img/ and upload/: a PHP file there is refused when someone asks for it from the web, which is how a file upload flaw is used. Checked with harmless requests and undone by itself if the server does not obey it (nginx) or the shop stops answering.</source>
         <target>img/ va upload/ ning .htaccess faylidagi qoida: u yerdagi PHP fayl veb orqali so'ralganda rad etiladi, fayl yuklash zaifligi aynan shunday ishlatiladi. Zararsiz so'rovlar bilan tekshiriladi va server qoidaga amal qilmasa (nginx) yoki do'kon javob bermay qo'ysa, qoida o'zi bekor qilinadi.</target>
       </trans-unit>
-      <trans-unit id="143">
+      <trans-unit id="154">
         <source>PHP files in img/ and upload/ are refused from the web: checked with harmless requests.</source>
         <target>img/ va upload/ ichidagi PHP fayllar veb orqali rad etiladi: zararsiz so'rovlar bilan tekshirildi.</target>
       </trans-unit>
-      <trans-unit id="144">
+      <trans-unit id="155">
         <source>Switched off: a PHP file written in img/ or upload/ could be run from the web.</source>
         <target>O'chirilgan: img/ yoki upload/ ichiga yozilgan PHP faylni veb orqali ishga tushirish mumkin edi.</target>
       </trans-unit>
-      <trans-unit id="145">
+      <trans-unit id="156">
         <source>The server does not obey the .htaccess rule (nginx?), so it was taken away again. Ask your hosting to deny .php in img/ and upload/.</source>
         <target>Server .htaccess qoidasiga amal qilmaydi (nginx?), shuning uchun qoida yana olib tashlandi. Hostingingizdan img/ va upload/ ichida .php ni taqiqlashni so'rang.</target>
       </trans-unit>
-      <trans-unit id="146">
+      <trans-unit id="157">
         <source>The .htaccess of img/ or upload/ cannot be written, or the shop cannot ask itself: nothing was changed.</source>
         <target>img/ yoki upload/ ichidagi .htaccess ga yozib bo'lmaydi yoki do'kon o'z manziliga so'rov yubora olmaydi: hech narsa o'zgartirilmadi.</target>
       </trans-unit>
-      <trans-unit id="147">
+      <trans-unit id="158">
         <source>With the rule, the shop or its pictures stopped answering, so it was taken away again.</source>
         <target>Qoida bilan do'kon yoki uning rasmlari javob bermay qo'ydi, shuning uchun qoida yana olib tashlandi.</target>
       </trans-unit>
-      <trans-unit id="148">
+      <trans-unit id="159">
         <source>Not checked yet.</source>
         <target>Hali tekshirilmagan.</target>
       </trans-unit>
-      <trans-unit id="149">
+      <trans-unit id="160">
         <source>Media folders</source>
         <target>Media papkalari</target>
       </trans-unit>

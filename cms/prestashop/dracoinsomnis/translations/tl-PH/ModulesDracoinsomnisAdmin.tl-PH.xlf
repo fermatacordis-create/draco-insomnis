@@ -423,178 +423,222 @@
         <target>Suriin ulit</target>
       </trans-unit>
       <trans-unit id="106">
+        <source>E-mail when a new administrator appears</source>
+        <target>E-mail kapag may lumitaw na bagong administrator</target>
+      </trans-unit>
+      <trans-unit id="107">
+        <source>An e-mail to the site's address as soon as an account becomes an administrator, with who did it and from where. An account written straight into the database is found within minutes too. At most 20 e-mails a day.</source>
+        <target>Isang e-mail sa address ng site sa sandaling maging administrator ang isang account, kasama kung sino ang gumawa nito at mula saan. Matutukoy rin sa loob ng ilang minuto ang account na isinulat nang direkta sa database. Hanggang 20 e-mail kada araw.</target>
+      </trans-unit>
+      <trans-unit id="108">
+        <source>A new administrator</source>
+        <target>Isang bagong administrator</target>
+      </trans-unit>
+      <trans-unit id="109">
+        <source>%1$s (%2$s) became an administrator of %3$s, %4$s.</source>
+        <target>Naging administrator ng %3$s si %1$s (%2$s), %4$s.</target>
+      </trans-unit>
+      <trans-unit id="110">
+        <source>by %s, logged in</source>
+        <target>ni %s, naka-log in</target>
+      </trans-unit>
+      <trans-unit id="111">
+        <source>from the server's command line</source>
+        <target>mula sa command line ng server</target>
+      </trans-unit>
+      <trans-unit id="112">
+        <source>found by Draco's periodic check: it was not made through the site's own screens (perhaps straight in the database)</source>
+        <target>natagpuan ng pana-panahong pagsusuri ng Draco: hindi ito ginawa sa mga screen ng site mismo (marahil direkta sa database)</target>
+      </trans-unit>
+      <trans-unit id="113">
+        <source>with nobody logged in</source>
+        <target>na walang naka-log in</target>
+      </trans-unit>
+      <trans-unit id="114">
+        <source>When: %s UTC</source>
+        <target>Kailan: %s UTC</target>
+      </trans-unit>
+      <trans-unit id="115">
+        <source>From the address: %s</source>
+        <target>Mula sa address: %s</target>
+      </trans-unit>
+      <trans-unit id="116">
+        <source>If you or another administrator did this, there is nothing to do. If not, take its administrator rights away at once and change your password.</source>
+        <target>Kung ikaw o ibang administrator ang gumawa nito, wala nang kailangang gawin. Kung hindi, alisin agad ang mga karapatan nito bilang administrator at palitan ang iyong password.</target>
+      </trans-unit>
+      <trans-unit id="117">
         <source>Draco Insomnis</source>
         <target>Draco Insomnis</target>
       </trans-unit>
-      <trans-unit id="107">
+      <trans-unit id="118">
         <source>Works: a database injection was recognised. In "Log only" it is written down but not stopped; switch to "Block" when you are ready.</source>
         <target>Gumagana: may nakilalang injection sa database. Sa "Itala lang" ay isinusulat ito pero hindi pinipigilan; lumipat sa "Harangan" kapag handa ka na.</target>
       </trans-unit>
-      <trans-unit id="108">
+      <trans-unit id="119">
         <source>Settings</source>
         <target>Mga setting</target>
       </trans-unit>
-      <trans-unit id="109">
+      <trans-unit id="120">
         <source>Save</source>
         <target>I-save</target>
       </trans-unit>
-      <trans-unit id="110">
+      <trans-unit id="121">
         <source>Stops fake customer sign-ups without captchas, firewall and anti-copy limits. Open source.</source>
         <target>Pinipigilan ang mga pekeng pagpaparehistro ng customer nang walang captcha, may firewall at mga limitasyon laban sa pangongopya. Open source.</target>
       </trans-unit>
-      <trans-unit id="111">
+      <trans-unit id="122">
         <source>Settings saved.</source>
         <target>Na-save ang mga setting.</target>
       </trans-unit>
-      <trans-unit id="112">
+      <trans-unit id="123">
         <source>Stops fake customer sign-ups without captchas: bots get no account, and every suspicious attempt is kept for 90 days as evidence for an abuse report. Nothing is ever sent back to the attacker.</source>
         <target>Pinipigilan ang mga pekeng pagpaparehistro ng customer nang walang captcha: hindi nakakakuha ng account ang mga bot, at bawat kahina-hinalang pagtatangka ay iniimbak nang 90 araw bilang ebidensya para sa ulat ng pang-aabuso. Walang anumang ibinabalik sa umaatake.</target>
       </trans-unit>
-      <trans-unit id="113">
+      <trans-unit id="124">
         <source>Your address as the module sees it:</source>
         <target>Ang address mo ayon sa nakikita ng module:</target>
       </trans-unit>
-      <trans-unit id="114">
+      <trans-unit id="125">
         <source>(connection address:</source>
         <target>(address ng koneksyon:</target>
       </trans-unit>
-      <trans-unit id="115">
+      <trans-unit id="126">
         <source>If the shop is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in "Visitor address".</source>
         <target>Kung ang tindahan ay nasa likod ng Cloudflare o ibang proxy at iba ang mga ito sa totoong address mo, piliin ang katugmang opsyon sa “Address ng bisita”.</target>
       </trans-unit>
-      <trans-unit id="116">
+      <trans-unit id="127">
         <source>Protect customer sign-ups</source>
         <target>Protektahan ang pagpaparehistro ng customer</target>
       </trans-unit>
-      <trans-unit id="117">
+      <trans-unit id="128">
         <source>Adds an invisible trap and a signed page stamp to the sign-up form (account page and checkout). Bots get no account; three bot attempts in a day block the address for a week.</source>
         <target>Nagdadagdag ng di-nakikitang bitag at pinirmahang tatak ng pahina sa form ng pagpaparehistro (pahina ng account at checkout). Walang account ang mga bot; tatlong pagtatangka ng bot sa isang araw ay haharang sa address nang isang linggo.</target>
       </trans-unit>
-      <trans-unit id="118">
+      <trans-unit id="129">
         <source>Yes</source>
         <target>Oo</target>
       </trans-unit>
-      <trans-unit id="119">
+      <trans-unit id="130">
         <source>No</source>
         <target>Hindi</target>
       </trans-unit>
-      <trans-unit id="120">
+      <trans-unit id="131">
         <source>Stops requests with the shape of an attack (database injection, reading server files, running code, scripts in links) and scanners such as sqlmap or Nikto. Start with "Log only" and move to "Block" after a few days. Five attacks in 10 minutes block the address for a week; blocked addresses can still browse, but not post. Emergency exit: define('DRACO_WAF_OFF', true); in config/defines_custom.inc.php.</source>
         <target>Pinipigilan ang mga request na hugis-atake (injection sa database, pagbasa ng mga file ng server, pagpapatakbo ng code, script sa mga link) at mga scanner tulad ng sqlmap o Nikto. Magsimula sa “Itala lang” at lumipat sa “Harangan” makalipas ang ilang araw. Limang atake sa loob ng 10 minuto ay haharang sa address nang isang linggo; makakapag-browse pa rin ang mga hinarangang address, pero hindi makakapagpadala. Emergency na labasan: define('DRACO_WAF_OFF', true); sa config/defines_custom.inc.php.</target>
       </trans-unit>
-      <trans-unit id="121">
+      <trans-unit id="132">
         <source>More pages per minute than a person reads get "429 Too many requests" until the minute ends. Logged-in customers, your own addresses and search engines verified by DNS (Google, Bing, Apple, Yandex) are never limited.</source>
         <target>Ang humihingi ng mas maraming pahina bawat minuto kaysa sa nababasa ng tao ay makakatanggap ng “429 Too many requests” hanggang matapos ang minuto. Hindi kailanman nililimitahan ang mga naka-log in na customer, ang sarili mong mga address at ang mga search engine na beripikado sa DNS (Google, Bing, Apple, Yandex).</target>
       </trans-unit>
-      <trans-unit id="122">
+      <trans-unit id="133">
         <source>Leave "Connection address" unless the shop is behind a proxy: a header can be forged by anyone.</source>
         <target>Iwanan ang “Address ng koneksyon” maliban kung nasa likod ng proxy ang tindahan: kayang pekein ninuman ang isang header.</target>
       </trans-unit>
-      <trans-unit id="123">
+      <trans-unit id="134">
         <source>One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot.</source>
         <target>Isang saklaw bawat linya (CIDR), idinadagdag sa mga alam na ng module. Ang pagiging nasa listahang ito ay nagdadagdag lang ng puntos: mag-isa, hindi nito ginagawang bot ang sinuman.</target>
       </trans-unit>
-      <trans-unit id="124">
+      <trans-unit id="135">
         <source>This request was stopped for security reasons. If you think this is a mistake, contact the owner of the shop.</source>
         <target>Pinigilan ang request na ito para sa seguridad. Kung sa tingin mo ay pagkakamali ito, kontakin ang may-ari ng tindahan.</target>
       </trans-unit>
-      <trans-unit id="125">
+      <trans-unit id="136">
         <source>The header is ignored: this connection (%s) does not come from Cloudflare or from a trusted proxy. If your proxy is on the internet, add its addresses in "Trusted proxies".</source>
         <target>Hindi pinapansin ang header: ang koneksyong ito (%s) ay hindi galing sa Cloudflare o sa pinagkakatiwalaang proxy. Kung nasa internet ang proxy mo, idagdag ang mga address nito sa “Mga pinagkakatiwalaang proxy”.</target>
       </trans-unit>
-      <trans-unit id="126">
+      <trans-unit id="137">
         <source>Nothing was blocked: the value is not valid, belongs to an employee, or is your own address.</source>
         <target>Walang hinarangan: hindi wasto ang halaga, pag-aari ng isang empleyado, o sarili mong address.</target>
       </trans-unit>
-      <trans-unit id="127">
+      <trans-unit id="138">
         <source>Most of your customers may come from many countries, and an attacker changes country with a VPN. Filter only logging in, signing up and forms, and start with "Log only". Employees, people you let through and search engines are never filtered. Needs the firewall on (log or block).</source>
         <target>Maaaring galing sa maraming bansa ang mga customer mo, at nagpapalit ng bansa ang umaatake gamit ang VPN. Salain lang ang pag-log in, pagpaparehistro at mga form, at magsimula sa “Itala lang”. Hindi kailanman sinasala ang mga empleyado, ang mga taong pinadaan mo at ang mga search engine. Kailangang naka-on ang firewall (itala o harangan).</target>
       </trans-unit>
-      <trans-unit id="128">
+      <trans-unit id="139">
         <source>The whole shop</source>
         <target>Ang buong tindahan</target>
       </trans-unit>
-      <trans-unit id="129">
+      <trans-unit id="140">
         <source>On shop pages: no sniffing of file types, no framing by other sites, less referrer data, no camera, microphone or location for embedded content. Never one already sent.</source>
         <target>Sa mga pahina ng tindahan: walang panghuhula ng uri ng file, walang pag-embed sa ibang site, mas kaunting datos ng pinanggalingan, walang camera, mikropono o lokasyon para sa naka-embed na nilalaman. Hindi kailanman ang header na naipadala na.</target>
       </trans-unit>
-      <trans-unit id="130">
+      <trans-unit id="141">
         <source>Only when the whole shop works on HTTPS and will keep working: browsers remember it and refuse plain HTTP until it expires.</source>
         <target>Kapag ang buong tindahan ay gumagana sa HTTPS at mananatiling ganoon lang: tinatandaan ito ng mga browser at tumatanggi sa simpleng HTTP hanggang mag-expire.</target>
       </trans-unit>
-      <trans-unit id="131">
+      <trans-unit id="142">
         <source>Never an employee, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6).</source>
         <target>Hindi kailanman ang empleyado, at hindi rin ang sarili mong address. Mga saklaw na hindi lalawak sa /16 (IPv4) o /32 (IPv6).</target>
       </trans-unit>
-      <trans-unit id="132">
+      <trans-unit id="143">
         <source>A visitor stopped by the firewall asks for a review. Open the Draco Insomnis module to let them through or not.</source>
         <target>Humihingi ng pagsusuri ang isang bisitang pinigilan ng firewall. Buksan ang module na Draco Insomnis para padaanin siya o hindi.</target>
       </trans-unit>
-      <trans-unit id="133">
+      <trans-unit id="144">
         <source>Thank you. The owner of the shop will look at it and, if it was a mistake, let you through.</source>
         <target>Salamat. Titingnan ito ng may-ari ng tindahan at, kung pagkakamali ito, padadaanin ka.</target>
       </trans-unit>
-      <trans-unit id="134">
+      <trans-unit id="145">
         <source>This request was stopped for security reasons. If you think this is a mistake, tell the owner of the shop what you were doing:</source>
         <target>Pinigilan ang request na ito para sa seguridad. Kung sa tingin mo ay pagkakamali ito, sabihin sa may-ari ng tindahan kung ano ang ginagawa mo:</target>
       </trans-unit>
-      <trans-unit id="135">
+      <trans-unit id="146">
         <source>The test could not reach the shop from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts.</source>
         <target>Hindi maabot ng pagsubok ang tindahan mula sa mismong server (may mga hosting na hindi ito pinapayagan). Maaaring gumagana pa rin ang firewall: tingnan ang mga huling pagtatangka.</target>
       </trans-unit>
-      <trans-unit id="136">
+      <trans-unit id="147">
         <source>The test was stopped before it reached PrestaShop, by the hosting's own firewall. Good: two layers.</source>
         <target>Napigilan ang pagsubok bago umabot sa PrestaShop, ng sariling firewall ng hosting. Mabuti: dalawang patong.</target>
       </trans-unit>
-      <trans-unit id="137">
+      <trans-unit id="148">
         <source>%1$d attacks seen, %2$d blocked.</source>
         <target>%1$d pag-atakeng nakita, %2$d hinarang.</target>
       </trans-unit>
-      <trans-unit id="138">
+      <trans-unit id="149">
         <source>Sends a harmless attack-shaped request to the shop and tells you what happened. It is not logged.</source>
         <target>Nagpapadala sa tindahan ng hindi nakapipinsalang request na hugis-atake at sinasabi sa iyo kung ano ang nangyari. Hindi ito itinatala.</target>
       </trans-unit>
-      <trans-unit id="139">
+      <trans-unit id="150">
         <source>From 8 to 64 characters; 0 leaves only the shop's own rules. Applied when a customer creates an account or changes the password.</source>
         <target>Mula 8 hanggang 64 na karakter; ang 0 ay nag-iiwan lang ng sariling mga patakaran ng tindahan. Ipinapatupad kapag gumagawa ng account ang customer o nagpapalit ng password.</target>
       </trans-unit>
-      <trans-unit id="140">
+      <trans-unit id="151">
         <source>Asks Have I Been Pwned with k-anonymity: only 5 characters of the password's SHA-1 leave the shop, never the password. If the service does not answer in 3 seconds, the password is accepted.</source>
         <target>Nagtatanong sa Have I Been Pwned gamit ang k-anonymity: 5 karakter lang ng SHA-1 ng password ang lumalabas sa tindahan, hindi kailanman ang password. Kung hindi sumagot ang serbisyo sa loob ng 3 segundo, tinatanggap ang password.</target>
       </trans-unit>
-      <trans-unit id="141">
+      <trans-unit id="152">
         <source>PHP never runs from the media folders</source>
         <target>Hindi kailanman tumatakbo ang PHP mula sa mga media folder</target>
       </trans-unit>
-      <trans-unit id="142">
+      <trans-unit id="153">
         <source>A rule in the .htaccess of img/ and upload/: a PHP file there is refused when someone asks for it from the web, which is how a file upload flaw is used. Checked with harmless requests and undone by itself if the server does not obey it (nginx) or the shop stops answering.</source>
         <target>Isang patakaran sa .htaccess ng img/ at upload/: tinatanggihan ang PHP file doon kapag hiniling ito mula sa web, na siyang paraan ng pag-abuso sa butas sa pag-upload ng file. Sinusuri gamit ang mga hindi nakakapinsalang request at kusang binabawi kung hindi ito sinusunod ng server (nginx) o huminto sa pagsagot ang shop.</target>
       </trans-unit>
-      <trans-unit id="143">
+      <trans-unit id="154">
         <source>PHP files in img/ and upload/ are refused from the web: checked with harmless requests.</source>
         <target>Tinatanggihan mula sa web ang mga PHP file sa img/ at upload/: sinuri gamit ang mga hindi nakakapinsalang request.</target>
       </trans-unit>
-      <trans-unit id="144">
+      <trans-unit id="155">
         <source>Switched off: a PHP file written in img/ or upload/ could be run from the web.</source>
         <target>Naka-off: ang isang PHP file na isinulat sa img/ o upload/ ay maaaring patakbuhin mula sa web.</target>
       </trans-unit>
-      <trans-unit id="145">
+      <trans-unit id="156">
         <source>The server does not obey the .htaccess rule (nginx?), so it was taken away again. Ask your hosting to deny .php in img/ and upload/.</source>
         <target>Hindi sinusunod ng server ang patakaran ng .htaccess (nginx?), kaya inalis ito ulit. Hilingin sa iyong hosting na tanggihan ang .php sa img/ at upload/.</target>
       </trans-unit>
-      <trans-unit id="146">
+      <trans-unit id="157">
         <source>The .htaccess of img/ or upload/ cannot be written, or the shop cannot ask itself: nothing was changed.</source>
         <target>Hindi masulatan ang .htaccess ng img/ o upload/, o hindi makapag-request ang shop sa sarili nito: walang binago.</target>
       </trans-unit>
-      <trans-unit id="147">
+      <trans-unit id="158">
         <source>With the rule, the shop or its pictures stopped answering, so it was taken away again.</source>
         <target>Dahil sa patakaran, huminto sa pagsagot ang shop o ang mga larawan nito, kaya inalis ito ulit.</target>
       </trans-unit>
-      <trans-unit id="148">
+      <trans-unit id="159">
         <source>Not checked yet.</source>
         <target>Hindi pa nasusuri.</target>
       </trans-unit>
-      <trans-unit id="149">
+      <trans-unit id="160">
         <source>Media folders</source>
         <target>Mga media folder</target>
       </trans-unit>

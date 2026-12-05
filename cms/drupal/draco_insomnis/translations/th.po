@@ -278,6 +278,39 @@ msgstr "ผลลัพธ์"
 msgid "Sent"
 msgstr "ส่งแล้ว"
 
+msgid "E-mail when a new administrator appears"
+msgstr "อีเมลเมื่อมีผู้ดูแลระบบคนใหม่ปรากฏขึ้น"
+
+msgid "An e-mail to the site's address as soon as an account becomes an administrator, with who did it and from where. An account written straight into the database is found within minutes too. At most 20 e-mails a day."
+msgstr "ส่งอีเมลไปยังที่อยู่ของเว็บไซต์ทันทีที่บัญชีหนึ่งกลายเป็นผู้ดูแลระบบ พร้อมระบุว่าใครเป็นผู้ทำและทำจากที่ใด บัญชีที่ถูกเขียนลงในฐานข้อมูลโดยตรงก็จะถูกตรวจพบภายในไม่กี่นาทีเช่นกัน ส่งสูงสุด 20 อีเมลต่อวัน"
+
+msgid "A new administrator"
+msgstr "ผู้ดูแลระบบคนใหม่"
+
+msgid "%1$s (%2$s) became an administrator of %3$s, %4$s."
+msgstr "%1$s (%2$s) กลายเป็นผู้ดูแลระบบของ %3$s, %4$s"
+
+msgid "by %s, logged in"
+msgstr "โดย %s ซึ่งเข้าสู่ระบบอยู่"
+
+msgid "from the server's command line"
+msgstr "จากบรรทัดคำสั่งของเซิร์ฟเวอร์"
+
+msgid "found by Draco's periodic check: it was not made through the site's own screens (perhaps straight in the database)"
+msgstr "ตรวจพบจากการตรวจสอบตามรอบของ Draco: ไม่ได้ทำผ่านหน้าจอของเว็บไซต์เอง (อาจทำโดยตรงในฐานข้อมูล)"
+
+msgid "with nobody logged in"
+msgstr "โดยไม่มีใครเข้าสู่ระบบ"
+
+msgid "When: %s UTC"
+msgstr "เมื่อ: %s UTC"
+
+msgid "From the address: %s"
+msgstr "จากที่อยู่: %s"
+
+msgid "If you or another administrator did this, there is nothing to do. If not, take its administrator rights away at once and change your password."
+msgstr "หากคุณหรือผู้ดูแลระบบคนอื่นเป็นผู้ทำ ก็ไม่ต้องทำอะไร หากไม่ใช่ ให้ถอนสิทธิ์ผู้ดูแลระบบของบัญชีนั้นทันทีและเปลี่ยนรหัสผ่านของคุณ"
+
 msgid "Never an administrator, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6)."
 msgstr "ไม่เคยบล็อกผู้ดูแลระบบหรือที่อยู่ของคุณเอง ช่วงต้องไม่กว้างกว่า /16 (IPv4) หรือ /32 (IPv6)"
 

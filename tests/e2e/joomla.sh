@@ -195,7 +195,29 @@ echo "     fake Googlebot codes:$gcodes"
 param pace_mode off
 param anticopy_rate_ip 120
 reset
-rm -f "$jar" "$jar".* "$JLH"
 
+echo "== new administrator"
+# A Super User written straight into the database is found by the next check (every 10 minutes, on
+# back-end requests; forced here). One added with Joomla's command line is told at once or by that check.
+sql "DELETE FROM #__dracoinsomnis_cache WHERE k LIKE 'admins:%'"
+code "$BASE/administrator/index.php" >/dev/null
+[ "$(sql "SELECT COUNT(*) FROM #__dracoinsomnis_cache WHERE k='admins:n'")" = 1 ] && ok "the Super Users there are kept" || ko "no list kept"
+sql "DELETE FROM #__dracoinsomnis_events WHERE endpoint='admin:new'"
+nev() { sql "SELECT COUNT(*) FROM #__dracoinsomnis_events WHERE endpoint='admin:new' AND fields LIKE '%$1%'"; }
+now() { sql "UPDATE #__dracoinsomnis_cache SET v='0' WHERE k='admins:at'"; code "$BASE/administrator/index.php" >/dev/null; }
+sql "INSERT INTO #__users (name, username, email, password, block, sendEmail, registerDate, params) VALUES ('Draco SQL', 'dracosql', 'draco.sql@example.org', 'x', 0, 0, NOW(), '{}')"
+uid=$(sql "SELECT id FROM #__users WHERE username='dracosql'")
+sql "INSERT INTO #__user_usergroup_map (user_id, group_id) VALUES ($uid, 8)"
+now
+[ "$(nev draco.sql@example.org)" = 1 ] && [ "$(nev '\"by\":\"timer\"')" = 1 ] && ok "a Super User written straight into the database: found by the next check" || ko "SQL Super User: $(sql "SELECT fields FROM #__dracoinsomnis_events WHERE endpoint='admin:new'")"
+now
+[ "$(nev draco.sql@example.org)" = 1 ] && ok "told once" || ko "told twice"
+"$PHP" cli/joomla.php user:add --username=dracocli --name="Draco CLI" --password='Draco-e2e-2026!x' --email=draco.cli@example.org --usergroup="Super Users" -n >/dev/null 2>&1
+how=at-once; [ "$(nev draco.cli@example.org)" = 1 ] || { how=by-the-check; now; }
+[ "$(nev draco.cli@example.org)" = 1 ] && ok "a Super User added with Joomla's command line: told ($how)" || ko "CLI Super User not told"
+for u in $(sql "SELECT id FROM #__users WHERE email LIKE 'draco.%@example.org'"); do sql "DELETE FROM #__user_usergroup_map WHERE user_id=$u"; sql "DELETE FROM #__users WHERE id=$u"; done
+reset
+
+rm -f "$jar" "$jar".* "$JLH"
 echo "== done: $pass ok, $fail failed"
 [ "$fail" = 0 ]

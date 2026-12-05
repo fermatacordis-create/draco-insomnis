@@ -15,6 +15,17 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['adminalert'] = 'بريد إلكتروني عند ظهور مسؤول جديد';
+$string['adminalert_desc'] = 'رسالة إلى بريد الموقع فور أن يصبح حساب مسؤولًا، مع بيان من فعل ذلك ومن أين. كما يُكتشف خلال دقائق أي حساب أُضيف مباشرة في قاعدة البيانات. بحد أقصى 20 رسالة في اليوم.';
+$string['adminnew_bycli'] = 'من سطر أوامر الخادم';
+$string['adminnew_bynobody'] = 'دون أن يكون أحد مسجلًا الدخول';
+$string['adminnew_bytimer'] = 'اكتشفه الفحص الدوري في Draco: لم يتم عبر شاشات الموقع نفسها (ربما مباشرة في قاعدة البيانات)';
+$string['adminnew_byuser'] = 'بواسطة {$a} بعد تسجيل الدخول';
+$string['adminnew_from'] = 'من العنوان: {$a}';
+$string['adminnew_intro'] = 'أصبح {$a->user} ({$a->email}) مسؤولًا في {$a->site}، {$a->by}.';
+$string['adminnew_tail'] = 'إذا كنت أنت أو مسؤول آخر من فعل ذلك، فلا حاجة لأي إجراء. وإلا فاسحب منه صلاحيات المسؤول فورًا وغيّر كلمة المرور.';
+$string['adminnew_title'] = 'مسؤول جديد';
+$string['adminnew_when'] = 'الوقت: {$a} بالتوقيت العالمي';
 $string['autoblock'] = 'تلقائي: {$a} محاولات روبوت في 24 ساعة';
 $string['block'] = 'حظر';
 $string['blockadd'] = 'حظر عنوان أو نطاق';
