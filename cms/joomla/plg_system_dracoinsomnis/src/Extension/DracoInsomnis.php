@@ -51,6 +51,7 @@ final class DracoInsomnis extends CMSPlugin implements SubscriberInterface
             'onAfterRender' => 'onAfterRender',
             'onAjaxDracoinsomnis' => 'onAjax',
             'onExtensionAfterSave' => 'onExtensionAfterSave',
+            'onExtensionBeforeUninstall' => 'onExtensionBeforeUninstall',
             'onUserBeforeSave' => 'onUserBeforeSave',
         ];
     }
@@ -103,6 +104,11 @@ final class DracoInsomnis extends CMSPlugin implements SubscriberInterface
     public function onAfterRoute(Event $event): void
     {
         $app = $this->getApplication();
+        if ($app->isClient('administrator')) {
+            $this->uploadsOnce();
+
+            return;
+        }
         $host = $this->host();
         if (!$app->isClient('site') || !$host->shieldOn()) {
             return;
@@ -186,6 +192,10 @@ final class DracoInsomnis extends CMSPlugin implements SubscriberInterface
                 : $app->enqueueMessage(Text::sprintf('PLG_SYSTEM_DRACOINSOMNIS_MAIL_TEST_FAILED', $error), 'error');
             $app->redirect($back);
         }
+        if ($action === 'uploads') {
+            $this->uploadsMessage(\Notorius\Plugin\System\DracoInsomnis\Uploads::apply((int) $this->params->get('uploads_lock', 1) === 1));
+            $app->redirect($back);
+        }
         if ($action === 'unblock') {
             Store::unblock($input->getInt('id'));
             $app->enqueueMessage(Text::_('PLG_SYSTEM_DRACOINSOMNIS_UNBLOCKED'));
@@ -251,6 +261,7 @@ final class DracoInsomnis extends CMSPlugin implements SubscriberInterface
         $params = new \Joomla\Registry\Registry((string) $table->params);
         $host = new JoomlaHost($params);
         $app = $this->getApplication();
+        $this->uploadsMessage(\Notorius\Plugin\System\DracoInsomnis\Uploads::apply((int) $params->get('uploads_lock', 1) === 1 && (int) ($table->enabled ?? 1) === 1));
         if ($host->setting('geo_mode') !== '' && $host->setting('geo_mode') !== 'off' && Geo::built($host->setting('geo_file')) === '') {
             $error = GeoUpdate::update($host->setting('geo_file'));
             $app->enqueueMessage(Text::_($error === '' ? 'PLG_SYSTEM_DRACOINSOMNIS_GEO_DOWNLOADED' : 'PLG_SYSTEM_DRACOINSOMNIS_GEO_FAILED'), $error === '' ? 'message' : 'warning');
@@ -267,6 +278,43 @@ final class DracoInsomnis extends CMSPlugin implements SubscriberInterface
         $json = $params->toString();
         $id = (int) $table->extension_id;
         $db->setQuery($db->getQuery(true)->update($db->quoteName('#__extensions'))->set($db->quoteName('params') . ' = :p')->where($db->quoteName('extension_id') . ' = :id')->bind(':p', $json)->bind(':id', $id, \Joomla\Database\ParameterType::INTEGER))->execute();
+    }
+
+    /** The media folder rule goes away with the plugin. */
+    public function onExtensionBeforeUninstall(Event $event): void
+    {
+        $eid = (int) (array_values($event->getArguments())[0] ?? 0);
+        $db = \Joomla\CMS\Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
+        $element = (string) $db->setQuery($db->getQuery(true)->select($db->quoteName('element'))->from($db->quoteName('#__extensions'))
+            ->where($db->quoteName('extension_id') . ' = :id')->bind(':id', $eid, \Joomla\Database\ParameterType::INTEGER))->loadResult();
+        if ($element === 'dracoinsomnis') {
+            \Notorius\Plugin\System\DracoInsomnis\Uploads::remove();
+        }
+    }
+
+    /** First back-end visit of an administrator, and every 30 days: write (or check) the media folder rule. */
+    private function uploadsOnce(): void
+    {
+        $app = $this->getApplication();
+        $user = $app->getIdentity();
+        if (!$app->isClient('administrator') || !$user || !$user->authorise('core.admin') || $app->getInput()->getCmd('option') === 'com_ajax') {
+            return;
+        }
+        if (\Notorius\Plugin\System\DracoInsomnis\Uploads::state() === null) {
+            \Notorius\Plugin\System\DracoInsomnis\Uploads::apply((int) $this->params->get('uploads_lock', 1) === 1);
+        }
+    }
+
+    private function uploadsMessage(string $state): void
+    {
+        $key = match ($state) {
+            \DracoInsomnis\Core\UploadsLock::OK => 'PLG_SYSTEM_DRACOINSOMNIS_UPLOADS_OK',
+            \DracoInsomnis\Core\UploadsLock::OFF => 'PLG_SYSTEM_DRACOINSOMNIS_UPLOADS_OFF',
+            \DracoInsomnis\Core\UploadsLock::NOT_EFFECTIVE => 'PLG_SYSTEM_DRACOINSOMNIS_UPLOADS_NOT_EFFECTIVE',
+            \DracoInsomnis\Core\UploadsLock::NO_WRITE => 'PLG_SYSTEM_DRACOINSOMNIS_UPLOADS_NO_WRITE',
+            default => 'PLG_SYSTEM_DRACOINSOMNIS_UPLOADS_DOWN',
+        };
+        $this->getApplication()->enqueueMessage(Text::sprintf($key, array_values(\Notorius\Plugin\System\DracoInsomnis\Uploads::dirs())[0]), $state === \DracoInsomnis\Core\UploadsLock::OK || $state === \DracoInsomnis\Core\UploadsLock::OFF ? 'message' : 'warning');
     }
 
     /** A review request: let through (for 1, 7, 30 or 0 = forever days), deny, or mark as an attacker. */

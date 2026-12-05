@@ -58,12 +58,15 @@ final class Admin
                 ? $this->module->displayConfirmation(sprintf($this->t('Test sent to %s. If it does not arrive, look in the spam folder and at the mail settings of the site.'), (string) \Configuration::get('PS_SHOP_EMAIL')))
                 : $this->module->displayError(sprintf($this->t('Not sent: %s'), $error));
         }
+        if (\Tools::isSubmit('draco_uploads')) {
+            Uploads::apply();
+        }
         if (\Tools::isSubmit('draco_unblock')) {
             Store::unblock((int) \Tools::getValue('draco_unblock'));
             $out .= $this->module->displayConfirmation($this->module->t('Address unblocked.'));
         }
 
-        return $out . $this->intro() . $this->summary() . $this->reviews() . $this->form() . $this->mail() . $this->blocks() . $this->events();
+        return $out . $this->intro() . $this->summary() . $this->uploads() . $this->reviews() . $this->form() . $this->mail() . $this->blocks() . $this->events();
     }
 
     private function t(string $text): string
@@ -105,6 +108,11 @@ final class Admin
         Settings::set(Settings::GEO_COUNTRIES, implode(', ', \DracoInsomnis\Core\Geo::parseList((string) \Tools::getValue(Settings::GEO_COUNTRIES))));
         Settings::set(Settings::HEADERS, \Tools::getValue(Settings::HEADERS) ? '1' : '0');
         Settings::set(Settings::HSTS, \Tools::getValue(Settings::HSTS) ? '1' : '0');
+        $uploads = \Tools::getValue(Settings::UPLOADS) ? '1' : '0';
+        if ($uploads !== (Uploads::enabled() ? '1' : '0')) {
+            Settings::set(Settings::UPLOADS, $uploads);
+            Uploads::apply();
+        }
         Settings::set(Settings::PWD_MIN, (string) max(0, min(64, (int) \Tools::getValue(Settings::PWD_MIN))));
         Settings::set(Settings::PWD_BREACHED, \Tools::getValue(Settings::PWD_BREACHED) ? '1' : '0');
     }
@@ -222,6 +230,14 @@ final class Admin
                         'values' => [['id' => 's_on', 'value' => 1, 'label' => $this->t('Yes')], ['id' => 's_off', 'value' => 0, 'label' => $this->t('No')]],
                     ],
                     [
+                        'type' => 'switch',
+                        'label' => $this->t('PHP never runs from the media folders'),
+                        'name' => Settings::UPLOADS,
+                        'is_bool' => true,
+                        'desc' => $this->t('A rule in the .htaccess of img/ and upload/: a PHP file there is refused when someone asks for it from the web, which is how a file upload flaw is used. Checked with harmless requests and undone by itself if the server does not obey it (nginx) or the shop stops answering.'),
+                        'values' => [['id' => 'u_on', 'value' => 1, 'label' => $this->t('Yes')], ['id' => 'u_off', 'value' => 0, 'label' => $this->t('No')]],
+                    ],
+                    [
                         'type' => 'text',
                         'label' => $this->t('Minimum password length'),
                         'name' => Settings::PWD_MIN,
@@ -277,6 +293,7 @@ final class Admin
             Settings::GEO_COUNTRIES => Settings::get(Settings::GEO_COUNTRIES),
             Settings::HEADERS => Settings::get(Settings::HEADERS) === '1',
             Settings::HSTS => Settings::get(Settings::HSTS) === '1',
+            Settings::UPLOADS => Uploads::enabled(),
             Settings::PWD_MIN => Settings::get(Settings::PWD_MIN) ?: '0',
             Settings::PWD_BREACHED => Settings::get(Settings::PWD_BREACHED) === '1',
             Settings::NETS => Settings::get(Settings::NETS),
@@ -458,6 +475,24 @@ final class Admin
         }
 
         return $html . '</tbody></table></div>';
+    }
+
+    /** Media folders: what the last check found, and a button to check (and write) again. */
+    private function uploads(): string
+    {
+        $s = Uploads::state();
+        [$class, $text] = match ($s['state']) {
+            \DracoInsomnis\Core\UploadsLock::OK => ['alert-success', $this->t('PHP files in img/ and upload/ are refused from the web: checked with harmless requests.')],
+            \DracoInsomnis\Core\UploadsLock::OFF => ['alert-warning', $this->t('Switched off: a PHP file written in img/ or upload/ could be run from the web.')],
+            \DracoInsomnis\Core\UploadsLock::NOT_EFFECTIVE => ['alert-danger', $this->t('The server does not obey the .htaccess rule (nginx?), so it was taken away again. Ask your hosting to deny .php in img/ and upload/.')],
+            \DracoInsomnis\Core\UploadsLock::NO_WRITE => ['alert-danger', $this->t('The .htaccess of img/ or upload/ cannot be written, or the shop cannot ask itself: nothing was changed.')],
+            \DracoInsomnis\Core\UploadsLock::SITE_DOWN, \DracoInsomnis\Core\UploadsLock::MEDIA_DOWN => ['alert-danger', $this->t('With the rule, the shop or its pictures stopped answering, so it was taken away again.')],
+            default => ['alert-info', $this->t('Not checked yet.')],
+        };
+
+        return '<div class="panel" id="draco-uploads"><h3><i class="icon-picture"></i> ' . self::h($this->t('Media folders')) . '</h3>'
+            . '<p class="alert ' . $class . '">' . self::h($text) . ($s['at'] > 0 ? ' <small>(' . self::h(gmdate('Y-m-d H:i', $s['at'])) . ' UTC)</small>' : '') . '</p>'
+            . '<form method="post" action="' . self::h($this->url()) . '" style="margin:0"><button class="btn btn-default" name="draco_uploads" value="1" id="draco-uploads-check">' . self::h($this->t('Check again')) . '</button></form></div>';
     }
 
     /** Everything one address did, for an abuse report. */
