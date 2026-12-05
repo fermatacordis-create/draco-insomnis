@@ -982,7 +982,8 @@ jobs:
           python3 -c "import sys, xml.dom.minidom; xml.dom.minidom.parse(sys.argv[1])" "$check/dracoinsomnis/db/install.xml"
           for f in $(find "$check" -name '*.php'); do
             php -l "$f" > /dev/null
-            case "$f" in */evidence.php) ;; *) grep -q "MOODLE_INTERNAL" "$f" || { echo "No MOODLE_INTERNAL guard in ${f#$check/}"; exit 1; } ;; esac
+            # Pages a browser opens load config.php themselves; Moodle wants the guard everywhere else.
+            case "$f" in */evidence.php|*/mail.php) ;; *) grep -q "MOODLE_INTERNAL" "$f" || { echo "No MOODLE_INTERNAL guard in ${f#$check/}"; exit 1; } ;; esac
           done
           sha256sum "$zip"
       - uses: actions/upload-artifact@v4

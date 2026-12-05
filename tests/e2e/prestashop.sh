@@ -175,7 +175,7 @@ v=$(psphp "$BOOT echo $H::mailVerdict();" 2>&1); [ "$v" = smtp ] && ok "a mail s
 r=$(psphp "$BOOT echo '[', $H::mail('Draco e2e', 'b', 'test'), ']';" 2>&1); wait $sp
 [ "$r" = "[]" ] && ok "test sent through the shop's own SMTP" || ko "smtp test: [$r]"
 grep -q '^RCPT TO:<' "$tr" && ok "the mail server got it" || ko "transcript: $(head -c 300 "$tr")"
-n=$(psphp "$BOOT echo count(\DracoInsomnis\Core\MailCheck::decode(\DracoInsomnis\Presta\Settings::get(\DracoInsomnis\Presta\Settings::MAIL_LOG)));" 2>&1)
+n=$(psphp "$BOOT echo count(array_filter(\DracoInsomnis\Core\MailCheck::decode(\DracoInsomnis\Presta\Settings::get(\DracoInsomnis\Presta\Settings::MAIL_LOG)), fn (\$r) => \$r['subject'] === 'Draco e2e'));" 2>&1)
 [ "$n" = 2 ] && ok "both attempts in the log" || ko "log rows: [$n]"
 setcfg PS_MAIL_METHOD "${method:-1}"; setcfg PS_MAIL_SERVER ''; sql "DELETE FROM ps_configuration WHERE name='DRACO_MAIL_LOG'"
 rm -f "$tr" "$tr.port"

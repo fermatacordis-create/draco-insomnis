@@ -23,6 +23,8 @@ final class Smtp
     /** @var resource|null */
     private $socket = null;
     private string $log = '';
+    /** Why the last send failed, set by fail(). */
+    private string $failure = '';
 
     /**
      * @param string $host   mail server
@@ -82,7 +84,7 @@ final class Smtp
         $domain = substr((string) strrchr($from, '@'), 1);
         $domain = preg_match('/^[A-Za-z0-9.-]+$/', $domain) === 1 ? $domain : 'localhost';
         $headers = [
-            'Date: ' . date(DATE_RFC2822, $now ?? time()),
+            'Date: ' . gmdate('D, d M Y H:i:s', $now ?? time()) . ' +0000',
             'From: ' . self::mailbox($from, $fromName),
             'To: ' . implode(', ', array_map(static fn (string $a): string => self::mailbox($a), $to)),
             'Subject: ' . self::encodeHeader($subject),
@@ -110,6 +112,7 @@ final class Smtp
         if ($to === [] || filter_var($from, FILTER_VALIDATE_EMAIL) === false) {
             return 'no valid sender or recipient';
         }
+        $this->failure = '';
         $this->log = '';
         try {
             $this->open();
@@ -147,7 +150,7 @@ final class Smtp
 
             return '';
         } catch (\RuntimeException $e) {
-            return $e->getMessage();
+            return $this->failure !== '' ? $this->failure : $e->getMessage();
         } finally {
             if (is_resource($this->socket)) {
                 fclose($this->socket);
@@ -162,6 +165,16 @@ final class Smtp
         return $this->log;
     }
 
+    /**
+     * Stops the conversation: the reason is kept for send() to return (plain text, never printed by this
+     * class), the exception only unwinds.
+     */
+    private function fail(string $why): void
+    {
+        $this->failure = $why;
+        throw new \RuntimeException('smtp failure');
+    }
+
     private function open(): void
     {
         $scheme = $this->secure === self::SSL ? 'ssl' : 'tcp';
@@ -170,7 +183,7 @@ final class Smtp
         $errstr = '';
         $socket = @stream_socket_client($scheme . '://' . $this->host . ':' . $this->port, $errno, $errstr, $this->timeout, STREAM_CLIENT_CONNECT, $context);
         if (!is_resource($socket)) {
-            throw new \RuntimeException('no connection to ' . $this->host . ':' . $this->port . ($errstr !== '' ? ' (' . $errstr . ')' : ''));
+            $this->fail('no connection to ' . $this->host . ':' . $this->port . ($errstr !== '' ? ' (' . $errstr . ')' : ''));
         }
         stream_set_timeout($socket, (int) ceil($this->timeout));
         $this->socket = $socket;
@@ -233,7 +246,7 @@ final class Smtp
             if ($code === 535) {
                 $why = 'the user or the password is wrong (' . self::oneLine($answer) . ')';
             }
-            throw new \RuntimeException(substr($why, 0, 240));
+            $this->fail(substr($why, 0, 240));
         }
 
         return $answer;

@@ -180,12 +180,13 @@ tr=$(mktemp); chmod 666 "$tr"
 "$P" "$HERE/../fixtures/fake-smtp.php" "$tr" plain e2e-pass > "$tr.port" & sp=$!
 for _ in $(seq 1 25); do [ -s "$tr.port" ] && break; sleep 0.2; done
 $P admin/cli/cfg.php --name=noemailever --set=0 >/dev/null
+$P admin/cli/cfg.php --name=noreplyaddress --set=noreply@example.org >/dev/null
 $P admin/cli/cfg.php --name=smtphosts --set="127.0.0.1:$(cat "$tr.port")" >/dev/null
 v=$(mphp "echo $H::mail_verdict();" 2>&1); [ "$v" = smtp ] && ok "a mail server on this machine is fine" || ko "verdict for smtp: [$v]"
 r=$(mphp "echo '[', $H::mail('Draco e2e', 'b', 'test'), ']';" 2>&1); wait $sp
 [ "$r" = "[]" ] && ok "test sent through Moodle's own SMTP" || ko "smtp test: [$r]"
 grep -q '^RCPT TO:<' "$tr" && ok "the mail server got it" || ko "transcript: $(head -c 300 "$tr")"
-n=$(mphp "echo count($H::mail_log());" 2>&1); [ "$n" = 2 ] && ok "both attempts in the log" || ko "log rows: [$n]"
+n=$(mphp "echo count(array_filter($H::mail_log(), fn (\$r) => \$r['subject'] === 'Draco e2e'));" 2>&1); [ "$n" = 2 ] && ok "both attempts in the log" || ko "log rows: [$n]"
 c=$(code "$BASE/local/dracoinsomnis/mail.php?$(cb)"); [ "$c" = 303 ] || [ "$c" = 302 ] && ok "mail page asks for a login ($c)" || ko "mail page anonymous $c"
 $P admin/cli/cfg.php --name=smtphosts --unset >/dev/null
 $P admin/cli/cfg.php --name=noemailever --set=1 >/dev/null
