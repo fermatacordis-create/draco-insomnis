@@ -299,6 +299,24 @@ msgstr "이 요청은 보안상의 이유로 중단되었습니다. 실수라고
 msgid "One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot."
 msgstr "한 줄에 범위 하나(CIDR). 모듈이 이미 아는 범위에 더해집니다. 이 목록에 있으면 점수만 더해질 뿐, 그것만으로 누군가를 봇으로 판정하지는 않습니다."
 
+msgid "Not checked yet."
+msgstr "아직 확인하지 않았습니다."
+
+msgid "Draco Insomnis: PHP in the files folder"
+msgstr "Draco Insomnis: files 폴더의 PHP"
+
+msgid "Can run from the web"
+msgstr "웹에서 실행될 수 있음"
+
+msgid "Refused"
+msgstr "거부됨"
+
+msgid "Not checked"
+msgstr "확인하지 않음"
+
+msgid "The server does not obey Drupal's .htaccess in the files folder (nginx?): a PHP file written there could be run. Add a server rule that denies .php under sites/*/files."
+msgstr "서버가 files 폴더의 Drupal .htaccess를 따르지 않습니다(nginx?). 그곳에 기록된 PHP 파일이 실행될 수 있습니다. sites/*/files 아래의 .php를 차단하는 서버 규칙을 추가하세요."
+
 msgid "The password must have at least @count characters."
 msgstr "비밀번호는 @count자 이상이어야 합니다."
 
@@ -460,6 +478,18 @@ msgstr "국가 목록을 내려받지 못했습니다. 목록이 준비될 때�
 
 msgid "Blocked: @value"
 msgstr "차단됨: @value"
+
+msgid "PHP files in the files folder are refused from the web: Drupal's own .htaccess rule works."
+msgstr "files 폴더의 PHP 파일은 웹에서 거부됩니다. Drupal 자체 .htaccess 규칙이 작동합니다."
+
+msgid "The files folder could not be checked: it cannot be written, or the site cannot ask itself."
+msgstr "files 폴더를 확인할 수 없습니다. 쓸 수 없거나 사이트가 자기 자신에게 요청할 수 없습니다."
+
+msgid "Files folder"
+msgstr "files 폴더"
+
+msgid "Check the files folder"
+msgstr "files 폴더 확인"
 
 msgid "@total attacks seen, @blocked blocked."
 msgstr "공격 @total건 확인, @blocked건 차단."

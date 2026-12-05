@@ -314,7 +314,7 @@ final class DracoInsomnis extends CMSPlugin implements SubscriberInterface
             \DracoInsomnis\Core\UploadsLock::NO_WRITE => 'PLG_SYSTEM_DRACOINSOMNIS_UPLOADS_NO_WRITE',
             default => 'PLG_SYSTEM_DRACOINSOMNIS_UPLOADS_DOWN',
         };
-        $this->getApplication()->enqueueMessage(Text::sprintf($key, array_values(\Notorius\Plugin\System\DracoInsomnis\Uploads::dirs())[0]), $state === \DracoInsomnis\Core\UploadsLock::OK || $state === \DracoInsomnis\Core\UploadsLock::OFF ? 'message' : 'warning');
+        $this->getApplication()->enqueueMessage(Text::sprintf($key, \Notorius\Plugin\System\DracoInsomnis\Uploads::names()), $state === \DracoInsomnis\Core\UploadsLock::OK || $state === \DracoInsomnis\Core\UploadsLock::OFF ? 'message' : 'warning');
     }
 
     /** A review request: let through (for 1, 7, 30 or 0 = forever days), deny, or mark as an attacker. */

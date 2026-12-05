@@ -299,6 +299,24 @@ msgstr "Pinigilan ang kahilingang ito dahil sa seguridad. Kung sa tingin mo ay p
 msgid "One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot."
 msgstr "Isang saklaw bawat linya (CIDR), idinadagdag sa mga alam na ng module. Ang pagiging nasa listahang ito ay nagdadagdag lang ng puntos: mag-isa, hindi nito ginagawang bot ang sinuman."
 
+msgid "Not checked yet."
+msgstr "Hindi pa nasusuri."
+
+msgid "Draco Insomnis: PHP in the files folder"
+msgstr "Draco Insomnis: PHP sa files folder"
+
+msgid "Can run from the web"
+msgstr "Maaaring patakbuhin mula sa web"
+
+msgid "Refused"
+msgstr "Tinanggihan"
+
+msgid "Not checked"
+msgstr "Hindi nasuri"
+
+msgid "The server does not obey Drupal's .htaccess in the files folder (nginx?): a PHP file written there could be run. Add a server rule that denies .php under sites/*/files."
+msgstr "Hindi sinusunod ng server ang .htaccess ng Drupal sa files folder (nginx?): maaaring patakbuhin ang isang PHP file na isinulat doon. Magdagdag ng patakaran sa server na tumatanggi sa .php sa ilalim ng sites/*/files."
+
 msgid "The password must have at least @count characters."
 msgstr "Dapat may hindi bababa sa @count karakter ang password."
 
@@ -460,6 +478,18 @@ msgstr "Hindi ma-download ang listahan ng mga bansa. Walang ginagawa ang filter 
 
 msgid "Blocked: @value"
 msgstr "Hinarangan: @value"
+
+msgid "PHP files in the files folder are refused from the web: Drupal's own .htaccess rule works."
+msgstr "Tinatanggihan mula sa web ang mga PHP file sa files folder: gumagana ang sariling patakaran ng .htaccess ng Drupal."
+
+msgid "The files folder could not be checked: it cannot be written, or the site cannot ask itself."
+msgstr "Hindi nasuri ang files folder: hindi ito masulatan, o hindi makapag-request ang site sa sarili nito."
+
+msgid "Files folder"
+msgstr "Files folder"
+
+msgid "Check the files folder"
+msgstr "Suriin ang files folder"
 
 msgid "@total attacks seen, @blocked blocked."
 msgstr "@total atake ang nakita, @blocked ang hinarangan."

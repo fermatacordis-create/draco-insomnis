@@ -419,144 +419,184 @@
         <target>Gönderilmedi: %s</target>
       </trans-unit>
       <trans-unit id="105">
+        <source>Check again</source>
+        <target>Yeniden denetle</target>
+      </trans-unit>
+      <trans-unit id="106">
         <source>Draco Insomnis</source>
         <target>Draco Insomnis</target>
       </trans-unit>
-      <trans-unit id="106">
+      <trans-unit id="107">
         <source>Works: a database injection was recognised. In "Log only" it is written down but not stopped; switch to "Block" when you are ready.</source>
         <target>Çalışıyor: bir veritabanı enjeksiyonu tanındı. «Yalnızca kaydet» modunda not edilir ama durdurulmaz; hazır olduğunuzda «Engelle»ye geçin.</target>
       </trans-unit>
-      <trans-unit id="107">
+      <trans-unit id="108">
         <source>Settings</source>
         <target>Ayarlar</target>
       </trans-unit>
-      <trans-unit id="108">
+      <trans-unit id="109">
         <source>Save</source>
         <target>Kaydet</target>
       </trans-unit>
-      <trans-unit id="109">
+      <trans-unit id="110">
         <source>Stops fake customer sign-ups without captchas, firewall and anti-copy limits. Open source.</source>
         <target>Captcha olmadan sahte müşteri kayıtlarını durdurur; güvenlik duvarı ve kopyalamaya karşı sınırlar. Açık kaynak.</target>
       </trans-unit>
-      <trans-unit id="110">
+      <trans-unit id="111">
         <source>Settings saved.</source>
         <target>Ayarlar kaydedildi.</target>
       </trans-unit>
-      <trans-unit id="111">
+      <trans-unit id="112">
         <source>Stops fake customer sign-ups without captchas: bots get no account, and every suspicious attempt is kept for 90 days as evidence for an abuse report. Nothing is ever sent back to the attacker.</source>
         <target>Captcha olmadan sahte müşteri kayıtlarını durdurur: botlar hesap alamaz ve her şüpheli deneme kötüye kullanım bildirimi için kanıt olarak 90 gün saklanır. Saldırgana asla bir şey geri gönderilmez.</target>
       </trans-unit>
-      <trans-unit id="112">
+      <trans-unit id="113">
         <source>Your address as the module sees it:</source>
         <target>Modülün gördüğü adresiniz:</target>
       </trans-unit>
-      <trans-unit id="113">
+      <trans-unit id="114">
         <source>(connection address:</source>
         <target>(bağlantı adresi:</target>
       </trans-unit>
-      <trans-unit id="114">
+      <trans-unit id="115">
         <source>If the shop is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in "Visitor address".</source>
         <target>Mağaza Cloudflare veya başka bir proxy arkasındaysa ve bunlar gerçek adresinizden farklıysa, “Ziyaretçi adresi” bölümünde uygun seçeneği seçin.</target>
       </trans-unit>
-      <trans-unit id="115">
+      <trans-unit id="116">
         <source>Protect customer sign-ups</source>
         <target>Müşteri kayıtlarını koru</target>
       </trans-unit>
-      <trans-unit id="116">
+      <trans-unit id="117">
         <source>Adds an invisible trap and a signed page stamp to the sign-up form (account page and checkout). Bots get no account; three bot attempts in a day block the address for a week.</source>
         <target>Kayıt formuna (hesap sayfası ve ödeme) görünmez bir tuzak ve imzalı bir sayfa damgası ekler. Botlar hesap alamaz; bir günde üç bot denemesi adresi bir hafta engeller.</target>
       </trans-unit>
-      <trans-unit id="117">
+      <trans-unit id="118">
         <source>Yes</source>
         <target>Evet</target>
       </trans-unit>
-      <trans-unit id="118">
+      <trans-unit id="119">
         <source>No</source>
         <target>Hayır</target>
       </trans-unit>
-      <trans-unit id="119">
+      <trans-unit id="120">
         <source>Stops requests with the shape of an attack (database injection, reading server files, running code, scripts in links) and scanners such as sqlmap or Nikto. Start with "Log only" and move to "Block" after a few days. Five attacks in 10 minutes block the address for a week; blocked addresses can still browse, but not post. Emergency exit: define('DRACO_WAF_OFF', true); in config/defines_custom.inc.php.</source>
         <target>Saldırı biçimindeki istekleri (veritabanı enjeksiyonu, sunucu dosyalarını okuma, kod çalıştırma, bağlantılarda betik) ve sqlmap ya da Nikto gibi tarayıcıları durdurur. “Yalnızca kaydet” ile başlayın ve birkaç gün sonra “Engelle”ye geçin. 10 dakikada beş saldırı adresi bir hafta engeller; engellenen adresler gezinmeye devam edebilir ama bir şey gönderemez. Acil çıkış: config/defines_custom.inc.php dosyasına define('DRACO_WAF_OFF', true); ekleyin.</target>
       </trans-unit>
-      <trans-unit id="120">
+      <trans-unit id="121">
         <source>More pages per minute than a person reads get "429 Too many requests" until the minute ends. Logged-in customers, your own addresses and search engines verified by DNS (Google, Bing, Apple, Yandex) are never limited.</source>
         <target>Bir insanın okuyabileceğinden fazla sayfayı dakikada isteyen, dakika bitene kadar “429 Too many requests” alır. Oturum açmış müşteriler, kendi adresleriniz ve DNS ile doğrulanmış arama motorları (Google, Bing, Apple, Yandex) asla sınırlanmaz.</target>
       </trans-unit>
-      <trans-unit id="121">
+      <trans-unit id="122">
         <source>Leave "Connection address" unless the shop is behind a proxy: a header can be forged by anyone.</source>
         <target>Mağaza bir proxy arkasında değilse “Bağlantı adresi”ni bırakın: bir başlığı herkes taklit edebilir.</target>
       </trans-unit>
-      <trans-unit id="122">
+      <trans-unit id="123">
         <source>One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot.</source>
         <target>Her satıra bir aralık (CIDR); modülün zaten bildiklerine eklenir. Bu listede olmak yalnızca puan ekler: tek başına kimseyi bot yapmaz.</target>
       </trans-unit>
-      <trans-unit id="123">
+      <trans-unit id="124">
         <source>This request was stopped for security reasons. If you think this is a mistake, contact the owner of the shop.</source>
         <target>Bu istek güvenlik nedeniyle durduruldu. Bunun bir hata olduğunu düşünüyorsanız mağaza sahibiyle iletişime geçin.</target>
       </trans-unit>
-      <trans-unit id="124">
+      <trans-unit id="125">
         <source>The header is ignored: this connection (%s) does not come from Cloudflare or from a trusted proxy. If your proxy is on the internet, add its addresses in "Trusted proxies".</source>
         <target>Başlık yok sayılıyor: bu bağlantı (%s) Cloudflare’den ya da güvenilen bir proxy’den gelmiyor. Proxy’niz internetteyse adreslerini “Güvenilen proxy’ler” bölümüne ekleyin.</target>
       </trans-unit>
-      <trans-unit id="125">
+      <trans-unit id="126">
         <source>Nothing was blocked: the value is not valid, belongs to an employee, or is your own address.</source>
         <target>Hiçbir şey engellenmedi: değer geçersiz, bir çalışana ait ya da sizin kendi adresiniz.</target>
       </trans-unit>
-      <trans-unit id="126">
+      <trans-unit id="127">
         <source>Most of your customers may come from many countries, and an attacker changes country with a VPN. Filter only logging in, signing up and forms, and start with "Log only". Employees, people you let through and search engines are never filtered. Needs the firewall on (log or block).</source>
         <target>Müşterileriniz birçok ülkeden gelebilir ve bir saldırgan VPN ile ülke değiştirir. Yalnızca giriş, kayıt ve formları filtreleyin ve “Yalnızca kaydet” ile başlayın. Çalışanlar, geçirdiğiniz kişiler ve arama motorları asla filtrelenmez. Güvenlik duvarının açık olması gerekir (kaydet veya engelle).</target>
       </trans-unit>
-      <trans-unit id="127">
+      <trans-unit id="128">
         <source>The whole shop</source>
         <target>Tüm mağaza</target>
       </trans-unit>
-      <trans-unit id="128">
+      <trans-unit id="129">
         <source>On shop pages: no sniffing of file types, no framing by other sites, less referrer data, no camera, microphone or location for embedded content. Never one already sent.</source>
         <target>Mağaza sayfalarında: dosya türü tahmini yok, başka sitelere gömülme yok, daha az kaynak verisi, gömülü içerik için kamera, mikrofon veya konum yok. Zaten gönderilen bir başlık asla tekrar gönderilmez.</target>
       </trans-unit>
-      <trans-unit id="129">
+      <trans-unit id="130">
         <source>Only when the whole shop works on HTTPS and will keep working: browsers remember it and refuse plain HTTP until it expires.</source>
         <target>Yalnızca tüm mağaza HTTPS ile çalışıyorsa ve öyle kalacaksa: tarayıcılar bunu hatırlar ve süre dolana kadar düz HTTP’yi reddeder.</target>
       </trans-unit>
-      <trans-unit id="130">
+      <trans-unit id="131">
         <source>Never an employee, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6).</source>
         <target>Asla bir çalışan ya da kendi adresiniz değil. Aralıklar /16 (IPv4) veya /32 (IPv6) değerinden geniş olamaz.</target>
       </trans-unit>
-      <trans-unit id="131">
+      <trans-unit id="132">
         <source>A visitor stopped by the firewall asks for a review. Open the Draco Insomnis module to let them through or not.</source>
         <target>Güvenlik duvarının durdurduğu bir ziyaretçi inceleme istiyor. Geçirip geçirmemeye karar vermek için Draco Insomnis modülünü açın.</target>
       </trans-unit>
-      <trans-unit id="132">
+      <trans-unit id="133">
         <source>Thank you. The owner of the shop will look at it and, if it was a mistake, let you through.</source>
         <target>Teşekkürler. Mağaza sahibi inceleyecek ve bir hataysa sizi geçirecek.</target>
       </trans-unit>
-      <trans-unit id="133">
+      <trans-unit id="134">
         <source>This request was stopped for security reasons. If you think this is a mistake, tell the owner of the shop what you were doing:</source>
         <target>Bu istek güvenlik nedeniyle durduruldu. Bunun bir hata olduğunu düşünüyorsanız mağaza sahibine ne yaptığınızı anlatın:</target>
       </trans-unit>
-      <trans-unit id="134">
+      <trans-unit id="135">
         <source>The test could not reach the shop from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts.</source>
         <target>Test, sunucunun kendisinden mağazaya ulaşamadı (bazı barındırma hizmetleri buna izin vermez). Güvenlik duvarı yine de çalışıyor olabilir: son denemelere bakın.</target>
       </trans-unit>
-      <trans-unit id="135">
+      <trans-unit id="136">
         <source>The test was stopped before it reached PrestaShop, by the hosting's own firewall. Good: two layers.</source>
         <target>Test, PrestaShop’a ulaşmadan barındırma hizmetinin kendi güvenlik duvarında durduruldu. İyi: iki katman.</target>
       </trans-unit>
-      <trans-unit id="136">
+      <trans-unit id="137">
         <source>%1$d attacks seen, %2$d blocked.</source>
         <target>%1$d saldırı görüldü, %2$d engellendi.</target>
       </trans-unit>
-      <trans-unit id="137">
+      <trans-unit id="138">
         <source>Sends a harmless attack-shaped request to the shop and tells you what happened. It is not logged.</source>
         <target>Mağazaya zararsız, saldırı biçiminde bir istek gönderir ve ne olduğunu size söyler. Kaydedilmez.</target>
       </trans-unit>
-      <trans-unit id="138">
+      <trans-unit id="139">
         <source>From 8 to 64 characters; 0 leaves only the shop's own rules. Applied when a customer creates an account or changes the password.</source>
         <target>8 ile 64 karakter arası; 0 yalnızca mağazanın kendi kurallarını bırakır. Bir müşteri hesap oluşturduğunda veya parolasını değiştirdiğinde uygulanır.</target>
       </trans-unit>
-      <trans-unit id="139">
+      <trans-unit id="140">
         <source>Asks Have I Been Pwned with k-anonymity: only 5 characters of the password's SHA-1 leave the shop, never the password. If the service does not answer in 3 seconds, the password is accepted.</source>
         <target>Have I Been Pwned’e k-anonimlikle sorar: mağazadan parolanın SHA-1 değerinin yalnızca 5 karakteri çıkar, parolanın kendisi asla. Hizmet 3 saniye içinde yanıt vermezse parola kabul edilir.</target>
+      </trans-unit>
+      <trans-unit id="141">
+        <source>PHP never runs from the media folders</source>
+        <target>PHP medya klasörlerinden asla çalışmaz</target>
+      </trans-unit>
+      <trans-unit id="142">
+        <source>A rule in the .htaccess of img/ and upload/: a PHP file there is refused when someone asks for it from the web, which is how a file upload flaw is used. Checked with harmless requests and undone by itself if the server does not obey it (nginx) or the shop stops answering.</source>
+        <target>img/ ve upload/ klasörlerinin .htaccess dosyasında bir kural: oradaki bir PHP dosyası web'den istendiğinde reddedilir; dosya yükleme açığı böyle kullanılır. Zararsız isteklerle denetlenir; sunucu kurala uymazsa (nginx) veya mağaza yanıt vermeyi keserse kural kendiliğinden geri alınır.</target>
+      </trans-unit>
+      <trans-unit id="143">
+        <source>PHP files in img/ and upload/ are refused from the web: checked with harmless requests.</source>
+        <target>img/ ve upload/ içindeki PHP dosyaları web'den reddediliyor: zararsız isteklerle denetlendi.</target>
+      </trans-unit>
+      <trans-unit id="144">
+        <source>Switched off: a PHP file written in img/ or upload/ could be run from the web.</source>
+        <target>Kapalı: img/ veya upload/ içine yazılan bir PHP dosyası web'den çalıştırılabilirdi.</target>
+      </trans-unit>
+      <trans-unit id="145">
+        <source>The server does not obey the .htaccess rule (nginx?), so it was taken away again. Ask your hosting to deny .php in img/ and upload/.</source>
+        <target>Sunucu .htaccess kuralına uymuyor (nginx?), bu yüzden kural geri alındı. Barındırma sağlayıcınızdan img/ ve upload/ içinde .php'yi engellemesini isteyin.</target>
+      </trans-unit>
+      <trans-unit id="146">
+        <source>The .htaccess of img/ or upload/ cannot be written, or the shop cannot ask itself: nothing was changed.</source>
+        <target>img/ veya upload/ içindeki .htaccess yazılamıyor veya mağaza kendi adresine istek yapamıyor: hiçbir şey değiştirilmedi.</target>
+      </trans-unit>
+      <trans-unit id="147">
+        <source>With the rule, the shop or its pictures stopped answering, so it was taken away again.</source>
+        <target>Kuralla mağaza veya görselleri yanıt vermeyi kesti, bu yüzden kural geri alındı.</target>
+      </trans-unit>
+      <trans-unit id="148">
+        <source>Not checked yet.</source>
+        <target>Henüz denetlenmedi.</target>
+      </trans-unit>
+      <trans-unit id="149">
+        <source>Media folders</source>
+        <target>Medya klasörleri</target>
       </trans-unit>
     </body>
   </file>

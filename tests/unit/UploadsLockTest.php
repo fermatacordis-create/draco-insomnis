@@ -70,7 +70,7 @@ final class UploadsLockTest extends TestCase
     {
         $this->assertSame(UploadsLock::OK, UploadsLock::lock($this->dirs, $this->apache(), 'https://shop.test/', '', $this->root . '/bak', $this->noWait()));
         $img = (string) file_get_contents($this->root . '/img/.htaccess');
-        $this->assertStringStartsWith(UploadsLock::BEGIN, $img);
+        $this->assertStringEndsWith(UploadsLock::END . "\n", $img, 'last, so no earlier <Files> rule of the CMS can undo it');
         $this->assertStringContainsString('Options -Indexes', $img, "the module's own rule stays");
         $this->assertTrue(UploadsLock::has((string) file_get_contents($this->root . '/upload/.htaccess')));
         $this->assertSame([], glob($this->root . '/*/draco-probe-*') ?: [], 'no probe left behind');

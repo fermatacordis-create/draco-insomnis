@@ -299,6 +299,24 @@ msgstr "Questa richiesta è stata fermata per motivi di sicurezza. Se pensi che 
 msgid "One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot."
 msgstr "Un intervallo per riga (CIDR), aggiunto a quelli che il modulo già conosce. Essere in questa lista aggiunge solo punti: da sola non rende mai nessuno un bot."
 
+msgid "Not checked yet."
+msgstr "Non ancora verificato."
+
+msgid "Draco Insomnis: PHP in the files folder"
+msgstr "Draco Insomnis: PHP nella cartella dei file"
+
+msgid "Can run from the web"
+msgstr "Può essere eseguito dal web"
+
+msgid "Refused"
+msgstr "Rifiutato"
+
+msgid "Not checked"
+msgstr "Non verificato"
+
+msgid "The server does not obey Drupal's .htaccess in the files folder (nginx?): a PHP file written there could be run. Add a server rule that denies .php under sites/*/files."
+msgstr "Il server non rispetta il .htaccess di Drupal nella cartella dei file (nginx?): un file PHP scritto lì potrebbe essere eseguito. Aggiungi una regola del server che blocchi i .php in sites/*/files."
+
 msgid "The password must have at least @count characters."
 msgstr "La password deve avere almeno @count caratteri."
 
@@ -460,6 +478,18 @@ msgstr "Non è stato possibile scaricare l’elenco dei paesi. Il filtro non fa 
 
 msgid "Blocked: @value"
 msgstr "Bloccato: @value"
+
+msgid "PHP files in the files folder are refused from the web: Drupal's own .htaccess rule works."
+msgstr "I file PHP nella cartella dei file vengono rifiutati dal web: la regola .htaccess di Drupal funziona."
+
+msgid "The files folder could not be checked: it cannot be written, or the site cannot ask itself."
+msgstr "Non è stato possibile verificare la cartella dei file: non è scrivibile, oppure il sito non riesce a contattare se stesso."
+
+msgid "Files folder"
+msgstr "Cartella dei file"
+
+msgid "Check the files folder"
+msgstr "Verifica la cartella dei file"
 
 msgid "@total attacks seen, @blocked blocked."
 msgstr "@total attacchi visti, @blocked bloccati."

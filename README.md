@@ -125,7 +125,11 @@ mailbox, the password encrypted with the site's hash salt, switched on only afte
 through, the previous mail system back when it is switched off or the module removed). PrestaShop,
 Joomla and Moodle keep their own SMTP settings; Draco says whether they are likely to reach an inbox
 (PHP's `mail()`, no encryption, mail switched off), sends a test through them and lists what it sent
-itself. Two-step login stays WordPress-only. And for
+itself. PHP in the media folders never runs from the web: PrestaShop (`img/`, `upload/`) and Joomla
+(`images/`, `files/`) get the same `.htaccess` section as WordPress, checked with harmless probes and
+undone by itself when the server does not obey; Drupal core already writes its own rule in
+`sites/*/files`, so Draco only checks it (status report, and a button in the settings); Moodle keeps
+its files outside the web folder. Two-step login stays WordPress-only. And for
 **Laravel** 11 to 13 apps, as a Composer package (`notoriusvision/draco-insomnis-laravel`), and for
 **Magento** 2.4 and **Mage-OS** shops (module `DracoInsomnis_Magento`). Every
 package is built from the same `src/Core`, so an improvement there reaches all of them with the next
@@ -137,6 +141,8 @@ build.
   password without encryption to another host) for the editions without a mailer of their own (Drupal,
   server). `src/Core/MailCheck.php` reads a CMS's own mail setting and keeps the short log of Draco's
   messages.
+- `src/Core/UploadsLock.php` — the `.htaccess` section that keeps PHP from running in a media folder,
+  its probes and its undo, for the editions without WordPress's own (`Guardia/UploadsGuard`).
 - `src/Core/` — plain PHP, no CMS. The building blocks: scoring (`BotScore`), network lists
   (`NetList`), the signed page stamp (`FormStamp`), firewall signatures (`WafRules`) and crawler
   names (`Crawler`). The engines every CMS shares: `Shield` (judging sign-ups, evidence, automatic

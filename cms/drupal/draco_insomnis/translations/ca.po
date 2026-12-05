@@ -299,6 +299,24 @@ msgstr "Aquesta petició s'ha aturat per seguretat. Si creus que és un error, e
 msgid "One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot."
 msgstr "Un rang per línia (CIDR), afegit als que el mòdul ja coneix. Ser en aquesta llista només suma punts: per si sola, mai no converteix ningú en bot."
 
+msgid "Not checked yet."
+msgstr "Encara no comprovat."
+
+msgid "Draco Insomnis: PHP in the files folder"
+msgstr "Draco Insomnis: PHP a la carpeta de fitxers"
+
+msgid "Can run from the web"
+msgstr "Es pot executar des del web"
+
+msgid "Refused"
+msgstr "Rebutjat"
+
+msgid "Not checked"
+msgstr "No comprovat"
+
+msgid "The server does not obey Drupal's .htaccess in the files folder (nginx?): a PHP file written there could be run. Add a server rule that denies .php under sites/*/files."
+msgstr "El servidor no obeeix el .htaccess de Drupal a la carpeta de fitxers (nginx?): un fitxer PHP escrit allà es podria executar. Afegeix una regla al servidor que denegui .php sota sites/*/files."
+
 msgid "The password must have at least @count characters."
 msgstr "La contrasenya ha de tenir com a mínim @count caràcters."
 
@@ -460,6 +478,18 @@ msgstr "No s’ha pogut baixar la llista de països. El filtre no fa res fins qu
 
 msgid "Blocked: @value"
 msgstr "Bloquejat: @value"
+
+msgid "PHP files in the files folder are refused from the web: Drupal's own .htaccess rule works."
+msgstr "Els fitxers PHP de la carpeta de fitxers es rebutgen des del web: la regla .htaccess de Drupal funciona."
+
+msgid "The files folder could not be checked: it cannot be written, or the site cannot ask itself."
+msgstr "No s'ha pogut comprovar la carpeta de fitxers: no s'hi pot escriure, o el lloc no pot fer una petició a la seva pròpia adreça."
+
+msgid "Files folder"
+msgstr "Carpeta de fitxers"
+
+msgid "Check the files folder"
+msgstr "Comprova la carpeta de fitxers"
 
 msgid "@total attacks seen, @blocked blocked."
 msgstr "@total atacs vistos, @blocked bloquejats."

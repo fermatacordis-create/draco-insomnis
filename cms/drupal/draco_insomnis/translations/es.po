@@ -299,6 +299,24 @@ msgstr "Esta petición se ha detenido por seguridad. Si crees que es un error, c
 msgid "One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot."
 msgstr "Un rango por línea (CIDR), que se suma a los que el módulo ya conoce. Estar en esta lista solo suma puntos: por sí sola nunca convierte a nadie en bot."
 
+msgid "Not checked yet."
+msgstr "Aún sin comprobar."
+
+msgid "Draco Insomnis: PHP in the files folder"
+msgstr "Draco Insomnis: PHP en la carpeta de archivos"
+
+msgid "Can run from the web"
+msgstr "Puede ejecutarse desde la web"
+
+msgid "Refused"
+msgstr "Rechazado"
+
+msgid "Not checked"
+msgstr "Sin comprobar"
+
+msgid "The server does not obey Drupal's .htaccess in the files folder (nginx?): a PHP file written there could be run. Add a server rule that denies .php under sites/*/files."
+msgstr "El servidor no obedece el .htaccess de Drupal en la carpeta de archivos (¿nginx?): un archivo PHP escrito ahí podría ejecutarse. Añade una regla del servidor que deniegue .php bajo sites/*/files."
+
 msgid "The password must have at least @count characters."
 msgstr "La contraseña debe tener al menos @count caracteres."
 
@@ -460,6 +478,18 @@ msgstr "No se ha podido descargar la lista de países. El filtro no hace nada ha
 
 msgid "Blocked: @value"
 msgstr "Bloqueado: @value"
+
+msgid "PHP files in the files folder are refused from the web: Drupal's own .htaccess rule works."
+msgstr "Los archivos PHP de la carpeta de archivos se rechazan desde la web: la regla .htaccess del propio Drupal funciona."
+
+msgid "The files folder could not be checked: it cannot be written, or the site cannot ask itself."
+msgstr "No se pudo comprobar la carpeta de archivos: no se puede escribir en ella, o el sitio no puede preguntarse a sí mismo."
+
+msgid "Files folder"
+msgstr "Carpeta de archivos"
+
+msgid "Check the files folder"
+msgstr "Comprobar la carpeta de archivos"
 
 msgid "@total attacks seen, @blocked blocked."
 msgstr "@total ataques vistos, @blocked bloqueados."

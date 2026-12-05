@@ -44,7 +44,7 @@ foreach ($xlf->xpath('//x:source') ?: $xlf->xpath('//source') as $source) {
 }
 
 // Drupal: t('…') and $this->t('…') literals (single or double quotes) in PHP code.
-$files = array_merge(glob("$root/cms/drupal/draco_insomnis/*.module"), glob("$root/cms/drupal/draco_insomnis/src/{,*/,*/*/}*.php", GLOB_BRACE));
+$files = array_merge(glob("$root/cms/drupal/draco_insomnis/*.module"), glob("$root/cms/drupal/draco_insomnis/*.install"), glob("$root/cms/drupal/draco_insomnis/src/{,*/,*/*/}*.php", GLOB_BRACE));
 foreach ($files as $file) {
     $tokens = token_get_all((string) file_get_contents($file));
     foreach ($tokens as $i => $tok) {

@@ -299,6 +299,24 @@ msgstr "Bu soʻrov xavfsizlik sababli toʻxtatildi. Agar xato deb oʻylasangiz, 
 msgid "One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot."
 msgstr "Har bir qatorda bitta diapazon (CIDR), module allaqachon biladiganlarga qoʻshiladi. Bu roʻyxatda boʻlish faqat ball qoʻshadi: oʻz-oʻzidan hech kimni botga aylantirmaydi."
 
+msgid "Not checked yet."
+msgstr "Hali tekshirilmagan."
+
+msgid "Draco Insomnis: PHP in the files folder"
+msgstr "Draco Insomnis: files papkasidagi PHP"
+
+msgid "Can run from the web"
+msgstr "Veb orqali ishlashi mumkin"
+
+msgid "Refused"
+msgstr "Rad etildi"
+
+msgid "Not checked"
+msgstr "Tekshirilmagan"
+
+msgid "The server does not obey Drupal's .htaccess in the files folder (nginx?): a PHP file written there could be run. Add a server rule that denies .php under sites/*/files."
+msgstr "Server files papkasidagi Drupal .htaccess fayliga amal qilmaydi (nginx?): u yerga yozilgan PHP faylni ishga tushirish mumkin. sites/*/files ostida .php ni taqiqlovchi server qoidasini qo'shing."
+
 msgid "The password must have at least @count characters."
 msgstr "Password kamida @count ta belgidan iborat boʻlishi kerak."
 
@@ -460,6 +478,18 @@ msgstr "Mamlakatlar roʻyxatini yuklab olib boʻlmadi. Roʻyxat boʻlmaguncha fi
 
 msgid "Blocked: @value"
 msgstr "Bloklangan: @value"
+
+msgid "PHP files in the files folder are refused from the web: Drupal's own .htaccess rule works."
+msgstr "files papkasidagi PHP fayllar veb orqali rad etiladi: Drupalning o'z .htaccess qoidasi ishlayapti."
+
+msgid "The files folder could not be checked: it cannot be written, or the site cannot ask itself."
+msgstr "files papkasini tekshirib bo'lmadi: unga yozib bo'lmaydi yoki sayt o'z manziliga so'rov yubora olmaydi."
+
+msgid "Files folder"
+msgstr "files papkasi"
+
+msgid "Check the files folder"
+msgstr "files papkasini tekshirish"
 
 msgid "@total attacks seen, @blocked blocked."
 msgstr "@total ta hujum aniqlandi, @blocked tasi bloklandi."

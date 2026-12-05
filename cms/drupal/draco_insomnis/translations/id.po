@@ -299,6 +299,24 @@ msgstr "Permintaan ini dihentikan demi keamanan. Jika Anda merasa ini kesalahan,
 msgid "One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot."
 msgstr "Satu rentang per baris (CIDR), ditambahkan ke rentang yang sudah dikenal modul. Masuk daftar ini hanya menambah poin: dengan sendirinya tidak pernah menjadikan siapa pun bot."
 
+msgid "Not checked yet."
+msgstr "Belum diperiksa."
+
+msgid "Draco Insomnis: PHP in the files folder"
+msgstr "Draco Insomnis: PHP di folder file"
+
+msgid "Can run from the web"
+msgstr "Bisa dijalankan dari web"
+
+msgid "Refused"
+msgstr "Ditolak"
+
+msgid "Not checked"
+msgstr "Belum diperiksa"
+
+msgid "The server does not obey Drupal's .htaccess in the files folder (nginx?): a PHP file written there could be run. Add a server rule that denies .php under sites/*/files."
+msgstr "Server tidak mematuhi .htaccess Drupal di folder file (nginx?): file PHP yang ditulis di sana bisa dijalankan. Tambahkan aturan server yang menolak .php di sites/*/files."
+
 msgid "The password must have at least @count characters."
 msgstr "Kata sandi harus terdiri dari minimal @count karakter."
 
@@ -460,6 +478,18 @@ msgstr "Daftar negara tidak dapat diunduh. Filter tidak melakukan apa pun sampai
 
 msgid "Blocked: @value"
 msgstr "Diblokir: @value"
+
+msgid "PHP files in the files folder are refused from the web: Drupal's own .htaccess rule works."
+msgstr "File PHP di folder file ditolak dari web: aturan .htaccess bawaan Drupal berfungsi."
+
+msgid "The files folder could not be checked: it cannot be written, or the site cannot ask itself."
+msgstr "Folder file tidak bisa diperiksa: tidak bisa ditulis, atau situs tidak bisa meminta ke alamatnya sendiri."
+
+msgid "Files folder"
+msgstr "Folder file"
+
+msgid "Check the files folder"
+msgstr "Periksa folder file"
 
 msgid "@total attacks seen, @blocked blocked."
 msgstr "@total serangan terlihat, @blocked diblokir."

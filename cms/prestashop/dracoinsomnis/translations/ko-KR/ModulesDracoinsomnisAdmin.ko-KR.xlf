@@ -419,144 +419,184 @@
         <target>전송 안 됨: %s</target>
       </trans-unit>
       <trans-unit id="105">
+        <source>Check again</source>
+        <target>다시 확인</target>
+      </trans-unit>
+      <trans-unit id="106">
         <source>Draco Insomnis</source>
         <target>Draco Insomnis</target>
       </trans-unit>
-      <trans-unit id="106">
+      <trans-unit id="107">
         <source>Works: a database injection was recognised. In "Log only" it is written down but not stopped; switch to "Block" when you are ready.</source>
         <target>작동합니다: 데이터베이스 주입을 인식했습니다. «기록만» 모드에서는 기록만 하고 막지 않습니다. 준비되면 «차단»으로 바꾸세요.</target>
       </trans-unit>
-      <trans-unit id="107">
+      <trans-unit id="108">
         <source>Settings</source>
         <target>설정</target>
       </trans-unit>
-      <trans-unit id="108">
+      <trans-unit id="109">
         <source>Save</source>
         <target>저장</target>
       </trans-unit>
-      <trans-unit id="109">
+      <trans-unit id="110">
         <source>Stops fake customer sign-ups without captchas, firewall and anti-copy limits. Open source.</source>
         <target>캡차 없이 가짜 고객 가입을 막고, 방화벽과 복제 방지 제한을 제공합니다. 오픈 소스.</target>
       </trans-unit>
-      <trans-unit id="110">
+      <trans-unit id="111">
         <source>Settings saved.</source>
         <target>설정을 저장했습니다.</target>
       </trans-unit>
-      <trans-unit id="111">
+      <trans-unit id="112">
         <source>Stops fake customer sign-ups without captchas: bots get no account, and every suspicious attempt is kept for 90 days as evidence for an abuse report. Nothing is ever sent back to the attacker.</source>
         <target>캡차 없이 가짜 고객 가입을 막습니다. 봇은 계정을 얻지 못하고, 의심스러운 시도는 모두 악용 신고를 위한 증거로 90일간 보관됩니다. 공격자에게는 아무것도 돌려보내지 않습니다.</target>
       </trans-unit>
-      <trans-unit id="112">
+      <trans-unit id="113">
         <source>Your address as the module sees it:</source>
         <target>모듈이 보는 내 주소:</target>
       </trans-unit>
-      <trans-unit id="113">
+      <trans-unit id="114">
         <source>(connection address:</source>
         <target>(연결 주소:</target>
       </trans-unit>
-      <trans-unit id="114">
+      <trans-unit id="115">
         <source>If the shop is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in "Visitor address".</source>
         <target>상점이 Cloudflare나 다른 프록시 뒤에 있고 이 주소가 실제 주소와 다르면 ‘방문자 주소’에서 알맞은 항목을 고르세요.</target>
       </trans-unit>
-      <trans-unit id="115">
+      <trans-unit id="116">
         <source>Protect customer sign-ups</source>
         <target>고객 가입 보호</target>
       </trans-unit>
-      <trans-unit id="116">
+      <trans-unit id="117">
         <source>Adds an invisible trap and a signed page stamp to the sign-up form (account page and checkout). Bots get no account; three bot attempts in a day block the address for a week.</source>
         <target>가입 양식(계정 페이지와 결제)에 보이지 않는 함정과 서명된 페이지 스탬프를 추가합니다. 봇은 계정을 얻지 못하며, 하루에 봇 시도가 세 번이면 그 주소는 일주일 동안 차단됩니다.</target>
       </trans-unit>
-      <trans-unit id="117">
+      <trans-unit id="118">
         <source>Yes</source>
         <target>예</target>
       </trans-unit>
-      <trans-unit id="118">
+      <trans-unit id="119">
         <source>No</source>
         <target>아니요</target>
       </trans-unit>
-      <trans-unit id="119">
+      <trans-unit id="120">
         <source>Stops requests with the shape of an attack (database injection, reading server files, running code, scripts in links) and scanners such as sqlmap or Nikto. Start with "Log only" and move to "Block" after a few days. Five attacks in 10 minutes block the address for a week; blocked addresses can still browse, but not post. Emergency exit: define('DRACO_WAF_OFF', true); in config/defines_custom.inc.php.</source>
         <target>공격 형태의 요청(데이터베이스 삽입, 서버 파일 읽기, 코드 실행, 링크 속 스크립트)과 sqlmap, Nikto 같은 스캐너를 막습니다. ‘기록만’으로 시작하고 며칠 뒤 ‘차단’으로 바꾸세요. 10분에 공격 5번이면 그 주소는 일주일 동안 차단되며, 차단된 주소도 둘러볼 수는 있지만 전송은 할 수 없습니다. 비상구: config/defines_custom.inc.php에 define('DRACO_WAF_OFF', true); 를 넣으세요.</target>
       </trans-unit>
-      <trans-unit id="120">
+      <trans-unit id="121">
         <source>More pages per minute than a person reads get "429 Too many requests" until the minute ends. Logged-in customers, your own addresses and search engines verified by DNS (Google, Bing, Apple, Yandex) are never limited.</source>
         <target>사람이 읽는 것보다 많은 페이지를 1분에 요청하면 그 1분이 끝날 때까지 ‘429 Too many requests’를 받습니다. 로그인한 고객, 내 주소, DNS로 확인된 검색 엔진(Google, Bing, Apple, Yandex)은 제한하지 않습니다.</target>
       </trans-unit>
-      <trans-unit id="121">
+      <trans-unit id="122">
         <source>Leave "Connection address" unless the shop is behind a proxy: a header can be forged by anyone.</source>
         <target>상점이 프록시 뒤에 있지 않다면 ‘연결 주소’를 그대로 두세요. 헤더는 누구나 위조할 수 있습니다.</target>
       </trans-unit>
-      <trans-unit id="122">
+      <trans-unit id="123">
         <source>One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot.</source>
         <target>한 줄에 범위 하나(CIDR). 모듈이 이미 아는 범위에 더해집니다. 이 목록에 있으면 점수만 더해질 뿐, 그것만으로 누군가를 봇으로 판정하지는 않습니다.</target>
       </trans-unit>
-      <trans-unit id="123">
+      <trans-unit id="124">
         <source>This request was stopped for security reasons. If you think this is a mistake, contact the owner of the shop.</source>
         <target>보안상의 이유로 이 요청을 막았습니다. 잘못되었다고 생각되면 상점 운영자에게 연락하세요.</target>
       </trans-unit>
-      <trans-unit id="124">
+      <trans-unit id="125">
         <source>The header is ignored: this connection (%s) does not come from Cloudflare or from a trusted proxy. If your proxy is on the internet, add its addresses in "Trusted proxies".</source>
         <target>헤더를 무시합니다: 이 연결(%s)은 Cloudflare나 신뢰하는 프록시에서 오지 않았습니다. 프록시가 인터넷에 있다면 그 주소를 ‘신뢰하는 프록시’에 추가하세요.</target>
       </trans-unit>
-      <trans-unit id="125">
+      <trans-unit id="126">
         <source>Nothing was blocked: the value is not valid, belongs to an employee, or is your own address.</source>
         <target>아무것도 차단하지 않았습니다: 값이 올바르지 않거나, 직원의 것이거나, 내 주소입니다.</target>
       </trans-unit>
-      <trans-unit id="126">
+      <trans-unit id="127">
         <source>Most of your customers may come from many countries, and an attacker changes country with a VPN. Filter only logging in, signing up and forms, and start with "Log only". Employees, people you let through and search engines are never filtered. Needs the firewall on (log or block).</source>
         <target>고객은 여러 나라에서 올 수 있고, 공격자는 VPN으로 나라를 바꿉니다. 로그인, 가입, 양식만 거르고 ‘기록만’으로 시작하세요. 직원, 통과시킨 사람, 검색 엔진은 거르지 않습니다. 방화벽이 켜져 있어야 합니다(기록 또는 차단).</target>
       </trans-unit>
-      <trans-unit id="127">
+      <trans-unit id="128">
         <source>The whole shop</source>
         <target>상점 전체</target>
       </trans-unit>
-      <trans-unit id="128">
+      <trans-unit id="129">
         <source>On shop pages: no sniffing of file types, no framing by other sites, less referrer data, no camera, microphone or location for embedded content. Never one already sent.</source>
         <target>상점 페이지에서: 파일 형식 추측 금지, 다른 사이트에 삽입 금지, 출처 정보 축소, 삽입된 콘텐츠의 카메라·마이크·위치 사용 금지. 이미 보낸 헤더는 다시 보내지 않습니다.</target>
       </trans-unit>
-      <trans-unit id="129">
+      <trans-unit id="130">
         <source>Only when the whole shop works on HTTPS and will keep working: browsers remember it and refuse plain HTTP until it expires.</source>
         <target>상점 전체가 HTTPS로 동작하고 앞으로도 그럴 때만: 브라우저가 이를 기억하고 만료될 때까지 일반 HTTP를 거부합니다.</target>
       </trans-unit>
-      <trans-unit id="130">
+      <trans-unit id="131">
         <source>Never an employee, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6).</source>
         <target>직원과 내 주소는 차단하지 않습니다. 범위는 /16(IPv4) 또는 /32(IPv6)보다 넓을 수 없습니다.</target>
       </trans-unit>
-      <trans-unit id="131">
+      <trans-unit id="132">
         <source>A visitor stopped by the firewall asks for a review. Open the Draco Insomnis module to let them through or not.</source>
         <target>방화벽에 막힌 방문자가 검토를 요청했습니다. Draco Insomnis 모듈을 열어 통과시킬지 정하세요.</target>
       </trans-unit>
-      <trans-unit id="132">
+      <trans-unit id="133">
         <source>Thank you. The owner of the shop will look at it and, if it was a mistake, let you through.</source>
         <target>감사합니다. 상점 운영자가 확인하고, 잘못이었다면 통과시켜 드릴 것입니다.</target>
       </trans-unit>
-      <trans-unit id="133">
+      <trans-unit id="134">
         <source>This request was stopped for security reasons. If you think this is a mistake, tell the owner of the shop what you were doing:</source>
         <target>보안상의 이유로 이 요청을 막았습니다. 잘못되었다고 생각되면 무엇을 하던 중이었는지 상점 운영자에게 알려 주세요:</target>
       </trans-unit>
-      <trans-unit id="134">
+      <trans-unit id="135">
         <source>The test could not reach the shop from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts.</source>
         <target>서버 자신에서 상점에 접속하지 못했습니다(일부 호스팅은 허용하지 않습니다). 그래도 방화벽은 작동할 수 있으니 최근 시도를 확인하세요.</target>
       </trans-unit>
-      <trans-unit id="135">
+      <trans-unit id="136">
         <source>The test was stopped before it reached PrestaShop, by the hosting's own firewall. Good: two layers.</source>
         <target>테스트가 PrestaShop에 닿기 전에 호스팅 자체 방화벽에서 막혔습니다. 좋습니다: 이중 방어입니다.</target>
       </trans-unit>
-      <trans-unit id="136">
+      <trans-unit id="137">
         <source>%1$d attacks seen, %2$d blocked.</source>
         <target>공격 %1$d건, 차단 %2$d건.</target>
       </trans-unit>
-      <trans-unit id="137">
+      <trans-unit id="138">
         <source>Sends a harmless attack-shaped request to the shop and tells you what happened. It is not logged.</source>
         <target>공격 형태의 무해한 요청을 상점에 보내고 무슨 일이 있었는지 알려 줍니다. 기록되지 않습니다.</target>
       </trans-unit>
-      <trans-unit id="138">
+      <trans-unit id="139">
         <source>From 8 to 64 characters; 0 leaves only the shop's own rules. Applied when a customer creates an account or changes the password.</source>
         <target>8~64자. 0이면 상점 자체 규칙만 남습니다. 고객이 계정을 만들거나 비밀번호를 바꿀 때 적용됩니다.</target>
       </trans-unit>
-      <trans-unit id="139">
+      <trans-unit id="140">
         <source>Asks Have I Been Pwned with k-anonymity: only 5 characters of the password's SHA-1 leave the shop, never the password. If the service does not answer in 3 seconds, the password is accepted.</source>
         <target>k-익명성으로 Have I Been Pwned에 묻습니다. 상점 밖으로 나가는 것은 비밀번호 SHA-1의 5자뿐이며 비밀번호 자체는 절대 나가지 않습니다. 서비스가 3초 안에 답하지 않으면 비밀번호를 받아들입니다.</target>
+      </trans-unit>
+      <trans-unit id="141">
+        <source>PHP never runs from the media folders</source>
+        <target>미디어 폴더에서는 PHP가 실행되지 않습니다</target>
+      </trans-unit>
+      <trans-unit id="142">
+        <source>A rule in the .htaccess of img/ and upload/: a PHP file there is refused when someone asks for it from the web, which is how a file upload flaw is used. Checked with harmless requests and undone by itself if the server does not obey it (nginx) or the shop stops answering.</source>
+        <target>img/와 upload/의 .htaccess에 넣는 규칙입니다. 그곳의 PHP 파일은 웹에서 요청해도 거부됩니다. 파일 업로드 취약점은 이런 방식으로 악용됩니다. 해가 없는 요청으로 확인하며, 서버가 규칙을 따르지 않거나(nginx) 쇼핑몰이 응답하지 않으면 자동으로 되돌립니다.</target>
+      </trans-unit>
+      <trans-unit id="143">
+        <source>PHP files in img/ and upload/ are refused from the web: checked with harmless requests.</source>
+        <target>img/와 upload/의 PHP 파일은 웹에서 거부됩니다. 해가 없는 요청으로 확인했습니다.</target>
+      </trans-unit>
+      <trans-unit id="144">
+        <source>Switched off: a PHP file written in img/ or upload/ could be run from the web.</source>
+        <target>꺼짐: img/ 또는 upload/에 기록된 PHP 파일이 웹에서 실행될 수 있습니다.</target>
+      </trans-unit>
+      <trans-unit id="145">
+        <source>The server does not obey the .htaccess rule (nginx?), so it was taken away again. Ask your hosting to deny .php in img/ and upload/.</source>
+        <target>서버가 .htaccess 규칙을 따르지 않아(nginx?) 규칙을 다시 제거했습니다. 호스팅 업체에 img/와 upload/의 .php를 차단해 달라고 요청하세요.</target>
+      </trans-unit>
+      <trans-unit id="146">
+        <source>The .htaccess of img/ or upload/ cannot be written, or the shop cannot ask itself: nothing was changed.</source>
+        <target>img/ 또는 upload/의 .htaccess에 쓸 수 없거나 쇼핑몰이 자기 자신에게 요청할 수 없습니다. 아무것도 변경하지 않았습니다.</target>
+      </trans-unit>
+      <trans-unit id="147">
+        <source>With the rule, the shop or its pictures stopped answering, so it was taken away again.</source>
+        <target>규칙을 적용하자 쇼핑몰 또는 사진이 응답하지 않아 규칙을 다시 제거했습니다.</target>
+      </trans-unit>
+      <trans-unit id="148">
+        <source>Not checked yet.</source>
+        <target>아직 확인하지 않았습니다.</target>
+      </trans-unit>
+      <trans-unit id="149">
+        <source>Media folders</source>
+        <target>미디어 폴더</target>
       </trans-unit>
     </body>
   </file>

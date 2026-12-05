@@ -299,6 +299,24 @@ msgstr "Этот запрос остановлен по соображениям
 msgid "One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot."
 msgstr "Один диапазон в строке (CIDR), в дополнение к тем, что модуль уже знает. Попадание в этот список только добавляет баллы: само по себе оно никого не делает ботом."
 
+msgid "Not checked yet."
+msgstr "Ещё не проверено."
+
+msgid "Draco Insomnis: PHP in the files folder"
+msgstr "Draco Insomnis: PHP в папке файлов"
+
+msgid "Can run from the web"
+msgstr "Может запускаться из интернета"
+
+msgid "Refused"
+msgstr "Отклоняется"
+
+msgid "Not checked"
+msgstr "Не проверено"
+
+msgid "The server does not obey Drupal's .htaccess in the files folder (nginx?): a PHP file written there could be run. Add a server rule that denies .php under sites/*/files."
+msgstr "Сервер не выполняет .htaccess Drupal в папке файлов (nginx?): записанный там PHP-файл мог бы быть запущен. Добавьте серверное правило, запрещающее .php в sites/*/files."
+
 msgid "The password must have at least @count characters."
 msgstr "Пароль должен содержать не менее @count символов."
 
@@ -460,6 +478,18 @@ msgstr "Не удалось загрузить список стран. Филь
 
 msgid "Blocked: @value"
 msgstr "Заблокировано: @value"
+
+msgid "PHP files in the files folder are refused from the web: Drupal's own .htaccess rule works."
+msgstr "PHP-файлы в папке файлов отклоняются из интернета: собственное правило .htaccess Drupal работает."
+
+msgid "The files folder could not be checked: it cannot be written, or the site cannot ask itself."
+msgstr "Не удалось проверить папку файлов: в неё нельзя записывать, или сайт не может обратиться сам к себе."
+
+msgid "Files folder"
+msgstr "Папка файлов"
+
+msgid "Check the files folder"
+msgstr "Проверить папку файлов"
 
 msgid "@total attacks seen, @blocked blocked."
 msgstr "Атак замечено: @total, заблокировано: @blocked."

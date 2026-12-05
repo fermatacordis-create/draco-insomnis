@@ -419,144 +419,184 @@
         <target>Tidak dihantar: %s</target>
       </trans-unit>
       <trans-unit id="105">
+        <source>Check again</source>
+        <target>Periksa semula</target>
+      </trans-unit>
+      <trans-unit id="106">
         <source>Draco Insomnis</source>
         <target>Draco Insomnis</target>
       </trans-unit>
-      <trans-unit id="106">
+      <trans-unit id="107">
         <source>Works: a database injection was recognised. In "Log only" it is written down but not stopped; switch to "Block" when you are ready.</source>
         <target>Berfungsi: suntikan pangkalan data dikenali. Dalam "Log sahaja" ia dicatat tetapi tidak dihentikan; tukar kepada "Sekat" apabila anda bersedia.</target>
       </trans-unit>
-      <trans-unit id="107">
+      <trans-unit id="108">
         <source>Settings</source>
         <target>Tetapan</target>
       </trans-unit>
-      <trans-unit id="108">
+      <trans-unit id="109">
         <source>Save</source>
         <target>Simpan</target>
       </trans-unit>
-      <trans-unit id="109">
+      <trans-unit id="110">
         <source>Stops fake customer sign-ups without captchas, firewall and anti-copy limits. Open source.</source>
         <target>Menghalang pendaftaran pelanggan palsu tanpa captcha, tembok api dan had anti-salin. Sumber terbuka.</target>
       </trans-unit>
-      <trans-unit id="110">
+      <trans-unit id="111">
         <source>Settings saved.</source>
         <target>Tetapan disimpan.</target>
       </trans-unit>
-      <trans-unit id="111">
+      <trans-unit id="112">
         <source>Stops fake customer sign-ups without captchas: bots get no account, and every suspicious attempt is kept for 90 days as evidence for an abuse report. Nothing is ever sent back to the attacker.</source>
         <target>Menghalang pendaftaran pelanggan palsu tanpa captcha: bot tidak mendapat akaun, dan setiap cubaan yang mencurigakan disimpan 90 hari sebagai bukti untuk laporan penyalahgunaan. Tiada apa-apa yang dihantar balik kepada penyerang.</target>
       </trans-unit>
-      <trans-unit id="112">
+      <trans-unit id="113">
         <source>Your address as the module sees it:</source>
         <target>Alamat anda seperti yang dilihat oleh modul:</target>
       </trans-unit>
-      <trans-unit id="113">
+      <trans-unit id="114">
         <source>(connection address:</source>
         <target>(alamat sambungan:</target>
       </trans-unit>
-      <trans-unit id="114">
+      <trans-unit id="115">
         <source>If the shop is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in "Visitor address".</source>
         <target>Jika kedai berada di belakang Cloudflare atau proksi lain dan alamat ini berbeza daripada alamat sebenar anda, pilih pilihan yang sepadan dalam “Alamat pelawat”.</target>
       </trans-unit>
-      <trans-unit id="115">
+      <trans-unit id="116">
         <source>Protect customer sign-ups</source>
         <target>Lindungi pendaftaran pelanggan</target>
       </trans-unit>
-      <trans-unit id="116">
+      <trans-unit id="117">
         <source>Adds an invisible trap and a signed page stamp to the sign-up form (account page and checkout). Bots get no account; three bot attempts in a day block the address for a week.</source>
         <target>Menambah perangkap tidak kelihatan dan cap halaman bertandatangan pada borang pendaftaran (halaman akaun dan pembayaran). Bot tidak mendapat akaun; tiga cubaan bot dalam sehari menyekat alamat itu selama seminggu.</target>
       </trans-unit>
-      <trans-unit id="117">
+      <trans-unit id="118">
         <source>Yes</source>
         <target>Ya</target>
       </trans-unit>
-      <trans-unit id="118">
+      <trans-unit id="119">
         <source>No</source>
         <target>Tidak</target>
       </trans-unit>
-      <trans-unit id="119">
+      <trans-unit id="120">
         <source>Stops requests with the shape of an attack (database injection, reading server files, running code, scripts in links) and scanners such as sqlmap or Nikto. Start with "Log only" and move to "Block" after a few days. Five attacks in 10 minutes block the address for a week; blocked addresses can still browse, but not post. Emergency exit: define('DRACO_WAF_OFF', true); in config/defines_custom.inc.php.</source>
         <target>Menghalang permintaan berbentuk serangan (suntikan pangkalan data, membaca fail pelayan, menjalankan kod, skrip dalam pautan) dan pengimbas seperti sqlmap atau Nikto. Mulakan dengan “Log sahaja” dan tukar kepada “Sekat” selepas beberapa hari. Lima serangan dalam 10 minit menyekat alamat selama seminggu; alamat yang disekat masih boleh melayari, tetapi tidak boleh menghantar. Jalan keluar kecemasan: define('DRACO_WAF_OFF', true); dalam config/defines_custom.inc.php.</target>
       </trans-unit>
-      <trans-unit id="120">
+      <trans-unit id="121">
         <source>More pages per minute than a person reads get "429 Too many requests" until the minute ends. Logged-in customers, your own addresses and search engines verified by DNS (Google, Bing, Apple, Yandex) are never limited.</source>
         <target>Sesiapa yang meminta lebih banyak halaman seminit daripada yang dibaca manusia mendapat “429 Too many requests” sehingga minit itu tamat. Pelanggan yang log masuk, alamat anda sendiri dan enjin carian yang disahkan melalui DNS (Google, Bing, Apple, Yandex) tidak pernah dihadkan.</target>
       </trans-unit>
-      <trans-unit id="121">
+      <trans-unit id="122">
         <source>Leave "Connection address" unless the shop is behind a proxy: a header can be forged by anyone.</source>
         <target>Biarkan “Alamat sambungan” kecuali kedai berada di belakang proksi: pengepala boleh dipalsukan oleh sesiapa sahaja.</target>
       </trans-unit>
-      <trans-unit id="122">
+      <trans-unit id="123">
         <source>One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot.</source>
         <target>Satu julat setiap baris (CIDR), ditambah kepada julat yang sudah diketahui modul. Berada dalam senarai ini hanya menambah mata: dengan sendirinya ia tidak pernah menjadikan sesiapa bot.</target>
       </trans-unit>
-      <trans-unit id="123">
+      <trans-unit id="124">
         <source>This request was stopped for security reasons. If you think this is a mistake, contact the owner of the shop.</source>
         <target>Permintaan ini dihalang atas sebab keselamatan. Jika anda rasa ini satu kesilapan, hubungi pemilik kedai.</target>
       </trans-unit>
-      <trans-unit id="124">
+      <trans-unit id="125">
         <source>The header is ignored: this connection (%s) does not come from Cloudflare or from a trusted proxy. If your proxy is on the internet, add its addresses in "Trusted proxies".</source>
         <target>Pengepala diabaikan: sambungan ini (%s) bukan daripada Cloudflare atau proksi dipercayai. Jika proksi anda berada di internet, tambah alamatnya dalam “Proksi dipercayai”.</target>
       </trans-unit>
-      <trans-unit id="125">
+      <trans-unit id="126">
         <source>Nothing was blocked: the value is not valid, belongs to an employee, or is your own address.</source>
         <target>Tiada apa-apa yang disekat: nilainya tidak sah, milik pekerja, atau alamat anda sendiri.</target>
       </trans-unit>
-      <trans-unit id="126">
+      <trans-unit id="127">
         <source>Most of your customers may come from many countries, and an attacker changes country with a VPN. Filter only logging in, signing up and forms, and start with "Log only". Employees, people you let through and search engines are never filtered. Needs the firewall on (log or block).</source>
         <target>Pelanggan anda mungkin datang dari banyak negara, dan penyerang menukar negara dengan VPN. Tapis hanya log masuk, pendaftaran dan borang, dan mulakan dengan “Log sahaja”. Pekerja, orang yang anda benarkan lalu dan enjin carian tidak pernah ditapis. Perlu tembok api dihidupkan (log atau sekat).</target>
       </trans-unit>
-      <trans-unit id="127">
+      <trans-unit id="128">
         <source>The whole shop</source>
         <target>Seluruh kedai</target>
       </trans-unit>
-      <trans-unit id="128">
+      <trans-unit id="129">
         <source>On shop pages: no sniffing of file types, no framing by other sites, less referrer data, no camera, microphone or location for embedded content. Never one already sent.</source>
         <target>Pada halaman kedai: tiada tekaan jenis fail, tiada pembingkaian oleh laman lain, kurang data rujukan, tiada kamera, mikrofon atau lokasi untuk kandungan terbenam. Tidak pernah pengepala yang sudah dihantar.</target>
       </trans-unit>
-      <trans-unit id="129">
+      <trans-unit id="130">
         <source>Only when the whole shop works on HTTPS and will keep working: browsers remember it and refuse plain HTTP until it expires.</source>
         <target>Hanya jika seluruh kedai berjalan di HTTPS dan akan terus begitu: pelayar mengingatinya dan menolak HTTP biasa sehingga tamat tempoh.</target>
       </trans-unit>
-      <trans-unit id="130">
+      <trans-unit id="131">
         <source>Never an employee, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6).</source>
         <target>Tidak pernah pekerja, dan bukan alamat anda sendiri. Julat tidak lebih luas daripada /16 (IPv4) atau /32 (IPv6).</target>
       </trans-unit>
-      <trans-unit id="131">
+      <trans-unit id="132">
         <source>A visitor stopped by the firewall asks for a review. Open the Draco Insomnis module to let them through or not.</source>
         <target>Seorang pelawat yang dihalang oleh tembok api meminta semakan. Buka modul Draco Insomnis untuk membenarkannya lalu atau tidak.</target>
       </trans-unit>
-      <trans-unit id="132">
+      <trans-unit id="133">
         <source>Thank you. The owner of the shop will look at it and, if it was a mistake, let you through.</source>
         <target>Terima kasih. Pemilik kedai akan melihatnya dan, jika itu satu kesilapan, membenarkan anda lalu.</target>
       </trans-unit>
-      <trans-unit id="133">
+      <trans-unit id="134">
         <source>This request was stopped for security reasons. If you think this is a mistake, tell the owner of the shop what you were doing:</source>
         <target>Permintaan ini dihalang atas sebab keselamatan. Jika anda rasa ini satu kesilapan, beritahu pemilik kedai apa yang sedang anda lakukan:</target>
       </trans-unit>
-      <trans-unit id="134">
+      <trans-unit id="135">
         <source>The test could not reach the shop from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts.</source>
         <target>Ujian tidak dapat mencapai kedai dari pelayan itu sendiri (sesetengah hos tidak membenarkannya). Tembok api mungkin masih berfungsi: lihat cubaan terkini.</target>
       </trans-unit>
-      <trans-unit id="135">
+      <trans-unit id="136">
         <source>The test was stopped before it reached PrestaShop, by the hosting's own firewall. Good: two layers.</source>
         <target>Ujian dihalang sebelum sampai ke PrestaShop, oleh tembok api hos itu sendiri. Bagus: dua lapisan.</target>
       </trans-unit>
-      <trans-unit id="136">
+      <trans-unit id="137">
         <source>%1$d attacks seen, %2$d blocked.</source>
         <target>%1$d serangan dilihat, %2$d disekat.</target>
       </trans-unit>
-      <trans-unit id="137">
+      <trans-unit id="138">
         <source>Sends a harmless attack-shaped request to the shop and tells you what happened. It is not logged.</source>
         <target>Menghantar permintaan tidak berbahaya berbentuk serangan kepada kedai dan memberitahu anda apa yang berlaku. Ia tidak dilog.</target>
       </trans-unit>
-      <trans-unit id="138">
+      <trans-unit id="139">
         <source>From 8 to 64 characters; 0 leaves only the shop's own rules. Applied when a customer creates an account or changes the password.</source>
         <target>Dari 8 hingga 64 aksara; 0 hanya mengekalkan peraturan kedai sendiri. Digunakan apabila pelanggan mencipta akaun atau menukar kata laluan.</target>
       </trans-unit>
-      <trans-unit id="139">
+      <trans-unit id="140">
         <source>Asks Have I Been Pwned with k-anonymity: only 5 characters of the password's SHA-1 leave the shop, never the password. If the service does not answer in 3 seconds, the password is accepted.</source>
         <target>Bertanya kepada Have I Been Pwned dengan k-anonimiti: hanya 5 aksara SHA-1 kata laluan keluar dari kedai, tidak pernah kata laluan itu. Jika perkhidmatan tidak menjawab dalam 3 saat, kata laluan diterima.</target>
+      </trans-unit>
+      <trans-unit id="141">
+        <source>PHP never runs from the media folders</source>
+        <target>PHP tidak pernah dijalankan dari folder media</target>
+      </trans-unit>
+      <trans-unit id="142">
+        <source>A rule in the .htaccess of img/ and upload/: a PHP file there is refused when someone asks for it from the web, which is how a file upload flaw is used. Checked with harmless requests and undone by itself if the server does not obey it (nginx) or the shop stops answering.</source>
+        <target>Satu peraturan dalam .htaccess img/ dan upload/: fail PHP di situ ditolak apabila seseorang memintanya dari web, dan begitulah kelemahan muat naik fail digunakan. Diperiksa dengan permintaan yang tidak berbahaya dan dibatalkan sendiri jika pelayan tidak mematuhinya (nginx) atau kedai berhenti menjawab.</target>
+      </trans-unit>
+      <trans-unit id="143">
+        <source>PHP files in img/ and upload/ are refused from the web: checked with harmless requests.</source>
+        <target>Fail PHP dalam img/ dan upload/ ditolak dari web: telah diperiksa dengan permintaan yang tidak berbahaya.</target>
+      </trans-unit>
+      <trans-unit id="144">
+        <source>Switched off: a PHP file written in img/ or upload/ could be run from the web.</source>
+        <target>Dimatikan: fail PHP yang ditulis dalam img/ atau upload/ boleh dijalankan dari web.</target>
+      </trans-unit>
+      <trans-unit id="145">
+        <source>The server does not obey the .htaccess rule (nginx?), so it was taken away again. Ask your hosting to deny .php in img/ and upload/.</source>
+        <target>Pelayan tidak mematuhi peraturan .htaccess (nginx?), jadi ia dibuang semula. Minta hosting anda menolak .php dalam img/ dan upload/.</target>
+      </trans-unit>
+      <trans-unit id="146">
+        <source>The .htaccess of img/ or upload/ cannot be written, or the shop cannot ask itself: nothing was changed.</source>
+        <target>.htaccess dalam img/ atau upload/ tidak boleh ditulis, atau kedai tidak boleh membuat permintaan ke alamatnya sendiri: tiada apa yang diubah.</target>
+      </trans-unit>
+      <trans-unit id="147">
+        <source>With the rule, the shop or its pictures stopped answering, so it was taken away again.</source>
+        <target>Dengan peraturan itu, kedai atau gambarnya berhenti menjawab, jadi ia dibuang semula.</target>
+      </trans-unit>
+      <trans-unit id="148">
+        <source>Not checked yet.</source>
+        <target>Belum diperiksa.</target>
+      </trans-unit>
+      <trans-unit id="149">
+        <source>Media folders</source>
+        <target>Folder media</target>
       </trans-unit>
     </body>
   </file>

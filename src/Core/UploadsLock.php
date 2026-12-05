@@ -59,17 +59,21 @@ final class UploadsLock
 
     public static function strip(string $htaccess): string
     {
-        $out = (string) preg_replace('/^' . preg_quote(self::BEGIN, '/') . '\R.*?^' . preg_quote(self::END, '/') . '\R?(?:\R(?=\S))?/ms', '', $htaccess);
+        $out = (string) preg_replace('/\R?^' . preg_quote(self::BEGIN, '/') . '\R.*?^' . preg_quote(self::END, '/') . '(?:\R|$)/ms', '', $htaccess);
 
         return ltrim($out, "\r\n");
     }
 
-    /** Draco's section at the top, before what the CMS or a module wrote there. */
+    /**
+     * Draco's section at the end, after what the CMS or a module wrote there: Apache applies <Files>
+     * sections in order and the last one wins, so a CMS rule that lets pictures through (PrestaShop's
+     * img/) cannot let name.php.jpg through again.
+     */
     public static function apply(string $htaccess): string
     {
-        $rest = self::strip($htaccess);
+        $rest = rtrim(self::strip($htaccess));
 
-        return self::section() . ($rest !== '' ? "\n" . $rest : '');
+        return ($rest !== '' ? $rest . "\n\n" : '') . self::section();
     }
 
     public static function denies(string $name): bool
@@ -162,7 +166,9 @@ final class UploadsLock
      */
     public static function verify(array $dirs, callable $code, ?callable $wait = null): string
     {
-        $state = self::check($dirs, $code, $wait, 1);
+        // Only name.php: a CMS's own rule may serve name.php.jpg as the picture it claims to be, which
+        // runs nothing, and a status code cannot tell that apart from running it.
+        $state = self::check($dirs, $code, $wait, 1, ['.php']);
 
         return $state === self::OK ? self::ALREADY : $state;
     }
@@ -172,13 +178,14 @@ final class UploadsLock
      * answer 403, $steady rounds in a row.
      *
      * @param array<string, string> $dirs
+     * @param list<string>          $exts
      */
-    private static function check(array $dirs, callable $code, ?callable $wait, int $steadyNeeded = self::STEADY): string
+    private static function check(array $dirs, callable $code, ?callable $wait, int $steadyNeeded = self::STEADY, array $exts = ['.php', '.php.jpg']): string
     {
         $name = 'draco-probe-' . bin2hex(random_bytes(6));
         $probes = [];
         foreach ($dirs as $dir => $url) {
-            foreach (['.php', '.php.jpg'] as $ext) {
+            foreach ($exts as $ext) {
                 $file = rtrim($dir, '/') . '/' . $name . $ext;
                 if (@file_put_contents($file, "Draco Insomnis: uploads check. This file is removed at once.\n") === false) {
                     self::remove(array_keys($probes));

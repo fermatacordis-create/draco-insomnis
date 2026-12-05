@@ -299,6 +299,24 @@ msgstr "Este pedido foi parado por motivos de segurança. Se acha que é um erro
 msgid "One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot."
 msgstr "Um intervalo por linha (CIDR), somado aos que o módulo já conhece. Estar nesta lista só soma pontos: por si só, nunca faz de ninguém um robô."
 
+msgid "Not checked yet."
+msgstr "Ainda não verificado."
+
+msgid "Draco Insomnis: PHP in the files folder"
+msgstr "Draco Insomnis: PHP na pasta de ficheiros"
+
+msgid "Can run from the web"
+msgstr "Pode ser executado pela web"
+
+msgid "Refused"
+msgstr "Recusado"
+
+msgid "Not checked"
+msgstr "Não verificado"
+
+msgid "The server does not obey Drupal's .htaccess in the files folder (nginx?): a PHP file written there could be run. Add a server rule that denies .php under sites/*/files."
+msgstr "O servidor não respeita o .htaccess do Drupal na pasta de ficheiros (nginx?): um ficheiro PHP gravado aí poderia ser executado. Adicione uma regra no servidor que negue .php em sites/*/files."
+
 msgid "The password must have at least @count characters."
 msgstr "A palavra-passe tem de ter pelo menos @count caracteres."
 
@@ -460,6 +478,18 @@ msgstr "Não foi possível descarregar a lista de países. O filtro não faz nad
 
 msgid "Blocked: @value"
 msgstr "Bloqueado: @value"
+
+msgid "PHP files in the files folder are refused from the web: Drupal's own .htaccess rule works."
+msgstr "Os ficheiros PHP na pasta de ficheiros são recusados pela web: a regra do .htaccess do Drupal funciona."
+
+msgid "The files folder could not be checked: it cannot be written, or the site cannot ask itself."
+msgstr "Não foi possível verificar a pasta de ficheiros: não pode ser gravada, ou o site não consegue fazer um pedido a si próprio."
+
+msgid "Files folder"
+msgstr "Pasta de ficheiros"
+
+msgid "Check the files folder"
+msgstr "Verificar a pasta de ficheiros"
 
 msgid "@total attacks seen, @blocked blocked."
 msgstr "@total ataques vistos, @blocked bloqueados."

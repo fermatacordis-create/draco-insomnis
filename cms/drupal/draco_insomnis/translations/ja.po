@@ -299,6 +299,24 @@ msgstr "このリクエストはセキュリティ上の理由で停止されま
 msgid "One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot."
 msgstr "1 行に 1 つの範囲（CIDR）。モジュールが既に知っている範囲に追加されます。このリストに載っていても点数が加わるだけで、それだけでボットと判定されることはありません。"
 
+msgid "Not checked yet."
+msgstr "まだ確認されていません。"
+
+msgid "Draco Insomnis: PHP in the files folder"
+msgstr "Draco Insomnis：filesフォルダー内のPHP"
+
+msgid "Can run from the web"
+msgstr "Webから実行可能"
+
+msgid "Refused"
+msgstr "拒否"
+
+msgid "Not checked"
+msgstr "未確認"
+
+msgid "The server does not obey Drupal's .htaccess in the files folder (nginx?): a PHP file written there could be run. Add a server rule that denies .php under sites/*/files."
+msgstr "サーバーがfilesフォルダー内のDrupalの.htaccessに従っていません（nginx？）。そこに書き込まれたPHPファイルが実行される可能性があります。sites/*/files以下の.phpを拒否するサーバールールを追加してください。"
+
 msgid "The password must have at least @count characters."
 msgstr "パスワードは @count 文字以上にしてください。"
 
@@ -460,6 +478,18 @@ msgstr "国のリストをダウンロードできませんでした。リスト
 
 msgid "Blocked: @value"
 msgstr "ブロックしました: @value"
+
+msgid "PHP files in the files folder are refused from the web: Drupal's own .htaccess rule works."
+msgstr "filesフォルダー内のPHPファイルはWebから拒否されます。Drupal自身の.htaccessルールが機能しています。"
+
+msgid "The files folder could not be checked: it cannot be written, or the site cannot ask itself."
+msgstr "filesフォルダーを確認できませんでした。書き込めないか、サイトが自分自身にリクエストできません。"
+
+msgid "Files folder"
+msgstr "filesフォルダー"
+
+msgid "Check the files folder"
+msgstr "filesフォルダーを確認"
 
 msgid "@total attacks seen, @blocked blocked."
 msgstr "攻撃 @total 件を検出、@blocked 件をブロック。"

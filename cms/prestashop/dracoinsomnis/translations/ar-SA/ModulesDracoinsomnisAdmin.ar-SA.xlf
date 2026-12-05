@@ -419,144 +419,184 @@
         <target>لم تُرسَل: %s</target>
       </trans-unit>
       <trans-unit id="105">
+        <source>Check again</source>
+        <target>افحص مرة أخرى</target>
+      </trans-unit>
+      <trans-unit id="106">
         <source>Draco Insomnis</source>
         <target>Draco Insomnis</target>
       </trans-unit>
-      <trans-unit id="106">
+      <trans-unit id="107">
         <source>Works: a database injection was recognised. In "Log only" it is written down but not stopped; switch to "Block" when you are ready.</source>
         <target>يعمل: تم التعرّف على حقن في قاعدة البيانات. في وضع «التسجيل فقط» يُدوَّن ولا يُوقف؛ انتقل إلى «حظر» عندما تكون جاهزًا.</target>
       </trans-unit>
-      <trans-unit id="107">
+      <trans-unit id="108">
         <source>Settings</source>
         <target>الإعدادات</target>
       </trans-unit>
-      <trans-unit id="108">
+      <trans-unit id="109">
         <source>Save</source>
         <target>حفظ</target>
       </trans-unit>
-      <trans-unit id="109">
+      <trans-unit id="110">
         <source>Stops fake customer sign-ups without captchas, firewall and anti-copy limits. Open source.</source>
         <target>يوقف تسجيلات العملاء المزيفة بلا كابتشا، مع جدار حماية وحدود ضد النسخ. مفتوح المصدر.</target>
       </trans-unit>
-      <trans-unit id="110">
+      <trans-unit id="111">
         <source>Settings saved.</source>
         <target>حُفظت الإعدادات.</target>
       </trans-unit>
-      <trans-unit id="111">
+      <trans-unit id="112">
         <source>Stops fake customer sign-ups without captchas: bots get no account, and every suspicious attempt is kept for 90 days as evidence for an abuse report. Nothing is ever sent back to the attacker.</source>
         <target>يوقف تسجيلات العملاء المزيفة بلا كابتشا: لا تحصل الروبوتات على حساب، وتُحفظ كل محاولة مشبوهة 90 يومًا دليلًا لبلاغ عن إساءة الاستخدام. لا يُرسل أي شيء إلى المهاجم أبدًا.</target>
       </trans-unit>
-      <trans-unit id="112">
+      <trans-unit id="113">
         <source>Your address as the module sees it:</source>
         <target>عنوانك كما تراه الوحدة:</target>
       </trans-unit>
-      <trans-unit id="113">
+      <trans-unit id="114">
         <source>(connection address:</source>
         <target>(عنوان الاتصال:</target>
       </trans-unit>
-      <trans-unit id="114">
+      <trans-unit id="115">
         <source>If the shop is behind Cloudflare or another proxy and these differ from your real address, choose the matching option in "Visitor address".</source>
         <target>إذا كان المتجر خلف Cloudflare أو وكيل آخر واختلف هذان عن عنوانك الحقيقي، فاختر الخيار المناسب في «عنوان الزائر».</target>
       </trans-unit>
-      <trans-unit id="115">
+      <trans-unit id="116">
         <source>Protect customer sign-ups</source>
         <target>حماية تسجيلات العملاء</target>
       </trans-unit>
-      <trans-unit id="116">
+      <trans-unit id="117">
         <source>Adds an invisible trap and a signed page stamp to the sign-up form (account page and checkout). Bots get no account; three bot attempts in a day block the address for a week.</source>
         <target>يضيف فخًا غير مرئي وختمًا موقّعًا للصفحة إلى نموذج التسجيل (صفحة الحساب وإتمام الطلب). لا تحصل الروبوتات على حساب؛ وثلاث محاولات روبوت في يوم واحد تحظر العنوان أسبوعًا.</target>
       </trans-unit>
-      <trans-unit id="117">
+      <trans-unit id="118">
         <source>Yes</source>
         <target>نعم</target>
       </trans-unit>
-      <trans-unit id="118">
+      <trans-unit id="119">
         <source>No</source>
         <target>لا</target>
       </trans-unit>
-      <trans-unit id="119">
+      <trans-unit id="120">
         <source>Stops requests with the shape of an attack (database injection, reading server files, running code, scripts in links) and scanners such as sqlmap or Nikto. Start with "Log only" and move to "Block" after a few days. Five attacks in 10 minutes block the address for a week; blocked addresses can still browse, but not post. Emergency exit: define('DRACO_WAF_OFF', true); in config/defines_custom.inc.php.</source>
         <target>يوقف الطلبات التي تحمل شكل هجوم (حقن قاعدة البيانات، قراءة ملفات الخادم، تشغيل شيفرة، سكربتات في الروابط) والماسحات مثل sqlmap أو Nikto. ابدأ بـ«التسجيل فقط» وانتقل إلى «حظر» بعد بضعة أيام. خمس هجمات في 10 دقائق تحظر العنوان أسبوعًا؛ ويظل بإمكان العناوين المحظورة التصفح، لكن دون الإرسال. مخرج الطوارئ: define('DRACO_WAF_OFF', true); في config/defines_custom.inc.php.</target>
       </trans-unit>
-      <trans-unit id="120">
+      <trans-unit id="121">
         <source>More pages per minute than a person reads get "429 Too many requests" until the minute ends. Logged-in customers, your own addresses and search engines verified by DNS (Google, Bing, Apple, Yandex) are never limited.</source>
         <target>من يطلب صفحات في الدقيقة أكثر مما يقرأ الإنسان يتلقى «429 Too many requests» حتى تنتهي الدقيقة. لا يُقيَّد أبدًا العملاء المسجلون دخولهم ولا عناوينك ولا محركات البحث الموثّقة عبر DNS (Google وBing وApple وYandex).</target>
       </trans-unit>
-      <trans-unit id="121">
+      <trans-unit id="122">
         <source>Leave "Connection address" unless the shop is behind a proxy: a header can be forged by anyone.</source>
         <target>اترك «عنوان الاتصال» ما لم يكن المتجر خلف وكيل: يمكن لأي أحد تزوير الترويسة.</target>
       </trans-unit>
-      <trans-unit id="122">
+      <trans-unit id="123">
         <source>One range per line (CIDR), added to the ones the module already knows. Being on this list only adds points: on its own it never makes anyone a bot.</source>
         <target>نطاق واحد في كل سطر (CIDR)، يُضاف إلى النطاقات التي تعرفها الوحدة. الوجود في هذه القائمة يضيف نقاطًا فقط: وحده لا يجعل أحدًا روبوتًا أبدًا.</target>
       </trans-unit>
-      <trans-unit id="123">
+      <trans-unit id="124">
         <source>This request was stopped for security reasons. If you think this is a mistake, contact the owner of the shop.</source>
         <target>أُوقف هذا الطلب لأسباب أمنية. إذا كنت تظن أن هذا خطأ، فتواصل مع صاحب المتجر.</target>
       </trans-unit>
-      <trans-unit id="124">
+      <trans-unit id="125">
         <source>The header is ignored: this connection (%s) does not come from Cloudflare or from a trusted proxy. If your proxy is on the internet, add its addresses in "Trusted proxies".</source>
         <target>تُتجاهل الترويسة: هذا الاتصال (%s) لا يأتي من Cloudflare ولا من وكيل موثوق. إذا كان وكيلك على الإنترنت، فأضف عناوينه في «الوكلاء الموثوقون».</target>
       </trans-unit>
-      <trans-unit id="125">
+      <trans-unit id="126">
         <source>Nothing was blocked: the value is not valid, belongs to an employee, or is your own address.</source>
         <target>لم يُحظر شيء: القيمة غير صالحة، أو تخص موظفًا، أو هي عنوانك.</target>
       </trans-unit>
-      <trans-unit id="126">
+      <trans-unit id="127">
         <source>Most of your customers may come from many countries, and an attacker changes country with a VPN. Filter only logging in, signing up and forms, and start with "Log only". Employees, people you let through and search engines are never filtered. Needs the firewall on (log or block).</source>
         <target>قد يأتي عملاؤك من بلدان كثيرة، والمهاجم يغيّر بلده عبر VPN. صفِّ تسجيل الدخول والتسجيل والنماذج فقط، وابدأ بـ«التسجيل فقط». لا يُصفّى أبدًا الموظفون ولا من تسمح لهم بالمرور ولا محركات البحث. يحتاج إلى تشغيل جدار الحماية (تسجيل أو حظر).</target>
       </trans-unit>
-      <trans-unit id="127">
+      <trans-unit id="128">
         <source>The whole shop</source>
         <target>المتجر بأكمله</target>
       </trans-unit>
-      <trans-unit id="128">
+      <trans-unit id="129">
         <source>On shop pages: no sniffing of file types, no framing by other sites, less referrer data, no camera, microphone or location for embedded content. Never one already sent.</source>
         <target>في صفحات المتجر: لا تخمين لأنواع الملفات، ولا تضمين داخل مواقع أخرى، وبيانات أقل عن المصدر، ولا كاميرا أو ميكروفون أو موقع للمحتوى المضمّن. لا ترويسة مرسلة سابقًا أبدًا.</target>
       </trans-unit>
-      <trans-unit id="129">
+      <trans-unit id="130">
         <source>Only when the whole shop works on HTTPS and will keep working: browsers remember it and refuse plain HTTP until it expires.</source>
         <target>فقط حين يعمل المتجر كله عبر HTTPS وسيستمر كذلك: تتذكر المتصفحات ذلك وترفض HTTP العادي حتى انتهاء المدة.</target>
       </trans-unit>
-      <trans-unit id="130">
+      <trans-unit id="131">
         <source>Never an employee, nor your own address. Ranges no wider than /16 (IPv4) or /32 (IPv6).</source>
         <target>لا يُحظر موظف ولا عنوانك أبدًا. النطاقات لا تتجاوز ‎/16 (IPv4) أو ‎/32 (IPv6).</target>
       </trans-unit>
-      <trans-unit id="131">
+      <trans-unit id="132">
         <source>A visitor stopped by the firewall asks for a review. Open the Draco Insomnis module to let them through or not.</source>
         <target>زائر أوقفه جدار الحماية يطلب مراجعة. افتح وحدة Draco Insomnis للسماح له بالمرور أو لا.</target>
       </trans-unit>
-      <trans-unit id="132">
+      <trans-unit id="133">
         <source>Thank you. The owner of the shop will look at it and, if it was a mistake, let you through.</source>
         <target>شكرًا. سينظر صاحب المتجر في الأمر، وإن كان خطأً فسيسمح لك بالمرور.</target>
       </trans-unit>
-      <trans-unit id="133">
+      <trans-unit id="134">
         <source>This request was stopped for security reasons. If you think this is a mistake, tell the owner of the shop what you were doing:</source>
         <target>أُوقف هذا الطلب لأسباب أمنية. إذا كنت تظن أن هذا خطأ، فأخبر صاحب المتجر بما كنت تفعله:</target>
       </trans-unit>
-      <trans-unit id="134">
+      <trans-unit id="135">
         <source>The test could not reach the shop from the server itself (some hostings do not allow it). The firewall may still work: look at the last attempts.</source>
         <target>تعذّر على الاختبار الوصول إلى المتجر من الخادم نفسه (بعض الاستضافات لا تسمح بذلك). قد يعمل جدار الحماية مع ذلك: راجع آخر المحاولات.</target>
       </trans-unit>
-      <trans-unit id="135">
+      <trans-unit id="136">
         <source>The test was stopped before it reached PrestaShop, by the hosting's own firewall. Good: two layers.</source>
         <target>أُوقف الاختبار قبل وصوله إلى PrestaShop بجدار حماية الاستضافة نفسها. جيد: طبقتان.</target>
       </trans-unit>
-      <trans-unit id="136">
+      <trans-unit id="137">
         <source>%1$d attacks seen, %2$d blocked.</source>
         <target>هجمات شوهدت: %1$d، محظورة: %2$d.</target>
       </trans-unit>
-      <trans-unit id="137">
+      <trans-unit id="138">
         <source>Sends a harmless attack-shaped request to the shop and tells you what happened. It is not logged.</source>
         <target>يرسل إلى المتجر طلبًا غير ضار على شكل هجوم ويخبرك بما حدث. لا يُسجَّل.</target>
       </trans-unit>
-      <trans-unit id="138">
+      <trans-unit id="139">
         <source>From 8 to 64 characters; 0 leaves only the shop's own rules. Applied when a customer creates an account or changes the password.</source>
         <target>من 8 إلى 64 حرفًا؛ القيمة 0 تُبقي قواعد المتجر وحدها. يُطبَّق عندما ينشئ العميل حسابًا أو يغيّر كلمة المرور.</target>
       </trans-unit>
-      <trans-unit id="139">
+      <trans-unit id="140">
         <source>Asks Have I Been Pwned with k-anonymity: only 5 characters of the password's SHA-1 leave the shop, never the password. If the service does not answer in 3 seconds, the password is accepted.</source>
         <target>يسأل Have I Been Pwned بإخفاء الهوية k: لا يغادر المتجر سوى 5 أحرف من SHA-1 لكلمة المرور، ولا تغادره كلمة المرور أبدًا. إذا لم تستجب الخدمة خلال 3 ثوانٍ، تُقبل كلمة المرور.</target>
+      </trans-unit>
+      <trans-unit id="141">
+        <source>PHP never runs from the media folders</source>
+        <target>لا يعمل PHP أبدًا من مجلدات الوسائط</target>
+      </trans-unit>
+      <trans-unit id="142">
+        <source>A rule in the .htaccess of img/ and upload/: a PHP file there is refused when someone asks for it from the web, which is how a file upload flaw is used. Checked with harmless requests and undone by itself if the server does not obey it (nginx) or the shop stops answering.</source>
+        <target>قاعدة في ملف .htaccess الخاص بـ img/ و upload/: يُرفض ملف PHP هناك عند طلبه من الويب، وبهذه الطريقة تُستغل ثغرة رفع الملفات. يتم التحقق بطلبات غير ضارة، وتُلغى القاعدة تلقائيًا إذا لم يلتزم بها الخادم (nginx) أو توقف المتجر عن الاستجابة.</target>
+      </trans-unit>
+      <trans-unit id="143">
+        <source>PHP files in img/ and upload/ are refused from the web: checked with harmless requests.</source>
+        <target>ملفات PHP في img/ و upload/ مرفوضة من الويب: تم التحقق بطلبات غير ضارة.</target>
+      </trans-unit>
+      <trans-unit id="144">
+        <source>Switched off: a PHP file written in img/ or upload/ could be run from the web.</source>
+        <target>متوقف: يمكن تشغيل ملف PHP مكتوب في img/ أو upload/ من الويب.</target>
+      </trans-unit>
+      <trans-unit id="145">
+        <source>The server does not obey the .htaccess rule (nginx?), so it was taken away again. Ask your hosting to deny .php in img/ and upload/.</source>
+        <target>الخادم لا يلتزم بقاعدة .htaccess (nginx؟)، لذلك أُزيلت مرة أخرى. اطلب من الاستضافة منع .php في img/ و upload/.</target>
+      </trans-unit>
+      <trans-unit id="146">
+        <source>The .htaccess of img/ or upload/ cannot be written, or the shop cannot ask itself: nothing was changed.</source>
+        <target>تعذّرت الكتابة في ملف .htaccess الخاص بـ img/ أو upload/، أو أن المتجر لا يستطيع طلب عنوانه الخاص: لم يتغير شيء.</target>
+      </trans-unit>
+      <trans-unit id="147">
+        <source>With the rule, the shop or its pictures stopped answering, so it was taken away again.</source>
+        <target>مع القاعدة توقف المتجر أو صوره عن الاستجابة، لذلك أُزيلت مرة أخرى.</target>
+      </trans-unit>
+      <trans-unit id="148">
+        <source>Not checked yet.</source>
+        <target>لم يتم الفحص بعد.</target>
+      </trans-unit>
+      <trans-unit id="149">
+        <source>Media folders</source>
+        <target>مجلدات الوسائط</target>
       </trans-unit>
     </body>
   </file>

@@ -221,5 +221,27 @@ setcfg DRACO_PACE_MODE off
 setcfg DRACO_ANTICOPY_RATE_IP 120
 reset
 
+echo "== media folders"
+# Written on install, last in img/.htaccess: PrestaShop's own rule there already refuses .php but lets any
+# name ending in .jpg through, so name.php.jpg is what tells Draco's section apart. Off: served again.
+UBOOT='require "config/config.inc.php"; Module::getInstanceByName("dracoinsomnis");'
+ustate() { sql "SELECT value FROM ps_configuration WHERE name='DRACO_UPLOADS_STATE'" | grep -o '"state":"[a-z_]*"' | cut -d'"' -f4; }
+hta() { if [ -n "${DOCKER_SHOP:-}" ]; then docker exec "$DOCKER_SHOP" cat "$SHOPDIR/img/.htaccess" 2>/dev/null; else cat "$SHOPDIR/img/.htaccess" 2>/dev/null; fi; }
+probe=$(mktemp); printf 'Draco e2e probe\n' > "$probe"
+put_file "$probe" "$SHOPDIR/img/draco-e2e.php"; put_file "$probe" "$SHOPDIR/img/draco-e2e.php.jpg"; rm -f "$probe"
+st=$(ustate); [ "$st" = ok ] && ok "install wrote the media folders rule (state ok)" || ko "state after install: [$st]"
+[ "$(hta | grep -v '^$' | tail -1)" = '# END Draco Uploads' ] && hta | grep -q 'Require all granted' && ok "img/.htaccess: PrestaShop's rule kept, Draco's section last" || ko "img/.htaccess: $(hta | tr '\n' ' ' | head -c 300)"
+[ "$(code "$BASE/img/draco-e2e.php")" = 403 ] && [ "$(code "$BASE/img/draco-e2e.php.jpg")" = 403 ] && ok "name.php and name.php.jpg in img/: 403" || ko "img/ probes: $(code "$BASE/img/draco-e2e.php") $(code "$BASE/img/draco-e2e.php.jpg")"
+logo=$(sql "SELECT value FROM ps_configuration WHERE name='PS_LOGO'")
+[ "$(code "$BASE/")" = 200 ] && { [ -z "$logo" ] || [ "$(code "$BASE/img/$logo")" = 200 ]; } && ok "the shop and its logo still answer" || ko "shop $(code "$BASE/") logo [$logo] $(code "$BASE/img/$logo")"
+setcfg DRACO_UPLOADS_LOCK 0
+r=$(psphp "$UBOOT echo \DracoInsomnis\Presta\Uploads::apply();" 2>&1)
+c=$(code "$BASE/img/draco-e2e.php.jpg")
+[ "$r" = off ] && ! hta | grep -q 'Draco Uploads' && [ "$c" = 200 ] && ok "switch off: section gone, name.php.jpg served again (the 403 was Draco's)" || ko "off: [$r] php.jpg $c"
+setcfg DRACO_UPLOADS_LOCK 1
+r=$(psphp "$UBOOT echo \DracoInsomnis\Presta\Uploads::apply();" 2>&1)
+[ "$r" = ok ] && [ "$(code "$BASE/img/draco-e2e.php.jpg")" = 403 ] && ok "switch on again: refused" || ko "on again: [$r]"
+del_file "$SHOPDIR/img/draco-e2e.php"; del_file "$SHOPDIR/img/draco-e2e.php.jpg"
+
 echo "== done: $pass ok, $fail failed"
 [ "$fail" = 0 ]

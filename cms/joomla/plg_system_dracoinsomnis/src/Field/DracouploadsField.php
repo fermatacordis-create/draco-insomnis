@@ -38,7 +38,7 @@ final class DracouploadsField extends FormField
             UploadsLock::SITE_DOWN, UploadsLock::MEDIA_DOWN => ['danger', 'PLG_SYSTEM_DRACOINSOMNIS_UPLOADS_DOWN'],
             default => ['info', 'PLG_SYSTEM_DRACOINSOMNIS_UPLOADS_UNKNOWN'],
         };
-        $folder = array_values(Uploads::dirs())[0];
+        $folder = Uploads::names();
         $link = 'index.php?' . http_build_query(['option' => 'com_ajax', 'group' => 'system', 'plugin' => 'dracoinsomnis', 'format' => 'raw', 'action' => 'uploads', Session::getFormToken() => 1]);
 
         return '<div id="draco-uploads" class="alert alert-' . $class . '"><p class="mb-2">' . $h(Text::sprintf($key, $folder)) . ($s !== null && $s['at'] > 0 ? ' <small>(' . $h(gmdate('Y-m-d H:i', $s['at'])) . ' UTC)</small>' : '') . '</p>'

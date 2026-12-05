@@ -27,10 +27,25 @@ final class Uploads
     /** @return array<string, string> folder => URL */
     public static function dirs(): array
     {
-        $rel = trim((string) ComponentHelper::getParams('com_media')->get('file_path', 'images'), '/');
-        $rel = $rel !== '' && preg_match('#^[A-Za-z0-9_./-]+$#', $rel) === 1 && !str_contains($rel, '..') ? $rel : 'images';
+        // Media's two folders: pictures (image_path, «images») and other files (file_path, «files» since
+        // Joomla 4). Only the ones that exist; «images» when neither does.
+        $params = ComponentHelper::getParams('com_media');
+        $dirs = [];
+        foreach ([$params->get('image_path', 'images'), $params->get('file_path', 'images')] as $rel) {
+            $rel = trim((string) $rel, '/');
+            if ($rel === '' || preg_match('#^[A-Za-z0-9_./-]+$#', $rel) !== 1 || str_contains($rel, '..') || !is_dir(JPATH_ROOT . '/' . $rel)) {
+                continue;
+            }
+            $dirs[JPATH_ROOT . '/' . $rel] = rtrim(Uri::root(), '/') . '/' . $rel . '/';
+        }
 
-        return [JPATH_ROOT . '/' . $rel => rtrim(Uri::root(), '/') . '/' . $rel . '/'];
+        return $dirs !== [] ? $dirs : [JPATH_ROOT . '/images' => rtrim(Uri::root(), '/') . '/images/'];
+    }
+
+    /** The folders for messages: «images/, files/». */
+    public static function names(): string
+    {
+        return implode(', ', array_map(static fn (string $dir): string => substr($dir, strlen(JPATH_ROOT) + 1) . '/', array_keys(self::dirs())));
     }
 
     public static function apply(bool $on): string
@@ -73,6 +88,10 @@ final class Uploads
     {
         foreach (self::dirs() as $dir => $url) {
             foreach (glob($dir . '/{*,*/*}.{jpg,jpeg,png,webp,gif}', GLOB_BRACE) ?: [] as $file) {
+                if (UploadsLock::denies(basename($file))) {
+                    continue; // name.php.jpg is refused on purpose: it cannot tell whether pictures still load
+                }
+
                 return $url . ltrim(substr($file, strlen($dir)), '/');
             }
         }
