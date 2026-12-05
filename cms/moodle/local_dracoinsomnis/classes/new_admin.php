@@ -79,7 +79,8 @@ final class new_admin {
      */
     public static function observe(\core\event\config_log_created $event): void {
         $other = $event->other ?? [];
-        if (($other['name'] ?? '') === 'siteadmins' && empty($other['plugin'])) {
+        // The Site administrators screen logs it as plugin «core» (admin/roles/admins.php).
+        if (($other['name'] ?? '') === 'siteadmins' && in_array((string) ($other['plugin'] ?? ''), ['', 'core'], true)) {
             self::check(false);
         }
     }
