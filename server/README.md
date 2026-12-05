@@ -70,6 +70,23 @@ sudo draco set clam_mode block     # refuse the request (403) when ClamAV finds 
 
 `draco scan /var/www` sends every file under a folder through clamd and lists what it finds. It moves nothing: look at each file before removing it, because ClamAV can be wrong. It exits with 1 when something is found and with 2 when there is no clamd, so it can run from a timer. `--json` gives the result as JSON.
 
+## Mail
+
+Without settings, the review requests and `draco report --send` leave with PHP's `mail()`. To send them
+through a real mailbox, set it in `/etc/draco-insomnis/draco.ini` and save its password apart:
+
+```sh
+sudo draco set smtp_host smtp.example.com
+sudo draco set smtp_user alerts@example.com     # also the sender, unless smtp_from is set
+sudo draco mail password                        # asked without echo, kept in smtp-password (root, 0600)
+sudo draco mail test you@example.com
+```
+
+`smtp_secure` is `tls` (STARTTLS, port 587, the default), `ssl` (465) or `none`, which is only allowed for a
+relay on the same machine. The PHP users never see the password: a site leaves its message in its own
+state folder and the `draco-insomnis-mail.timer` unit sends it within a minute as root. A message that
+keeps failing is dropped after three days; `draco mail` shows what waits and the last error.
+
 ## Everyday commands
 
 ```text
@@ -81,6 +98,7 @@ draco reviews [<id> --approve=1|7|30|0 | --deny | --attacker]
 draco set <key> <value> [--site=example.com]          draco get [key]
 draco clam                   ClamAV: is clamd there, how old its signatures are, what uploads it stopped
 draco scan <folder> [--json] every file through clamd; exit 1 if something is found
+draco mail [test <addr>|password|flush]   mail through a real mailbox (see Mail)
 draco disable                stop loading it (the package also does this on removal)
 ```
 

@@ -120,7 +120,12 @@ On WordPress it installs from [WordPress.org](https://wordpress.org/plugins/drac
 Also for **PrestaShop** 8 and 9 (module `dracoinsomnis`), **Drupal** 10.3 and 11 (module
 `draco_insomnis`), **Joomla** 5 and 6 (plugin `plg_system_dracoinsomnis`) and **Moodle** 4.5 to 5.x
 (plugin `local_dracoinsomnis`): the anti-bot shield on sign-ups, the firewall and the anti-copy pace
-limit. These CMSs have their own SMTP and two-step login, so those stay WordPress-only. And for
+limit. Site mail: Drupal has no SMTP of its own, so its module adds one (tab «Site mail»: a real
+mailbox, the password encrypted with the site's hash salt, switched on only after a test that went
+through, the previous mail system back when it is switched off or the module removed). PrestaShop,
+Joomla and Moodle keep their own SMTP settings; Draco says whether they are likely to reach an inbox
+(PHP's `mail()`, no encryption, mail switched off), sends a test through them and lists what it sent
+itself. Two-step login stays WordPress-only. And for
 **Laravel** 11 to 13 apps, as a Composer package (`notoriusvision/draco-insomnis-laravel`), and for
 **Magento** 2.4 and **Mage-OS** shops (module `DracoInsomnis_Magento`). Every
 package is built from the same `src/Core`, so an improvement there reaches all of them with the next
@@ -128,6 +133,10 @@ build.
 
 ## Layout
 
+- `src/Core/Smtp.php` — a small SMTP client (STARTTLS required when chosen, AUTH PLAIN/LOGIN, never a
+  password without encryption to another host) for the editions without a mailer of their own (Drupal,
+  server). `src/Core/MailCheck.php` reads a CMS's own mail setting and keeps the short log of Draco's
+  messages.
 - `src/Core/` — plain PHP, no CMS. The building blocks: scoring (`BotScore`), network lists
   (`NetList`), the signed page stamp (`FormStamp`), firewall signatures (`WafRules`) and crawler
   names (`Crawler`). The engines every CMS shares: `Shield` (judging sign-ups, evidence, automatic

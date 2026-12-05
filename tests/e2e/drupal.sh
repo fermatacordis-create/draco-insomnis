@@ -214,6 +214,40 @@ reset
 rm -f "$jar" "$jar".*
 echo "     admin addresses after cleanup: $($D sget draco_insomnis.admin_ips 2>/dev/null)"
 
+echo "== site mail (Draco SMTP)"
+tr=$(mktemp)
+# One fake mail server per message, on this machine: it wants AUTH PLAIN with e2e-pass.
+smtp() { rm -f "$tr" "$tr.port"; "$PHPBIN" "$HERE/../fixtures/fake-smtp.php" "$tr" plain e2e-pass > "$tr.port" & sp=$!
+  for _ in $(seq 1 25); do [ -s "$tr.port" ] && break; sleep 0.2; done; cset smtp_port "$(cat "$tr.port")"; }
+M='\Drupal\draco_insomnis\Mail'
+[ "$($D php:eval "echo (int) $M::inUse();" 2>/dev/null)" = 0 ] && ok "not the site mail before a test" || ko "in use before a test"
+cset smtp_host 127.0.0.1; cset smtp_secure none; cset smtp_user e2e@draco.test
+$D php:eval "\Drupal::configFactory()->getEditable('draco_insomnis.settings')->set('smtp_pass', $M::encrypt('e2e-pass'))->save();" >/dev/null 2>&1
+s=$($D cget draco_insomnis.settings smtp_pass --format=string 2>/dev/null)
+case "$s" in g1:*) ok "password kept encrypted";; *) ko "password stored as [$s]";; esac
+smtp
+r=$($D php:eval "echo '[' . $M::send(['owner@draco.test'], 'Prueba ñ', \"Hola\n.\nfin\", '', 'test') . ']';" 2>&1); wait $sp
+[ "$r" = "[]" ] && ok "test accepted by the mailbox" || ko "test: $r"
+grep -q '^AUTH PLAIN ' "$tr" && ok "authenticated" || ko "no AUTH in: $(head -c 300 "$tr")"
+grep -q '^RCPT TO:<owner@draco.test>' "$tr" && ok "to the address given" || ko "recipient"
+grep -q '^MAIL FROM:<e2e@draco.test>' "$tr" && ok "the mailbox is the sender" || ko "sender"
+grep -q 'e2e-pass' "$tr" && ko "password in clear in the transcript" || ok "password not in clear"
+[ "$($D php:eval "echo count($M::recent());" 2>/dev/null)" = 1 ] && ok "send logged" || ko "not logged"
+cset smtp_port 1
+r=$($D php:eval "echo $M::send(['owner@draco.test'], 'x', 'y');" 2>/dev/null)
+case "$r" in "no connection"*) ok "closed port gives a reason";; *) ko "closed port: [$r]";; esac
+smtp
+$D php:eval "\Drupal::configFactory()->getEditable('draco_insomnis.settings')->set('smtp_tested', $M::fingerprint())->save(); $M::useForAll(); \$a = \Drupal\user\Entity\User::load(1); _user_mail_notify('password_reset', \$a);" >/dev/null 2>&1; wait $sp
+[ "$($D cget system.mail interface.default --format=string 2>/dev/null)" = draco_smtp ] && ok "the site mail goes through Draco SMTP" || ko "system.mail not switched"
+grep -q '^RCPT TO:<' "$tr" && grep -qi '^Subject: .*' "$tr" && ok "core's password-reset mail left through the mailbox" || ko "core mail: $(head -c 300 "$tr")"
+c=$(code "$BASE/admin/config/system/draco-insomnis/mail?$(cb)"); [ "$c" = 403 ] && ok "Site mail page closed to visitors" || ko "anonymous $c"
+$D php:eval "$M::stopUsing();" >/dev/null 2>&1
+[ "$($D cget system.mail interface.default --format=string 2>/dev/null)" = php_mail ] && ok "switched off, php_mail is back" || ko "not put back"
+for k in smtp_host smtp_user smtp_pass smtp_tested smtp_previous; do cset $k "''"; done
+cset smtp_port 587; cset smtp_secure tls
+$D php:eval "$M::clearLog();" >/dev/null 2>&1
+rm -f "$tr" "$tr.port"
+
 if [ "${I18N:-}" = 1 ]; then
   echo "== translations (locale module)"
   $D en language locale -y >/dev/null 2>&1

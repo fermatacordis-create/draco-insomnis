@@ -10,6 +10,7 @@ namespace DracoInsomnis\Presta;
 
 use DracoInsomnis\Core\EventStore;
 use DracoInsomnis\Core\Host;
+use DracoInsomnis\Core\MailCheck;
 use DracoInsomnis\Core\Request;
 use DracoInsomnis\Core\WafRules;
 
@@ -135,12 +136,49 @@ final class PsHost implements Host
 
     public function notifyOwner(string $subject, string $body): void
     {
+        self::mail($subject, $body, 'notice');
+    }
+
+    /**
+     * Sends to the shop's address through PrestaShop's own mail settings and writes the result in the
+     * module's mail log. '' when PrestaShop took it, or why not. Never throws: a notice that cannot be
+     * sent never breaks the visitor's request.
+     */
+    public static function mail(string $subject, string $body, string $kind): string
+    {
+        $to = (string) \Configuration::get('PS_SHOP_EMAIL');
+        $error = '';
         try {
-            $lang = (int) \Configuration::get('PS_LANG_DEFAULT');
-            \Mail::send($lang, 'draco_notice', $subject, ['{message}' => $body], (string) \Configuration::get('PS_SHOP_EMAIL'), null, null, null, null, null, _PS_MODULE_DIR_ . 'dracoinsomnis/mails/');
+            if (self::mailVerdict() === MailCheck::OFF) {
+                $error = 'the shop is set never to send mail';
+            } else {
+                $lang = (int) \Configuration::get('PS_LANG_DEFAULT');
+                $sent = \Mail::send($lang, 'draco_notice', $subject, ['{message}' => $body], $to, null, null, null, null, null, _PS_MODULE_DIR_ . 'dracoinsomnis/mails/');
+                $error = $sent ? '' : "the shop's mailer did not send it (see Advanced parameters > Logs)";
+            }
         } catch (\Throwable $e) {
-            // A notice that cannot be sent never breaks the visitor's request.
+            $error = mb_substr($e->getMessage(), 0, 200);
         }
+        try {
+            Settings::set(Settings::MAIL_LOG, MailCheck::encode(MailCheck::push(MailCheck::decode(Settings::get(Settings::MAIL_LOG)), $kind, $to, $subject, $error, time())));
+        } catch (\Throwable $e) {
+            unset($e);
+        }
+
+        return $error;
+    }
+
+    /** How the shop sends its mail (Advanced parameters > E-mail). */
+    public static function mailVerdict(): string
+    {
+        $method = (int) \Configuration::get('PS_MAIL_METHOD');
+
+        return MailCheck::verdict(
+            $method === 3 ? 'off' : ($method === 2 ? 'smtp' : 'mail'),
+            (string) \Configuration::get('PS_MAIL_SERVER'),
+            (string) \Configuration::get('PS_MAIL_SMTP_ENCRYPTION'),
+            (string) \Configuration::get('PS_MAIL_USER') !== ''
+        );
     }
 
     public function events(): EventStore

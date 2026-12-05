@@ -52,12 +52,18 @@ final class Admin
         if (\Tools::isSubmit('draco_test')) {
             $out .= $this->test();
         }
+        if (\Tools::isSubmit('draco_mail_test')) {
+            $error = PsHost::mail($this->t('Mail test from Draco Insomnis'), $this->t('If you can read this, the mail of your site leaves correctly.'), 'test');
+            $out .= $error === ''
+                ? $this->module->displayConfirmation(sprintf($this->t('Test sent to %s. If it does not arrive, look in the spam folder and at the mail settings of the site.'), (string) \Configuration::get('PS_SHOP_EMAIL')))
+                : $this->module->displayError(sprintf($this->t('Not sent: %s'), $error));
+        }
         if (\Tools::isSubmit('draco_unblock')) {
             Store::unblock((int) \Tools::getValue('draco_unblock'));
             $out .= $this->module->displayConfirmation($this->module->t('Address unblocked.'));
         }
 
-        return $out . $this->intro() . $this->summary() . $this->reviews() . $this->form() . $this->blocks() . $this->events();
+        return $out . $this->intro() . $this->summary() . $this->reviews() . $this->form() . $this->mail() . $this->blocks() . $this->events();
     }
 
     private function t(string $text): string
@@ -415,6 +421,40 @@ final class Admin
                 . '<td><span class="badge ' . ($row['verdict'] === 'bot' ? 'badge-danger' : 'badge-warning') . '">' . self::h((string) $row['verdict']) . '</span></td>'
                 . '<td><small>' . self::h(str_replace(',', ', ', (string) $row['reasons'])) . '</small></td><td><small>' . self::h($data) . '</small></td>'
                 . '<td class="text-right"><a class="btn btn-default btn-sm" href="' . self::h($this->url(['draco_csv' => (string) $row['ip']])) . '">CSV</a></td></tr>';
+        }
+
+        return $html . '</tbody></table></div>';
+    }
+
+    /**
+     * Site mail: PrestaShop keeps its own SMTP settings. Here, whether they are likely to reach an inbox,
+     * a test through them, and what Draco itself sent.
+     */
+    private function mail(): string
+    {
+        $verdict = PsHost::mailVerdict();
+        [$class, $text] = match ($verdict) {
+            \DracoInsomnis\Core\MailCheck::SMTP => ['alert-success', $this->t('The site sends its mail through a mail server (SMTP).')],
+            \DracoInsomnis\Core\MailCheck::SMTP_PLAIN => ['alert-danger', $this->t('The mail server is set without encryption: the mailbox password travels in clear. Choose TLS or SSL in the mail settings of the site.')],
+            \DracoInsomnis\Core\MailCheck::OFF => ['alert-danger', $this->t("The site is set never to send mail: Draco's notices and the customers' messages are not sent.")],
+            default => ['alert-warning', $this->t("The site sends its mail with PHP's mail(): it often ends in spam or never leaves the server. Set a real mailbox (SMTP) in the mail settings of the site.")],
+        };
+        $settings = \Context::getContext()->link->getAdminLink('AdminEmails');
+        $html = '<div class="panel" id="draco-mail"><h3><i class="icon-envelope"></i> ' . self::h($this->t('Site mail')) . '</h3>'
+            . '<p class="alert ' . $class . '">' . self::h($text) . '</p>'
+            . '<form method="post" action="' . self::h($this->url()) . '" style="margin:0 0 12px"><button class="btn btn-default" name="draco_mail_test" value="1" id="draco-mail-test">' . self::h($this->t('Send a test')) . '</button> '
+            . '<a class="btn btn-link" href="' . self::h($settings) . '">' . self::h($this->t('Open the mail settings')) . '</a> '
+            . '<span class="help-block">' . self::h($this->t("Sends a message to the site's address through the site's own mail settings, and writes down the result.")) . '</span></form>'
+            . '<h4>' . self::h($this->t('Last messages sent by Draco')) . '</h4>';
+        $rows = \DracoInsomnis\Core\MailCheck::decode(Settings::get(Settings::MAIL_LOG));
+        if ($rows === []) {
+            return $html . '<p>' . self::h($this->t('None yet.')) . '</p></div>';
+        }
+        $html .= '<table class="table"><thead><tr><th>' . self::h($this->t('When')) . '</th><th>' . self::h($this->t('To')) . '</th><th>' . self::h($this->t('Subject')) . '</th><th>' . self::h($this->t('Result')) . '</th></tr></thead><tbody>';
+        foreach ($rows as $r) {
+            $html .= '<tr><td>' . self::h(gmdate('Y-m-d H:i', $r['at'])) . ' UTC</td><td>' . self::h($r['to']) . '</td><td>' . self::h($r['subject']) . '</td><td>'
+                . ($r['error'] === '' ? '<span class="badge badge-success">' . self::h($this->t('Sent')) . '</span>' : '<span class="badge badge-danger">' . self::h($this->t('Not sent')) . '</span> <small>' . self::h($r['error']) . '</small>')
+                . '</td></tr>';
         }
 
         return $html . '</tbody></table></div>';

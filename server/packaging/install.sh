@@ -8,8 +8,8 @@ here=$(cd "$(dirname "$0")" && pwd)
 
 if [ "${1:-}" = "--uninstall" ]; then
   [ -x /usr/bin/draco ] && /usr/bin/draco disable || true
-  if command -v systemctl >/dev/null 2>&1; then systemctl disable --now draco-insomnis-cleanup.timer 2>/dev/null || true; fi
-  rm -f /usr/bin/draco /etc/systemd/system/draco-insomnis-cleanup.service /etc/systemd/system/draco-insomnis-cleanup.timer
+  if command -v systemctl >/dev/null 2>&1; then systemctl disable --now draco-insomnis-cleanup.timer draco-insomnis-mail.timer 2>/dev/null || true; fi
+  rm -f /usr/bin/draco /etc/systemd/system/draco-insomnis-cleanup.service /etc/systemd/system/draco-insomnis-cleanup.timer /etc/systemd/system/draco-insomnis-mail.service /etc/systemd/system/draco-insomnis-mail.timer
   rm -rf "$SHARE"
   echo "Removed. Settings (/etc/draco-insomnis) and evidence (/var/lib/draco-insomnis) were kept."
   exit 0
@@ -26,9 +26,9 @@ mkdir -p /etc/draco-insomnis
 [ -f /etc/draco-insomnis/draco.ini ] || cp "$here/draco.ini" /etc/draco-insomnis/draco.ini
 mkdir -p /var/lib/draco-insomnis && chmod 1733 /var/lib/draco-insomnis
 if command -v systemctl >/dev/null 2>&1 && [ -d /etc/systemd/system ]; then
-  cp "$here/systemd/"draco-insomnis-cleanup.* /etc/systemd/system/
-  systemctl daemon-reload && systemctl enable --now draco-insomnis-cleanup.timer >/dev/null 2>&1 || true
+  cp "$here/systemd/"draco-insomnis-*.service "$here/systemd/"draco-insomnis-*.timer /etc/systemd/system/
+  systemctl daemon-reload && systemctl enable --now draco-insomnis-cleanup.timer draco-insomnis-mail.timer >/dev/null 2>&1 || true
 else
-  echo "No systemd: add a daily cron line:  /usr/bin/draco cleanup"
+  echo "No systemd: add cron lines:  daily /usr/bin/draco cleanup  and, with smtp_host, every minute /usr/bin/draco mail flush"
 fi
 echo "Installed Draco Insomnis Server $(draco version). Next: draco enable"

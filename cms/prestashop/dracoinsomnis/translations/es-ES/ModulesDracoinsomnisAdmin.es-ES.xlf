@@ -478,6 +478,86 @@
         <source>Asks Have I Been Pwned with k-anonymity: only 5 characters of the password's SHA-1 leave the shop, never the password. If the service does not answer in 3 seconds, the password is accepted.</source>
         <target>Pregunta a Have I Been Pwned con k-anonimato: de la tienda solo salen 5 caracteres del SHA-1 de la contraseña, nunca la contraseña. Si el servicio no responde en 3 segundos, la contraseña se acepta.</target>
       </trans-unit>
+      <trans-unit id="120">
+        <source>Site mail</source>
+        <target>Correo del sitio</target>
+      </trans-unit>
+      <trans-unit id="121">
+        <source>The site sends its mail through a mail server (SMTP).</source>
+        <target>El sitio envía su correo a través de un servidor de correo (SMTP).</target>
+      </trans-unit>
+      <trans-unit id="122">
+        <source>The mail server is set without encryption: the mailbox password travels in clear. Choose TLS or SSL in the mail settings of the site.</source>
+        <target>El servidor de correo está configurado sin cifrado: la contraseña del buzón viaja en claro. Elige TLS o SSL en los ajustes de correo del sitio.</target>
+      </trans-unit>
+      <trans-unit id="123">
+        <source>The site is set never to send mail: Draco's notices and the customers' messages are not sent.</source>
+        <target>El sitio está configurado para no enviar nunca correo: ni los avisos de Draco ni los mensajes a los clientes se envían.</target>
+      </trans-unit>
+      <trans-unit id="124">
+        <source>The site sends its mail with PHP's mail(): it often ends in spam or never leaves the server. Set a real mailbox (SMTP) in the mail settings of the site.</source>
+        <target>El sitio envía su correo con mail() de PHP: a menudo acaba en spam o nunca sale del servidor. Configura un buzón real (SMTP) en los ajustes de correo del sitio.</target>
+      </trans-unit>
+      <trans-unit id="125">
+        <source>Send a test</source>
+        <target>Enviar una prueba</target>
+      </trans-unit>
+      <trans-unit id="126">
+        <source>Sends a message to the site's address through the site's own mail settings, and writes down the result.</source>
+        <target>Envía un mensaje a la dirección del sitio con los ajustes de correo del propio sitio y anota el resultado.</target>
+      </trans-unit>
+      <trans-unit id="127">
+        <source>Open the mail settings</source>
+        <target>Abrir los ajustes de correo</target>
+      </trans-unit>
+      <trans-unit id="128">
+        <source>Last messages sent by Draco</source>
+        <target>Últimos mensajes enviados por Draco</target>
+      </trans-unit>
+      <trans-unit id="129">
+        <source>None yet.</source>
+        <target>Ninguno todavía.</target>
+      </trans-unit>
+      <trans-unit id="130">
+        <source>When</source>
+        <target>Cuándo</target>
+      </trans-unit>
+      <trans-unit id="131">
+        <source>To</source>
+        <target>Para</target>
+      </trans-unit>
+      <trans-unit id="132">
+        <source>Subject</source>
+        <target>Asunto</target>
+      </trans-unit>
+      <trans-unit id="133">
+        <source>Result</source>
+        <target>Resultado</target>
+      </trans-unit>
+      <trans-unit id="134">
+        <source>Sent</source>
+        <target>Enviado</target>
+      </trans-unit>
+      <trans-unit id="135">
+        <source>Not sent</source>
+        <target>No enviado</target>
+      </trans-unit>
+      <trans-unit id="136">
+        <source>Not sent: %s</source>
+        <target>No enviado: %s</target>
+      </trans-unit>
+      <trans-unit id="137">
+        <source>Mail test from Draco Insomnis</source>
+        <target>Prueba de correo de Draco Insomnis</target>
+      </trans-unit>
+      <trans-unit id="138">
+        <source>If you can read this, the mail of your site leaves correctly.</source>
+        <target>Si puedes leer esto, el correo de tu sitio sale correctamente.</target>
+      </trans-unit>
+      <trans-unit id="139">
+        <source>Test sent to %s. If it does not arrive, look in the spam folder and at the mail settings of the site.</source>
+        <target>Prueba enviada a %s. Si no llega, mira en la carpeta de spam y en los ajustes de correo del sitio.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

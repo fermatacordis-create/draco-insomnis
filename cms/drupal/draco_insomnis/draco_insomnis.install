@@ -70,5 +70,8 @@ function draco_insomnis_install(): void {
  * Implements hook_uninstall().
  */
 function draco_insomnis_uninstall(): void {
+  // The site's mail must not point at a plugin that is going away.
+  \Drupal\draco_insomnis\Mail::stopUsing();
+  \Drupal\draco_insomnis\Mail::clearLog();
   \Drupal::state()->deleteMultiple(['draco_insomnis.secret', 'draco_insomnis.admin_ips']);
 }
