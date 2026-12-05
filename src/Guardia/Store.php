@@ -100,14 +100,14 @@ final class Store
         update_option(self::SCHEMA_OPTION, self::SCHEMA, false);
     }
 
-    /** @return array<string, array{state: string, fp: string, back: int}> «kind|key» => stored */
+    /** @return array<string, array{state: string, fp: string, back: int, rem: string}> «kind|key» => stored */
     public static function known(): array
     {
         global $wpdb;
         $out = [];
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Guardia's own table
-        foreach ((array) $wpdb->get_results($wpdb->prepare('SELECT kind, item_key, fingerprint, state, back_count FROM %i', self::items()), ARRAY_A) as $r) {
-            $out[$r['kind'] . '|' . $r['item_key']] = ['state' => (string) $r['state'], 'fp' => (string) $r['fingerprint'], 'back' => (int) $r['back_count']];
+        foreach ((array) $wpdb->get_results($wpdb->prepare('SELECT kind, item_key, fingerprint, state, back_count, remediation FROM %i', self::items()), ARRAY_A) as $r) {
+            $out[$r['kind'] . '|' . $r['item_key']] = ['state' => (string) $r['state'], 'fp' => (string) $r['fingerprint'], 'back' => (int) $r['back_count'], 'rem' => (string) $r['remediation']];
         }
 
         return $out;
@@ -144,7 +144,7 @@ final class Store
                     $was = (string) $wpdb->get_var($wpdb->prepare('SELECT remediation FROM %i WHERE id = %d', self::items(), $itemId));
                     $row['remediation'] = Remediation::afterScan($was, $e['event'], $kind);
                 }
-                if ($e['event'] === Diff::GONE) {
+                if ($e['event'] === Diff::GONE || $e['state'] === Diff::MISSING) {
                     $row['missing_since'] = $now;
                 } else {
                     $row['last_seen'] = $now;
@@ -154,11 +154,32 @@ final class Store
             }
             // A restored backup: the returns are recorded but marked, and alerted once as a restore.
             $severity = $restore && $e['event'] === Diff::BACK ? Diff::INFO : $e['severity'];
-            self::observe(['item_id' => $itemId, 'event' => $restore && $e['event'] === Diff::BACK ? Diff::RESTORE : $e['event'], 'severity' => $severity, 'back_count' => $e['back'], 'observed_at' => $now, 'details' => $label]);
+            // A task Draco took off that WP-Cron put back is taken off again (Scanner::takenOffAgain).
+            $details = $e['event'] === Remediation::UNSCHEDULE ? substr($label . ' · ' . __('unscheduled again', 'draco-insomnis'), 0, 255) : $label;
+            self::observe(['item_id' => $itemId, 'event' => $restore && $e['event'] === Diff::BACK ? Diff::RESTORE : $e['event'], 'severity' => $severity, 'back_count' => $e['back'], 'observed_at' => $now, 'details' => $details]);
         }
         // After the events every item not missing is one this scan saw: «last seen» moves for all of them.
         $wpdb->query($wpdb->prepare('UPDATE %i SET last_seen = %s WHERE state <> %s', self::items(), $now, Diff::MISSING));
         // phpcs:enable
+    }
+
+    /**
+     * New labels for the items of one kind that this scan saw: a scheduled task now names its plugin
+     * («UpdraftPlus (not installed) · updraft_backup») even if nothing happened to it.
+     *
+     * @param array<string, string> $labels «kind|key» => label
+     */
+    public static function relabel(array $labels, string $kind): void
+    {
+        global $wpdb;
+        foreach ($labels as $id => $label) {
+            if (Diff::kindOf((string) $id) !== $kind) {
+                continue;
+            }
+            $label = substr((string) $label, 0, 255);
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Guardia's own table
+            $wpdb->query($wpdb->prepare('UPDATE %i SET label = %s WHERE item_hash = %s AND label <> %s', self::items(), $label, sha1((string) $id), $label));
+        }
     }
 
     /** @return list<array<string, mixed>> the latest observations that matter (not «gone», not baseline info) */
@@ -410,7 +431,7 @@ final class Store
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Guardia's own tables
         return (array) $wpdb->get_results($wpdb->prepare(
             "SELECT i.id item_id, i.kind, i.item_key, i.label, i.state, i.fingerprint, i.remediation, o.severity FROM %i i LEFT JOIN %i o ON o.item_id = i.id AND o.event = 'baseline'
-             WHERE i.origin = 'baseline' ORDER BY FIELD(i.kind, 'page', 'exposure', 'core', 'db', 'admin', 'mu_plugin', 'dropin', 'upload_php', 'plugin_file', 'theme_file', 'cron', 'critical', 'plugin'), i.item_key",
+             WHERE i.origin = 'baseline' ORDER BY FIELD(i.kind, 'page', 'exposure', 'core', 'db', 'admin', 'mu_plugin', 'dropin', 'upload_php', 'plugin_file', 'theme_file', 'cron', 'critical', 'plugin'), IF(i.kind = 'cron', i.label, i.item_key), i.item_key",
             self::items(),
             self::observations()
         ), ARRAY_A);

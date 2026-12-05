@@ -237,8 +237,13 @@ final class Scanner
             || (Diff::kindOf($id) === Diff::THEME_FILE && self::under($id, $inactive));
         $events = $coreFirst ? self::withFirstCheck($known, $seen, $isFirst) : Diff::compare($known, $seen, $baseline);
         $events = self::rebaseUpdated($events, $seen, $updated);
+        [$events, $again] = Diff::takenOffAgain($events, $known);
         $restore = !$baseline && Diff::looksLikeRestore($events);
         Store::apply($events, $seen, $labels, $restore);
+        foreach ($again as $hook) {
+            wp_unschedule_hook($hook);
+        }
+        Store::relabel($labels, Diff::CRON);
         $blocked = $baseline || $restore ? [] : AutoBlock::run($events);
         $mailed = Alerts::send($events, $labels, $restore);
         $summary = [

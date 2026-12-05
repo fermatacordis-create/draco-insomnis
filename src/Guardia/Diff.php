@@ -75,7 +75,10 @@ final class Diff
             $was = $known[$id];
             if ($was['state'] === self::MISSING) {
                 $back = (int) $was['back'] + 1;
-                $out[] = ['id' => $id, 'event' => self::BACK, 'state' => self::REAPPEARED, 'back' => $back, 'severity' => self::backSeverity($back), 'fp' => $fp];
+                // A scheduled hook with no code cannot run anything, however often it comes back: a note.
+                // WP-Cron puts back a recurring task it was running while it was being taken off.
+                $severity = self::kindOf($id) === self::CRON ? self::INFO : self::backSeverity($back);
+                $out[] = ['id' => $id, 'event' => self::BACK, 'state' => self::REAPPEARED, 'back' => $back, 'severity' => $severity, 'fp' => $fp];
                 continue;
             }
             if ($fp !== '' && $was['fp'] !== '' && $fp !== $was['fp'] && self::fingerprintMatters(self::kindOf($id))) {
@@ -89,6 +92,30 @@ final class Diff
         }
 
         return $out;
+    }
+
+    /**
+     * A scheduled task without code that the owner took off and that is back: WP-Cron was running it
+     * while it was being taken off and put it back when it finished (sant-francesc.eu, 3-dic-2026). It
+     * is taken off again: the event becomes «unscheduled», the item stays missing and unscheduled, and
+     * «Schedule again» keeps working.
+     *
+     * @param list<array{id: string, event: string, state: string, back: int, severity: string, fp: string}> $events
+     * @param array<string, array{state: string, fp: string, back: int, rem?: string}> $known
+     * @return array{0: list<array{id: string, event: string, state: string, back: int, severity: string, fp: string}>, 1: list<string>} events, hooks to take off
+     */
+    public static function takenOffAgain(array $events, array $known): array
+    {
+        $again = [];
+        foreach ($events as $i => $e) {
+            if ($e['event'] !== self::BACK || self::kindOf($e['id']) !== self::CRON || ($known[$e['id']]['rem'] ?? '') !== Remediation::UNSCHEDULED) {
+                continue;
+            }
+            $events[$i] = ['id' => $e['id'], 'event' => Remediation::UNSCHEDULE, 'state' => self::MISSING, 'back' => (int) ($known[$e['id']]['back'] ?? 0), 'severity' => self::INFO, 'fp' => $e['fp']];
+            $again[] = self::keyOf($e['id']);
+        }
+
+        return [$events, $again];
     }
 
     /**

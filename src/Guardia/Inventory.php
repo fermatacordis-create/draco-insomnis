@@ -360,19 +360,69 @@ final class Inventory
     private static function cron(array &$labels): array
     {
         $out = [];
+        $owners = null;
         foreach ((array) _get_cron_array() as $events) {
             foreach (array_keys((array) $events) as $hook) {
                 $hook = (string) $hook;
                 if ($hook === '' || has_action($hook)) {
                     continue;
                 }
+                $owners ??= self::installed();
+                $owner = CronOwner::find($hook, $owners[0], $owners[1]);
+                // An active plugin that adds its handler only when it needs it: the task has code.
+                if ($owner['status'] === CronOwner::ACTIVE) {
+                    continue;
+                }
                 $id = Diff::CRON . '|' . $hook;
                 $out[$id] = ['fp' => ''];
-                $labels[$id] = $hook;
+                $labels[$id] = self::cronLabel($hook, $owner);
             }
         }
 
         return $out;
+    }
+
+    /**
+     * «UpdraftPlus (not installed) · updraft_backup»: the tasks of one plugin sort together.
+     *
+     * @param array{name: string, status: string} $owner
+     */
+    public static function cronLabel(string $hook, array $owner): string
+    {
+        if ($owner['name'] === '') {
+            return $hook;
+        }
+        if ($owner['status'] === CronOwner::INACTIVE) {
+            /* translators: %s: plugin or theme name */
+            return sprintf(__('%s (switched off)', 'draco-insomnis'), $owner['name']) . ' · ' . $hook;
+        }
+
+        /* translators: %s: plugin or theme name */
+        return sprintf(__('%s (not installed)', 'draco-insomnis'), $owner['name']) . ' · ' . $hook;
+    }
+
+    /** @return array{0: array<string, array{name: string, active: bool}>, 1: array<string, array{name: string, active: bool}>} plugins and themes by folder */
+    private static function installed(): array
+    {
+        if (!function_exists('get_plugins')) {
+            require_once ABSPATH . 'wp-admin/includes/plugin.php';
+        }
+        $active = array_merge((array) get_option('active_plugins', []), array_keys((array) get_site_option('active_sitewide_plugins', [])));
+        $plugins = [];
+        foreach ((array) get_plugins() as $file => $data) {
+            $slug = (string) strtok((string) $file, '/');
+            $on = in_array($file, $active, true);
+            if (!isset($plugins[$slug]) || $on) {
+                $plugins[$slug] = ['name' => (string) ($data['Name'] ?? $slug), 'active' => $on];
+            }
+        }
+        $themes = [];
+        $current = [(string) get_stylesheet(), (string) get_template()];
+        foreach (wp_get_themes() as $slug => $theme) {
+            $themes[(string) $slug] = ['name' => (string) $theme->get('Name'), 'active' => in_array((string) $slug, $current, true)];
+        }
+
+        return [$plugins, $themes];
     }
 
     /**
