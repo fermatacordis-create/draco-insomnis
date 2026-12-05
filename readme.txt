@@ -4,7 +4,7 @@ Tags: security, firewall, anti-spam, login, smtp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.4.2
+Stable tag: 0.4.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -285,6 +285,9 @@ The list of common providers on that screen only fills in the form: nothing is d
 Service: the mail provider the administrator has an account with, under the terms and privacy policy the administrator accepted with that provider. Draco has no agreement with any of them.
 
 == Changelog ==
+
+= 0.4.3 =
+* The other editions catch up: site mail (SMTP for Drupal and the server edition; a check, a test and a log for PrestaShop, Joomla and Moodle), and PHP never runs from the media folders of PrestaShop and Joomla (Drupal: its own rule is checked). The WordPress plugin itself does not change.
 
 = 0.4.2 =
 * Two-step login: new switch (off by default) so customers, subscribers and everyone else can add a passkey or the login app for themselves; with WooCommerce, a card in My account → Account details.
