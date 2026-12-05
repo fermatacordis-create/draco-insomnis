@@ -4,7 +4,7 @@ Tags: security, firewall, anti-spam, login, smtp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.4.3
+Stable tag: 0.4.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -285,6 +285,13 @@ The list of common providers on that screen only fills in the form: nothing is d
 Service: the mail provider the administrator has an account with, under the terms and privacy policy the administrator accepted with that provider. Draco has no agreement with any of them.
 
 == Changelog ==
+
+= 0.4.4 =
+* Speed: the switches read on every visit are saved with their defaults and loaded with WordPress's other options, so fewer database queries per request; with Redis or Memcached the counters live in the cache.
+* With «Hide the user list» on, the users sitemap is gone too.
+* Permissions-Policy no longer names interest-cohort (FLoC).
+* Forms: a page stamp older than 30 days is a small mark, never a verdict on its own.
+* PrestaShop, Joomla, Drupal and Moodle: an e-mail as soon as a new administrator appears.
 
 = 0.4.3 =
 * The other editions catch up: site mail (SMTP for Drupal and the server edition; a check, a test and a log for PrestaShop, Joomla and Moodle), and PHP never runs from the media folders of PrestaShop and Joomla (Drupal: its own rule is checked). The WordPress plugin itself does not change.

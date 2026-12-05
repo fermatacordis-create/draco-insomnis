@@ -2,7 +2,7 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
-## Unreleased
+## 0.4.4
 
 * PrestaShop, Joomla, Drupal and Moodle — an e-mail as soon as a new administrator appears (on by default), as in WordPress: who the account is, who made the change (someone logged in, the server's command line, or nobody) and from which address. Draco keeps the list of administrators (SuperAdmin employees, Super Users, Drupal's admin roles and user 1, Moodle's site administrators) and compares it when the CMS saves a user and every 10 minutes (Drupal also on cron; Moodle on every request at no cost and in its daily task), so an account written straight into the database is found too. The first check only keeps the list; each account is told once; at most 20 e-mails a day, and every one is in the events list as `admin:new`. A switch in each edition's settings turns the e-mail off.
 * Speed — the switches Draco reads on every visit are saved with their defaults when it is activated or updated, and loaded with WordPress's other options: a site that never opened Draco's settings no longer asks the database once per switch on each request. Values a site already chose stay as they are. The addresses administrators used, the CSP report switch and the country list are loaded the same way, and the country list is no longer read at all while the country filter is off.
