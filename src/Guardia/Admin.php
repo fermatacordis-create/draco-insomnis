@@ -54,6 +54,7 @@ final class Admin
         Advisories\Advisories::register();
         AdminAlert::register(); // docs/adr/0011: a new administrator is e-mailed at once
         ThirdParties::register(); // docs/adr/0012: the report-only content policy and its reports
+        UploadsGuard::register(); // no PHP in the media folder runs from the web (5-dic-2026)
     }
 
     public static function menu(): void
@@ -92,7 +93,7 @@ final class Admin
             update_option(Alerts::OPTION, empty($_POST['alerts']) ? 'no' : 'yes', false);
             update_option(Scanner::OPTION_AUTO, empty($_POST['auto']) ? 'no' : 'yes', false);
             Scanner::schedule();
-            $codes = array_values(array_filter([self::saveAutoBlock(), self::saveTwoAdmins()], static fn (string $r): bool => $r !== 'ok'));
+            $codes = array_values(array_filter([self::saveUploadsPhp(), self::saveAutoBlock(), self::saveTwoAdmins()], static fn (string $r): bool => $r !== 'ok'));
             $result = $codes[0] ?? 'ok';
             $extra = $codes[1] ?? '';
         } elseif ($do === 'advisories') {
@@ -511,6 +512,36 @@ final class Admin
     }
 
     /** Automatic block, from the Scan card: acts only when the switch changed. Returns 'ok' or an a_ code. */
+    /** «Never run PHP files in the media folder from the web», with what the last check found. */
+    private static function uploadsPhpSwitch(): void
+    {
+        $s = UploadsGuard::status();
+        $on = UploadsGuard::enabled();
+        $hint = __('A flaw in a plugin that lets someone upload a file usually leaves a PHP file in uploads and opens it from the web. Draco tells the server to refuse those requests; images, documents and plugins that load their own files keep working.', 'draco-insomnis');
+        if ($on && UploadsGuard::present()) {
+            $hint .= ' ' . __('Checked: the server refuses them.', 'draco-insomnis');
+        } elseif ($on && $s['state'] === UploadsGuard::NOT_EFFECTIVE) {
+            $hint .= ' ' . __('This server does not read .htaccess files (nginx?): ask your hosting to refuse PHP in wp-content/uploads.', 'draco-insomnis');
+        } elseif ($on && $s['state'] === UploadsGuard::NO_WRITE) {
+            $hint .= ' ' . __('Draco cannot write the .htaccess of the media folder.', 'draco-insomnis');
+        } elseif ($on) {
+            $hint .= ' ' . __('Draco writes it and checks it within a minute.', 'draco-insomnis');
+        }
+        Brand::toggle('uploads_php', $on, __('Never run PHP files in the media folder from the web', 'draco-insomnis'), $hint);
+    }
+
+    /** The media folder switch: written and checked at once when it changes («up_<state>»). */
+    private static function saveUploadsPhp(): string
+    {
+        $on = !empty($_POST['uploads_php']); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- save() checked the nonce
+        // Unchanged: nothing now (a missing section is written by the scheduled event within a minute).
+        if ($on === UploadsGuard::enabled()) {
+            return 'ok';
+        }
+
+        return 'up_' . UploadsGuard::set($on);
+    }
+
     private static function saveAutoBlock(): string
     {
         // phpcs:disable WordPress.Security.NonceVerification.Missing -- save() checked the nonce
@@ -653,6 +684,7 @@ final class Admin
         $to = Alerts::recipients();
         /* translators: %s: e-mail addresses */
         Brand::toggle('alerts', Alerts::enabled(), __('E-mail me when a scan finds something medium or worse', 'draco-insomnis'), $to !== [] ? sprintf(__('To %s: the site address and the administrators\' recovery e-mails. At most 6 a day.', 'draco-insomnis'), implode(', ', $to)) : '');
+        self::uploadsPhpSwitch();
         self::autoBlockSwitch($result);
         self::twoAdminsSwitch();
         echo '<p style="margin-top:12px">';
@@ -960,6 +992,17 @@ final class Admin
             self::bulkNotice($result);
         } elseif (str_starts_with($result, 'g_')) {
             self::requestNotice($result);
+        } elseif (str_starts_with($result, 'up_')) {
+            $texts = [
+                'up_' . UploadsGuard::OK => ['success', __('Checked: the server refuses PHP files in the media folder.', 'draco-insomnis')],
+                'up_' . UploadsGuard::OFF => ['success', __('PHP files in the media folder are no longer refused. The .htaccess is back as it was.', 'draco-insomnis')],
+                'up_' . UploadsGuard::NO_WRITE => ['error', __('Draco cannot write the .htaccess of the media folder.', 'draco-insomnis')],
+                'up_' . UploadsGuard::NOT_EFFECTIVE => ['warning', __('This server does not read .htaccess files (nginx?): ask your hosting to refuse PHP in wp-content/uploads. Nothing was changed.', 'draco-insomnis')],
+                'up_' . UploadsGuard::SITE_DOWN => ['error', __('The home page stopped answering after the change, so it was undone.', 'draco-insomnis')],
+                'up_' . UploadsGuard::MEDIA_DOWN => ['error', __('A picture of the site stopped loading after the change, so it was undone.', 'draco-insomnis')],
+            ];
+            [$type, $text] = $texts[$result] ?? ['error', __('Nothing changed.', 'draco-insomnis')];
+            Brand::notice($type, $text);
         } elseif (str_starts_with($result, 'b_') || str_starts_with($result, 'u_')) {
             self::blockNotice($result);
         } elseif (str_starts_with($result, 'd_')) {

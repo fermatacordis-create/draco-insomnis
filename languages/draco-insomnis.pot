@@ -2893,6 +2893,50 @@ msgstr ""
 msgid "Task scheduled again"
 msgstr ""
 
+#: src/Guardia/Admin.php:520
+msgid "A flaw in a plugin that lets someone upload a file usually leaves a PHP file in uploads and opens it from the web. Draco tells the server to refuse those requests; images, documents and plugins that load their own files keep working."
+msgstr ""
+
+#: src/Guardia/Admin.php:522
+msgid "Checked: the server refuses them."
+msgstr ""
+
+#: src/Guardia/Admin.php:524
+msgid "This server does not read .htaccess files (nginx?): ask your hosting to refuse PHP in wp-content/uploads."
+msgstr ""
+
+#: src/Guardia/Admin.php:526 src/Guardia/Admin.php:999
+msgid "Draco cannot write the .htaccess of the media folder."
+msgstr ""
+
+#: src/Guardia/Admin.php:528
+msgid "Draco writes it and checks it within a minute."
+msgstr ""
+
+#: src/Guardia/Admin.php:530
+msgid "Never run PHP files in the media folder from the web"
+msgstr ""
+
+#: src/Guardia/Admin.php:997
+msgid "Checked: the server refuses PHP files in the media folder."
+msgstr ""
+
+#: src/Guardia/Admin.php:998
+msgid "PHP files in the media folder are no longer refused. The .htaccess is back as it was."
+msgstr ""
+
+#: src/Guardia/Admin.php:1000
+msgid "This server does not read .htaccess files (nginx?): ask your hosting to refuse PHP in wp-content/uploads. Nothing was changed."
+msgstr ""
+
+#: src/Guardia/Admin.php:1001
+msgid "The home page stopped answering after the change, so it was undone."
+msgstr ""
+
+#: src/Guardia/Admin.php:1002
+msgid "A picture of the site stopped loading after the change, so it was undone."
+msgstr ""
+
 #. translators: %s: plugin or theme name
 #: src/Guardia/Inventory.php:397
 #, php-format
