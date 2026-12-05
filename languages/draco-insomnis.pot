@@ -2893,6 +2893,22 @@ msgstr ""
 msgid "Task scheduled again"
 msgstr ""
 
+#. translators: %s: plugin or theme name
+#: src/Guardia/Inventory.php:397
+#, php-format
+msgid "%s (switched off)"
+msgstr ""
+
+#. translators: %s: plugin or theme name
+#: src/Guardia/Inventory.php:401
+#, php-format
+msgid "%s (not installed)"
+msgstr ""
+
+#: src/Guardia/Store.php:158
+msgid "unscheduled again"
+msgstr ""
+
 #: src/Guardia/Admin.php:1561
 msgid "Fix undone"
 msgstr ""
