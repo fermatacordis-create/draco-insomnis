@@ -74,6 +74,16 @@ final class WpHost implements Host
 
     public function bump(string $key, int $ttl): int
     {
+        // With a persistent object cache (Redis, Memcached) the counter lives there: no database query
+        // per visit. Losing one to an eviction only restarts a count, which these counters can afford.
+        if (wp_using_ext_object_cache() && (bool) apply_filters('draco_insomnis_counters_in_cache', true)) {
+            wp_cache_add($key, 0, 'draco_insomnis', $ttl);
+            $count = wp_cache_incr($key, 1, 'draco_insomnis');
+            if (is_int($count) && $count > 0) {
+                return $count;
+            }
+        }
+
         return Store::bump($key, $ttl);
     }
 

@@ -62,8 +62,11 @@ final class GeoFilter
     public static function refusedCountry(Request $r): string
     {
         $mode = self::mode();
+        if ($mode === 'off') {
+            return '';
+        }
         $list = self::countries();
-        if ($mode === 'off' || $list === []) {
+        if ($list === []) {
             return '';
         }
         if (get_option(self::OPTION_SCOPE, 'sensitive') !== 'site' && !self::sensitive($r)) {

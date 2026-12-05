@@ -48,6 +48,8 @@ final class Waf
         if (get_option(self::OPTION_HIDE_USERS, 'yes') === 'yes') {
             add_filter('rest_endpoints', [self::class, 'hideUserEndpoints']);
             add_action('template_redirect', [self::class, 'hideAuthorScan'], 0);
+            // The users sitemap lists every author's login slug: the same list ?author= gives away.
+            add_filter('wp_sitemaps_add_provider', [self::class, 'hideUserSitemap'], 10, 2);
         }
         if (get_option(self::OPTION_LOGIN_LIMIT, 'yes') === 'yes') {
             add_action('wp_login_failed', [self::class, 'loginFailed']);
@@ -174,6 +176,15 @@ final class Waf
     }
 
     /** @param array<string, mixed> $endpoints @return array<string, mixed> */
+    /**
+     * @param mixed $provider
+     * @return mixed
+     */
+    public static function hideUserSitemap($provider, string $name)
+    {
+        return $name === 'users' ? false : $provider;
+    }
+
     public static function hideUserEndpoints($endpoints): array
     {
         $endpoints = (array) $endpoints;

@@ -66,7 +66,7 @@ final class Shield
         $ip = $r->via($this->host);
         $remote = $r->remote();
         $events = $this->host->events();
-        $stamp = FormStamp::check($this->host->secret(), $r->field($this->stampField()), $now);
+        $stamp = FormStamp::check($this->host->secret(), $r->field($this->stampField()), $now, FormStamp::maxAge($this->host->setting('stamp_max_days')));
         $ua = substr($r->userAgent, 0, 255);
         $result = BotScore::evaluate([
             'blocked' => $events->isBlocked($fields['email'], $ip),

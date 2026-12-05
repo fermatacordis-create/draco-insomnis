@@ -9,6 +9,7 @@ return array (
     'This request was stopped for security reasons.' => 'Esta petición se ha detenido por motivos de seguridad.',
     '%1$s: %2$s. Update it to %3$s or later.' => '%1$s: %2$s. Actualízalo a %3$s o posterior.',
     'Plugin shield on' => 'Escudo de plugins activado',
+    'page stamp too old' => 'sello de página demasiado antiguo',
     'A plugin of your site has a known vulnerability that works without logging in. Until it is updated, Draco blocks visitors from its entry points. The shield is a stopgap: the fix is the update.' => 'Un plugin de tu web tiene una vulnerabilidad conocida que funciona sin iniciar sesión. Hasta que se actualice, Draco impide a los visitantes llegar a sus puertas de entrada. El escudo es un parche provisional: la solución es la actualización.',
     'Plugin shield saved.' => 'Escudo de plugins guardado.',
     'That plugin is not shielded now (it was updated or switched off).' => 'Ese plugin ya no tiene escudo (se ha actualizado o desactivado).',

@@ -324,7 +324,7 @@ public final class Gatekeeper {
             o.add(Map.entry("X-Content-Type-Options", "nosniff"));
             o.add(Map.entry("X-Frame-Options", "SAMEORIGIN"));
             o.add(Map.entry("Referrer-Policy", "strict-origin-when-cross-origin"));
-            o.add(Map.entry("Permissions-Policy", "camera=(), microphone=(), geolocation=(), interest-cohort=()"));
+            o.add(Map.entry("Permissions-Policy", "camera=(), microphone=(), geolocation=()"));
         }
         if (https && options.isHsts()) o.add(Map.entry("Strict-Transport-Security", "max-age=15552000"));
         return o;

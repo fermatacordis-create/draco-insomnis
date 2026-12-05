@@ -33,6 +33,7 @@ final class Plugin
         }
         self::$booted = true;
         Store::ensureTables();
+        Defaults::maybeSave();
         Brand::register();
         Admin::register();
         MailAdmin::register();
@@ -78,6 +79,7 @@ final class Plugin
     {
         self::secret();
         Store::ensureTables();
+        Defaults::save();
         if (!wp_next_scheduled(self::HOOK_CLEANUP)) {
             wp_schedule_event(time() + 900, 'daily', self::HOOK_CLEANUP);
         }
@@ -119,6 +121,6 @@ final class Plugin
         if (($list[0] ?? null) === $ip) {
             return;
         }
-        update_option(self::OPTION_ADMIN_IPS, array_slice(array_values(array_unique(array_merge([$ip], $list))), 0, 10), false);
+        update_option(self::OPTION_ADMIN_IPS, array_slice(array_values(array_unique(array_merge([$ip], $list))), 0, 10), true);
     }
 }

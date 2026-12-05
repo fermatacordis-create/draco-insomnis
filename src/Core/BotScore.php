@@ -23,7 +23,7 @@ final class BotScore
      *   requested_role?: string,
      *   allowed_roles?: list<string>|null,
      *   honeypot?: string,
-     *   stamp?: 'missing'|'invalid'|'ok',
+     *   stamp?: 'missing'|'invalid'|'expired'|'ok',
      *   elapsed?: int|null,
      *   username?: string,
      *   hosting_network?: bool,
@@ -67,6 +67,9 @@ final class BotScore
         } elseif ($stamp === 'missing') {
             // Posted straight to the endpoint without loading the page; also a person with JS off.
             $add(30, 'stamp_missing');
+        } elseif ($stamp === 'expired') {
+            // A real stamp, but older than the site allows: replayed, or a page cached for months.
+            $add(15, 'stamp_expired');
         } elseif (isset($s['elapsed']) && $s['elapsed'] !== null && $s['elapsed'] < 3) {
             $add(40, 'too_fast');
         }

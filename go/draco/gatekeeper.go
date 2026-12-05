@@ -477,7 +477,7 @@ func (g *Gatekeeper) SecurityHeaders(https bool) [][2]string {
 	if g.Config.Headers {
 		out = append(out, [2]string{"X-Content-Type-Options", "nosniff"}, [2]string{"X-Frame-Options", "SAMEORIGIN"},
 			[2]string{"Referrer-Policy", "strict-origin-when-cross-origin"},
-			[2]string{"Permissions-Policy", "camera=(), microphone=(), geolocation=(), interest-cohort=()"})
+			[2]string{"Permissions-Policy", "camera=(), microphone=(), geolocation=()"})
 	}
 	if https && g.Config.HSTS {
 		out = append(out, [2]string{"Strict-Transport-Security", "max-age=15552000"})

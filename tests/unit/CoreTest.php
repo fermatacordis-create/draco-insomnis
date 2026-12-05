@@ -152,4 +152,21 @@ final class CoreTest extends TestCase
         self::assertSame('missing', FormStamp::check('k', '', $now)['state']);
         self::assertSame('invalid', FormStamp::check('k', FormStamp::make('k', $now + 3600), $now)['state']);
     }
+
+    public function testStampExpiry(): void
+    {
+        $now = 1_800_000_000;
+        $old = FormStamp::make('k', $now - 31 * 86400);
+        self::assertSame('ok', FormStamp::check('k', $old, $now)['state'], 'no maximum age: never expires');
+        self::assertSame(['state' => 'expired', 'elapsed' => 31 * 86400], FormStamp::check('k', $old, $now, FormStamp::maxAge('')));
+        self::assertSame('ok', FormStamp::check('k', FormStamp::make('k', $now - 7 * 86400), $now, FormStamp::maxAge(''))['state'], 'a page cached for a week still passes');
+        self::assertSame('ok', FormStamp::check('k', $old, $now, FormStamp::maxAge('0'))['state'], '0 = never');
+        self::assertSame('expired', FormStamp::check('k', FormStamp::make('k', $now - 3 * 86400), $now, FormStamp::maxAge('2'))['state']);
+        self::assertSame(30 * 86400, FormStamp::maxAge('nonsense'));
+        self::assertSame('invalid', FormStamp::check('other', $old, $now, FormStamp::maxAge(''))['state'], 'a forged stamp is forged, not expired');
+
+        $r = BotScore::evaluate(['stamp' => 'expired', 'elapsed' => 31 * 86400, 'user_agent' => self::BROWSER]);
+        self::assertSame(['stamp_expired'], $r['reasons']);
+        self::assertSame(15, $r['score']);
+    }
 }

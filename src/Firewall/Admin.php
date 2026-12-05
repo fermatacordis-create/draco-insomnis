@@ -53,7 +53,7 @@ final class Admin
             update_option(GeoFilter::OPTION_MODE, in_array($mode, ['block', 'allow'], true) ? $mode : 'off');
             update_option(GeoFilter::OPTION_SCOPE, Input::post('geo_scope') === 'site' ? 'site' : 'sensitive');
             update_option(GeoFilter::OPTION_ACTION, Input::post('geo_action') === 'block' ? 'block' : 'log');
-            update_option(GeoFilter::OPTION_COUNTRIES, implode(', ', \DracoInsomnis\Core\Geo::parseList(Input::post('geo_countries'))), false);
+            update_option(GeoFilter::OPTION_COUNTRIES, implode(', ', \DracoInsomnis\Core\Geo::parseList(Input::post('geo_countries'))), true);
             $fetched = '';
             if (GeoFilter::mode() !== 'off' && \DracoInsomnis\Core\Geo::built(GeoFilter::file()) === '') {
                 $fetched = '&geo=' . (GeoFilter::update() === '' ? 'ok' : 'fail');

@@ -7,8 +7,10 @@ namespace DracoInsomnis\Core;
 /**
  * A signed "this page was loaded at T" value that the form sends back.
  *
- * It never expires, because cached pages hand out old stamps: an old stamp only means "slow", which is
- * fine. What matters is that a script posting straight to the endpoint has none, or a forged one.
+ * Cached pages hand out old stamps, so an old stamp only means "slow", which is fine. What matters is
+ * that a script posting straight to the endpoint has none, or a forged one. Past the site's maximum age
+ * (30 days unless the site says otherwise; 0 = never) a stamp is "expired": a stamp harvested once and
+ * replayed for months stops passing as a fresh visit, while a page cached for a week still does.
  */
 final class FormStamp
 {
@@ -17,8 +19,10 @@ final class FormStamp
         return $now . '.' . substr(hash_hmac('sha256', 'draco|' . $now, $key), 0, 20);
     }
 
-    /** @return array{state: 'missing'|'invalid'|'ok', elapsed: int|null} */
-    public static function check(string $key, string $stamp, int $now): array
+    public const MAX_AGE_DAYS = 30;
+
+    /** @return array{state: 'missing'|'invalid'|'expired'|'ok', elapsed: int|null} */
+    public static function check(string $key, string $stamp, int $now, int $maxAge = 0): array
     {
         $stamp = trim($stamp);
         if ($stamp === '') {
@@ -32,6 +36,22 @@ final class FormStamp
             return ['state' => 'invalid', 'elapsed' => null];
         }
 
-        return ['state' => 'ok', 'elapsed' => max(0, $now - $time)];
+        $elapsed = max(0, $now - $time);
+        if ($maxAge > 0 && $elapsed > $maxAge) {
+            return ['state' => 'expired', 'elapsed' => $elapsed];
+        }
+
+        return ['state' => 'ok', 'elapsed' => $elapsed];
+    }
+
+    /** Maximum age in seconds from the site's setting in days: '' means the default, '0' never expires. */
+    public static function maxAge(string $days): int
+    {
+        $days = trim($days);
+        if ($days === '' || !ctype_digit($days)) {
+            return self::MAX_AGE_DAYS * 86400;
+        }
+
+        return min((int) $days, 3650) * 86400;
     }
 }

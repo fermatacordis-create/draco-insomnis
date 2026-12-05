@@ -120,7 +120,7 @@ final class Admin
             Advisories\Advisories::run();
             $result = 'advisories';
         } elseif ($do === 'csp') {
-            update_option(ThirdParties::OPTION_CSP, empty($_POST['csp']) ? 'no' : 'yes', false);
+            update_option(ThirdParties::OPTION_CSP, empty($_POST['csp']) ? 'no' : 'yes', true);
             $result = 'csp';
         } elseif ($do === 'trust_theme' || $do === 'untrust_theme') {
             // docs/adr/0012: a theme that is not on wordpress.org, said to be the site's own.

@@ -374,7 +374,7 @@ public sealed class Gatekeeper
             o.Add(new("X-Content-Type-Options", "nosniff"));
             o.Add(new("X-Frame-Options", "SAMEORIGIN"));
             o.Add(new("Referrer-Policy", "strict-origin-when-cross-origin"));
-            o.Add(new("Permissions-Policy", "camera=(), microphone=(), geolocation=(), interest-cohort=()"));
+            o.Add(new("Permissions-Policy", "camera=(), microphone=(), geolocation=()"));
         }
         if (https && Options.Hsts) o.Add(new("Strict-Transport-Security", "max-age=15552000"));
         return o;

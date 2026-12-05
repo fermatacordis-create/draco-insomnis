@@ -23,7 +23,7 @@ final class SecurityHeaders
                 'X-Content-Type-Options' => 'nosniff',
                 'X-Frame-Options' => 'SAMEORIGIN',
                 'Referrer-Policy' => 'strict-origin-when-cross-origin',
-                'Permissions-Policy' => 'camera=(), ' . $mic . ', geolocation=(), interest-cohort=()',
+                'Permissions-Policy' => 'camera=(), ' . $mic . ', geolocation=()',
             ];
         }
         if ($https && in_array($host->setting('hsts'), ['1', 'yes', 'true', 'on'], true)) {
