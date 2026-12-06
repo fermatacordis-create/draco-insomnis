@@ -43,6 +43,7 @@ final class Plugin
         LoginAdmin::register();
         FirewallAdmin::register();
         \DracoInsomnis\Firewall\GeoFilter::register();
+        \DracoInsomnis\Firewall\Early::register();
         \DracoInsomnis\Firewall\Headers::register();
         \DracoInsomnis\Firewall\Versions::register();
         \DracoInsomnis\Firewall\SecurityTxt::register();
@@ -80,6 +81,9 @@ final class Plugin
         self::secret();
         Store::ensureTables();
         Defaults::save();
+        if (\DracoInsomnis\Firewall\Early::enabled()) {
+            \DracoInsomnis\Firewall\Early::apply();
+        }
         if (!wp_next_scheduled(self::HOOK_CLEANUP)) {
             wp_schedule_event(time() + 900, 'daily', self::HOOK_CLEANUP);
         }
@@ -93,6 +97,11 @@ final class Plugin
         wp_clear_scheduled_hook(\DracoInsomnis\Guardia\Advisories\Advisories::HOOK);
         // The media folder's section stays while Draco is switched off, like Guardia's blocks; uninstalling removes it.
         wp_clear_scheduled_hook(\DracoInsomnis\Guardia\UploadsGuard::HOOK);
+        // Early protection leaves the server's files with Draco (the stub stays: see Firewall\Early).
+        wp_clear_scheduled_hook(\DracoInsomnis\Firewall\Early::HOOK_VERIFY);
+        if (\DracoInsomnis\Firewall\Early::enabled()) {
+            \DracoInsomnis\Firewall\Early::remove();
+        }
     }
 
     /**

@@ -6,6 +6,18 @@ return array (
   'project-id-version' => 'Draco Insomnis 0.1.36',
   'messages' => 
   array (
+    'Early protection' => 'Protección temprana',
+    'Runs the firewall rules and the block list before WordPress and its plugins load, so an attack on a vulnerable plugin is refused before that plugin\'s code runs. Draco writes a small file in the site\'s root and one line for PHP in .htaccess or .user.ini, checks that the site still answers, and undoes it by itself if not. Logged-in people are left to the normal firewall.' => 'Aplica las reglas del cortafuegos y la lista de bloqueos antes de que carguen WordPress y sus plugins, así que un ataque contra un plugin vulnerable se rechaza antes de que se ejecute su código. Draco escribe un archivo pequeño en la raíz del sitio y una línea para PHP en .htaccess o .user.ini, comprueba que el sitio sigue respondiendo y lo deshace solo si no. Las personas con sesión iniciada pasan por el cortafuegos normal.',
+    'On: PHP loads Draco before WordPress.' => 'Activada: PHP carga Draco antes que WordPress.',
+    'Written. The server reads .user.ini again within a few minutes; Draco checks by itself.' => 'Escrito. El servidor vuelve a leer .user.ini en unos minutos; Draco lo comprueba solo.',
+    'This server does not let a site set it from its own files. Your hosting can set auto_prepend_file to the file draco-insomnis-early.php in the site\'s root.' => 'Este servidor no deja que un sitio lo active desde sus propios archivos. Tu proveedor de hosting puede poner auto_prepend_file apuntando al archivo draco-insomnis-early.php de la raíz del sitio.',
+    'Another file is already loaded first (auto_prepend_file), probably another security plugin. Draco leaves it alone.' => 'Ya hay otro archivo que se carga primero (auto_prepend_file), probablemente de otro plugin de seguridad. Draco no lo toca.',
+    'Draco cannot write the files it needs in the site\'s root.' => 'Draco no puede escribir los archivos que necesita en la raíz del sitio.',
+    'The server ignored the line, so Draco took it out again.' => 'El servidor no hizo caso de la línea, así que Draco la ha quitado.',
+    'The site stopped answering after the change, so Draco undid it at once.' => 'El sitio dejó de responder tras el cambio, así que Draco lo ha deshecho al momento.',
+    'Switch on the firewall first.' => 'Activa primero el cortafuegos.',
+    'Switch off early protection' => 'Desactivar la protección temprana',
+    'Switch on early protection' => 'Activar la protección temprana',
     'This request was stopped for security reasons.' => 'Esta petición se ha detenido por motivos de seguridad.',
     '%1$s: %2$s. Update it to %3$s or later.' => '%1$s: %2$s. Actualízalo a %3$s o posterior.',
     'Plugin shield on' => 'Escudo de plugins activado',
