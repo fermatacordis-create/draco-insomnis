@@ -297,7 +297,7 @@ final class Early
 
     private static function writeStub(): bool
     {
-        $want = EarlyGuard::stub(DRACO_INSOMNIS_DIR . 'early.php', self::configFile());
+        $want = EarlyGuard::stub(DRACO_INSOMNIS_DIR . 'src/Core/EarlyRun.php', self::configFile());
         if (is_file(self::stubFile()) && (string) file_get_contents(self::stubFile()) === $want) {
             return true;
         }

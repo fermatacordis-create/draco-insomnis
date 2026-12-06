@@ -108,6 +108,7 @@ final class EarlyGuard
     /** @param array<string, mixed> $config */
     public static function configPhp(array $config): string
     {
+        // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export -- writes a PHP file, not debug output
         return "<?php\n// Draco Insomnis, early protection: written by the site, read before it loads. Do not edit.\nreturn " . var_export($config, true) . ";\n";
     }
 
@@ -117,13 +118,18 @@ final class EarlyGuard
      */
     public static function stub(string $guardFile, string $configFile): string
     {
+        // phpcs:disable WordPress.PHP.DevelopmentFunctions.error_log_var_export -- writes a PHP file, not debug output
         return "<?php\n"
             . "// Draco Insomnis early protection. Loaded first by PHP (auto_prepend_file); does nothing when Draco is gone.\n"
             . "// Switch it off from Draco > Firewall, not by deleting this file: PHP would stop with an error.\n"
             . 'if (!defined(\'DRACO_INSOMNIS_EARLY\') && is_file(' . var_export($guardFile, true) . ")) {\n"
             . '    define(\'DRACO_INSOMNIS_EARLY\', ' . var_export($configFile, true) . ");\n"
             . '    include_once ' . var_export($guardFile, true) . ";\n"
+            . '    if (class_exists(' . var_export(EarlyRun::class, true) . ", false)) {\n"
+            . '        \\' . EarlyRun::class . "::run(DRACO_INSOMNIS_EARLY);\n"
+            . "    }\n"
             . "}\n";
+        // phpcs:enable
     }
 
     /** The lines for .htaccess (mod_php and LiteSpeed) or .user.ini (PHP-FPM, CGI). */

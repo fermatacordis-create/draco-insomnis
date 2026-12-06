@@ -16,7 +16,7 @@ mkdir -p "$out"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir "$tmp/draco-insomnis"
-cp -r draco-insomnis.php early.php uninstall.php readme.txt LICENSE src languages assets "$tmp/draco-insomnis/"
+cp -r draco-insomnis.php uninstall.php readme.txt LICENSE src languages assets "$tmp/draco-insomnis/"
 # Engine parts only the other CMS editions use (they download with their own HTTP code); WordPress
 # has its own versions on its HTTP API.
 rm -f "$tmp/draco-insomnis/src/Core/GeoUpdate.php" "$tmp/draco-insomnis/src/Core/Passwords.php" "$tmp/draco-insomnis/src/Core/TestProbe.php" "$tmp/draco-insomnis/src/Core/AbuseLookup.php" "$tmp/draco-insomnis/src/Core/UploadsLock.php" "$tmp/draco-insomnis/src/Core/AdminWatch.php"

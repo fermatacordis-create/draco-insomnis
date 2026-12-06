@@ -112,12 +112,25 @@ final class EarlyGuardTest extends TestCase
 
     public function test_the_stub_does_nothing_when_the_guard_is_gone(): void
     {
-        $stub = EarlyGuard::stub('/nowhere/early.php', '/up/early-config.php');
+        $stub = EarlyGuard::stub('/nowhere/EarlyRun.php', '/up/early-config.php');
         $file = tempnam(sys_get_temp_dir(), 'stub');
         file_put_contents($file, $stub);
         include $file;
         unlink($file);
         $this->assertFalse(defined('DRACO_INSOMNIS_EARLY'));
+    }
+
+    /** The guard is a class (Plugin Check: nothing runs when its file is opened on its own); the stub calls it. */
+    public function test_the_stub_calls_the_guard_class(): void
+    {
+        $stub = EarlyGuard::stub('/plugins/draco-insomnis/src/Core/EarlyRun.php', '/up/early-config.php');
+        $this->assertStringContainsString("class_exists('DracoInsomnis\\\\Core\\\\EarlyRun', false)", $stub);
+        $this->assertStringContainsString('\\DracoInsomnis\\Core\\EarlyRun::run(DRACO_INSOMNIS_EARLY);', $stub);
+        $file = tempnam(sys_get_temp_dir(), 'stub');
+        file_put_contents($file, $stub);
+        exec(escapeshellarg(PHP_BINARY) . ' -l ' . escapeshellarg($file), $out, $code);
+        unlink($file);
+        $this->assertSame(0, $code);
     }
 
     public function test_server_lines_are_added_once_and_removed_cleanly(): void
