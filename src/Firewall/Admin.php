@@ -44,6 +44,11 @@ final class Admin
             wp_safe_redirect(admin_url('admin.php?page=' . self::SLUG . '&test=' . rawurlencode(self::runTest())));
             exit;
         }
+        if ($do === 'early_on' || $do === 'early_off') {
+            Early::set($do === 'early_on');
+            wp_safe_redirect(admin_url('admin.php?page=' . self::SLUG . '#draco-early'));
+            exit;
+        }
         if ($do === 'geo_update') {
             wp_safe_redirect(admin_url('admin.php?page=' . self::SLUG . '&geo=' . (GeoFilter::update() === '' ? 'ok' : 'fail') . '#draco-geo'));
             exit;
@@ -223,6 +228,7 @@ final class Admin
         submit_button(__('Test the firewall', 'draco-insomnis'), 'secondary', 'submit', false);
         echo ' <span class="description">' . esc_html__('Sends a harmless attack-shaped request to the site and tells you what happened. It is not logged.', 'draco-insomnis') . '</span></form>';
         Brand::cardEnd();
+        self::early($on);
 
         $rules = [
             'waf_scanner' => __('scanner tool', 'draco-insomnis'), 'waf_probe' => __('looking for sensitive files', 'draco-insomnis'),
@@ -309,6 +315,44 @@ final class Admin
                 echo '<li><span class="draco-code">' . esc_html($ip) . '</span>: ' . (int) $n . '</li>';
             }
             echo '</ul></div></div>';
+        }
+        Brand::cardEnd();
+    }
+
+    /** Early protection: on or off, and what happened the last time. */
+    private static function early(bool $wafOn): void
+    {
+        $status = Early::status();
+        $enabled = Early::enabled();
+        $state = $enabled && $status['state'] === Early::OK ? 'on' : ($enabled && $status['state'] === Early::PENDING ? 'log' : 'off');
+        echo '<div id="draco-early"></div>';
+        Brand::card(
+            'shield-alt',
+            __('Early protection', 'draco-insomnis'),
+            __('Runs the firewall rules and the block list before WordPress and its plugins load, so an attack on a vulnerable plugin is refused before that plugin\'s code runs. Draco writes a small file in the site\'s root and one line for PHP in .htaccess or .user.ini, checks that the site still answers, and undoes it by itself if not. Logged-in people are left to the normal firewall.', 'draco-insomnis'),
+            Brand::pill(Brand::stateLabel($state), $state)
+        );
+        $messages = [
+            Early::OK => __('On: PHP loads Draco before WordPress.', 'draco-insomnis'),
+            Early::PENDING => __('Written. The server reads .user.ini again within a few minutes; Draco checks by itself.', 'draco-insomnis'),
+            Early::NOT_SUPPORTED => __('This server does not let a site set it from its own files. Your hosting can set auto_prepend_file to the file draco-insomnis-early.php in the site\'s root.', 'draco-insomnis'),
+            Early::OTHER_PREPEND => __('Another file is already loaded first (auto_prepend_file), probably another security plugin. Draco leaves it alone.', 'draco-insomnis'),
+            Early::NO_WRITE => __('Draco cannot write the files it needs in the site\'s root.', 'draco-insomnis'),
+            Early::NOT_EFFECTIVE => __('The server ignored the line, so Draco took it out again.', 'draco-insomnis'),
+            Early::SITE_DOWN => __('The site stopped answering after the change, so Draco undid it at once.', 'draco-insomnis'),
+        ];
+        if (isset($messages[$status['state']]) && ($enabled || $status['state'] !== Early::OK)) {
+            $warn = !in_array($status['state'], [Early::OK, Early::PENDING], true);
+            echo '<p class="draco-callout ' . ($warn ? 'is-warn' : 'is-info') . '"><span class="dashicons dashicons-' . ($warn ? 'warning' : 'info') . '" aria-hidden="true"></span><span>' . esc_html($messages[$status['state']]) . '</span></p>';
+        }
+        if (!$wafOn && !$enabled) {
+            echo '<p class="description">' . esc_html__('Switch on the firewall first.', 'draco-insomnis') . '</p>';
+        } else {
+            echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
+            wp_nonce_field(self::ACTION);
+            echo '<input type="hidden" name="action" value="' . esc_attr(self::ACTION) . '"><input type="hidden" name="do" value="' . ($enabled ? 'early_off' : 'early_on') . '">';
+            submit_button($enabled ? __('Switch off early protection', 'draco-insomnis') : __('Switch on early protection', 'draco-insomnis'), $enabled ? 'secondary' : 'primary', 'submit', false);
+            echo '</form>';
         }
         Brand::cardEnd();
     }

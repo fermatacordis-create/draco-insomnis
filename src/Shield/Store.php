@@ -339,13 +339,18 @@ final class Store
         global $wpdb;
         self::$values = [];
 
-        return (bool) $wpdb->insert(self::blocks(), [
+        $done = (bool) $wpdb->insert(self::blocks(), [
             'kind' => $kind,
             'value' => $value,
             'reason' => substr($reason, 0, 190),
             'created_at' => current_time('mysql', true),
             'until_at' => self::untilAt($days),
         ]);
+        if ($done) {
+            do_action('draco_insomnis_block_list_changed');
+        }
+
+        return $done;
     }
 
     /** A CIDR range no wider than /16 (IPv4) or /32 (IPv6). */
@@ -378,6 +383,7 @@ final class Store
         global $wpdb;
         self::$values = [];
         $wpdb->delete(self::blocks(), ['id' => $id]);
+        do_action('draco_insomnis_block_list_changed');
     }
 
     /** @return list<array<string, mixed>> */
