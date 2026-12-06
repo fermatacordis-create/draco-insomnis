@@ -97,4 +97,13 @@ final class EarlyTest extends TestCase
         $this->assertFileDoesNotExist(Early::configFile());
         $this->assertFalse(Early::enabled());
     }
+
+    /** uninstall.php keeps the stub after .user.ini: switching off must not forget where the line was. */
+    public function test_switching_off_keeps_the_server_kind(): void
+    {
+        update_option(Early::OPTION, 'yes');
+        update_option(Early::OPTION_STATUS, ['state' => Early::OK, 'kind' => 'user_ini', 'at' => '']);
+        $this->assertSame(Early::OFF, Early::set(false));
+        $this->assertSame('user_ini', Early::status()['kind']);
+    }
 }

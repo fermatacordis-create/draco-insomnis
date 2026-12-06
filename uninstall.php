@@ -59,12 +59,14 @@ if (is_file($draco_up_htaccess) && is_writable($draco_up_htaccess)) { // phpcs:i
     }
 }
 // Early protection: deactivation already took Draco's line out of .htaccess / .user.ini. Its files go too.
-// The stub in the site's root only when PHP no longer loads it, and never after .user.ini: PHP-FPM may read
-// the old .user.ini for some minutes more, and a missing prepend file would stop every request. The stub
-// left behind does nothing without Draco.
+// The stub in the site's root only when the line was in .htaccess (read again on every request) and PHP no
+// longer loads it. Never after .user.ini, and never when the kind is unknown: PHP-FPM may read the old
+// .user.ini for some minutes more, and a missing prepend file stops every request with a fatal error (seen
+// in the PHP-FPM lab when Draco was deactivated and uninstalled at once). The stub left behind does nothing
+// without Draco.
 $draco_early_status = get_option('draco_early_status', []);
 $draco_early_stub = ABSPATH . 'draco-insomnis-early.php';
-if (is_file($draco_early_stub) && (is_array($draco_early_status) ? ($draco_early_status['kind'] ?? '') : '') !== 'user_ini'
+if (is_file($draco_early_stub) && (is_array($draco_early_status) ? ($draco_early_status['kind'] ?? '') : '') === 'htaccess'
     && realpath((string) ini_get('auto_prepend_file')) !== realpath($draco_early_stub)) {
     wp_delete_file($draco_early_stub);
 }

@@ -180,6 +180,8 @@ final class Early
 
     public static function remove(): string
     {
+        // The kind stays in the status: uninstall.php reads it to decide whether the stub may go (see there).
+        $was = self::status()['kind'];
         foreach (['htaccess', 'user_ini'] as $kind) {
             if ($kind === 'user_ini' && (string) ini_get('user_ini.filename') === '') {
                 continue;
@@ -188,7 +190,7 @@ final class Early
         }
         wp_delete_file(self::configFile());
 
-        return self::remember(self::OFF, '');
+        return self::remember(self::OFF, $was);
     }
 
     private static function strip(string $kind): void
