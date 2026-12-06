@@ -36,8 +36,8 @@ final class EarlyRun
                     require_once __DIR__ . '/' . $class . '.php';
                 }
             }
-            $s = static fn (string $k): string => isset($_SERVER[$k]) && is_string($_SERVER[$k]) ? $_SERVER[$k] : '';
             // phpcs:disable WordPress.Security, WordPress.WP.AlternativeFunctions -- WordPress is not loaded yet; the request is only inspected here.
+            $s = static fn (string $k): string => isset($_SERVER[$k]) && is_string($_SERVER[$k]) ? $_SERVER[$k] : '';
             $probe = isset($_GET[EarlyGuard::PROBE_PARAM]) && is_string($_GET[EarlyGuard::PROBE_PARAM]) ? $_GET[EarlyGuard::PROBE_PARAM] : '';
             if ($probe !== '' && EarlyGuard::isProbe($config, $probe)) {
                 header(EarlyGuard::PROBE_HEADER . ': on');
