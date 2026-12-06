@@ -246,6 +246,11 @@ final class Early
      */
     public static function import(): void
     {
+        // The emergency switch in wp-config.php must stop the guard at once, and the guard runs before
+        // wp-config.php is read: without its configuration file it lets every request through.
+        if (defined('DRACO_WAF_OFF') && DRACO_WAF_OFF && is_file(self::configFile())) {
+            wp_delete_file(self::configFile());
+        }
         $log = self::logFile();
         if (!is_file($log) || filesize($log) === 0) {
             return;

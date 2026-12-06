@@ -4,7 +4,7 @@ Tags: security, firewall, anti-spam, login, smtp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.4.4
+Stable tag: 0.4.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -88,9 +88,10 @@ Stops requests with the shape of an attack, and the scanners that look for weak 
 * **Says what each attack was after**, naming well-known ones (PHPUnit CVE-2017-9841, PHP-CGI, SPIP).
 * **Automatic blocks**: five attacks in 10 minutes block the address for 7 days; it can still read the site, but not log in, post forms or use XML-RPC.
 * **Hides the list of user names** from anonymous visitors (?author=1 and the users REST endpoint).
-* **Limits failed logins** and always refuses XML-RPC system.multicall (hundreds of passwords in one call) and pingbacks.
+* **Limits failed logins** and always refuses XML-RPC system.multicall and pingbacks.
 * **Hide versions** (optional): pages stop saying which WordPress, theme and plugins they run. Keep everything updated.
-* **security.txt** (optional): publishes /.well-known/security.txt (RFC 9116) with your contact; its expiry date renews itself.
+* **security.txt** (optional): publishes /.well-known/security.txt with your contact and keeps it current.
+* **Early protection** (optional): the signatures and the block list run before WordPress loads.
 * **Never inspects people who can edit the site** and never blocks an address an administrator used recently. Emergency exit: `define('DRACO_WAF_OFF', true);` in wp-config.php.
 
 The Overview screen shows every module, a checklist, and a warning 90 days before the site's PHP version loses security updates.
@@ -177,6 +178,10 @@ Yes, if your server runs ClamAV (clamd), as a VPS or your own server can; shared
 = Does Draco find ClickFix? =
 
 ClickFix is a fake «verify you are human» box on a hacked site that copies a command to the visitor's clipboard and asks them to paste it into Windows' Run box. Integrity finds it where it is usually hidden: in the files of every installed theme (compared with WordPress.org), in posts, widgets, options and post meta, and in the home page and newest post read as a Windows computer, a Mac and a phone get them, including the scripts they load. With the report-only content policy on, visitors' browsers also report a site the pages had never loaded from. A lure shown only by country or on the first visit may not show to the scan, which reads the pages from the server. Two-step login and the firewall make the stolen-password break-in these campaigns rely on harder.
+
+= What is early protection? =
+
+It runs the firewall's signatures and the block list before WordPress and its plugins load, through PHP's auto_prepend_file, so an attack on a vulnerable plugin is refused before that plugin's code runs. Draco writes a small file in the site's root (draco-insomnis-early.php) and one section in .htaccess (Apache with mod_php, LiteSpeed) or .user.ini (PHP-FPM), checks that PHP really loads it, and undoes the change by itself if the server ignores it or the site stops answering. On PHP-FPM it takes effect within about five minutes. Another auto_prepend_file (Wordfence and others) is left alone. Logged-in people and the addresses administrators used go to the normal firewall. Switch it off in Draco → Firewall, not by deleting the file; `define('DRACO_WAF_OFF', true);` in wp-config.php stops it from the next request.
 
 = Does Draco patch vulnerable plugins? =
 
@@ -285,6 +290,10 @@ The list of common providers on that screen only fills in the form: nothing is d
 Service: the mail provider the administrator has an account with, under the terms and privacy policy the administrator accepted with that provider. Draco has no agreement with any of them.
 
 == Changelog ==
+
+= 0.4.5 =
+* Firewall: optional early protection runs the attack signatures and the block list before WordPress and its plugins load (auto_prepend_file in .htaccess or .user.ini). Draco checks that it works and undoes it by itself if not.
+* The emergency switch DRACO_WAF_OFF also stops early protection, from the next request.
 
 = 0.4.4 =
 * Speed: the switches read on every visit are saved with their defaults and loaded with WordPress's other options, so fewer database queries per request; with Redis or Memcached the counters live in the cache.
