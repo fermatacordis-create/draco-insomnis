@@ -86,8 +86,14 @@ On WordPress it installs from [WordPress.org](https://wordpress.org/plugins/drac
   `wp-admin/install.php`, are refused by the [server edition](#server-edition) and the
   [rules generator](#static-sites), which act in front of PHP. Optional, off by default: **hide
   versions** (generator tags out, and `?ver=` of styles and scripts turned into a code that still
-  changes on every update) and **security.txt** (`/.well-known/security.txt`, RFC 9116, with the
-  contact you choose).
+  changes on every update), **security.txt** (`/.well-known/security.txt`, RFC 9116, with the
+  contact you choose) and **early protection**: the signatures and the block list run through PHP's
+  `auto_prepend_file` (a section in `.htaccess` on Apache with mod_php and LiteSpeed, or in `.user.ini`
+  on PHP-FPM) before WordPress and its plugins load, so they also cover PHP files that run without
+  WordPress. Draco checks with a signed request that PHP loads it, undoes the change by itself
+  otherwise, and leaves another `auto_prepend_file` (Wordfence and others) alone. The guard is
+  `src/Core/EarlyRun.php`, called by `draco-insomnis-early.php` in the site's root; its settings
+  are a PHP file in `uploads/draco-insomnis/`.
 - **Integrity (Guardia)** — WordPress core files against the official checksums from WordPress.org,
   every installed theme against its release ZIP (themes not on WordPress.org watched for changes, and
   can be marked as trusted), the home page and newest post read as a Windows computer, a Mac and a phone
@@ -485,7 +491,8 @@ Functions for a form Draco does not build (both do nothing while the anti-bot sh
 Check `function_exists('draco_insomnis_form_fields')` first: older versions do not have them.
 
 `wp-config.php` switches for emergencies: `define('DRACO_MFA_OFF', true);`, `define('DRACO_COSIGN_OFF', true);`,
-`define('DRACO_LOCK_OFF', true);` and `define('DRACO_WAF_OFF', true);`. Keys for the link lists:
+`define('DRACO_LOCK_OFF', true);` and `define('DRACO_WAF_OFF', true);` (it also stops early protection
+from the next request, by deleting the guard's settings file). Keys for the link lists:
 `DRACO_PHISHTANK_KEY` (optional) and `DRACO_URLHAUS_KEY` (standalone plugin only).
 
 ## Translations
