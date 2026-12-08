@@ -1,0 +1,10 @@
+[Unit]
+Description=Draco Insomnis Server web set-up, every 15 seconds
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=15s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

@@ -32,6 +32,9 @@ cp server/packaging/systemd/* "$t/systemd/"
 cp server/README.md "$t/README.md"
 tar -C "$work" --owner=0 --group=0 -czf "$out/draco-insomnis-server-$v.tar.gz" "draco-insomnis-server-$v"
 echo "$out/draco-insomnis-server-$v.tar.gz"
+# The web set-up (docs/adr/0014): the signed ticket and the page that names each download at random.
+cp server/wizard/wizardsetupdraco.php server/wizard/download.html "$out/"
+echo "$out/download.html"
 
 # .deb (where dpkg-deb is there: Debian, Ubuntu, CI)
 if command -v dpkg-deb >/dev/null 2>&1; then

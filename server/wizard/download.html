@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Draco Insomnis · configurador web / web set-up</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:42rem;margin:2rem auto;padding:0 1rem;color:#1b1b1f}
+button{font:inherit;padding:.6rem 1.2rem;border:0;border-radius:6px;background:#1f4fd1;color:#fff;cursor:pointer}
+code{background:#f0f0f3;padding:.1rem .3rem;border-radius:4px}
+ol li{margin:.3rem 0}
+</style>
+</head>
+<body>
+<h1>Draco Insomnis Server · configurador web</h1>
+<p>Para configurar Draco en una web de un servidor que ya tiene <strong>Draco Insomnis Server</strong> instalado, sin consola.</p>
+<p><button id="get">Descargar el configurador</button> <span id="name"></span></p>
+<ol>
+<li>Sube el archivo descargado (<code>wizardsetupdraco-….php</code>) a la carpeta de tu web, por FTP o con el gestor de archivos.</li>
+<li>Ábrelo en el navegador con <strong>https://</strong>: <code>https://tu-web/wizardsetupdraco-….php</code>.</li>
+<li>Configura, escribe los tres códigos que llegan a tus correos y pulsa «Guardar y cerrar». El archivo se borra solo.</li>
+<li>Para volver a configurar: descarga un archivo nuevo y súbelo junto con <code>draco-llave.php</code> (va dentro del zip del correo).</li>
+</ol>
+<p>Cada descarga tiene un nombre al azar distinto: nadie puede adivinar la dirección. No compartas el nombre del archivo.</p>
+<hr>
+<h2 lang="en">Web set-up</h2>
+<p lang="en">To set up Draco for a site on a server where <strong>Draco Insomnis Server</strong> is installed, without a terminal: download, upload it to the site's folder by FTP or the file manager, open it with https://, set up, type the three codes from your mailboxes and press «Save and close». The file deletes itself. Next time, upload a new one together with <code>draco-llave.php</code> from the e-mail.</p>
+<script>
+// The ticket is signed; its name gets 20 random letters and digits here, in this browser.
+var TICKET = "\u003C?php\n// Draco Insomnis Server: configurador web / web set-up.\n// Este archivo no hace nada por si mismo: subelo a la carpeta de tu web y abrelo en el navegador.\n// This file does nothing by itself: upload it to your site's folder and open it in the browser.\nhttp_response_code(404);\nexit;\n/*\ndraco-wizard: 1\nissued: 2026-12-08\nsig: TjULEuMzah6mQpPZPpF+NaT2ObVjPDOBucZCa69HHS1ibZZ8g/RjyiLdqKSNUqGR5kU4Bbe62jDfBmouAvFFBA==\n*/\n";
+document.getElementById('get').addEventListener('click', function () {
+  var abc = 'abcdefghijklmnopqrstuvwxyz0123456789', b = new Uint8Array(20), s = '';
+  crypto.getRandomValues(b);
+  for (var i = 0; i < b.length; i++) { s += abc[b[i] % 36]; }
+  var name = 'wizardsetupdraco-' + s + '.php';
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([TICKET], {type: 'application/octet-stream'}));
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  document.getElementById('name').textContent = name;
+});
+</script>
+</body>
+</html>

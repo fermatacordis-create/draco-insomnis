@@ -59,6 +59,7 @@ final class Cli
                 'clam' => $cli->clam(),
                 'scan' => $cli->scan(),
                 'mail' => $cli->mail(),
+                'wizard' => $cli->wizard(),
                 'version' => $cli->out(DRACO_SERVER_VERSION),
                 default => $cli->help(),
             };
@@ -67,6 +68,53 @@ final class Cli
 
             return 1;
         }
+    }
+
+    /** The web set-up (docs/adr/0014). */
+    private function wizard(): int
+    {
+        $do = $this->args[0] ?? '';
+        $root = !function_exists('posix_geteuid') || posix_geteuid() === 0;
+        if ($do === 'run') {
+            if (!$root) {
+                return $this->fail('Run it as root: it writes draco.ini.');
+            }
+            $c = WizardRoot::run($this->base(), time());
+
+            return $this->out("Applied {$c['applied']}, refused {$c['failed']}, cleared {$c['swept']}.");
+        }
+        if ($do === 'forget') {
+            $site = strtolower($this->args[1] ?? '');
+            $sites = WizardRoot::sites($this->base());
+            if (!isset($sites[$site])) {
+                return $this->fail("$site was not set up with the web set-up.");
+            }
+            $dir = (string) $sites[$site]['dir'];
+            unset($sites[$site]);
+            WizardRoot::saveSites($this->base(), $sites);
+            $print = $dir . '/' . WizardFiles::FINGERPRINT;
+            if (is_file($print) && WizardFiles::hashIn((string) WizardFiles::read($print)) !== '') {
+                @unlink($print);
+            }
+
+            return $this->out("Forgotten: the next set-up of $site starts afresh, with a new key. Its settings in draco.ini stay.");
+        }
+        $sites = WizardRoot::sites($this->base());
+        echo $sites === [] ? "No site set up with the web set-up.\n" : '';
+        foreach ($sites as $site => $s) {
+            $user = function_exists('posix_getpwuid') ? ((posix_getpwuid((int) $s['uid']) ?: [])['name'] ?? $s['uid']) : $s['uid'];
+            echo $site, '  user ', $user, '  key in ', $s['dir'], '  since ', gmdate('Y-m-d H:i', (int) $s['at']), " UTC\n";
+        }
+        foreach (glob($this->base() . '/u*/wizard/*.json') ?: [] as $f) {
+            if (preg_match('/^[a-f0-9]{24}\.json$/', basename($f)) === 1) {
+                $s = json_decode((string) @file_get_contents($f), true);
+                if (is_array($s) && empty($s['closed'])) {
+                    echo 'Open: ', $s['host'] ?? '?', ' (', $s['step'] ?? '?', ') ', $s['script'] ?? '', "\n";
+                }
+            }
+        }
+
+        return 0;
     }
 
     private function out(string $text): int
@@ -105,6 +153,7 @@ final class Cli
               draco clam                        ClamAV: is clamd there, how old its signatures are, what uploads it stopped
               draco scan <folder|file> [--json] [--max-mb=25]   Every file through clamd; exit 1 if something is found
               draco mail [password | test <address> | flush]   Mail through your mailbox (smtp_* in draco.ini)
+              draco wizard [run | forget <host>]   The web set-up: sites set up with it, open ones; run = apply and clean (timer)
 
             Options: --user=<php user> picks whose evidence (default: the only one there is).
             TXT);

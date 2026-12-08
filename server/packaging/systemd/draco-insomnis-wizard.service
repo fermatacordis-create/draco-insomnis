@@ -1,0 +1,8 @@
+[Unit]
+Description=Draco Insomnis Server: apply what the web set-up asked for, remove its files when done or expired
+Documentation=https://github.com/fermatacordis-create/draco-insomnis/blob/main/docs/adr/0014-server-web-setup.md
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/draco wizard run
+Nice=5

@@ -8,8 +8,8 @@ here=$(cd "$(dirname "$0")" && pwd)
 
 if [ "${1:-}" = "--uninstall" ]; then
   [ -x /usr/bin/draco ] && /usr/bin/draco disable || true
-  if command -v systemctl >/dev/null 2>&1; then systemctl disable --now draco-insomnis-cleanup.timer draco-insomnis-mail.timer 2>/dev/null || true; fi
-  rm -f /usr/bin/draco /etc/systemd/system/draco-insomnis-cleanup.service /etc/systemd/system/draco-insomnis-cleanup.timer /etc/systemd/system/draco-insomnis-mail.service /etc/systemd/system/draco-insomnis-mail.timer
+  if command -v systemctl >/dev/null 2>&1; then systemctl disable --now draco-insomnis-cleanup.timer draco-insomnis-mail.timer draco-insomnis-wizard.timer 2>/dev/null || true; fi
+  rm -f /usr/bin/draco /etc/systemd/system/draco-insomnis-cleanup.service /etc/systemd/system/draco-insomnis-cleanup.timer /etc/systemd/system/draco-insomnis-mail.service /etc/systemd/system/draco-insomnis-mail.timer /etc/systemd/system/draco-insomnis-wizard.service /etc/systemd/system/draco-insomnis-wizard.timer
   rm -rf "$SHARE"
   echo "Removed. Settings (/etc/draco-insomnis) and evidence (/var/lib/draco-insomnis) were kept."
   exit 0
@@ -27,8 +27,8 @@ mkdir -p /etc/draco-insomnis
 mkdir -p /var/lib/draco-insomnis && chmod 1733 /var/lib/draco-insomnis
 if command -v systemctl >/dev/null 2>&1 && [ -d /etc/systemd/system ]; then
   cp "$here/systemd/"draco-insomnis-*.service "$here/systemd/"draco-insomnis-*.timer /etc/systemd/system/
-  systemctl daemon-reload && systemctl enable --now draco-insomnis-cleanup.timer draco-insomnis-mail.timer >/dev/null 2>&1 || true
+  systemctl daemon-reload && systemctl enable --now draco-insomnis-cleanup.timer draco-insomnis-mail.timer draco-insomnis-wizard.timer >/dev/null 2>&1 || true
 else
-  echo "No systemd: add cron lines:  daily /usr/bin/draco cleanup  and, with smtp_host, every minute /usr/bin/draco mail flush"
+  echo "No systemd: add cron lines:  daily /usr/bin/draco cleanup  and, with smtp_host, every minute /usr/bin/draco mail flush; for the web set-up, every minute /usr/bin/draco wizard run"
 fi
 echo "Installed Draco Insomnis Server $(draco version). Next: draco enable"

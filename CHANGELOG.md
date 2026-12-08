@@ -2,6 +2,19 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## Unreleased
+
+* Server edition: a web set-up with no terminal (ADR 0014).
+  * The owner of a site uploads `wizardsetupdraco-<random>.php` by FTP or the file manager and opens it with HTTPS. Whoever presses «Start» first keeps it.
+  * They choose the site's settings, which all start in «log». They give three e-mail addresses, all different: each receives a code and `draco-llave.zip` with the key.
+  * «Save and close» needs the three codes. Root's new `draco-insomnis-wizard.timer` then writes the site's `[site:<host>]` section of draco.ini, tests it, and deletes the set-up file and the key.
+  * To change something later, upload a new set-up file together with `draco-llave.php`. Without the key the set-up answers 404; at the fifth wrong attempt it deletes itself. Deleting `.draco-huella.php` by FTP starts afresh.
+  * The uploaded file holds no code, only an Ed25519 signature: Draco's guard answers for it, so a changed or fake file never runs and is deleted.
+  * Only HTTPS. `X-Forwarded-Proto` counts only from a proxy declared in draco.ini.
+  * The set-up closes after 15 minutes without use, after one hour in any case, and a file uploaded more than an hour before it is first opened is too old.
+  * New commands: `draco wizard`, `draco wizard run` and `draco wizard forget <host>`.
+* Server edition: `notify` accepts several addresses separated by commas, and the mail queue carries attachments.
+
 ## 0.4.5
 
 * Firewall — early protection (off by default; Draco > Firewall > «Early protection»): the firewall rules and the block list run through PHP's `auto_prepend_file`, before WordPress and its plugins load, so an attack on a vulnerable plugin is refused before that plugin's code runs. Draco writes a small file in the site's root (`draco-insomnis-early.php`) and its own section in `.htaccess` (Apache with mod_php, LiteSpeed) or `.user.ini` (PHP-FPM), checks with a signed request that PHP really loads it, and undoes the change by itself if the server ignores it or the site stops answering. Another `auto_prepend_file` (Wordfence and others) is left alone. Requests with a login cookie and the administrators' addresses go to the normal firewall; an address on the block list is refused only on logins, XML-RPC and POST. The settings it reads are written to `uploads/draco-insomnis/early-config.php` whenever the firewall or the block list changes and expire after three days, so a Draco that stops running goes quiet; what the guard stops lands in the firewall's list and counts towards the automatic block. Deactivating Draco takes the section out; uninstalling also removes its files, except the small file in the root after `.user.ini`: PHP-FPM may read the old line for some minutes more, and that file does nothing without Draco. `define('DRACO_WAF_OFF', true);` stops it from the next request: the guard runs before wp-config.php is read, so Draco deletes the guard's settings file, and without it every request goes through. Tested on LiteSpeed (Hostinger) and on nginx with PHP-FPM.

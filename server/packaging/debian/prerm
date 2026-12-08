@@ -6,6 +6,7 @@ if [ "$1" = remove ] || [ "$1" = deconfigure ]; then
   if [ -d /run/systemd/system ]; then
     systemctl disable --now draco-insomnis-cleanup.timer >/dev/null 2>&1 || true
     systemctl disable --now draco-insomnis-mail.timer >/dev/null 2>&1 || true
+    systemctl disable --now draco-insomnis-wizard.timer >/dev/null 2>&1 || true
   fi
 fi
 exit 0
