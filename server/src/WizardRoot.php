@@ -177,6 +177,14 @@ final class WizardRoot
     private static function sweep(string $base, string $wdir, int $now): int
     {
         $n = 0;
+        // Folders with a set-up still open: the key there is that one's, whatever older state is cleared.
+        $open = [];
+        foreach (glob($wdir . '/*.json') ?: [] as $file) {
+            $s = preg_match('/^[a-f0-9]{24}\.json$/', basename($file)) === 1 ? json_decode((string) @file_get_contents($file), true) : null;
+            if (is_array($s) && empty($s['closed']) && $now - (int) ($s['created'] ?? 0) <= Wizard::MAX && $now - (int) ($s['last'] ?? 0) <= Wizard::IDLE) {
+                $open[dirname((string) ($s['script'] ?? ''))] = true;
+            }
+        }
         foreach (glob($wdir . '/*.json') ?: [] as $file) {
             if (preg_match('/^([a-f0-9]{24})\.json$/', basename($file), $m) !== 1) {
                 continue;
@@ -195,8 +203,10 @@ final class WizardRoot
             if (preg_match(WizardFiles::TICKET, basename($script)) === 1 && is_file($script) && !is_link($script)) {
                 @unlink($script);
             }
+            // The key goes only if it was there while this set-up was in use: one uploaded later is for
+            // the next set-up, which may not be open yet.
             $key = dirname($script) . '/' . WizardFiles::KEY;
-            if (WizardFiles::keyIn((string) WizardFiles::read($key)) !== '') {
+            if (!isset($open[dirname($script)]) && (int) @filectime($key) < (int) ($s['last'] ?? 0) && WizardFiles::keyIn((string) WizardFiles::read($key)) !== '') {
                 @unlink($key);
             }
             if (is_file($script)) {

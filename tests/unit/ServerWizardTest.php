@@ -250,6 +250,23 @@ final class ServerWizardTest extends TestCase
         $this->assertStringNotContainsString('Your key is right', $r['body']);
     }
 
+    public function test_root_never_takes_the_key_uploaded_for_the_next_set_up(): void
+    {
+        $run = $this->firstRun();
+        $this->root();
+        $this->call('GET', [], $run['cookie']);
+        // The owner uploads the key and a new ticket before root clears the old, closed set-up.
+        $this->ticket = $this->upload();
+        file_put_contents($this->web . '/' . WizardFiles::KEY, WizardFiles::keyFile(self::HOST, $run['key']));
+        $this->assertSame(1, $this->root()['swept']);
+        $this->assertFileExists($this->web . '/' . WizardFiles::KEY, 'not yet opened: kept');
+        $r = $this->call();
+        $this->assertStringContainsString('Your key is right', $r['body']);
+        $this->call('POST', ['draco_start' => self::field($r['body'], 'draco_start')]);
+        $this->root();
+        $this->assertFileExists($this->web . '/' . WizardFiles::KEY, 'open: kept');
+    }
+
     // 5
     public function test_a_wrong_or_missing_key_five_times_deletes_the_ticket(): void
     {

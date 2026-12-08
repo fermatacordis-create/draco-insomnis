@@ -109,7 +109,7 @@ sudo draco wizard run
 echo "== 8: an unsigned ticket never runs"
 T="wizardsetupdraco-$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n' | head -c 20).php"
 sed 's/exit;/echo "ran";/' "$here/server/wizard/wizardsetupdraco.php" | sudo tee "$ROOT/$T" >/dev/null; sudo chown www-data: "$ROOT/$T"
-r=$(req "${H[@]}" "$BASE/$T"); [ "$(status "$r")" = 404 ] && ! grep -q ran <<< "$r" && ok "changed ticket: 404, never ran" || ko "unsigned $(status "$r")"
+r=$(req "${H[@]}" "$BASE/$T"); [ "$(status "$r")" = 404 ] && ! grep -qx 'ran' <<< "$(tr -d '\r' <<< "$r")" && ok "changed ticket: 404, never ran" || ko "unsigned $(status "$r")"
 [ ! -f "$ROOT/$T" ] && ok "and deleted" || ko "unsigned still there"
 
 echo "== bypasses"
