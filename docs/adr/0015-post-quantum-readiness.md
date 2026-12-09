@@ -1,5 +1,7 @@
 # ADR 0015 — Post-Quantum Readiness (ADR-PQC-001)
 
+> Editorial note: this module was approved under the name «Guardia». Since ADR 0016 its current name is «Vigía».
+
 - **Status:** accepted by the owner, 2026-12-09. Not implemented. Numbered 0015 because 0014 is the server edition's web set-up (#202).
 - **Scope:** Draco Insomnis for WordPress (standalone and bundled in OPNV WP). Draco Server and Draco Agent (ADR 0013) can observe more; see 2.8. No edition is authorised to change TLS.
 - **Inputs:** the owner's decision of 2026-12-09: readiness is audit, inventory, compliance, observability and history. Draco does not implement post-quantum algorithms and does not change the host's TLS. Corrected on 2026-12-09 after review: what PHP can and cannot observe (2.2, 2.3, 2.4).

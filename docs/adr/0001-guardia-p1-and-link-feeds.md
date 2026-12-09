@@ -1,5 +1,7 @@
 # ADR 0001 — Guardia P1 (integrity and persistence) and link-check feeds
 
+> Editorial note: this module was approved under the name «Guardia». Since ADR 0016 its current name is «Vigía».
+
 - **Status:** accepted by the owner, 2026-11-28
 - **Scope:** Draco Insomnis for WordPress (standalone and bundled in OPNV WP)
 - **Inputs:** proposals from other assistants (Guardia P1 Persistence Detector, its API/RBAC/test plans, a first ADR draft), checked against the code, the terms of each feed and the owner's ten sites.

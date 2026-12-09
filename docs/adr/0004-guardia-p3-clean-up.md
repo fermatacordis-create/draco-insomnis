@@ -1,5 +1,7 @@
 # ADR 0004 — Guardia P3: clean up after an intrusion (plugin files, database, accounts, tasks, a sealed record, a second administrator)
 
+> Editorial note: this module was approved under the name «Guardia». Since ADR 0016 its current name is «Vigía».
+
 - **Status:** implemented in 0.2.2, 2026-11-29 (#137 core, #143 plugin files, #139 database, #140 switches, #141 sealed record, #142 second administrator, translations in the release); accepted by the owner the same day
 - **Scope:** Draco Insomnis for WordPress (standalone and bundled in OPNV WP). Other CMS editions and the server edition come later.
 - **Inputs:** a «policy engine» plan from another assistant (Finding → Policy → Approval → Workflow → Executor, YAML policies, MySQL 8 tables `draco_*`, a worker with retries, idempotency keys, a hash-chained audit log, simulation mode), checked against Draco 0.2.1: `Guardia\Diff`, `Inventory`, `Remediation`, `Quarantine`, `CoreReplace`, `Package`, `Confirm`, `Lock`, `Store` and ADR 0001/0002.

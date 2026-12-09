@@ -1,5 +1,7 @@
 # ADR 0008 — ClamAV: uploads checked before the application, and «draco scan»
 
+> Editorial note: this module was approved under the name «Guardia». Since ADR 0016 its current name is «Vigía».
+
 - **Status:** implemented in 0.2.6, 2026-11-30 (#153; translations in the release); accepted by the owner the same day, who chose the scope and the machines; step 6 of the plan agreed on 2026-11-29. The Python edition followed the same day, at the owner's request (see «Python edition» below).
 - **Scope:**
   - The PHP editions that share `src/Core`: the server edition, WordPress and Laravel.
