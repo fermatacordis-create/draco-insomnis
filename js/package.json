@@ -1,6 +1,6 @@
 {
   "name": "draco-insomnis",
-  "version": "0.4.6",
+  "version": "0.4.7",
   "description": "Firewall, anti-copy pace and country rules for Node.js (Express, Koa, Strapi, Directus) and Cloudflare Workers. No dependencies.",
   "license": "GPL-2.0-or-later",
   "type": "module",

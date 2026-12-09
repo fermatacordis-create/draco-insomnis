@@ -4,7 +4,7 @@ Tags: security, firewall, anti-spam, login, smtp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.4.6
+Stable tag: 0.4.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -290,6 +290,9 @@ The list of common providers on that screen only fills in the form: nothing is d
 Service: the mail provider the administrator has an account with, under the terms and privacy policy the administrator accepted with that provider. Draco has no agreement with any of them.
 
 == Changelog ==
+
+= 0.4.7 =
+* No change in the WordPress plugin. This version fixes the web set-up of the server edition, which could not be started from a browser.
 
 = 0.4.6 =
 * Guardia, the module behind the Integrity screen, is now called Vigía, and so is its screen. Only the name changes: the same checks, settings and behaviour.

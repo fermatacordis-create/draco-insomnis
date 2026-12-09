@@ -523,7 +523,7 @@ dependencies = [
 
 [[package]]
 name = "draco-insomnis"
-version = "0.4.6"
+version = "0.4.7"
 dependencies = [
  "actix-http",
  "actix-web",
