@@ -38,7 +38,7 @@ r=$(req "$BASE/$T"); [ "$(status "$r")" = 404 ] && ok "plain HTTP: 404" || ko "p
 r=$(req "${H[@]}" "$BASE/$T"); [ "$(status "$r")" = 404 ] && ok "X-Forwarded-Proto without a proxy in draco.ini: 404" || ko "forged proto: $(status "$r")"
 sudo draco set proxy_header xff >/dev/null
 r=$(req "${H[@]}" "$BASE/$T"); [ "$(status "$r")" = 200 ] && ok "through the declared local proxy: 200" || ko "proxied: $(status "$r")"
-grep -qi '^Referrer-Policy: no-referrer' <<< "$r" && ok "no Referer may carry the address" || ko "referrer policy"
+grep -qi '^Referrer-Policy: same-origin' <<< "$r" && ok "no Referer may carry the address to another site" || ko "referrer policy"
 
 echo "== 9: key and fingerprint answer nothing"
 for f in draco-llave.php .draco-huella.php; do
