@@ -4,6 +4,7 @@ Every version of Draco Insomnis. The WordPress.org page shows only the latest on
 
 ## Unreleased
 
+* Guardia is now called Vigía, and its screen «Integrity» too (ADR 0016). Only the name changes: the same checks, settings and behaviour, and options and code keep their names. The screen has a line under its name: «Watches the site and isolates dangerous files when possible.»
 * Server edition: a web set-up with no terminal (ADR 0014).
   * The owner of a site uploads `wizardsetupdraco-<random>.php` by FTP or the file manager and opens it with HTTPS. Whoever presses «Start» first keeps it.
   * They choose the site's settings, which all start in «log». They give three e-mail addresses, all different: each receives a code and `draco-llave.zip` with the key.

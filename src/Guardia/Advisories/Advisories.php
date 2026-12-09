@@ -305,7 +305,7 @@ final class Advisories
         $url = admin_url('admin.php?page=draco-insomnis-integrity#draco-advisories');
         foreach (Alerts::recipients() as $email) {
             \DracoInsomnis\Mail\Template::send($email, sprintf('[%s] %s', $site, $title), $intro . "\n\n" . implode("\n", $lines) . "\n\n" . $tail . "\n\n" . $url, $title, array_merge([$intro], $lines), [
-                'tone' => 'orange', 'url' => $url, 'button' => __('Open Integrity', 'draco-insomnis'), 'after' => [$tail],
+                'tone' => 'orange', 'url' => $url, 'button' => __('Open Vigía', 'draco-insomnis'), 'after' => [$tail],
             ]);
         }
     }

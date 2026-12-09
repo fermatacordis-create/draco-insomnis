@@ -138,7 +138,7 @@ final class Brand
             'draco-insomnis-login' => [__('Two-step login', 'draco-insomnis'), 'lock', $on('draco_mfa_enabled')],
             'draco-insomnis-firewall' => [__('Firewall', 'draco-insomnis'), 'privacy', $waf],
             'draco-insomnis-anticopy' => [__('Anti-copy', 'draco-insomnis'), 'hidden', $copy],
-            'draco-insomnis-integrity' => [__('Integrity', 'draco-insomnis'), 'visibility', \DracoInsomnis\Guardia\Admin::state()],
+            'draco-insomnis-integrity' => [__('Vigía', 'draco-insomnis'), 'visibility', \DracoInsomnis\Guardia\Admin::state()],
             'draco-insomnis-mail' => [__('Site mail (SMTP)', 'draco-insomnis'), 'email-alt', \DracoInsomnis\Mail\Settings::active() ? 'on' : 'off'],
         ];
     }
@@ -185,11 +185,11 @@ final class Brand
         return $links;
     }
 
-    /** Opens the screen: wrapper, header with the logo, module tabs and an optional lead paragraph. */
-    public static function open(string $title, string $lead = ''): void
+    /** Opens the screen: wrapper, header with the logo (and an optional line under the name), module tabs and an optional lead paragraph. */
+    public static function open(string $title, string $lead = '', string $tagline = ''): void
     {
         echo '<div class="wrap draco">';
-        self::header($title);
+        self::header($title, $tagline);
         if ($lead !== '') {
             echo '<div class="draco-lead">';
             foreach (self::leadParagraphs($lead) as $paragraph) {
@@ -300,12 +300,16 @@ final class Brand
             . '})();</script>';
     }
 
-    public static function header(string $title): void
+    /** @param string $tagline one short line under the screen's name (ADR 0016 gives Vigía one) */
+    public static function header(string $title, string $tagline = ''): void
     {
         $logo = plugins_url('assets/draco-insomnis.webp', DRACO_INSOMNIS_FILE);
         echo '<div class="draco-hero">';
         echo '<img src="' . esc_url($logo) . '" width="60" height="60" alt="">';
         echo '<div class="draco-hero__text"><p class="draco-hero__brand">Draco Insomnis</p><h1>' . esc_html($title) . '</h1>';
+        if ($tagline !== '') {
+            echo '<p class="draco-hero__tagline">' . esc_html($tagline) . '</p>';
+        }
         echo '<p class="draco-hero__motto"><em>Ab insomni custodita dracone</em></p></div>';
         echo '<div class="draco-hero__credits">';
         printf(

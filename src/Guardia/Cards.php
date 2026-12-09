@@ -36,7 +36,7 @@ final class Cards
         foreach ($list as $host => $h) {
             $what = implode(', ', array_map(static fn (string $k): string => $kinds[$k] ?? $k, $h['kinds']));
             if ($h['via'] === 'scan') {
-                $by = __('Guardia\'s scan', 'draco-insomnis');
+                $by = __('Vigía\'s scan', 'draco-insomnis');
             } else {
                 /* translators: %d: number of reports */
                 $by = sprintf(__('visitors\' browsers (reports: %d)', 'draco-insomnis'), $h['n']);

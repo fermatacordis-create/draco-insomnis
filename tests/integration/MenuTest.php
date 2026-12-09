@@ -55,7 +55,7 @@ final class MenuTest extends TestCase
         $this->assertSame(['保护登录。检查文件。', '发送邮件。'], Brand::leadParagraphs('保护登录。检查文件。发送邮件。'));
 
         ob_start();
-        Brand::open('Integrity', 'First idea. Second idea. Third idea.');
+        Brand::open('Vigía', 'First idea. Second idea. Third idea.');
         $html = (string) ob_get_clean();
         $this->assertStringContainsString('<div class="draco-lead"><p>First idea. Second idea.</p><p>Third idea.</p></div>', $html);
     }

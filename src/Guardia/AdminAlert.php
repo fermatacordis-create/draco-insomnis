@@ -91,12 +91,12 @@ final class AdminAlert
             /* translators: %s: IP address */
             $lines[] = sprintf(__('From the address: %s', 'draco-insomnis'), $ip);
         }
-        $tail = __('If you or another administrator did this, there is nothing to do. If not, open Integrity and remove its administrator rights: its posts and login stay, and its roles are kept so they can be given back. Then change your password.', 'draco-insomnis');
+        $tail = __('If you or another administrator did this, there is nothing to do. If not, open Vigía and remove its administrator rights: its posts and login stay, and its roles are kept so they can be given back. Then change your password.', 'draco-insomnis');
         $url = admin_url('admin.php?page=' . Admin::SLUG);
         $plain = $intro . "\n\n" . implode("\n", $lines) . "\n\n" . $tail . "\n\n" . $url;
         foreach (Alerts::recipients() as $email) {
             \DracoInsomnis\Mail\Template::send($email, sprintf('[%s] %s', $site, $title), $plain, $title, array_merge([$intro], $lines), [
-                'tone' => 'orange', 'url' => $url, 'button' => __('Open Integrity', 'draco-insomnis'), 'after' => [$tail],
+                'tone' => 'orange', 'url' => $url, 'button' => __('Open Vigía', 'draco-insomnis'), 'after' => [$tail],
             ]);
         }
     }

@@ -81,7 +81,11 @@ msgstr ""
 #: src/Admin/Brand.php:139
 #: src/Guardia/Admin.php:64
 #: src/Guardia/Admin.php:573
-msgid "Integrity"
+msgid "Vigía"
+msgstr ""
+
+#: src/Guardia/Admin.php:604
+msgid "Watches the site and isolates dangerous files when possible."
 msgstr ""
 
 #: src/Admin/Brand.php:140
@@ -363,7 +367,7 @@ msgid "The firewall is on"
 msgstr ""
 
 #: src/Admin/Overview.php:124
-msgid "Guardia has a baseline of the site and you reviewed it"
+msgid "Vigía has a baseline of the site and you reviewed it"
 msgstr ""
 
 #. translators: %s: PHP version, such as 8.5
@@ -1694,7 +1698,7 @@ msgid "%d were not reached in time. Mark them and apply it again."
 msgstr ""
 
 #: src/Guardia/Admin.php:573
-msgid "Watches administrators, plugins, configuration files, PHP files in uploads and scheduled tasks. The first scan is the baseline, which you review once; after that only what is new, changes or comes back after being removed is shown. Guardia changes nothing by itself unless you switch on automatic block: from the lists below you can block a suspicious file, move it to quarantine, where it cannot run, and put it back."
+msgid "Watches administrators, plugins, configuration files, PHP files in uploads and scheduled tasks. The first scan is the baseline, which you review once; after that only what is new, changes or comes back after being removed is shown. Vigía changes nothing by itself unless you switch on automatic block: from the lists below you can block a suspicious file, move it to quarantine, where it cannot run, and put it back."
 msgstr ""
 
 #: src/Guardia/Admin.php:573
@@ -1744,11 +1748,11 @@ msgstr ""
 #. translators: %d: number of the entry
 #: src/Guardia/Admin.php:610
 #, php-format
-msgid "Guardia's record was changed: entry %d no longer matches its seal (it, or the one before it, was edited or deleted in the database). What it says from there on cannot be trusted."
+msgid "Vigía's record was changed: entry %d no longer matches its seal (it, or the one before it, was edited or deleted in the database). What it says from there on cannot be trusted."
 msgstr ""
 
 #: src/Guardia/Admin.php:612
-msgid "Guardia's record was changed: its last entries were removed from the database (the stored seal is not the last one)."
+msgid "Vigía's record was changed: its last entries were removed from the database (the stored seal is not the last one)."
 msgstr ""
 
 #: src/Guardia/Admin.php:615
@@ -2003,7 +2007,7 @@ msgid "Baseline marked as reviewed."
 msgstr ""
 
 #: src/Guardia/Admin.php:931
-msgid "Guardia was emptied. The next scan takes a new baseline."
+msgid "Vigía was emptied. The next scan takes a new baseline."
 msgstr ""
 
 #: src/Guardia/Admin.php:942
@@ -2237,7 +2241,7 @@ msgid "Fixed"
 msgstr ""
 
 #: src/Guardia/Admin.php:1102
-msgid "Switched off by Guardia"
+msgid "Switched off by Vigía"
 msgstr ""
 
 #: src/Guardia/Admin.php:1102
@@ -2249,7 +2253,7 @@ msgid "What the site showed to the web and was blocked or fixed is listed here t
 msgstr ""
 
 #: src/Guardia/Admin.php:1126
-msgid "Done. It is listed under «Switched off by Guardia» until it is switched on again."
+msgid "Done. It is listed under «Switched off by Vigía» until it is switched on again."
 msgstr ""
 
 #: src/Guardia/Admin.php:1127
@@ -2763,11 +2767,11 @@ msgid "The next scan takes a new baseline. Only after cleaning the site, or if t
 msgstr ""
 
 #: src/Guardia/Admin.php:1504
-msgid "Empty Guardia and take a new baseline on the next scan?"
+msgid "Empty Vigía and take a new baseline on the next scan?"
 msgstr ""
 
 #: src/Guardia/Admin.php:1504
-msgid "Empty Guardia"
+msgid "Empty Vigía"
 msgstr ""
 
 #: src/Guardia/Admin.php:1520
@@ -3035,7 +3039,7 @@ msgid "From the address: %s"
 msgstr ""
 
 #: src/Guardia/AdminAlert.php:94
-msgid "If you or another administrator did this, there is nothing to do. If not, open Integrity and remove its administrator rights: its posts and login stay, and its roles are kept so they can be given back. Then change your password."
+msgid "If you or another administrator did this, there is nothing to do. If not, open Vigía and remove its administrator rights: its posts and login stay, and its roles are kept so they can be given back. Then change your password."
 msgstr ""
 
 #: src/Guardia/AdminAlert.php:99
@@ -3043,7 +3047,7 @@ msgstr ""
 #: src/Guardia/Alerts.php:120
 #: src/Guardia/PostureCard.php:26
 #: src/Guardia/Requests.php:153
-msgid "Open Integrity"
+msgid "Open Vigía"
 msgstr ""
 
 #: src/Guardia/Advisories/Advisories.php:297
@@ -3071,11 +3075,11 @@ msgid "no fix listed"
 msgstr ""
 
 #: src/Guardia/Alerts.php:98
-msgid "Guardia found changes to review"
+msgid "Vigía found changes to review"
 msgstr ""
 
 #: src/Guardia/Alerts.php:100
-msgid "Many items came back at once: it looks like a restored backup. If you did not restore one, look at the list in Integrity."
+msgid "Many items came back at once: it looks like a restored backup. If you did not restore one, look at the list in Vigía."
 msgstr ""
 
 #. translators: 1: number of findings, 2: site name
@@ -3091,13 +3095,13 @@ msgid "… and %d more."
 msgstr ""
 
 #: src/Guardia/Alerts.php:112
-msgid "Guardia only looks: nothing was changed or deleted. If you made these changes yourself, there is nothing to do. Something that comes back after you removed it is the sign of an intrusion that rebuilds itself."
+msgid "Vigía only looks: nothing was changed or deleted. If you made these changes yourself, there is nothing to do. Something that comes back after you removed it is the sign of an intrusion that rebuilds itself."
 msgstr ""
 
 #. translators: %s: the first characters of a SHA-256
 #: src/Guardia/Alerts.php:114
 #, php-format
-msgid "Seal of Guardia's record after this scan: %s. Integrity checks that the record still leads to it."
+msgid "Seal of Vigía's record after this scan: %s. Vigía checks that the record still leads to it."
 msgstr ""
 
 #: src/Guardia/Cards.php:28
@@ -3158,7 +3162,7 @@ msgstr ""
 
 #. translators: %d: number of reports
 #: src/Guardia/Cards.php:39
-msgid "Guardia's scan"
+msgid "Vigía's scan"
 msgstr ""
 
 #. translators: %d: number of reports
@@ -3410,7 +3414,7 @@ msgid "How exposed this site is today, from what Draco knows about it. It starts
 msgstr ""
 
 #: src/Guardia/PostureCard.php:26
-msgid "No grade yet: Guardia has not taken its baseline, so most of the site was not looked at. Take it in Integrity."
+msgid "No grade yet: Vigía has not taken its baseline, so most of the site was not looked at. Take it in Vigía."
 msgstr ""
 
 #. translators: %d: score before the limit
@@ -3428,7 +3432,7 @@ msgid "Nothing takes points away."
 msgstr ""
 
 #: src/Guardia/PostureCard.php:46
-msgid "Guardia has no baseline yet"
+msgid "Vigía has no baseline yet"
 msgstr ""
 
 #: src/Guardia/PostureCard.php:46
@@ -3440,7 +3444,7 @@ msgid "WordPress updates"
 msgstr ""
 
 #: src/Guardia/PostureCard.php:46
-msgid "known vulnerabilities (switch the check on in Integrity)"
+msgid "known vulnerabilities (switch the check on in Vigía)"
 msgstr ""
 
 #. translators: %s: list of things
@@ -3548,7 +3552,7 @@ msgstr ""
 #. translators: 1: name of the administrator, 2: site name
 #: src/Guardia/Requests.php:147
 #, php-format
-msgid "%1$s asked Guardia, on %2$s, for something that cannot be undone. It only happens if another administrator approves it in Integrity within 24 hours."
+msgid "%1$s asked Vigía, on %2$s, for something that cannot be undone. It only happens if another administrator approves it in Vigía within 24 hours."
 msgstr ""
 
 #: src/Guardia/Requests.php:149
@@ -4267,7 +4271,7 @@ msgid "Code to delete a file for good"
 msgstr ""
 
 #: src/Login/Mfa.php:238
-msgid "Type this code in Integrity to delete the quarantined file for good:"
+msgid "Type this code in Vigía to delete the quarantined file for good:"
 msgstr ""
 
 #: src/Login/Mfa.php:239
@@ -4286,7 +4290,7 @@ msgid "Code to switch on automatic block"
 msgstr ""
 
 #: src/Login/Mfa.php:244
-msgid "Type this code in Integrity to let Guardia block known web shells by itself:"
+msgid "Type this code in Vigía to let Vigía block known web shells by itself:"
 msgstr ""
 
 #. translators: %s: site name

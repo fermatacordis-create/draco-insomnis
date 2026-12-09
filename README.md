@@ -18,7 +18,7 @@ one too, so you can see what they would stop before they stop anything.
 - **Site mail (SMTP)**: login codes, forms and orders actually arrive.
 - **Anti-copy**: makes it harder to copy the whole site in one go, without getting in the way of
   visitors or search engines.
-- **Integrity**: checks core, plugin and theme files against WordPress.org, reads the home page as a
+- **Vigía**: checks core, plugin and theme files against WordPress.org, reads the home page as a
   visitor gets it to find ClickFix lures, finds code injected into posts, options and post meta and
   what the site shows to the web (.env, .git, copies, folder lists, user names, versions), warns when
   something comes back after you removed it, cleans up what it finds, scores the site's security posture
@@ -94,7 +94,7 @@ On WordPress it installs from [WordPress.org](https://wordpress.org/plugins/drac
   otherwise, and leaves another `auto_prepend_file` (Wordfence and others) alone. The guard is
   `src/Core/EarlyRun.php`, called by `draco-insomnis-early.php` in the site's root; its settings
   are a PHP file in `uploads/draco-insomnis/`.
-- **Integrity (Guardia)** — WordPress core files against the official checksums from WordPress.org,
+- **Vigía** (formerly Guardia; its screen was called Integrity) — WordPress core files against the official checksums from WordPress.org,
   every installed theme against its release ZIP (themes not on WordPress.org watched for changes, and
   can be marked as trusted), the home page and newest post read as a Windows computer, a Mac and a phone
   get them (new script sites and the marks of ClickFix, also in the scripts they load), the third-party
@@ -119,7 +119,7 @@ On WordPress it installs from [WordPress.org](https://wordpress.org/plugins/drac
   «Fix»: a rule in Draco's `.htaccess` section, `Options -Indexes`, hide user names, hide versions
   (`docs/adr/0005-guardia-exposure-and-fix.md`). A security posture score sums it all up — from 100 down,
   only subtraction, each cause with its points and where to fix it, capped at D while a critical problem is
-  open, no grade before Guardia's baseline (`docs/adr/0006-security-posture-score.md`).
+  open, no grade before Vigía's baseline (`docs/adr/0006-security-posture-score.md`).
 - **Overview** — every module at a glance, a checklist, and whether the site's PHP version still gets
   security updates.
 
@@ -480,7 +480,7 @@ bin/ci-http-smoke.sh                     # 403 pages, confirmation link, sign-up
 | `draco_insomnis_rest_allow` | filter | Route prefixes of /wp/v2/ that stay open to anonymous visitors when Anti-copy closes the content API. |
 | `draco_insomnis_crawler_verified` | filter | `(null, $ip, $crawler)`: return `true`/`false` to decide a crawler check yourself (tests, a local list); `null` runs the DNS check. |
 | `draco_insomnis_menu_parent` | filter | Only for a copy bundled inside another plugin (`DRACO_INSOMNIS_BUNDLED`): the menu slug Draco hangs from, as one entry. The standalone plugin ignores it and keeps its own menu. |
-| `draco_insomnis_guardia_budget` | filter | Seconds of reading per request of Guardia's scheduled scan (default: half of `max_execution_time`, at most 20). |
+| `draco_insomnis_guardia_budget` | filter | Seconds of reading per request of Vigía's scheduled scan (default: half of `max_execution_time`, at most 20). |
 | `draco_insomnis_mail_forgotten` | action | Fired when the SMTP connection is deleted; Draco switches the login code off here, since codes might not arrive. |
 
 Functions for a form Draco does not build (both do nothing while the anti-bot shield is off):

@@ -20,7 +20,7 @@ Draco Insomnis brings together, in one plugin, the protections a WordPress site 
 * **Two-step login**: a stolen password alone is no longer enough.
 * **Site mail (SMTP)**: login codes, forms and orders actually arrive.
 * **Anti-copy**: makes it harder to copy the whole site in one go, without getting in the way of visitors or search engines.
-* **Integrity**: checks core, plugin and theme files against WordPress.org, finds injected code, ClickFix lures and what the site exposes, cleans up what it finds, and scores the site's security posture.
+* **Vigía**: checks core, plugin and theme files against WordPress.org, finds injected code, ClickFix lures and what the site exposes, cleans up what it finds, and scores the site's security posture.
 
 Free software, made by Notorius Vision: the open-source security core of OPNV. *Ab insomni custodita dracone.*
 
@@ -105,7 +105,7 @@ Makes it harder to copy the whole site in one go, without getting in the way of 
 * **Search engines are verified** by DNS (Google, Bing, Apple, Yandex), not by name.
 * **Log first.** Both parts have a log-only mode; the log says the kind of route, the answer and the browser.
 
-= Integrity (Guardia) =
+= Vigía (formerly Guardia; its screen was called Integrity) =
 
 Shows what an intruder changed to stay, and what comes back after you removed it. Nothing changes by itself unless you switch on automatic block.
 
@@ -128,7 +128,7 @@ Shows what an intruder changed to stay, and what comes back after you removed it
 4. Open **Draco Insomnis → Forms and sign-ups** and tick **Verify contact forms and sign-ups**.
 5. Open **Draco Insomnis → Two-step login** and tick **Ask for a code by e-mail after the password**.
 6. Open **Draco Insomnis → Firewall**, switch it on in **Log only**, and move to **Block** after a few days.
-7. Open **Draco Insomnis → Integrity**, take the baseline and review the list once.
+7. Open **Draco Insomnis → Vigía**, take the baseline and review the list once.
 8. If the site is behind Cloudflare or another proxy, the **Anti-bot shield** screen detects it and offers the right **Visitor address** setting with one button; check that "Your address as the plugin sees it" shows your real address.
 
 == Screenshots ==
@@ -163,7 +163,7 @@ Only bots wait, for at most three seconds, and at most ten slow answers per minu
 
 For suspicious attempts only: date, address, browser name, username, e-mail, requested role and referring page. Never passwords. Everything is deleted after 90 days, and all of it is removed when the plugin is deleted.
 
-Guardia keeps, in two tables of its own, the list of what it watches and what each scan found: names, paths, versions and fingerprints (a hash of each file, and of each administrator's e-mail), never the content of files. Before cleaning a post or widget it keeps the previous text in its quarantine folder, and the roles it removes stay in that account's data. Its tables are removed when the plugin is deleted.
+Vigía keeps, in two tables of its own, the list of what it watches and what each scan found: names, paths, versions and fingerprints (a hash of each file, and of each administrator's e-mail), never the content of files. Before cleaning a post or widget it keeps the previous text in its quarantine folder, and the roles it removes stay in that account's data. Its tables are removed when the plugin is deleted.
 
 With the login app on, the app's secret is kept encrypted with a key from wp-config.php, and the backup codes only as fingerprints. Switching the app off, or deleting the plugin, removes them.
 
@@ -173,11 +173,11 @@ Bots write strangers' addresses in contact forms, and each stranger would get a 
 
 = Can it check uploads with an antivirus? =
 
-Yes, if your server runs ClamAV (clamd), as a VPS or your own server can; shared hosting usually cannot. Add `define('DRACO_CLAM_MODE', 'log');` to wp-config.php, and `'block'` once the log looks right: every uploaded file goes to ClamAV on your own server before WordPress or a plugin handles it, and an infected one is refused. If clamd does not answer, uploads go through. Nothing is sent outside your server. Integrity shows whether ClamAV answers, how old its signatures are and what it last found.
+Yes, if your server runs ClamAV (clamd), as a VPS or your own server can; shared hosting usually cannot. Add `define('DRACO_CLAM_MODE', 'log');` to wp-config.php, and `'block'` once the log looks right: every uploaded file goes to ClamAV on your own server before WordPress or a plugin handles it, and an infected one is refused. If clamd does not answer, uploads go through. Nothing is sent outside your server. Vigía shows whether ClamAV answers, how old its signatures are and what it last found.
 
 = Does Draco find ClickFix? =
 
-ClickFix is a fake «verify you are human» box on a hacked site that copies a command to the visitor's clipboard and asks them to paste it into Windows' Run box. Integrity finds it where it is usually hidden: in the files of every installed theme (compared with WordPress.org), in posts, widgets, options and post meta, and in the home page and newest post read as a Windows computer, a Mac and a phone get them, including the scripts they load. With the report-only content policy on, visitors' browsers also report a site the pages had never loaded from. A lure shown only by country or on the first visit may not show to the scan, which reads the pages from the server. Two-step login and the firewall make the stolen-password break-in these campaigns rely on harder.
+ClickFix is a fake «verify you are human» box on a hacked site that copies a command to the visitor's clipboard and asks them to paste it into Windows' Run box. Vigía finds it where it is usually hidden: in the files of every installed theme (compared with WordPress.org), in posts, widgets, options and post meta, and in the home page and newest post read as a Windows computer, a Mac and a phone get them, including the scripts they load. With the report-only content policy on, visitors' browsers also report a site the pages had never loaded from. A lure shown only by country or on the first visit may not show to the scan, which reads the pages from the server. Two-step login and the firewall make the stolen-password break-in these campaigns rely on harder.
 
 = What is early protection? =
 
@@ -185,7 +185,7 @@ It runs the firewall's signatures and the block list before WordPress and its pl
 
 = Does Draco patch vulnerable plugins? =
 
-Not the plugin's code, but it shields it. With Known vulnerabilities on (Integrity), when an active plugin has a known vulnerability that works without logging in, Draco keeps visitors who are not logged in away from that plugin's AJAX and form actions, REST routes and PHP files until it is updated: critical and high ones are blocked, medium ones recorded. Logged-in users are not affected. A vulnerability that does not go through those entry points is not covered, so the update is still the fix.
+Not the plugin's code, but it shields it. With Known vulnerabilities on (Vigía), when an active plugin has a known vulnerability that works without logging in, Draco keeps visitors who are not logged in away from that plugin's AJAX and form actions, REST routes and PHP files until it is updated: critical and high ones are blocked, medium ones recorded. Logged-in users are not affected. A vulnerability that does not go through those entry points is not covered, so the update is still the fix.
 
 = Can I use passkeys? =
 
@@ -245,7 +245,7 @@ Service: PhishTank, by Cisco Talos. FAQ: https://phishtank.org/faq.php · Terms:
 
 = WordPress core, plugin and theme checksums (WordPress.org) =
 
-What and why: Integrity compares core files, the files of plugins from WordPress.org and every installed theme with the official copies of the installed versions, and «Replace with the official copy» downloads one file.
+What and why: Vigía compares core files, the files of plugins from WordPress.org and every installed theme with the official copies of the installed versions, and «Replace with the official copy» downloads one file.
 
 When: at the first scan after each WordPress update, once per version and language (then kept in uploads).
 
@@ -255,13 +255,13 @@ Service: WordPress.org. Privacy policy: https://wordpress.org/about/privacy/
 
 = Scripts the site's own pages load =
 
-What and why: at each Integrity scan, up to 10 scripts that the home page and newest post load from other sites are read, to look for ClickFix lures.
+What and why: at each Vigía scan, up to 10 scripts that the home page and newest post load from other sites are read, to look for ClickFix lures.
 
 Data sent: an ordinary request to the site that already serves that script to every visitor (the server's IP address and a browser's user agent). Nothing about users.
 
 = Known vulnerabilities (Wordfence Intelligence through OPNV, WPVulnerability, or both) =
 
-What and why: Integrity checks installed plugins, themes and WordPress against known vulnerabilities. Only if switched on; twice a day.
+What and why: Vigía checks installed plugins, themes and WordPress against known vulnerabilities. Only if switched on; twice a day.
 
 OPNV (default inside OPNV): the whole list is downloaded from https://api.opnv.systems/intel/wordfence/ and searched on the site; nothing about the site is sent. Data: Wordfence Intelligence, Defiant Inc. (https://www.wordfence.com/wordfence-intelligence-terms-and-conditions/), shown with its notices. Privacy: https://opnv.systems/politica-de-privacidad-draco-insomnis/
 
