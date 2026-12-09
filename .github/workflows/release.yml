@@ -26,15 +26,15 @@ jobs:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
           coverage: none
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '24'
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Tag and versions agree
@@ -51,7 +51,7 @@ jobs:
           bin/build-all.sh release | tee release/files.txt
           (cd release && sha256sum *.zip *.deb *.rpm *.tar.gz *.tgz *.whl *.html *.gem *.nupkg *.jar *.crate > SHA256SUMS.txt && cat SHA256SUMS.txt)
       - name: Build provenance (gh attestation verify <file> -R fermatacordis-create/draco-insomnis)
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v3
         with:
           subject-path: |
             release/*.zip
@@ -92,7 +92,7 @@ jobs:
           php bin/build-sbom.php release "release/draco-insomnis-${GITHUB_REF_NAME}.cdx.json"
           docker run --rm -v "$PWD/release:/w" cyclonedx/cyclonedx-cli:0.27.2 validate             --input-file "/w/draco-insomnis-${GITHUB_REF_NAME}.cdx.json" --input-version v1_6 --fail-on-errors
       - name: SBOM attestation
-        uses: actions/attest-sbom@v2
+        uses: actions/attest-sbom@v3
         with:
           subject-path: release/SHA256SUMS.txt
           sbom-path: release/draco-insomnis-${{ github.ref_name }}.cdx.json
@@ -143,7 +143,7 @@ jobs:
     if: ${{ !cancelled() && (needs.release.result == 'success' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '24'
       # Trusted publishing (OIDC): no npm token is stored anywhere. The trust on npmjs.com allows

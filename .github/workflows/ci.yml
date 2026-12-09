@@ -18,7 +18,7 @@ jobs:
       matrix:
         php: ['8.0', '8.1', '8.2', '8.3', '8.4', '8.5']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
@@ -32,7 +32,7 @@ jobs:
       matrix:
         php: ['8.2', '8.4', '8.5']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
@@ -67,7 +67,7 @@ jobs:
       WP_URL: http://127.0.0.1:8080
       WP_VERSION: ${{ matrix.wp }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
@@ -124,7 +124,7 @@ jobs:
       DR_DIR: /tmp/drupal
       BASE: http://127.0.0.1:8080
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
@@ -171,7 +171,7 @@ jobs:
       JL_DIR: /tmp/joomla
       BASE: http://127.0.0.1:8080
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
@@ -229,7 +229,7 @@ jobs:
       MYSQL: mysql -h127.0.0.1 -uroot -proot prestashop
       DOCKER_SHOP: ps
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install PrestaShop ${{ matrix.ps }} (official image) and the module ZIP
         run: |
           docker run -d --name ps --network host \
@@ -290,7 +290,7 @@ jobs:
       MD_DIR: /tmp/moodle
       BASE: http://127.0.0.1:8080
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
@@ -339,7 +339,7 @@ jobs:
       run:
         working-directory: cms/laravel
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
@@ -379,14 +379,14 @@ jobs:
       MAGE_URL: http://127.0.0.1:18080
       MYSQL: mysql -h127.0.0.1 -uroot -proot magento
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
           extensions: bcmath, intl, gd, soap, xsl, zip, sockets, pdo_mysql, ftp
           ini-values: memory_limit=4G
           coverage: none
-      - uses: actions/cache@v4
+      - uses: actions/cache@v5
         with:
           path: ~/.cache/composer
           key: mageos-composer-${{ hashFiles('.github/workflows/ci.yml') }}
@@ -430,8 +430,8 @@ jobs:
       run:
         working-directory: python
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
       - name: Engine (no dependencies)
@@ -445,8 +445,8 @@ jobs:
     name: Python in real FastAPI, Flask and Django
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Build the wheel and install it like a user would
@@ -463,8 +463,8 @@ jobs:
     name: Static-site generator on real Apache, nginx and Chromium
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '24'
       - name: The generator, and its patterns are the firewall's
@@ -482,8 +482,8 @@ jobs:
     name: Go — engine (shared vectors, race detector) and the Caddy module
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
         with:
           go-version: '1.26'
           cache: false
@@ -503,7 +503,7 @@ jobs:
     name: Go in real Caddy (xcaddy) and Traefik v3 (plugin run by Yaegi)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Draco in front of an app, in both proxies
         run: go/test/proxies.sh
 
@@ -515,7 +515,7 @@ jobs:
       matrix:
         ruby: ['3.1', '3.4']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: ${{ matrix.ruby }}
@@ -527,7 +527,7 @@ jobs:
     name: Ruby in real Rails and Sinatra (Puma)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: '3.4'
@@ -544,8 +544,8 @@ jobs:
     name: .NET — engine, shared vectors and the middleware in a test host
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: |
             8.0.x
@@ -558,8 +558,8 @@ jobs:
     name: .NET in real Kestrel apps (minimal API and MVC), from the package
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '8.0.x'
       - name: Build the package and install it like a user would
@@ -574,8 +574,8 @@ jobs:
     name: Java and Kotlin — engine, shared vectors, the filter in Jetty and the Ktor plugin
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -588,8 +588,8 @@ jobs:
     name: Java in real Spring Boot (Tomcat) and Ktor (Netty) apps, from the jars
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -604,7 +604,7 @@ jobs:
     name: Rust — engine, shared vectors, the axum layer and the actix-web middleware
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
@@ -620,7 +620,7 @@ jobs:
     name: Rust in real axum and actix-web servers, from the packaged crate
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
       - name: Package the crate and run it like a user would
         run: rust/e2e/run.sh "$(bin/build-rust.sh /tmp/crate)"
@@ -629,17 +629,17 @@ jobs:
     name: Every package builds, and the SBOM is valid CycloneDX 1.6
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
           coverage: none
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '24'
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Build every package
@@ -667,7 +667,7 @@ jobs:
           - os: ubuntu-22.04
             web: Apache and mod_php
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Web server and PHP from the distribution
         run: |
           sudo apt-get update -qq
@@ -725,7 +725,7 @@ jobs:
         php: ['8.0', '8.3']
     container: almalinux:9
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: httpd and PHP ${{ matrix.php }} from AppStream
         run: |
           dnf -y -q module reset php
@@ -766,7 +766,7 @@ jobs:
       matrix:
         mode: ['inside the image (php:8.3-apache)', 'volume, no rebuild (php:8.2-apache)']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build the add-on image
         run: bin/build-docker.sh draco-insomnis:test
       - name: The app container
@@ -806,7 +806,7 @@ jobs:
     name: Server edition — uploads through a real clamd (ClamAV)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build the add-on image and the test clamd
         run: |
           bin/build-docker.sh draco-insomnis:test
@@ -841,7 +841,7 @@ jobs:
       matrix:
         app: ['MediaWiki 1.43', 'TYPO3 13']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build the add-on image and fill the volume
         run: |
           bin/build-docker.sh draco-insomnis:test
@@ -874,7 +874,7 @@ jobs:
     name: Draco and CrowdSec, both ways
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Bans in, attacks out (real CrowdSec Local API and agent)
         run: bash tests/e2e/crowdsec.sh
 
@@ -888,8 +888,8 @@ jobs:
       run:
         working-directory: js
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: ${{ matrix.node }}
       - run: npm ci --no-audit --no-fund
@@ -901,13 +901,13 @@ jobs:
     name: JavaScript package with real Express 5 and Koa (Node 20)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '24'
       - name: Build the package
         run: bin/build-js.sh dist
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '20'
       - name: Install it next to Express, Koa and a body parser, then attack them
@@ -923,7 +923,7 @@ jobs:
     name: ZIP
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build
         run: |
           zip=$(bin/build-zip.sh dist)
@@ -988,7 +988,7 @@ jobs:
             case "$f" in */evidence.php|*/mail.php) ;; *) grep -q "MOODLE_INTERNAL" "$f" || { echo "No MOODLE_INTERNAL guard in ${f#$check/}"; exit 1; } ;; esac
           done
           sha256sum "$zip"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: draco-insomnis-zip
           path: dist/*.zip
