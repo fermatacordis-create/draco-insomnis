@@ -21,6 +21,9 @@ contains() { # name needle file
   if grep -q -- "$2" "$3"; then pass "$1"; else fail "$1 (no '$2')"; fi
 }
 code() { curl -s -A "$UA" -o "$tmp/body" -w '%{http_code}' "$@"; }
+# The value of the form field called $1 in the last page, whatever the order of its attributes
+# (WordPress 7.2's wp_kses rewrites tags and sorts their attributes).
+field() { grep -o "<input[^>]*name=\"$1\"[^>]*>" "$tmp/body" | head -1 | sed -n 's/.*value="\([^"]*\)".*/\1/p'; }
 prefix=$(wp db prefix)
 reset() {
   wp db query "TRUNCATE ${prefix}draco_events; TRUNCATE ${prefix}draco_blocks;" >/dev/null 2>&1 || true
@@ -70,7 +73,7 @@ contains "a bot is turned away" "could not be completed" "$tmp/body"
 expect "no account for the bot" "" "$(wp user get bot@spam.example --field=ID 2>/dev/null)"
 code -c "$tmp/jar" "$BASE/wp-login.php?action=register" >/dev/null
 stamp_field=$(wp eval 'echo DracoInsomnis\Shield\Guard::stampField();')
-stamp=$(grep -o "name=\"$stamp_field\" value=\"[^\"]*\"" "$tmp/body" | sed 's/.*value="\([^"]*\)"/\1/')
+stamp=$(field "$stamp_field")
 [ -n "$stamp" ] && pass "the form carries the page stamp" || fail "the form carries the page stamp"
 sleep 4
 code -b "$tmp/jar" -X POST --data "user_login=maria1985&user_email=maria1985@example.org&$stamp_field=$stamp&$trap_field=&wp-submit=Register" \
@@ -113,7 +116,7 @@ if grep -qi '^set-cookie: wordpress_logged_in' "$tmp/head"; then fail "no sessio
 mfa_code=$(php -r '$l = file($argv[1]); $m = json_decode(end($l), true); preg_match("/(?<!\d)(\d{6})(?!\d)/", strip_tags($m["message"]), $x); echo $x[1] ?? "";' "$WP_DIR/wp-content/ci-mail.jsonl")
 [ -n "$mfa_code" ] && pass "the code arrives by e-mail" || fail "the code arrives by e-mail"
 curl -s -A "$UA" -c "$tmp/jar" -b "$tmp/jar" -o "$tmp/body" "$BASE/wp-login.php?action=draco_mfa"
-nonce=$(grep -o 'name="_wpnonce" value="[^"]*"' "$tmp/body" | head -1 | sed 's/.*value="\([^"]*\)"/\1/')
+nonce=$(field _wpnonce)
 curl -s -A "$UA" -c "$tmp/jar" -b "$tmp/jar" -o "$tmp/body" -D "$tmp/head" \
   --data "code=000000&_wpnonce=$nonce" "$BASE/wp-login.php?action=draco_mfa"
 contains "a wrong code is refused" "Wrong code" "$tmp/body"
@@ -131,7 +134,7 @@ backup=$(wp eval '$s = DracoInsomnis\Login\AppFactor::begin('"$admin_id"'); $c =
 app_code() { wp eval 'echo DracoInsomnis\Login\Totp::code((string) DracoInsomnis\Login\Totp::base32Decode(DracoInsomnis\Login\AppFactor::secret('"$admin_id"')), time());'; }
 code_step() { # field=value
   curl -s -A "$UA" -c "$tmp/jar" -b "$tmp/jar" -o "$tmp/body" "$BASE/wp-login.php?action=draco_mfa"
-  nonce=$(grep -o 'name="_wpnonce" value="[^"]*"' "$tmp/body" | head -1 | sed 's/.*value="\([^"]*\)"/\1/')
+  nonce=$(field _wpnonce)
   curl -s -A "$UA" -c "$tmp/jar" -b "$tmp/jar" -o "$tmp/body" -D "$tmp/head" --data "$1&_wpnonce=$nonce" "$BASE/wp-login.php?action=draco_mfa"
 }
 rm -f "$tmp/jar"
@@ -185,7 +188,7 @@ to_new=$(php -r '$n = 0; foreach (file($argv[1]) as $l) { $m = json_decode($l, t
 expect "no confirmation link goes to the new address" 0 "$to_new"
 link=${link//&amp;/&}
 code "$link" >/dev/null
-nonce=$(grep -o 'name="_wpnonce" value="[^"]*"' "$tmp/body" | head -1 | sed 's/.*value="\([^"]*\)"/\1/')
+nonce=$(field _wpnonce)
 expect "opening the link alone changes nothing" 401 "$(code -u "admin:$admin_app" "$BASE/?rest_route=/wp/v2/users/me")"
 code --data "_wpnonce=$nonce" "$link" >/dev/null
 contains "confirming unpauses" "Done" "$tmp/body"
