@@ -2,7 +2,7 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
-## Unreleased
+## 0.4.7
 
 * Server edition, web set-up: «Start» answered «not found» in every browser. Its pages asked for no Referer at all (`Referrer-Policy: no-referrer`), so browsers sent `Origin: null` on the page's own forms, which the set-up refuses as another site. They now send `same-origin`: the secret address still never leaves for another site. Tests with curl had not seen it, because curl sends whatever Origin it is given.
 
