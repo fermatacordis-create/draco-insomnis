@@ -327,6 +327,11 @@ it happens anyway, the audit stops and says BLOCKED.
 - **WordPress on such a server:** the plugin does the same with `define('DRACO_CLAM_MODE', 'log');` in
   `wp-config.php`.
 - **Shared hosting:** there is no clamd, so nothing changes (`docs/adr/0008-clamav-uploads-and-scan.md`).
+- **Web set-up, no terminal:** the owner of a site uploads `wizardsetupdraco-<random>.php` by FTP and
+  opens it with HTTPS, chooses the site's settings and gives three e-mail addresses, which receive the
+  key `draco-llave.php`. «Save and close» writes the site's section of `draco.ini` through a root timer
+  and deletes the set-up file; changing something later needs the key. The uploaded file is only a
+  signed ticket that Draco's guard answers for (`docs/adr/0014-server-web-setup.md`).
 
 See [server/README.md](server/README.md).
 

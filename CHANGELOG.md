@@ -2,7 +2,7 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
-## Unreleased
+## 0.4.6
 
 * Guardia is now called Vigía, and its screen «Integrity» too (ADR 0016). Only the name changes: the same checks, settings and behaviour, and options and code keep their names. The screen has a line under its name: «Watches the site and isolates dangerous files when possible.»
 * Server edition: a web set-up with no terminal (ADR 0014).
