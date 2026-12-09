@@ -563,8 +563,10 @@ final class Wizard
             'Content-Type: text/html; charset=UTF-8',
             'Cache-Control: no-store',
             'X-Robots-Tag: noindex, nofollow',
-            // The address holds the ticket's secret name: it must never leave in a Referer.
-            'Referrer-Policy: no-referrer',
+            // The address holds the ticket's secret name: it must never leave for another site in a Referer.
+            // Not no-referrer: with it, browsers send «Origin: null» on the page's own forms, which sameOrigin()
+            // refuses, so «Start» answered 404 in every browser. The page loads nothing, so only its own forms see it.
+            'Referrer-Policy: same-origin',
             'X-Content-Type-Options: nosniff',
             "Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
             'X-Frame-Options: DENY',

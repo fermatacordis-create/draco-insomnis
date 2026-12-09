@@ -420,7 +420,8 @@ final class ServerWizardTest extends TestCase
     {
         $r = $this->call();
         $headers = implode("\n", $r['headers']);
-        $this->assertStringContainsString('Referrer-Policy: no-referrer', $headers);
+        $this->assertStringContainsString('Referrer-Policy: same-origin', $headers);
+        $this->assertStringNotContainsString('no-referrer', $headers, 'browsers would send Origin: null on the forms of the page');
         $this->assertStringContainsString("default-src 'none'", $headers);
         $this->assertStringNotContainsString('<script', $r['body']);
         [$cookie] = $this->claim();
