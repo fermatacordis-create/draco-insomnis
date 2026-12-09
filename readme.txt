@@ -105,7 +105,7 @@ Makes it harder to copy the whole site in one go, without getting in the way of 
 * **Search engines are verified** by DNS (Google, Bing, Apple, Yandex), not by name.
 * **Log first.** Both parts have a log-only mode; the log says the kind of route, the answer and the browser.
 
-= Vigía (formerly Guardia; its screen was called Integrity) =
+= Vigía (formerly Guardia) =
 
 Shows what an intruder changed to stay, and what comes back after you removed it. Nothing changes by itself unless you switch on automatic block.
 
