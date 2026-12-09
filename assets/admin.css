@@ -34,6 +34,7 @@
 .draco-hero__text { flex: 1; min-width: 220px; }
 .draco-hero__brand { margin: 0; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #5eead4; font-weight: 600; }
 .draco .draco-hero h1 { margin: 2px 0 0; padding: 0; font-size: 24px; line-height: 1.25; font-weight: 650; color: #fff; }
+.draco-hero__tagline { margin: 2px 0 0; font-size: 14px; color: #e2e8f0; }
 .draco-hero__motto { margin: 4px 0 0; font-size: 13px; color: #94a3b8; }
 .draco-hero__motto em { color: #cbd5e1; }
 .draco-hero__credits { font-size: 12px; color: #94a3b8; text-align: right; line-height: 1.6; }

@@ -23,7 +23,7 @@ final class PostureCard
         Brand::card('chart-bar', __('Security posture', 'draco-insomnis'), __('How exposed this site is today, from what Draco knows about it. It starts at 100 and every problem takes points away; fix the largest first.', 'draco-insomnis'), Brand::pill($risks[$s['risk']], $tones[$s['risk']]));
         echo '<p class="draco-posture__score"><strong style="font-size:2.4em;line-height:1">' . esc_html((string) $s['score']) . '</strong><span style="font-size:1.2em"> / 100</span>' . ($s['grade'] !== '' ? ' · <strong style="font-size:1.6em">' . esc_html($s['grade']) . '</strong>' : '') . '</p>';
         if ($s['grade'] === '') {
-            echo '<p class="draco-callout is-warn"><span class="dashicons dashicons-info" aria-hidden="true"></span><span>' . esc_html__('No grade yet: Guardia has not taken its baseline, so most of the site was not looked at. Take it in Integrity.', 'draco-insomnis') . ' <a href="' . esc_url(admin_url('admin.php?page=' . Admin::SLUG)) . '">' . esc_html__('Open Integrity', 'draco-insomnis') . ' →</a></span></p>';
+            echo '<p class="draco-callout is-warn"><span class="dashicons dashicons-info" aria-hidden="true"></span><span>' . esc_html__('No grade yet: Vigía has not taken its baseline, so most of the site was not looked at. Take it in Vigía.', 'draco-insomnis') . ' <a href="' . esc_url(admin_url('admin.php?page=' . Admin::SLUG)) . '">' . esc_html__('Open Vigía', 'draco-insomnis') . ' →</a></span></p>';
         }
         if ($s['capped']) {
             echo '<p class="draco-callout is-warn"><span class="dashicons dashicons-warning" aria-hidden="true"></span><span>' . esc_html(sprintf(
@@ -43,7 +43,7 @@ final class PostureCard
         } else {
             echo '<p>' . esc_html__('Nothing takes points away.', 'draco-insomnis') . '</p>';
         }
-        $unchecked = ['guardia' => __('Guardia has no baseline yet', 'draco-insomnis'), 'exposure' => __('what the site shows to the web', 'draco-insomnis'), 'core' => __('WordPress updates', 'draco-insomnis'), 'vulns' => __('known vulnerabilities (switch the check on in Integrity)', 'draco-insomnis')];
+        $unchecked = ['guardia' => __('Vigía has no baseline yet', 'draco-insomnis'), 'exposure' => __('what the site shows to the web', 'draco-insomnis'), 'core' => __('WordPress updates', 'draco-insomnis'), 'vulns' => __('known vulnerabilities (switch the check on in Vigía)', 'draco-insomnis')];
         if ($s['unchecked'] !== []) {
             /* translators: %s: list of things */
             echo '<p class="description">' . esc_html(sprintf(__('Not checked, so not counted: %s.', 'draco-insomnis'), implode('; ', array_map(static fn (string $k): string => $unchecked[$k] ?? $k, $s['unchecked'])))) . '</p>';

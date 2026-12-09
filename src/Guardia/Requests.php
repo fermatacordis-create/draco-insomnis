@@ -144,13 +144,13 @@ final class Requests
         $site = wp_specialchars_decode((string) get_bloginfo('name'), ENT_QUOTES);
         $title = __('An administrator asks for your approval', 'draco-insomnis');
         /* translators: 1: name of the administrator, 2: site name */
-        $intro = sprintf(__('%1$s asked Guardia, on %2$s, for something that cannot be undone. It only happens if another administrator approves it in Integrity within 24 hours.', 'draco-insomnis'), (string) $by->display_name, $site);
+        $intro = sprintf(__('%1$s asked Vigía, on %2$s, for something that cannot be undone. It only happens if another administrator approves it in Vigía within 24 hours.', 'draco-insomnis'), (string) $by->display_name, $site);
         $what = self::actionLabel($action) . ($label !== '' ? ' · ' . $label : '');
         $tail = __('If you do not know why, do not approve it: reject it, and check who has access to the site.', 'draco-insomnis');
         $url = admin_url('admin.php?page=' . Admin::SLUG . '#draco-requests');
         foreach (get_users(['role' => 'administrator', 'exclude' => [(int) $by->ID], 'number' => 20]) as $u) {
             \DracoInsomnis\Mail\Template::send((string) $u->user_email, sprintf('[%s] %s', $site, $title), $intro . "\n\n" . $what . "\n\n" . $tail . "\n\n" . $url, $title, [$intro, $what], [
-                'tone' => 'orange', 'url' => $url, 'button' => __('Open Integrity', 'draco-insomnis'), 'after' => [$tail],
+                'tone' => 'orange', 'url' => $url, 'button' => __('Open Vigía', 'draco-insomnis'), 'after' => [$tail],
             ]);
         }
     }

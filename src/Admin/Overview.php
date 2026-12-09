@@ -121,7 +121,7 @@ final class Overview
             }
         }
         self::todo(Waf::active() && Waf::blocking(), Waf::active() ? __('The firewall blocks attacks (switch it from "Log only" once you have looked at what it records)', 'draco-insomnis') : __('The firewall is on', 'draco-insomnis'), 'draco-insomnis-firewall');
-        self::todo(\DracoInsomnis\Guardia\Admin::state() === 'on', __('Guardia has a baseline of the site and you reviewed it', 'draco-insomnis'), \DracoInsomnis\Guardia\Admin::SLUG);
+        self::todo(\DracoInsomnis\Guardia\Admin::state() === 'on', __('Vigía has a baseline of the site and you reviewed it', 'draco-insomnis'), \DracoInsomnis\Guardia\Admin::SLUG);
         self::phpTodo();
         echo '</ul>';
         Brand::cardEnd();

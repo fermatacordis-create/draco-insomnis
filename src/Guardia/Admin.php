@@ -62,7 +62,7 @@ final class Admin
         if (Brand::nestedParent() !== '') {
             return; // Brand::menuNested() registers it inside the host plugin's menu.
         }
-        $title = __('Integrity', 'draco-insomnis');
+        $title = __('Vigía', 'draco-insomnis');
         add_submenu_page(Brand::PARENT, $title, $title, 'manage_options', self::SLUG, [self::class, 'render']);
     }
 
@@ -601,7 +601,7 @@ final class Admin
     {
         $result = sanitize_key((string) ($_GET['result'] ?? '')); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only
         $last = Scanner::last();
-        Brand::open(__('Integrity', 'draco-insomnis'), __('Watches administrators, plugins, configuration files, PHP files in uploads and scheduled tasks. The first scan is the baseline, which you review once; after that only what is new, changes or comes back after being removed is shown. Guardia changes nothing by itself unless you switch on automatic block: from the lists below you can block a suspicious file, move it to quarantine, where it cannot run, and put it back.', 'draco-insomnis') . ' ' . __('WordPress core files and the files of plugins from wordpress.org are compared with the official checksums.', 'draco-insomnis') . ' ' . __('Every installed theme, active or not, is compared with its release on wordpress.org, or watched for changes when it is not there, and the home page is read as a visitor gets it on a Windows computer, a Mac and a phone, to find code loaded from new sites and the marks of ClickFix (a fake «verify you are human» box that tells visitors to paste a command).', 'draco-insomnis'));
+        Brand::open(__('Vigía', 'draco-insomnis'), __('Watches administrators, plugins, configuration files, PHP files in uploads and scheduled tasks. The first scan is the baseline, which you review once; after that only what is new, changes or comes back after being removed is shown. Vigía changes nothing by itself unless you switch on automatic block: from the lists below you can block a suspicious file, move it to quarantine, where it cannot run, and put it back.', 'draco-insomnis') . ' ' . __('WordPress core files and the files of plugins from wordpress.org are compared with the official checksums.', 'draco-insomnis') . ' ' . __('Every installed theme, active or not, is compared with its release on wordpress.org, or watched for changes when it is not there, and the home page is read as a visitor gets it on a Windows computer, a Mac and a phone, to find code loaded from new sites and the marks of ClickFix (a fake «verify you are human» box that tells visitors to paste a command).', 'draco-insomnis'), __('Watches the site and isolates dangerous files when possible.', 'draco-insomnis'));
         $extra = sanitize_key((string) ($_GET['extra'] ?? '')); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only
         // What was just done: in the panel in the middle of the screen, not a line at the top.
         Brand::intoPanel(static function () use ($result, $extra, $last): void {
@@ -638,9 +638,9 @@ final class Admin
         $seal = $last !== null ? Store::verifySeal() : null;
         if ($seal !== null && $seal['broken'] > 0) {
             /* translators: %d: number of the entry */
-            Brand::notice('error', sprintf(__('Guardia\'s record was changed: entry %d no longer matches its seal (it, or the one before it, was edited or deleted in the database). What it says from there on cannot be trusted.', 'draco-insomnis'), $seal['broken']));
+            Brand::notice('error', sprintf(__('Vigía\'s record was changed: entry %d no longer matches its seal (it, or the one before it, was edited or deleted in the database). What it says from there on cannot be trusted.', 'draco-insomnis'), $seal['broken']));
         } elseif ($seal !== null && !$seal['head_ok']) {
-            Brand::notice('error', __('Guardia\'s record was changed: its last entries were removed from the database (the stored seal is not the last one).', 'draco-insomnis'));
+            Brand::notice('error', __('Vigía\'s record was changed: its last entries were removed from the database (the stored seal is not the last one).', 'draco-insomnis'));
         }
         $state = self::state();
         Brand::card('visibility', __('Scan', 'draco-insomnis'), $last === null ? __('No scan yet.', 'draco-insomnis') : self::lastLine($last), Brand::pill(Brand::stateLabel($state), $state));
@@ -960,7 +960,7 @@ final class Admin
         } elseif ($result === 'reviewed') {
             Brand::notice('success', __('Baseline marked as reviewed.', 'draco-insomnis'));
         } elseif ($result === 'reset') {
-            Brand::notice('success', __('Guardia was emptied. The next scan takes a new baseline.', 'draco-insomnis'));
+            Brand::notice('success', __('Vigía was emptied. The next scan takes a new baseline.', 'draco-insomnis'));
         } elseif (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') || str_starts_with($result, 'c_') || str_starts_with($result, 'p_')) {
             self::remediationNotice($result);
         } elseif (str_starts_with($result, 'x_')) {
@@ -1142,7 +1142,7 @@ final class Admin
         $kinds = self::kinds();
         $states = [Remediation::REVOKED => __('Rights removed', 'draco-insomnis'), Remediation::DEACTIVATED => __('Deactivated', 'draco-insomnis'), Remediation::UNSCHEDULED => __('Unscheduled', 'draco-insomnis'), Remediation::FIXED => __('Fixed', 'draco-insomnis'), Remediation::BLOCKED => __('Blocked', 'draco-insomnis')];
         echo '<div id="draco-switched"></div>';
-        Brand::card('controls-pause', __('Switched off by Guardia', 'draco-insomnis'), __('Administrators without their rights, plugins deactivated and tasks taken off the schedule from this screen. Nothing was deleted: each one can be switched on again.', 'draco-insomnis') . ' ' . __('What the site showed to the web and was blocked or fixed is listed here too, with its undo.', 'draco-insomnis'));
+        Brand::card('controls-pause', __('Switched off by Vigía', 'draco-insomnis'), __('Administrators without their rights, plugins deactivated and tasks taken off the schedule from this screen. Nothing was deleted: each one can be switched on again.', 'draco-insomnis') . ' ' . __('What the site showed to the web and was blocked or fixed is listed here too, with its undo.', 'draco-insomnis'));
         $form = 'draco-bulk-switched';
         $choices = self::tableChoices($rows);
         $boxes = $choices !== [];
@@ -1166,7 +1166,7 @@ final class Admin
     {
         $code = substr($result, 2);
         $texts = [
-            Switches::OK => __('Done. It is listed under «Switched off by Guardia» until it is switched on again.', 'draco-insomnis'),
+            Switches::OK => __('Done. It is listed under «Switched off by Vigía» until it is switched on again.', 'draco-insomnis'),
             Switches::OWN => __('You cannot remove your own administrator rights from here.', 'draco-insomnis'),
             Switches::LAST => __('This is the last administrator: removing its rights would leave the site without one.', 'draco-insomnis'),
             Switches::MULTISITE => __('On a multisite network this is done from the network screens.', 'draco-insomnis'),
@@ -1544,7 +1544,7 @@ final class Admin
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         wp_nonce_field(self::ACTION);
         echo '<input type="hidden" name="action" value="' . esc_attr(self::ACTION) . '"><input type="hidden" name="do" value="reset">';
-        echo '<button type="submit" class="button"' . Brand::ask(__('Empty Guardia and take a new baseline on the next scan?', 'draco-insomnis')) . '>' . esc_html__('Empty Guardia', 'draco-insomnis') . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Brand::ask escapes
+        echo '<button type="submit" class="button"' . Brand::ask(__('Empty Vigía and take a new baseline on the next scan?', 'draco-insomnis')) . '>' . esc_html__('Empty Vigía', 'draco-insomnis') . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Brand::ask escapes
         echo '</form>';
         Brand::cardEnd();
     }

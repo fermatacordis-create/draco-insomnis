@@ -95,9 +95,9 @@ final class Alerts
             return 0;
         }
         $site = wp_specialchars_decode((string) get_bloginfo('name'), ENT_QUOTES);
-        $title = __('Guardia found changes to review', 'draco-insomnis');
+        $title = __('Vigía found changes to review', 'draco-insomnis');
         $intro = $restore
-            ? __('Many items came back at once: it looks like a restored backup. If you did not restore one, look at the list in Integrity.', 'draco-insomnis')
+            ? __('Many items came back at once: it looks like a restored backup. If you did not restore one, look at the list in Vigía.', 'draco-insomnis')
             /* translators: 1: number of findings, 2: site name */
             : sprintf(__('The last scan of %2$s found %1$d things worth a look:', 'draco-insomnis'), count($worth), $site);
         $lines = [];
@@ -109,15 +109,15 @@ final class Alerts
             /* translators: %d: number of findings not listed */
             $lines[] = sprintf(__('… and %d more.', 'draco-insomnis'), count($worth) - self::LINES);
         }
-        $tail = __('Guardia only looks: nothing was changed or deleted. If you made these changes yourself, there is nothing to do. Something that comes back after you removed it is the sign of an intrusion that rebuilds itself.', 'draco-insomnis');
+        $tail = __('Vigía only looks: nothing was changed or deleted. If you made these changes yourself, there is nothing to do. Something that comes back after you removed it is the sign of an intrusion that rebuilds itself.', 'draco-insomnis');
         /* translators: %s: the first characters of a SHA-256 */
-        $tail .= ' ' . sprintf(__('Seal of Guardia\'s record after this scan: %s. Integrity checks that the record still leads to it.', 'draco-insomnis'), Seal::short(Store::seal()));
+        $tail .= ' ' . sprintf(__('Seal of Vigía\'s record after this scan: %s. Vigía checks that the record still leads to it.', 'draco-insomnis'), Seal::short(Store::seal()));
         $url = admin_url('admin.php?page=' . Admin::SLUG);
         $plain = $intro . "\n\n" . implode("\n", $lines) . "\n\n" . $tail . "\n\n" . $url;
         $sent = 0;
         foreach ($to as $email) {
             $ok = \DracoInsomnis\Mail\Template::send($email, sprintf('[%s] %s', $site, $title), $plain, $title, array_merge([$intro], $lines), [
-                'tone' => 'orange', 'url' => $url, 'button' => __('Open Integrity', 'draco-insomnis'), 'after' => [$tail],
+                'tone' => 'orange', 'url' => $url, 'button' => __('Open Vigía', 'draco-insomnis'), 'after' => [$tail],
             ]);
             $sent += $ok ? 1 : 0;
         }
