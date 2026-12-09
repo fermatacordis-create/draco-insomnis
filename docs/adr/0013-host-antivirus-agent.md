@@ -1,5 +1,7 @@
 # ADR 0013 — Draco Agent: antivirus and light EDR for Linux hosts
 
+> Editorial note: this module was approved under the name «Guardia». Since ADR 0016 its current name is «Vigía».
+
 - **Status:** implemented in 0.4.0, 2026-12-03 (D1–D8: #173–#182), and running on node-02 and the MiniPC. Accepted by the owner on 2026-12-02, with the three recommendations (Python, automatic quarantine off by default, node-02 before the MiniPC). The owner had chosen the whole plan (D1 to D8) brought from another assistant, after we compared it with what Draco already has.
 - **Scope:** a new part of Draco that runs on Linux hosts where we have root: the MiniPC (node-01), node-02 and any VPS. Not the WordPress plugin: on shared hosting there is no clamd, no root and no long-running process.
 

@@ -1,5 +1,7 @@
 # ADR 0002 — Guardia P2: contain what Integrity finds (block, quarantine, restore, delete with a copy)
 
+> Editorial note: this module was approved under the name «Guardia». Since ADR 0016 its current name is «Vigía».
+
 - **Status:** accepted by the owner, 2026-11-29; implemented in Draco Insomnis 0.1.49 (#126–#131)
 - **Scope:** Draco Insomnis for WordPress (standalone and bundled in OPNV WP). Other CMS editions and the server edition come later.
 - **Inputs:** proposals from other assistants (remediation lifecycle, quarantine, virtual block, recovery package, RBAC/API/test plans, a first ADR-0002 draft), checked against Draco 0.1.48 and ADR 0001.

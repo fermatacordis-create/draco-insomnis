@@ -1,5 +1,7 @@
 # ADR 0006 — Security posture score (SPS)
 
+> Editorial note: this module was approved under the name «Guardia». Since ADR 0016 its current name is «Vigía».
+
 - **Status:** implemented in 0.2.4, 2026-11-30 (#148 core, #149 card, «This is expected» and calibration, translations in the release); accepted by the owner the same day
 - **Scope:** Draco Insomnis for WordPress (standalone and bundled in OPNV WP)
 - **Inputs:** two proposals from another assistant (a score with plus and minus points by area; then «ADR-0003 SPS», subtraction only, with exact weights), and the corrections agreed on 2026-11-29: subtraction only, the grade never alone, an open critical finding limits the grade to D, the weights checked on the owner's real sites before publishing.

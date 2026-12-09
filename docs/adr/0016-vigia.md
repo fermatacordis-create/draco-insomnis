@@ -1,6 +1,6 @@
 # ADR 0016 — Guardia is renamed Vigía (naming only)
 
-- **Status:** proposed, 2026-12-09.
+- **Status:** accepted by the owner, 2026-12-09. The editorial notes of 2.3 are added; the rename in code and screens is not implemented.
 - **Scope:** the name of Draco Insomnis's integrity module, in every edition that has it. Nothing else.
 - **Inputs:** the owner's plan «Draco PQC readiness» of 2026-12-09: two modules, two verbs. Post-Quantum Readiness (ADR 0015) only observes. The integrity module observes and, for some findings, contains. The new name must not blur that difference.
 
@@ -30,7 +30,7 @@ When this ADR is accepted, each earlier ADR that names Guardia gets an editorial
 
 > Editorial note: this module was approved under the name «Guardia». Since ADR 0016 its current name is «Vigía».
 
-Writing this proposal does not reopen the earlier ADRs, and the notes are not added while it is a proposal.
+Adding the notes does not reopen the earlier ADRs.
 
 ### 2.4 Code and data
 
@@ -67,6 +67,6 @@ These texts are not part of writing this ADR.
 
 ## 4. Order
 
-1. ADR 0015 and this ADR are written in the `docs/pqc-readiness` branch, with no commit until it is asked for.
+1. ADR 0015 and this ADR were written and merged on 2026-12-09 (#204); this ADR was accepted the same day.
 2. Quantum Readiness is not implemented, and no namespace, class or option is renamed, in this step.
-3. The editorial notes in ADR 0001–0015 and the interface change wait until this ADR is accepted and that implementation is asked for.
+3. The editorial notes in ADR 0001–0015 are added on acceptance. The interface change waits until its implementation is asked for.

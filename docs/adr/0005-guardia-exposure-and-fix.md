@@ -1,5 +1,7 @@
 # ADR 0005 — Guardia: what the site shows to the web (exposure checks) and «Fix»
 
+> Editorial note: this module was approved under the name «Guardia». Since ADR 0016 its current name is «Vigía».
+
 - **Status:** implemented in 0.2.3, 2026-11-30 (#145 core, #146 checks and «Fix», translations in the release); accepted by the owner on 2026-11-29
 - **Scope:** Draco Insomnis for WordPress (standalone and bundled in OPNV WP)
 - **Inputs:** the «exposure detectors» EXP-001 to EXP-007 proposed by another assistant, checked against Draco 0.2.2 (`Firewall\Waf`, `Firewall\Versions`, `Guardia\Block`, `Guardia\BlockRules`, `Guardia\Quarantine`, ADR 0002 and 0004). The security score (SPS) that would read these findings is a later ADR.
