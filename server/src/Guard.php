@@ -24,6 +24,13 @@ final class Guard
     public static function run(): void
     {
         $host = new ServerHost();
+        // The web set-up (docs/adr/0014): its ticket never runs; this answers instead, whatever the modes.
+        if (Wizard::concerns($_SERVER)) {
+            $answer = $host->ready() ? (new Wizard($host, $_SERVER, $_POST, $_COOKIE, time()))->handle() : Wizard::gone();
+            if ($answer !== null) {
+                self::send($answer['status'], $answer['headers'], $answer['body']);
+            }
+        }
         if (self::excepted($host) || !$host->ready()) {
             return;
         }

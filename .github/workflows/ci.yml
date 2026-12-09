@@ -695,6 +695,8 @@ jobs:
           sleep 2
       - name: End-to-end tests
         run: BASE=http://127.0.0.1 DRACO="sudo draco" bash tests/e2e/server.sh
+      - name: Web set-up end to end (ADR 0014)
+        run: BASE=http://127.0.0.1 ROOT=/var/www/html bash tests/e2e/server-wizard.sh
       - name: Lives with a Draco plugin of another version
         run: |
           # A plugin or Laravel package brings its own DracoInsomnis\Core, of its own version. The guard has

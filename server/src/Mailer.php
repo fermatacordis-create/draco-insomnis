@@ -55,7 +55,8 @@ final class Mailer
     public static function from(array $s): string
     {
         foreach (['smtp_from', 'smtp_user', 'notify'] as $key) {
-            $value = trim((string) ($s[$key] ?? ''));
+            // notify may list several addresses (the web set-up writes three): the first one.
+            $value = (Config::list((string) ($s[$key] ?? '')) + [''])[0];
             if (filter_var($value, FILTER_VALIDATE_EMAIL) !== false) {
                 return $value;
             }
@@ -79,7 +80,7 @@ final class Mailer
      *
      * @param array<string, string> $s
      */
-    public static function send(array $s, string $to, string $subject, string $body, string $replyTo = ''): string
+    public static function send(array $s, string $to, string $subject, string $body, string $replyTo = '', array $attachments = []): string
     {
         if (!self::configured($s)) {
             return 'no smtp_host in draco.ini';
@@ -92,20 +93,46 @@ final class Mailer
             return 'no password: run "sudo draco mail password"';
         }
 
-        return self::client($s)->send($from, 'Draco Insomnis', [$to], $subject, $body, $replyTo);
+        return self::client($s)->send($from, 'Draco Insomnis', [$to], $subject, $body, $replyTo, $attachments);
     }
 
-    /** A request (the site's PHP user) leaves the message for the root timer. */
-    public static function queue(string $userDir, string $to, string $subject, string $body): bool
+    /**
+     * Without a mailbox: PHP's mail(), from the request itself. The message is built as for SMTP, so a
+     * file goes as an attachment the same way. False when PHP has no mail() or it refused.
+     *
+     * @param list<array{name: string, type: string, data: string}> $attachments
+     */
+    public static function direct(string $to, string $subject, string $body, array $attachments = []): bool
+    {
+        if (!function_exists('mail') || filter_var($to, FILTER_VALIDATE_EMAIL) === false) {
+            return false;
+        }
+        $from = 'draco@' . (preg_replace('/[^a-z0-9.-]/', '', strtolower(preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? 'localhost')) ?? '')) ?: 'localhost');
+        [$head, $text] = explode("\r\n\r\n", Smtp::message($from, 'Draco Insomnis', [$to], $subject, $body, '', null, $attachments), 2);
+        // mail() writes To and Subject itself.
+        $headers = array_values(array_filter(explode("\r\n", $head), static fn (string $h): bool => !preg_match('/^(To|Subject):/i', $h)));
+
+        return @mail($to, Smtp::encodeHeader($subject), $text, implode("\r\n", $headers));
+    }
+
+    /**
+     * A request (the site's PHP user) leaves the message for the root timer.
+     *
+     * @param list<array{name: string, type: string, data: string}> $attachments
+     */
+    public static function queue(string $userDir, string $to, string $subject, string $body, array $attachments = []): bool
     {
         $dir = rtrim($userDir, '/') . '/' . self::OUTBOX;
         if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) {
             return false;
         }
         $file = $dir . '/' . time() . '-' . bin2hex(random_bytes(4)) . '.json';
-        $json = json_encode(['to' => $to, 'subject' => $subject, 'body' => $body, 'host' => (string) ($_SERVER['HTTP_HOST'] ?? ''), 'at' => time()], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $files = array_map(static fn (array $f): array => ['name' => (string) $f['name'], 'type' => (string) $f['type'], 'data' => base64_encode((string) $f['data'])], $attachments);
+        $json = json_encode(['to' => $to, 'subject' => $subject, 'body' => $body, 'host' => (string) ($_SERVER['HTTP_HOST'] ?? ''), 'at' => time()] + ($files !== [] ? ['files' => $files] : []), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        // Written aside and renamed, so the root timer never reads half a message.
+        $tmp = $dir . '/.' . basename($file) . '.tmp';
 
-        return is_string($json) && @file_put_contents($file, $json, LOCK_EX) !== false;
+        return is_string($json) && @file_put_contents($tmp, $json, LOCK_EX) !== false && @rename($tmp, $file);
     }
 
     /** Messages waiting, per PHP user folder. @return array<string, int> */
@@ -138,7 +165,13 @@ final class Mailer
                 continue;
             }
             $settings = Config::forHost((string) ($m['host'] ?? ''));
-            $error = $sender !== null ? (string) $sender($settings, $m['to'], $m['subject'], $m['body']) : self::send($settings, $m['to'], $m['subject'], $m['body']);
+            $files = [];
+            foreach (is_array($m['files'] ?? null) ? $m['files'] : [] as $f) {
+                if (is_array($f) && is_string($f['name'] ?? null) && is_string($f['data'] ?? null)) {
+                    $files[] = ['name' => $f['name'], 'type' => (string) ($f['type'] ?? ''), 'data' => (string) base64_decode($f['data'], true)];
+                }
+            }
+            $error = $sender !== null ? (string) $sender($settings, $m['to'], $m['subject'], $m['body'], $files) : self::send($settings, $m['to'], $m['subject'], $m['body'], '', $files);
             if ($error === '') {
                 @unlink($file);
                 $sent++;

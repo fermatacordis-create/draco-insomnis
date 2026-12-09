@@ -82,6 +82,12 @@ final class ServerHost implements Host
         return $this->secret = $value;
     }
 
+    /** @return array<string, string> Every setting of this site, as read from draco.ini. */
+    public function settingsArray(): array
+    {
+        return $this->settings;
+    }
+
     public function setting(string $name): string
     {
         $value = $this->settings[$name] ?? '';
@@ -175,21 +181,22 @@ final class ServerHost implements Host
 
     public function notifyOwner(string $subject, string $body): void
     {
-        $to = trim($this->setting('notify'));
-        if ($to === '' || filter_var($to, FILTER_VALIDATE_EMAIL) === false) {
-            return;
+        // One address, or several separated by commas (the web set-up writes three).
+        foreach (Config::list($this->setting('notify')) as $to) {
+            if (filter_var($to, FILTER_VALIDATE_EMAIL) === false) {
+                continue;
+            }
+            if (Mailer::configured($this->settings)) {
+                // This PHP user cannot read the password: root's timer sends it (draco mail flush).
+                Mailer::queue($this->dir, $to, $subject, $body);
+                continue;
+            }
+            if (!function_exists('mail')) {
+                return;
+            }
+            $from = 'draco@' . (preg_replace('/[^a-z0-9.-]/', '', strtolower((string) ($_SERVER['HTTP_HOST'] ?? 'localhost'))) ?: 'localhost');
+            @mail($to, $subject, $body, ['From' => $from, 'Content-Type' => 'text/plain; charset=UTF-8']);
         }
-        if (Mailer::configured($this->settings)) {
-            // This PHP user cannot read the password: root's timer sends it (draco mail flush).
-            Mailer::queue($this->dir, $to, $subject, $body);
-
-            return;
-        }
-        if (!function_exists('mail')) {
-            return;
-        }
-        $from = 'draco@' . (preg_replace('/[^a-z0-9.-]/', '', strtolower((string) ($_SERVER['HTTP_HOST'] ?? 'localhost'))) ?: 'localhost');
-        @mail($to, $subject, $body, ['From' => $from, 'Content-Type' => 'text/plain; charset=UTF-8']);
     }
 
     /** This request as plain values. */

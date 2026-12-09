@@ -87,6 +87,35 @@ relay on the same machine. The PHP users never see the password: a site leaves i
 state folder and the `draco-insomnis-mail.timer` unit sends it within a minute as root. A message that
 keeps failing is dropped after three days; `draco mail` shows what waits and the last error.
 
+## Set up a site from the browser (no terminal)
+
+Once Draco Server is installed and enabled, whoever looks after a site can set up Draco for it with no
+terminal, using only FTP or the file manager:
+
+1. Download the set-up from `download.html` (shipped with each release). Each download gets its own
+   random name, `wizardsetupdraco-<random>.php`.
+2. Upload it to the site's folder and open it with **https://**. Plain HTTP gets «not found». Behind a
+   proxy, set `proxy_header` so that its `X-Forwarded-Proto` counts.
+3. Press «Start». Whoever presses it first keeps the set-up; any other browser gets «not found».
+4. Choose the settings. Everything starts in «log». Give three e-mail addresses: each receives a
+   code and `draco-llave.zip`, which holds the key.
+5. Type the three codes and press «Save and close». The set-up file and the key are deleted from the
+   server.
+
+To change something later, upload a new set-up file together with the `draco-llave.php` from the
+e-mail. If the key is lost, delete `.draco-huella.php` from the site's folder: the next set-up starts
+afresh, with a new key.
+
+How it works:
+- The uploaded file holds no code, only a signature: Draco's guard answers for it.
+- The set-up closes after 15 minutes without use, after one hour in any case, and after five wrong
+  keys or codes.
+- It changes only that site's `[site:<host>]` section of `draco.ini`. Root's
+  `draco-insomnis-wizard.timer` writes it.
+
+`sudo draco wizard` lists the sites set up this way, and `sudo draco wizard forget <host>` starts one
+afresh. Details: [ADR 0014](../docs/adr/0014-server-web-setup.md).
+
 ## Everyday commands
 
 ```text
@@ -99,6 +128,7 @@ draco set <key> <value> [--site=example.com]          draco get [key]
 draco clam                   ClamAV: is clamd there, how old its signatures are, what uploads it stopped
 draco scan <folder> [--json] every file through clamd; exit 1 if something is found
 draco mail [test <addr>|password|flush]   mail through a real mailbox (see Mail)
+draco wizard [run|forget <host>]          the web set-up (see Set up a site from the browser)
 draco disable                stop loading it (the package also does this on removal)
 ```
 

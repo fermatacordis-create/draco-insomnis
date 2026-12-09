@@ -78,8 +78,9 @@ final class Smtp
      * The whole message, headers and body (base64, so any text and line length is safe).
      *
      * @param list<string> $to
+     * @param list<array{name: string, type: string, data: string}> $attachments
      */
-    public static function message(string $from, string $fromName, array $to, string $subject, string $body, string $replyTo = '', ?int $now = null): string
+    public static function message(string $from, string $fromName, array $to, string $subject, string $body, string $replyTo = '', ?int $now = null, array $attachments = []): string
     {
         $domain = substr((string) strrchr($from, '@'), 1);
         $domain = preg_match('/^[A-Za-z0-9.-]+$/', $domain) === 1 ? $domain : 'localhost';
@@ -94,19 +95,37 @@ final class Smtp
             $headers[] = 'Reply-To: ' . self::mailbox($replyTo);
         }
         $headers[] = 'MIME-Version: 1.0';
-        $headers[] = 'Content-Type: text/plain; charset=UTF-8';
-        $headers[] = 'Content-Transfer-Encoding: base64';
         $body = str_replace(["\r\n", "\r"], "\n", $body);
+        $text = chunk_split(base64_encode(str_replace("\n", "\r\n", $body)), 76, "\r\n");
+        if ($attachments === []) {
+            $headers[] = 'Content-Type: text/plain; charset=UTF-8';
+            $headers[] = 'Content-Transfer-Encoding: base64';
 
-        return implode("\r\n", $headers) . "\r\n\r\n" . chunk_split(base64_encode(str_replace("\n", "\r\n", $body)), 76, "\r\n");
+            return implode("\r\n", $headers) . "\r\n\r\n" . $text;
+        }
+        // The text first, then each file (multipart/mixed).
+        $boundary = '=_draco_' . bin2hex(random_bytes(12));
+        $headers[] = 'Content-Type: multipart/mixed; boundary="' . $boundary . '"';
+        $out = implode("\r\n", $headers) . "\r\n\r\n"
+            . "--$boundary\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . $text;
+        foreach ($attachments as $file) {
+            $name = (string) preg_replace('/[^A-Za-z0-9._-]+/', '_', (string) ($file['name'] ?? 'file'));
+            $type = preg_match('#^[a-z]+/[a-z0-9.+-]+$#', (string) ($file['type'] ?? '')) === 1 ? (string) $file['type'] : 'application/octet-stream';
+            $out .= "--$boundary\r\nContent-Type: $type; name=\"$name\"\r\nContent-Transfer-Encoding: base64\r\n"
+                . "Content-Disposition: attachment; filename=\"$name\"\r\n\r\n"
+                . chunk_split(base64_encode((string) ($file['data'] ?? '')), 76, "\r\n");
+        }
+
+        return $out . "--$boundary--\r\n";
     }
 
     /**
      * Sends it. Returns '' when the server accepted it, or what went wrong (never the password).
      *
      * @param list<string> $to
+     * @param list<array{name: string, type: string, data: string}> $attachments
      */
-    public function send(string $from, string $fromName, array $to, string $subject, string $body, string $replyTo = ''): string
+    public function send(string $from, string $fromName, array $to, string $subject, string $body, string $replyTo = '', array $attachments = []): string
     {
         $to = array_values(array_filter(array_map([self::class, 'oneLine'], $to), static fn (string $a): bool => filter_var($a, FILTER_VALIDATE_EMAIL) !== false));
         if ($to === [] || filter_var($from, FILTER_VALIDATE_EMAIL) === false) {
@@ -141,7 +160,7 @@ final class Smtp
                 $this->command('RCPT TO:<' . $address . '>', [250, 251]);
             }
             $this->command('DATA', 354);
-            $data = self::message($from, $fromName, $to, $subject, $body, $replyTo);
+            $data = self::message($from, $fromName, $to, $subject, $body, $replyTo, null, $attachments);
             // A line with a single dot ends the message: double any dot at the start of a line.
             $data = (string) preg_replace('/^\./m', '..', $data);
             $this->write($data . "\r\n.");
