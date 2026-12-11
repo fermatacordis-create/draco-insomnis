@@ -410,6 +410,7 @@ final class Mfa
                 echo '<br><button type="submit" name="use_passkey" value="1" class="button-link" style="margin-top:8px">' . esc_html__('Use my passkey instead', 'draco-insomnis') . '</button>';
             }
             echo '</form>';
+            self::fileWay($plain);
         }
         echo CoSign::exitLinks($row === null); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside
         login_footer();
@@ -472,7 +473,17 @@ final class Mfa
             echo '<button type="submit" name="use_app" value="1" class="button-link">' . esc_html__('Use my login app instead', 'draco-insomnis') . '</button><br>';
         }
         echo '<button type="submit" name="use_email" value="1" class="button-link" style="margin-top:8px">' . esc_html__('Send the code by e-mail instead', 'draco-insomnis') . '</button></form>';
+        self::fileWay('margin-top:8px;padding:0 24px');
         echo '<script>' . Passkeys::script() . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed script
+    }
+
+    /** The last way back, under the others: a file uploaded to the server (docs/adr/0018). */
+    private static function fileWay(string $style): void
+    {
+        $link = RecoveryFile::link();
+        if ($link !== '') {
+            echo '<p style="' . esc_attr($style) . ';font-size:13px">' . $link . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside
+        }
     }
 
     /**
