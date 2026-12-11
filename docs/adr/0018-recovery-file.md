@@ -1,6 +1,6 @@
 # ADR 0018 — Getting back in by uploading a file to the server
 
-- **Status:** DRAFT / proposed, 2026-12-11. Written at the owner's request; not accepted, not implemented. Four decisions are the owner's (see *Open questions*). Numbered after 0017 (open in #213).
+- **Status:** accepted by the owner, 2026-12-11, with the four answers of *Owner's decisions*. Not implemented. Numbered after 0017 (open in #213).
 - **Scope:** Draco Insomnis for WordPress, standalone and bundled in OPNV WP. The login of one person who has lost their passkey, login app and recovery mail. Not the server edition, which already has ADR 0014, and not the other CMS editions yet (see *Not now*).
 - **Follows:** ADR 0003 (second step), ADR 0009 (passkeys), ADR 0014 (the uploaded file is a ticket). Sits beside ADR 0017, which gates code changes after login.
 
@@ -65,7 +65,7 @@ As in ADR 0014, the file runs nothing. Its whole content is:
 
 - It opens **one login, for one user**. It does not touch the firewall, the account lock, co-sign or the other users.
 - It works only for accounts the account lock already approves (`AccountLock::approved`). An account that is not approved cannot use a file to become one.
-- It replaces only the **second step**. Whether the password is also asked is an open question (see below).
+- It replaces the password and the second step for that one login (decision 1).
 - During the recovery session the person can set up a passkey, the login app, backup codes and their recovery e-mails. The session ends when they finish or after 15 minutes.
 
 ### Who is told
@@ -90,12 +90,12 @@ They stay, for when the site itself is broken. But for a lost passkey the recove
 - it leaves a record and tells the other administrators;
 - it needs no editing of `wp-config.php`, where one typo stops the whole site.
 
-## Open questions (the owner's)
+## Owner's decisions (2026-12-11)
 
-1. **Password too?** (a) File **and** password: the file only replaces the second step. (b) File alone: it also lets the person set a new password. Server access already beats the password, so (b) adds no risk, and it is the only way back for someone who lost both passkey and mailbox. **Recommended: (b)**, with the mail to every administrator.
-2. **On by default?** It only helps someone who already controls the server. **Recommended: on**, with a switch to turn it off (`draco_recovery_file`).
-3. **Who may use it?** Only approved privileged accounts, or everyone with a second step (shop customers too)? **Recommended: approved privileged accounts.** Other people ask an administrator.
-4. **Time:** 15 minutes to upload and 15 minutes of recovery session. Longer for people who are slow with FTP?
+1. **The file is enough.** No password is asked. During the recovery session the person can also set a new password, so someone who lost both passkey and mailbox still gets back in. Every approved administrator gets the mail.
+2. **On by default**, with a switch to turn it off (`draco_recovery_file`).
+3. **Only approved privileged accounts** (`AccountLock::approved`) may use it. Other people, shop customers included, ask an administrator.
+4. **Times:** 15 minutes to upload the file, and 15 minutes of recovery session.
 
 ## Related, not decided here
 
