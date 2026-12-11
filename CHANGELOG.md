@@ -2,6 +2,13 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## 0.4.8
+
+* Login — get back in by uploading a file to the server (ADR 0018). An approved administrator who lost the passkey, the login app and the e-mail asks for a file on the login page («I have lost every way in, but I can upload files to the server»), uploads it next to wp-config.php within 15 minutes, and is let in once, for 15 minutes, only to add a passkey or the login app and change the password. The file does not name the account, works once and is deleted; the other administrators and the recovery e-mails are told, and it is logged. On by default; Login → «Get back in by uploading a file to the server» switches it off. Request limits: 3 an hour per person, 10 per site.
+* Passkeys — pressing Enter in the name field still adds nothing, on purpose; the screen now says so: a line under the field, and a message that points to «Add a passkey». A form sent without the passkey gets a warning instead of «The passkey could not be checked».
+* Hide versions — `X-Powered-By` is removed on the REST API, wp-login.php and admin-ajax.php too. It was only removed on pages, because `send_headers` does not run for those.
+* Vigía — checks whether plugins' readme files can be read (they tell which plugins the site runs, and their versions). «Block access» covers the readme and changelog of every plugin and theme with one .htaccess rule, kept only if it works.
+
 ## 0.4.7
 
 * Server edition, web set-up: «Start» answered «not found» in every browser. Its pages asked for no Referer at all (`Referrer-Policy: no-referrer`), so browsers sent `Origin: null` on the page's own forms, which the set-up refuses as another site. They now send `same-origin`: the secret address still never leaves for another site. Tests with curl had not seen it, because curl sends whatever Origin it is given.

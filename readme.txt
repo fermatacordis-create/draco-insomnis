@@ -195,6 +195,10 @@ Yes, with Two-step login on: each person adds them in Users → Passkeys (the si
 
 Log in with one of your backup codes, or choose "Send the code by e-mail instead", then set the app up again in Users → Login app (and remove that phone's passkey in Users → Passkeys). If you have neither, another administrator can switch your app off from your profile; you are told by e-mail.
 
+= I lost my passkey =
+
+Passkeys kept in a synced password manager (iCloud Keychain, Google Password Manager, 1Password…) come back by themselves on a new device signed in to the same account. A passkey on a hardware key has no copy. The site keeps only the public key, so it cannot give a passkey back: register two and keep your backup codes. Without them, another administrator can remove your passkeys from your profile, and an approved administrator who can upload files to the server can get back in with a file from the login page.
+
 == External services ==
 
 Draco works on the site itself. It contacts an outside service only for the features below, all of them off by default or started by an administrator, and always through the WordPress HTTP API.
@@ -290,6 +294,12 @@ The list of common providers on that screen only fills in the form: nothing is d
 Service: the mail provider the administrator has an account with, under the terms and privacy policy the administrator accepted with that provider. Draco has no agreement with any of them.
 
 == Changelog ==
+
+= 0.4.8 =
+* Login: an approved administrator who lost every way in can get back in by uploading a file to the server, once, to set up a new passkey. On by default; the Login screen switches it off.
+* Passkeys: the screen says that pressing Enter does not add a passkey.
+* Hide versions: X-Powered-By is removed on the REST API, wp-login.php and admin-ajax.php too.
+* Vigía: one rule blocks the readme and changelog files of every plugin and theme.
 
 = 0.4.7 =
 * No change in the WordPress plugin. This version fixes the web set-up of the server edition, which could not be started from a browser.
