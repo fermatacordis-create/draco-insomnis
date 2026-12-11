@@ -76,6 +76,25 @@ final class PasskeysTest extends TestCase
         $this->assertNull(Passkeys::find($user->ID, $a->idB64()));
     }
 
+    public function test_enter_in_the_name_adds_nothing_and_says_why(): void
+    {
+        update_option('draco_mfa_enabled', 'yes');
+        $user = $this->user('administrator');
+        wp_set_current_user($user->ID);
+        $challenge = Passkeys::newChallenge('reg_' . $user->ID);
+        $_POST = ['do' => 'add', 'name' => 'my phone']; // what Enter sends: the name, no passkey
+        $add = new \ReflectionMethod(\DracoInsomnis\Login\PasskeyScreen::class, 'add');
+        $add->setAccessible(true);
+        $this->assertSame('nokey', $add->invoke(null, $user));
+        $this->assertSame([], Passkeys::all($user->ID));
+        $this->assertSame($challenge, Passkeys::takeChallenge('reg_' . $user->ID), 'the button still works after it');
+        $script = new \ReflectionMethod(\DracoInsomnis\Login\PasskeyScreen::class, 'enterScript');
+        $script->setAccessible(true);
+        $js = (string) $script->invoke(null);
+        $this->assertStringStartsWith(';(function(){', $js, 'safe after the passkeys script');
+        $this->assertStringContainsString('preventDefault', $js);
+    }
+
     public function test_challenges_are_used_once(): void
     {
         $c = Passkeys::newChallenge('x');

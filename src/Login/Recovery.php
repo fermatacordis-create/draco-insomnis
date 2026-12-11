@@ -171,6 +171,10 @@ final class Recovery
         if (wp_doing_ajax() || !self::mustHave(wp_get_current_user())) {
             return;
         }
+        // Back in with a file (docs/adr/0018): the new passkey comes first; RecoveryFile::confine keeps the rest closed.
+        if (RecoveryFile::session(get_current_user_id()) !== null) {
+            return;
+        }
         $page = sanitize_key((string) ($_GET['page'] ?? '')); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         if ($pagenow === 'admin-post.php' || in_array($page, [self::SLUG, 'draco-insomnis-mail'], true)) {
             return;
