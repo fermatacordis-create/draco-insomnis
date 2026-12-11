@@ -43,7 +43,7 @@ final class PasskeyScreen
         }
         wp_register_script('draco-insomnis-passkeys', '', [], DRACO_INSOMNIS_VERSION, true);
         wp_enqueue_script('draco-insomnis-passkeys');
-        wp_add_inline_script('draco-insomnis-passkeys', Passkeys::script());
+        wp_add_inline_script('draco-insomnis-passkeys', Passkeys::script() . self::enterScript());
     }
 
     private static function regKey(int $userId): string
@@ -89,6 +89,10 @@ final class PasskeyScreen
     private static function add(\WP_User $user): string
     {
         $id = (int) $user->ID;
+        // The form was sent without the passkey: Enter in the name field. Only the button makes one.
+        if (Input::post('pk_client') === '') {
+            return 'nokey';
+        }
         $challenge = Passkeys::takeChallenge(self::regKey($id));
         $got = Passkeys::posted(true);
         if ($challenge === '') {
@@ -170,6 +174,7 @@ final class PasskeyScreen
             'badpassword' => ['error', __('Wrong password. Nothing was removed.', 'draco-insomnis')],
             'missing' => ['error', __('That passkey is no longer there.', 'draco-insomnis')],
             'cancelled' => ['warning', __('Cancelled.', 'draco-insomnis')],
+            'nokey' => ['warning', __('No passkey was added. Pressing Enter does not add one: type the name if you want, then press «Add a passkey» and confirm on your device.', 'draco-insomnis')],
         ];
         Brand::open(__('Passkeys', 'draco-insomnis'), __('A passkey is a key kept by your phone, computer or a security key, unlocked with your fingerprint, face or PIN. It only works on this site, so a fake page cannot catch it, and this site keeps only its public half.', 'draco-insomnis'));
         if (isset($messages[$result])) {
@@ -223,7 +228,8 @@ final class PasskeyScreen
                 Passkeys::ids($id)
             );
             self::open('add', 'draco-pk-add');
-            echo '<div class="draco-field"><label for="draco-pk-name">' . esc_html__('A name for it (optional)', 'draco-insomnis') . '</label><input id="draco-pk-name" type="text" name="name" maxlength="60" placeholder="' . esc_attr__('For example: my phone', 'draco-insomnis') . '"></div>';
+            echo '<div class="draco-field"><label for="draco-pk-name">' . esc_html__('A name for it (optional)', 'draco-insomnis') . '</label><input id="draco-pk-name" type="text" name="name" maxlength="60" placeholder="' . esc_attr__('For example: my phone', 'draco-insomnis') . '" aria-describedby="draco-pk-how"></div>';
+            echo '<p id="draco-pk-how" class="description">' . esc_html__('Then press «Add a passkey»: your device asks for your fingerprint, face or PIN. Pressing Enter does not add it.', 'draco-insomnis') . '</p>';
             echo Passkeys::button('create', $options, __('Add a passkey', 'draco-insomnis')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Passkeys::button escapes
             echo '</form>';
         }
@@ -241,6 +247,14 @@ final class PasskeyScreen
         echo '</ul>';
         Brand::cardEnd();
         Brand::close();
+    }
+
+    /** Enter in the name field does not send the form: it says to press the button, and points at it. */
+    private static function enterScript(): string
+    {
+        $text = (string) wp_json_encode(__('Pressing Enter does not add a passkey. Press «Add a passkey» and confirm on your device.', 'draco-insomnis'));
+
+        return ';(function(){var f=document.getElementById("draco-pk-name");if(!f){return;}f.addEventListener("keydown",function(e){if(e.key!=="Enter"){return;}e.preventDefault();var form=f.form,b=form&&form.querySelector("[data-draco-passkey]"),m=form&&form.querySelector(".draco-pk-msg");if(m){m.textContent=' . $text . ';m.hidden=false;}if(b){b.focus();}});})();';
     }
 
     private static function open(string $do, string $class = 'draco-inline'): void
