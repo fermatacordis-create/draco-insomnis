@@ -45,11 +45,12 @@ A person who cannot complete the second step can ask for a **recovery file**. Th
 As in ADR 0014, the file runs nothing. Its whole content is:
 
 ```php
-<?php http_response_code(404); exit; // draco-recovery v1 <user id> <code>
+<?php http_response_code(404); exit; // draco-recovery v1 <code>
 ```
 
 - If the web server ever runs it, it answers 404 and shows nothing.
-- `<code>` is 256 random bits, shown on screen once. Draco keeps only its hash (HMAC-SHA256 with a key from `wp-config.php`), tied to the user, the request and the browser that asked (a `__Host-` cookie, as in ADR 0014).
+- `<code>` is 256 random bits, shown on screen once. The file does not name the account: the request does, so the file shows nothing about who asked.
+- Everyone who asks gets a file, so the screen does not tell which accounts exist; a file asked for an account that may not use this way never works. Draco keeps only its hash (HMAC-SHA256 with a key from `wp-config.php`), tied to the user, the request and the browser that asked (a `__Host-` cookie, as in ADR 0014).
 - LF line ends are checked loosely (CRLF accepted), so an FTP upload in ASCII mode does not break it.
 
 ### What Draco checks (nothing in the request is trusted)
