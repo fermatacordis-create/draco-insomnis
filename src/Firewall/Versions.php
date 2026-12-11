@@ -18,7 +18,8 @@ defined('ABSPATH') || exit;
  *   value with this site's secret key, so it still changes on every update (browsers and caches fetch
  *   the new file) but no longer says which version it is. Only on public pages, never in wp-admin.
  *
- * - X-Powered-By, which says the PHP version, on the answers WordPress makes.
+ * - X-Powered-By, which says the PHP version, on every answer WordPress makes: pages, the REST API,
+ *   wp-login.php and admin-ajax.php.
  *
  * readme.html and license.txt are sent by the web server without WordPress: no plugin can refuse
  * them. The screen says so; the web server or Draco's rules generator must refuse them.
@@ -45,11 +46,17 @@ final class Versions
 
     public static function boot(): void
     {
-        if (!self::active() || is_admin()) {
+        if (!self::active()) {
+            return;
+        }
+        // The PHP version in X-Powered-By, on every answer WordPress makes (docs/adr/0005). PHP
+        // adds it when the request starts, so it is taken out here, at init: "send_headers" alone
+        // never runs for the REST API, wp-login.php or admin-ajax.php, which kept saying it.
+        self::dropPoweredBy();
+        if (is_admin()) {
             return;
         }
         remove_action('wp_head', 'wp_generator');
-        // The PHP version in X-Powered-By, on every answer WordPress makes (docs/adr/0005).
         add_action('send_headers', [self::class, 'dropPoweredBy']);
         add_filter('the_generator', '__return_empty_string', 99);
         add_filter('style_loader_src', [self::class, 'filterSrc'], 30);

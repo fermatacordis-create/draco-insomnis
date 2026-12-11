@@ -201,6 +201,19 @@ wp user application-password delete admin --all >/dev/null 2>&1
 wp config delete WP_ENVIRONMENT_TYPE >/dev/null
 reset
 
+echo "# hide versions: no PHP version in X-Powered-By (the server here runs with expose_php on)"
+powered() { curl -s -A "$UA" -o /dev/null -D - "$1" | tr -d '\r' | grep -i '^x-powered-by:' | head -1; }
+wp option delete draco_hide_versions >/dev/null 2>&1
+if [ -n "$(powered "$BASE/?rest_route=/")" ]; then pass "switched off, PHP still says its version (the check below means something)"; else fail "the test server sends no X-Powered-By: start it with -d expose_php=1"; fi
+wp option update draco_hide_versions yes >/dev/null
+expect "REST API: no X-Powered-By" "" "$(powered "$BASE/?rest_route=/")"
+expect "wp-login.php: no X-Powered-By" "" "$(powered "$BASE/wp-login.php")"
+expect "admin-ajax.php: no X-Powered-By" "" "$(powered "$BASE/wp-admin/admin-ajax.php")"
+# The home page last: `php -S` keeps a removed header removed for the next requests it serves.
+expect "home page: no X-Powered-By" "" "$(powered "$BASE/")"
+# The home page last: `php -S` keeps a removed header removed for the next requests it serves.
+wp option delete draco_hide_versions >/dev/null
+
 echo
 if [ "$fails" -gt 0 ]; then echo "$fails check(s) failed"; exit 1; fi
 echo "all HTTP checks passed"
