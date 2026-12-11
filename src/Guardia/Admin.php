@@ -900,7 +900,7 @@ final class Admin
         }
         $out = $rem === Remediation::BLOCKED ? Brand::pill(__('Blocked', 'draco-insomnis'), 'warn') . ' ' : '';
         if ($kind === Diff::EXPOSURE) {
-            return $out . self::exposureButtons($allowed, $id, (string) ($r['fingerprint'] ?? ''));
+            return $out . self::exposureButtons($allowed, $id, (string) ($r['fingerprint'] ?? ''), (string) ($r['item_key'] ?? ''));
         }
         if (in_array(Remediation::BLOCK, $allowed, true)) {
             $out .= self::button(Remediation::BLOCK, $id, __('Block access', 'draco-insomnis'), __('Nobody will be able to open this file from the web; it stays where it is, so nothing that includes it breaks. Draco checks that the server obeys. Block it?', 'draco-insomnis')) . ' ';
@@ -1180,8 +1180,9 @@ final class Admin
     }
 
     /** @param list<string> $allowed */
-    private static function exposureButtons(array $allowed, int $id, string $fp): string
+    private static function exposureButtons(array $allowed, int $id, string $fp, string $key = ''): string
     {
+        $readmes = Exposure::checkOf($fp) === Exposure::README && Exposure::pluginReadme($key);
         $check = Exposure::checkOf($fp);
         $fixes = [
             Exposure::LISTING => __('Draco adds «Options -Indexes» to its section of .htaccess, so folders without an index page no longer list their files, and checks it by asking again. Fix it?', 'draco-insomnis'),
@@ -1190,7 +1191,9 @@ final class Admin
         ];
         $out = '';
         if (in_array(Remediation::BLOCK, $allowed, true)) {
-            $out .= self::button(Remediation::BLOCK, $id, __('Block access', 'draco-insomnis'), __('Draco adds a rule for this path to its section of .htaccess and asks for it again: the rule stays only if it is no longer readable. The file stays where it is. Block it?', 'draco-insomnis')) . ' ';
+            $out .= self::button(Remediation::BLOCK, $id, __('Block access', 'draco-insomnis'), $readmes
+                ? __('Draco adds one rule to its section of .htaccess for the readme and changelog files of every plugin and theme, and asks for this one again: the rule stays only if it is no longer readable. The files stay where they are. Block them?', 'draco-insomnis')
+                : __('Draco adds a rule for this path to its section of .htaccess and asks for it again: the rule stays only if it is no longer readable. The file stays where it is. Block it?', 'draco-insomnis')) . ' ';
         }
         if (in_array(Remediation::UNBLOCK, $allowed, true)) {
             $out .= self::button(Remediation::UNBLOCK, $id, __('Lift the block', 'draco-insomnis'), __('It can be read from the web again. Lift the block?', 'draco-insomnis')) . ' ';

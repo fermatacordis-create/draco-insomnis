@@ -43,7 +43,7 @@ final class GuardiaExposureTest extends TestCase
         $this->htaccessBefore = is_file($this->htaccess) ? (string) file_get_contents($this->htaccess) : null;
         $this->copy = ABSPATH . 'db.sql';
         file_put_contents($this->copy, "-- MySQL dump 10.13\nCREATE TABLE `wp_users` (id int);\n");
-        $this->exposed = ['env' => true, 'git' => true, 'copy' => true, 'listing' => true, 'author' => true, 'rest' => false, 'generator' => true];
+        $this->exposed = ['env' => true, 'git' => true, 'copy' => true, 'listing' => true, 'author' => true, 'rest' => false, 'generator' => true, 'readme' => true];
         $this->asked = [];
         update_option(Waf::OPTION_HIDE_USERS, 'no');
         update_option(Versions::OPTION, 'no');
@@ -78,7 +78,7 @@ final class GuardiaExposureTest extends TestCase
         $rules = is_file($this->htaccess) ? BlockRules::paths((string) file_get_contents($this->htaccess)) : [];
         $denied = static function (string $rel) use ($rules): bool {
             foreach ($rules as $r) {
-                if ($r === $rel || (str_ends_with($r, '/') && str_starts_with($rel, $r))) {
+                if ($r === $rel || (str_ends_with($r, '/') && str_starts_with($rel, $r)) || ($r === BlockRules::NO_READMES && preg_match(BlockRules::READMES_PATTERN, $rel) === 1)) {
                     return true;
                 }
             }
@@ -98,6 +98,9 @@ final class GuardiaExposureTest extends TestCase
         }
         if ($rel === '.git/HEAD') {
             return $this->exposed['git'] ? $answer(200, "ref: refs/heads/main\n") : $answer(404, $notFound);
+        }
+        if (preg_match(BlockRules::READMES_PATTERN, $rel) === 1) {
+            return $this->exposed['readme'] ? $answer(200, "=== Draco Insomnis ===\nStable tag: 0.4.7\n") : $answer(404, $notFound);
         }
         if ($rel === 'db.sql') {
             return $this->exposed['copy'] && is_file($this->copy) ? $answer(200, (string) file_get_contents($this->copy)) : $answer(404, $notFound);
@@ -146,6 +149,27 @@ final class GuardiaExposureTest extends TestCase
         foreach (array_filter($this->asked, static fn (string $u): bool => str_contains($u, 'draco_check=')) as $url) {
             $this->assertStringStartsWith(untrailingslashit(home_url()), preg_replace('#/wp/?$#', '', $url) ?? $url, 'only the site itself is asked');
         }
+    }
+
+    public function test_a_plugin_readme_is_blocked_with_one_rule_for_all_of_them(): void
+    {
+        $key = ExposureCheck::ownReadme();
+        $this->assertMatchesRegularExpression(BlockRules::READMES_PATTERN, $key, "Draco's own readme.txt stands for every plugin's");
+        Scanner::run();
+        $id = $this->item($key);
+        $this->assertGreaterThan(0, $id);
+        $this->assertSame(Exposure::README, Exposure::checkOf((string) Store::item($id)['fingerprint']));
+        $uid = $this->admin();
+        $this->assertSame(ExposureFix::OK, ExposureFix::run($id, Remediation::BLOCK, $uid));
+        $htaccess = (string) file_get_contents($this->htaccess);
+        $this->assertStringContainsString(BlockRules::READMES_RULE, $htaccess);
+        $this->assertStringNotContainsString(preg_replace('/([.+])/', '\\\\$1', $key), $htaccess, 'not an exact-path rule');
+        $this->assertSame(BlockRules::NO_READMES, (string) Store::item($id)['block_path']);
+        Scanner::run();
+        $this->assertSame(Remediation::BLOCKED, (string) Store::item($id)['remediation']);
+
+        $this->assertSame(ExposureFix::OK, ExposureFix::run($id, Remediation::UNBLOCK, $uid));
+        $this->assertStringNotContainsString(BlockRules::READMES_RULE, is_file($this->htaccess) ? (string) file_get_contents($this->htaccess) : '');
     }
 
     public function test_the_firewall_knows_its_own_checks(): void

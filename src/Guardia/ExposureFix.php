@@ -13,7 +13,8 @@ defined('ABSPATH') || exit;
  * «Fix» for what the site shows to the web (docs/adr/0005), and its undo.
  *
  * - A file the web server sends (.env, .git, readme.html, a copy): a rule in Guardia's .htaccess
- *   section (Block::applyChecked), kept only if asking again no longer finds it.
+ *   section (Block::applyChecked), kept only if asking again no longer finds it. A plugin's readme.txt
+ *   gets one rule for the readme and changelog files of every plugin and theme.
  * - A folder list: «Options -Indexes» in the same section, checked the same way.
  * - User names: «Hide the list of user names», and the firewall in log-only mode when it was off
  *   (that option lives in it). Versions: «Hide versions». The previous values are kept, and come back
@@ -43,8 +44,9 @@ final class ExposureFix
             $gone = static fn (): bool => self::gone($check, $key);
             $rule = '';
             if ($action === Remediation::BLOCK || ($action === Remediation::FIX && $check === Exposure::LISTING)) {
-                $rule = $check === Exposure::LISTING ? BlockRules::NO_INDEXES : $key;
-                if ($rule !== BlockRules::NO_INDEXES && BlockRules::rule($rule) === null) {
+                // A plugin's readme stands for all of them: one rule covers every plugin's and theme's.
+                $rule = $check === Exposure::LISTING ? BlockRules::NO_INDEXES : ($check === Exposure::README && Exposure::pluginReadme($key) ? BlockRules::NO_READMES : $key);
+                if (!in_array($rule, [BlockRules::NO_INDEXES, BlockRules::NO_READMES], true) && BlockRules::rule($rule) === null) {
                     return Block::UNSUPPORTED;
                 }
                 $done = Block::applyChecked(array_values(array_unique(array_merge(Block::pathsNow(), [$rule]))), $gone);

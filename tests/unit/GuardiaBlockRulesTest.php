@@ -44,6 +44,20 @@ final class GuardiaBlockRulesTest extends TestCase
         $this->assertSame(['ok.php'], B::paths(B::section(['ok.php', '../x.php'])));
     }
 
+    public function test_one_line_hides_every_plugin_and_theme_readme(): void
+    {
+        $out = B::apply(self::WP, B::section(['.env', B::NO_READMES, B::NO_READMES]));
+        $this->assertSame(1, substr_count($out, B::READMES_RULE), 'written once');
+        $this->assertSame([B::NO_READMES, '.env'], B::paths($out), 'read back, so it can be lifted');
+        $this->assertSame(['.env'], B::paths(B::apply($out, B::section(['.env']))), 'lifted');
+        foreach (['wp-content/plugins/draco-insomnis/readme.txt', 'wp/wp-content/plugins/x/README.TXT', 'wp-content/themes/divi/changelog.md', 'app/plugins/a/draco/draco-insomnis/readme.txt'] as $p) {
+            $this->assertMatchesRegularExpression(B::READMES_PATTERN, $p, $p);
+        }
+        foreach (['readme.html', 'wp-content/plugins/readme.txt', 'wp-content/uploads/readme.txt', 'wp-content/plugins/x/readme.php', 'wp-content/plugins/x/readme.txt.bak'] as $p) {
+            $this->assertDoesNotMatchRegularExpression(B::READMES_PATTERN, $p, $p);
+        }
+    }
+
     public function test_strip_leaves_other_sections_alone(): void
     {
         $other = "# BEGIN LSCACHE\nX\n# END LSCACHE\n";

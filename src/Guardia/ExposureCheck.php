@@ -159,12 +159,33 @@ final class ExposureCheck
                 $t[$rel . '/' . gmdate('Y/m') . '/'] = ['check' => Exposure::LISTING, 'label' => __('lists its files to anyone', 'draco-insomnis')];
             }
         }
+        $readme = self::ownReadme();
+        if ($readme !== '') {
+            $t[$readme] = ['check' => Exposure::README, 'label' => __('served: the readme files of plugins and themes say which ones the site runs, and their versions', 'draco-insomnis')];
+        }
         foreach (self::copies() as $copy => $size) {
             /* translators: %s: file size */
             $t[$copy] = ['check' => Exposure::BACKUP, 'label' => sprintf(__('%s, anyone can download it', 'draco-insomnis'), size_format($size))];
         }
 
         return $t;
+    }
+
+    /**
+     * Draco's own readme.txt relative to the WordPress folder, or '' (no readme, or the plugin is not
+     * reached through that folder). It stands for every plugin's and theme's readme: if it is served,
+     * so are theirs.
+     */
+    public static function ownReadme(): string
+    {
+        if (!defined('DRACO_INSOMNIS_FILE') || !is_file(dirname((string) DRACO_INSOMNIS_FILE) . '/readme.txt')) {
+            return '';
+        }
+        $file = (string) wp_parse_url(plugins_url('readme.txt', (string) DRACO_INSOMNIS_FILE), PHP_URL_PATH);
+        $base = trailingslashit((string) wp_parse_url(site_url('/'), PHP_URL_PATH));
+        $rel = str_starts_with($file, $base) ? rawurldecode(substr($file, strlen($base))) : '';
+
+        return $rel !== '' && Exposure::pluginReadme($rel) && BlockRules::rule($rel) !== null ? $rel : '';
     }
 
     /** The address of a path relative to the WordPress folder. */

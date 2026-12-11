@@ -18,6 +18,16 @@ final class BlockRules
     public const END = '# END Draco Guardia';
     /** Not a path: «no folder lists» (docs/adr/0005, EXP-004), written as «Options -Indexes». */
     public const NO_INDEXES = '@noindexes';
+    /**
+     * Not a path: «no readme or changelog of a plugin or theme» (docs/adr/0005). They say which plugins
+     * run and their versions; one line covers all of them, wherever wp-content is, also inside a
+     * plugin's own folders.
+     */
+    public const NO_READMES = '@noreadmes';
+    /** The rule NO_READMES writes. */
+    public const READMES_RULE = 'RewriteRule (^|/)(plugins|themes)/.+/(readme|changelog)\.(txt|md)$ - [F,L,NC]';
+    /** The same paths, for PHP (relative to the .htaccess folder). */
+    public const READMES_PATTERN = '#(^|/)(plugins|themes)/.+/(readme|changelog)\.(txt|md)$#i';
 
     /**
      * The rule for one path relative to the .htaccess folder, or null for a path Draco does not write
@@ -48,6 +58,10 @@ final class BlockRules
         foreach ($paths as $p) {
             if ($p === self::NO_INDEXES) {
                 $noIndexes = true;
+                continue;
+            }
+            if ($p === self::NO_READMES) {
+                $rules[self::READMES_RULE] = true;
                 continue;
             }
             $r = self::rule($p);
@@ -97,6 +111,9 @@ final class BlockRules
         }
         preg_match_all('/^RewriteRule \^(.+?)(\$|\(\/\|\$\)) - \[F,L\]$/m', $m[1], $r, PREG_SET_ORDER);
         $out = preg_match('/^Options -Indexes$/m', $m[1]) === 1 ? [self::NO_INDEXES] : [];
+        if (preg_match('/^' . preg_quote(self::READMES_RULE, '/') . '$/m', $m[1]) === 1) {
+            $out[] = self::NO_READMES;
+        }
         foreach ($r as $x) {
             $out[] = stripslashes($x[1]) . ($x[2] === '$' ? '' : '/');
         }
