@@ -58,6 +58,7 @@ final class Admin
         update_option(Mfa::OPTION_OPTIONAL, empty($_POST['optional']) ? 'no' : 'yes');
         update_option(Mfa::OPTION_TRUST, empty($_POST['trust']) ? 'no' : 'yes');
         update_option(PasskeyLogin::OPTION, empty($_POST['passkey_login']) ? 'no' : 'yes');
+        update_option(RecoveryFile::OPTION, empty($_POST['recovery_file']) ? 'no' : 'yes');
         $cosign = !empty($_POST['cosign']);
         // Never switched on when nobody could co-sign your own next login.
         if ($cosign && get_option(CoSign::OPTION_ENABLED, 'no') !== 'yes' && !CoSign::reachableFor(wp_get_current_user())) {
@@ -184,6 +185,7 @@ final class Admin
         /* translators: %d: days */
         Brand::toggle('trust', get_option(Mfa::OPTION_TRUST, 'yes') === 'yes', sprintf(__('Offer "Trust this device for %d days"', 'draco-insomnis'), TrustedDevice::DAYS), __('Trusted devices skip only the verification code. A second administrator approval is still required when CoSign is enabled.', 'draco-insomnis'));
         Brand::toggle('passkey_login', PasskeyLogin::enabled(), __('Show «Log in with a passkey» on the login page', 'draco-insomnis'), __('People who added a passkey (Users → Passkeys) can log in with it alone: it checks their fingerprint, face or PIN, so it counts as both steps. Accounts that need a co-signature log in with their password.', 'draco-insomnis'));
+        Brand::toggle('recovery_file', RecoveryFile::enabled(), __('Get back in by uploading a file to the server', 'draco-insomnis'), __('An approved administrator who lost every way in asks for a file on the login page, uploads it next to wp-config.php and gets 15 minutes to set up a new passkey. Everyone else is told by e-mail. Only someone who can already write files on the server can use it.', 'draco-insomnis'));
         Brand::toggle('cosign', get_option(CoSign::OPTION_ENABLED, 'no') === 'yes', __('Administrator co-sign', 'draco-insomnis'), __('A second administrator must approve this sign-in. The session belongs only to the first account.', 'draco-insomnis'));
         $approvers = CoSign::approvers(get_current_user_id());
         echo '<p class="description">' . esc_html($approvers !== []
