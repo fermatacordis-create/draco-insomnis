@@ -83,6 +83,13 @@ final class GuardiaExposureTest extends TestCase
         $this->assertSame('', E::poweredBy('ASP.NET'));
         $this->assertTrue(E::readme(200, "<!DOCTYPE html>\n<html><head><title>WordPress &#8250; ReadMe</title>"));
         $this->assertFalse(E::readme(403, '<title>WordPress</title>'));
+        $this->assertTrue(E::readme(200, "=== Draco Insomnis ===\nContributors: x\nStable tag: 0.4.7\n"), "a plugin's readme.txt");
+        $this->assertTrue(E::readme(200, "=== Theme ===\nRequires at least: 6.5\n"));
+        $this->assertFalse(E::readme(200, "=== Draco Insomnis ===\nStable tag: 0.4.7\n</html>"), 'a page, not the file');
+        $this->assertFalse(E::readme(200, "Stable tag: 1\n"), 'no header');
+        $this->assertFalse(E::readme(403, "=== Draco Insomnis ===\nStable tag: 0.4.7\n"));
+        $this->assertTrue(E::pluginReadme('wp-content/plugins/draco-insomnis/readme.txt'));
+        $this->assertFalse(E::pluginReadme('readme.html'));
     }
 
     public function test_fingerprints_and_levels(): void

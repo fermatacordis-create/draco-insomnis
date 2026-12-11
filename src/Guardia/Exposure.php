@@ -146,10 +146,26 @@ final class Exposure
         return preg_match('/PHP\/\d+\.\d+[\w.\-]*/i', $header, $m) === 1 ? $m[0] : '';
     }
 
-    /** WordPress's readme.html is served. */
+    /**
+     * WordPress's readme.html is served, or a plugin's or theme's readme.txt: its «=== Name ===» header
+     * and «Stable tag:» or «Requires at least:» line say which plugin runs, and which version.
+     */
     public static function readme(int $code, string $body): bool
     {
-        return $code === 200 && preg_match('/<title>\s*WordPress\b/i', $body) === 1;
+        if ($code !== 200) {
+            return false;
+        }
+        if (preg_match('/<title>\s*WordPress\b/i', $body) === 1) {
+            return true;
+        }
+
+        return !self::html($body) && preg_match('/^\s*===[^\n]+===\s*$/m', $body) === 1 && preg_match('/^\s*(Stable tag|Requires at least)\s*:/mi', $body) === 1;
+    }
+
+    /** True for the readme or changelog of a plugin or theme (the paths the «@noreadmes» rule covers). */
+    public static function pluginReadme(string $rel): bool
+    {
+        return preg_match(BlockRules::READMES_PATTERN, $rel) === 1;
     }
 
     private static function html(string $body): bool

@@ -24,6 +24,7 @@ Run inside Guardia's scan (a slice of the same job), as requests from the site t
 | `listing` (EXP-004) | `/wp-content/uploads/` and this month's folder | «Index of /» | medium |
 | `users` (EXP-006) | `/?author=1` (no redirects followed), `/wp-json/wp/v2/users` | a redirect to `/author/<name>/`; a JSON list with `slug` | medium |
 | `version` (EXP-007) | the home page, `/readme.html` | a `generator` tag with a version; `X-Powered-By` with the PHP version; `readme.html` served | note (readme: medium) |
+| `readme` of plugins (EXP-007) | Draco's own `readme.txt` (where the plugin is: also inside OPNV), which stands for every plugin's and theme's | 200 with a `=== Name ===` header and `Stable tag:` or `Requires at least:`, not HTML | medium |
 
 - Backups are found on disk first (names guessed from a list would miss most and cost requests); at most 20 files, the first 8 KB of each answer.
 - EXP-005 («does PHP run in uploads?») is **not** done: it writes a file into the site to find out. Guardia already reports every PHP file in uploads.
@@ -38,6 +39,7 @@ Every exposure finding offers the action that removes it, checked by asking agai
 | Finding | Fix | Undo |
 |---|---|---|
 | `.env`, `.git`, `readme.html` | **Block access**: an exact-path rule (a folder rule for `.git/`) in Guardia's `.htaccess` section (ADR 0002) | lift the block |
+| a plugin's `readme.txt` | **Block access**: one rule for the `readme` and `changelog` (`.txt`, `.md`) of every plugin and theme, in any folder below them: `RewriteRule (^\|/)(plugins\|themes)/.+/(readme\|changelog)\.(txt\|md)$ - [F,L,NC]` | lift the block |
 | backup file | **Block access**, or **Move to quarantine** (out of the web root; download a copy and delete for good, as any quarantined file) | lift / put back |
 | folder list | **Fix**: `Options -Indexes` in Guardia's section | undo |
 | user names | **Fix**: switch on «Hide the list of user names» — and the firewall, in log-only mode, if it was off, since that option lives in it | the previous settings come back |
