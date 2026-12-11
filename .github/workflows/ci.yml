@@ -138,6 +138,10 @@ jobs:
           mkdir -p "$DR_DIR/web/modules/contrib" && unzip -q "$zip" -d "$DR_DIR/web/modules/contrib"
           cd "$DR_DIR"
           vendor/bin/drush site:install standard --db-url=mysql://root:root@127.0.0.1:3306/drupal --account-pass=admin-ci --site-name=Draco -y
+          # Drupal 11.5's standard profile sends "/" to /admin/welcome (403 for visitors) and has no
+          # /node page or "page" type: the tests need a public home page, so make one.
+          vendor/bin/drush php:eval 'if (!\Drupal\node\Entity\NodeType::load("page")) { \Drupal\node\Entity\NodeType::create(["type" => "page", "name" => "Basic page"])->save(); } $n = \Drupal\node\Entity\Node::create(["type" => "page", "title" => "Home", "status" => 1]); $n->save(); file_put_contents("/tmp/home-nid", $n->id());'
+          vendor/bin/drush cset -y system.site page.front "/node/$(cat /tmp/home-nid)"
           vendor/bin/drush en draco_insomnis -y
       - name: End-to-end tests
         run: |
@@ -393,8 +397,13 @@ jobs:
       # Mage-OS is the open distribution of Magento Open Source: same code, no repo.magento.com keys.
       - name: Install Mage-OS and the module ZIP
         run: |
-          composer create-project --no-interaction --no-progress --repository-url=https://repo.mage-os.org/ mage-os/project-community-edition "$MAGENTO_DIR"
+          composer create-project --no-install --no-interaction --no-progress --repository-url=https://repo.mage-os.org/ mage-os/project-community-edition "$MAGENTO_DIR"
           cd "$MAGENTO_DIR"
+          # Mage-OS 4.1.0 requires predis/predis ^2.0, and Composer now refuses every 2.x for two
+          # advisories (Redis cluster/replica writes and MONITOR parsing). This throwaway shop uses no
+          # Redis: those two are accepted here only, so the install can go on.
+          composer config --json policy.advisories.ignore-id '["PKSA-f9j7-4qg7-xnh7","PKSA-b567-hr8h-6y87"]'
+          composer install --no-interaction --no-progress
           php bin/magento setup:install --base-url="$MAGE_URL/" --db-host=127.0.0.1 --db-name=magento --db-user=root --db-password=root \
             --admin-firstname=Draco --admin-lastname=CI --admin-email=admin@example.org --admin-user=admin --admin-password=Draco-CI-2026-admin \
             --language=en_US --currency=EUR --timezone=Europe/Madrid --use-rewrites=1 --backend-frontname=admin \
