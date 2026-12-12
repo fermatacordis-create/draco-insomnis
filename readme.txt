@@ -193,7 +193,7 @@ Yes, with Two-step login on: each person adds them in Users → Passkeys (the si
 
 = Why does Draco ask for my passkey before installing a plugin? =
 
-A stolen session (a copied cookie) is enough to install a plugin with hidden code. So with Two-step login on, installing, updating, activating or editing plugins and themes, and giving someone an administrator role, ask the person to confirm with their passkey, login app or a code by e-mail. One confirmation covers the next 10 minutes. Login → «Ask for a passkey before changing code» switches it off.
+A stolen session (a copied cookie) is enough to install a plugin with hidden code. So with Two-step login on, installing, updating, activating, editing or deleting plugins and themes, and giving someone an administrator role, ask the person to confirm with their passkey, login app or a code by e-mail. One confirmation covers the next 10 minutes. Login → «Ask for a passkey before changing code» switches it off.
 
 = What is strict mode? =
 
