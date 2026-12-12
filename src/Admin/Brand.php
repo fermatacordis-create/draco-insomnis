@@ -87,6 +87,7 @@ final class Brand
             'draco-insomnis-anticopy' => [\DracoInsomnis\AntiCopy\Admin::class, 'render'],
             'draco-insomnis-integrity' => [\DracoInsomnis\Guardia\Admin::class, 'render'],
             'draco-insomnis-mail' => [\DracoInsomnis\Mail\Admin::class, 'render'],
+            StrictMode::SLUG => [StrictMode::class, 'render'],
         ];
         $modules = self::modules();
         foreach ($screens as $slug => $render) {
@@ -140,6 +141,7 @@ final class Brand
             'draco-insomnis-anticopy' => [__('Anti-copy', 'draco-insomnis'), 'hidden', $copy],
             'draco-insomnis-integrity' => [__('Vigía', 'draco-insomnis'), 'visibility', \DracoInsomnis\Guardia\Admin::state()],
             'draco-insomnis-mail' => [__('Site mail (SMTP)', 'draco-insomnis'), 'email-alt', \DracoInsomnis\Mail\Settings::active() ? 'on' : 'off'],
+            StrictMode::SLUG => [__('Strict mode', 'draco-insomnis'), 'lock', StrictMode::state()],
         ];
     }
 
@@ -190,6 +192,9 @@ final class Brand
     {
         echo '<div class="wrap draco">';
         self::header($title, $tagline);
+        if (isset(self::modules()[self::currentPage()])) {
+            StrictMode::banner(self::currentPage());
+        }
         if ($lead !== '') {
             echo '<div class="draco-lead">';
             foreach (self::leadParagraphs($lead) as $paragraph) {

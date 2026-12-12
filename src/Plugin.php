@@ -55,6 +55,7 @@ final class Plugin
         \DracoInsomnis\Login\CoSign::boot();
         \DracoInsomnis\Login\AccountLock::boot();
         \DracoInsomnis\Login\RecoveryFile::register();
+        \DracoInsomnis\Admin\StrictMode::register();
         add_action(self::HOOK_CLEANUP, [Store::class, 'cleanup']);
         add_action('admin_init', [self::class, 'rememberAdminIp']);
         // When another plugin bundles Draco, the activation hook never runs: schedule here too.

@@ -7,6 +7,9 @@ namespace DracoInsomnis\Login;
 /**
  * The recovery file of docs/adr/0018, without WordPress: its name, its content and the checks on the file
  * someone uploaded. The file is a ticket: if the web server ever runs it, it answers 404 and shows nothing.
+ *
+ * The same ticket, with its own name and tag, unlocks Draco's settings in strict mode (docs/adr/0019):
+ * $kind 'recovery' (the default) or 'unlock'. A ticket of one kind never passes for the other.
  */
 final class RecoveryFileCheck
 {
@@ -15,7 +18,8 @@ final class RecoveryFileCheck
     public const MAX_BYTES = 1024;
     /** Clock difference tolerated between PHP and the file system, in seconds. */
     public const SKEW = 5;
-    private const PREFIX = 'draco-recovery-';
+    /** kind => the tag in its name and in its line. */
+    private const TAGS = ['recovery' => 'draco-recovery', 'unlock' => 'draco-unlock'];
     private const ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789';
 
     /** 20 lower-case letters and digits, about 103 bits. */
@@ -40,14 +44,19 @@ final class RecoveryFileCheck
         return preg_match('/^[a-z0-9]{20}$/', $id) === 1;
     }
 
-    public static function fileName(string $id): string
+    private static function tag(string $kind): string
     {
-        return self::PREFIX . $id . '.php';
+        return self::TAGS[$kind] ?? self::TAGS['recovery'];
     }
 
-    public static function content(string $code): string
+    public static function fileName(string $id, string $kind = 'recovery'): string
     {
-        return '<?php http_response_code(404); exit; // draco-recovery v1 ' . $code . "\n";
+        return self::tag($kind) . '-' . $id . '.php';
+    }
+
+    public static function content(string $code, string $kind = 'recovery'): string
+    {
+        return '<?php http_response_code(404); exit; // ' . self::tag($kind) . ' v1 ' . $code . "\n";
     }
 
     /**
@@ -57,12 +66,12 @@ final class RecoveryFileCheck
      *
      * @return array{0: string, 1: string}
      */
-    public static function read(string $folder, string $id, int $requestedAt, int $now): array
+    public static function read(string $folder, string $id, int $requestedAt, int $now, string $kind = 'recovery'): array
     {
         if (!self::validId($id)) {
             return ['missing', ''];
         }
-        $path = rtrim($folder, '/\\') . '/' . self::fileName($id);
+        $path = rtrim($folder, '/\\') . '/' . self::fileName($id, $kind);
         clearstatcache(true, $path);
         if (is_link($path)) {
             return ['not_plain', ''];
@@ -90,25 +99,25 @@ final class RecoveryFileCheck
             return ['missing', ''];
         }
 
-        return ($code = self::codeIn($text)) !== '' ? ['ok', $code] : ['bad_content', ''];
+        return ($code = self::codeIn($text, $kind)) !== '' ? ['ok', $code] : ['bad_content', ''];
     }
 
     /** The code in the text of a recovery file, or '' if the text is not exactly one. CRLF is accepted (FTP in ASCII mode). */
-    public static function codeIn(string $text): string
+    public static function codeIn(string $text, string $kind = 'recovery'): string
     {
         $text = ltrim($text, "\u{FEFF}");
         $text = rtrim($text, "\r\n \t");
 
-        return preg_match('/^<\?php http_response_code\(404\); exit; \/\/ draco-recovery v1 ([a-f0-9]{64})$/D', $text, $m) === 1 ? $m[1] : '';
+        return preg_match('/^<\?php http_response_code\(404\); exit; \/\/ ' . preg_quote(self::tag($kind), '/') . ' v1 ([a-f0-9]{64})$/D', $text, $m) === 1 ? $m[1] : '';
     }
 
     /** Deletes the file; false when the host does not let PHP delete it. */
-    public static function remove(string $folder, string $id): bool
+    public static function remove(string $folder, string $id, string $kind = 'recovery'): bool
     {
         if (!self::validId($id)) {
             return false;
         }
-        $path = rtrim($folder, '/\\') . '/' . self::fileName($id);
+        $path = rtrim($folder, '/\\') . '/' . self::fileName($id, $kind);
         if (is_link($path) || !is_file($path)) {
             return !file_exists($path) && !is_link($path);
         }
