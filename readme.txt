@@ -8,13 +8,13 @@ Stable tag: 0.4.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Security for WordPress without captchas: firewall, integrity checks, spam and fake sign-up blocking, two-step login, SMTP and anti-copy.
+Security for WordPress without captchas: firewall (WAF), integrity checks, spam and fake sign-up blocking, two-step login, SMTP and anti-copy.
 
 == Description ==
 
 Draco Insomnis brings together, in one plugin, the protections a WordPress site usually needs several plugins for, each switched on separately. The firewall and anti-copy start in log-only mode, so you see what they would stop first.
 
-* **Firewall**: stops requests shaped like attacks and the scanners looking for weak spots, and says what each attack was after.
+* **Firewall (WAF)**: a web application firewall that stops requests shaped like attacks and the scanners looking for weak spots, and says what each attack was after.
 * **Fake sign-ups**: spots bot registrations before the account exists, without captchas, and keeps evidence for abuse reports.
 * **Forms and comments confirmed by e-mail**: spam never reaches you, because bots do not confirm.
 * **Two-step login**: a stolen password alone is no longer enough.
@@ -77,7 +77,7 @@ After the right password, WordPress asks for a passkey, or a 6-digit code from a
 * **Recovery e-mails, like a phone's PUK.** Up to three confirmed mailboxes for the code and "Lost your password?".
 * **Emergency exit:** `define('DRACO_MFA_OFF', true);` in wp-config.php, for whoever has server access.
 
-= Firewall =
+= Firewall (WAF) =
 
 Stops requests with the shape of an attack, and the scanners that look for weak spots.
 
@@ -127,7 +127,7 @@ Shows what an intruder changed to stay, and what comes back after you removed it
 3. Open **Draco Insomnis → Site mail (SMTP)**: connect your mailbox, send a test, then switch it on.
 4. Open **Draco Insomnis → Forms and sign-ups** and tick **Verify contact forms and sign-ups**.
 5. Open **Draco Insomnis → Two-step login** and tick **Ask for a code by e-mail after the password**.
-6. Open **Draco Insomnis → Firewall**, switch it on in **Log only**, and move to **Block** after a few days.
+6. Open **Draco Insomnis → Firewall (WAF)**, switch it on in **Log only**, and move to **Block** after a few days.
 7. Open **Draco Insomnis → Vigía**, take the baseline and review the list once.
 8. If the site is behind Cloudflare or another proxy, the **Anti-bot shield** screen detects it and offers the right **Visitor address** setting with one button; check that "Your address as the plugin sees it" shows your real address.
 
@@ -137,7 +137,7 @@ Shows what an intruder changed to stay, and what comes back after you removed it
 2. Anti-bot shield — protect sign-ups without captchas; evidence for abuse reports.
 3. Site mail (SMTP) — real mailbox, encrypted password, DMARC-friendly sender.
 4. Two-step login — e-mail codes after the password, recovery e-mail, trusted devices; each person can add a login app (Users → Login app).
-5. Firewall — log-only or block; attack signatures without word-list false positives.
+5. Firewall (WAF) — log-only or block; attack signatures without word-list false positives.
 
 == Frequently Asked Questions ==
 
