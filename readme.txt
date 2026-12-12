@@ -14,7 +14,7 @@ Security for WordPress without captchas: firewall (WAF), integrity checks, spam 
 
 Draco Insomnis brings together, in one plugin, the protections a WordPress site usually needs several plugins for, each switched on separately. The firewall and anti-copy start in log-only mode, so you see what they would stop first.
 
-* **Firewall (WAF)**: a web application firewall that stops requests shaped like attacks and the scanners looking for weak spots, and says what each attack was after.
+* **Firewall (WAF)**: stops requests shaped like attacks and scanners looking for weak spots, and says what each one was after.
 * **Fake sign-ups**: spots bot registrations before the account exists, without captchas, and keeps evidence for abuse reports.
 * **Forms and comments confirmed by e-mail**: spam never reaches you, because bots do not confirm.
 * **Two-step login**: a stolen password alone is no longer enough.
@@ -77,7 +77,7 @@ After the right password, WordPress asks for a passkey, or a 6-digit code from a
 * **Recovery e-mails, like a phone's PUK.** Up to three confirmed mailboxes for the code and "Lost your password?".
 * **Emergency exit:** `define('DRACO_MFA_OFF', true);` in wp-config.php, for whoever has server access.
 
-= Firewall (WAF) =
+= Firewall =
 
 Stops requests with the shape of an attack, and the scanners that look for weak spots.
 
