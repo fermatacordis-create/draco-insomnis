@@ -1,6 +1,6 @@
 # ADR 0017 — Second-admin confirmation (with passkey) for code changes
 
-- **Status:** DRAFT / proposed, 2026-12-11. Written at the owner's request as a work order for the Draco agent; not yet accepted, not implemented. Three decisions are still the owner's (see *Open questions*). Numbered after 0016 (Vigía) on `main`.
+- **Status:** ACCEPTED by the owner, 2026-12-12 (all three proposals). Not implemented yet. Written at the owner's request as a work order for the Draco agent (see *Owner's decisions*). Numbered after 0016 (Vigía) on `main`.
 - **Scope:** the WordPress plugin. A step-up confirmation before a human applies a **code change** or creates a **privileged account**, so that a stolen or live admin session cannot change code on its own. Does **not** touch automated flows (cron, WP auto-update, SOLΞ/Kuxu), and does not replace the account lock or cosign — it sits on top of them.
 
 ## Context
@@ -64,11 +64,13 @@ A lab test in vox (account lock + cosign + MFA on) left **one point open**: a mi
 4. A SOLΞ phase-4 update, a WP auto-update and a cron run → **applied with no passkey prompt**.
 5. Uploading an ordinary image → no friction; uploading a `.zip`/`.php` → confirmation required.
 
-## Open questions (owner's call; proposals in brackets)
+## Owner's decisions (2026-12-12)
 
-- Default grace window? [10 min]
-- With no passkey: deny, or allow with an e-mail code? [e-mail code, configurable]
-- Also gate the sensitive settings already watched by `AccountLock` (site e-mail, address, default role, open registration), or leave those to the current freeze? [leave to the freeze]
+The owner accepted the three proposals:
+
+- **Grace window:** 10 min by default (configurable, 5–15 min).
+- **No passkey:** allow the change with an e-mail code; a setting can switch it to *deny*.
+- **Watched settings** (site e-mail, address, default role, open registration): not gated; they stay with the current `AccountLock` freeze.
 
 ## Consequences
 
