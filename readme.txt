@@ -189,7 +189,15 @@ Not the plugin's code, but it shields it. With Known vulnerabilities on (Vigía)
 
 = Can I use passkeys? =
 
-Yes, with Two-step login on: each person adds them in Users → Passkeys (the site must use HTTPS). After the password the login asks for the passkey; «Log in with a passkey» on the login page needs no password at all. Passkeys only work on your site, so a fake login page cannot catch them, and the site keeps only their public keys.
+Yes, with Two-step login on: each person adds them in Users → Passkeys (the site must use HTTPS). On new sites every user is offered one, not only administrators; with WooCommerce, customers find the button in My account too. After the password the login asks for the passkey; «Log in with a passkey» on the login page needs no password at all. Passkeys only work on your site, so a fake login page cannot catch them, and the site keeps only their public keys.
+
+= Why does Draco ask for my passkey before installing a plugin? =
+
+A stolen session (a copied cookie) is enough to install a plugin with hidden code. So with Two-step login on, installing, updating, activating or editing plugins and themes, and giving someone an administrator role, ask the person to confirm with their passkey, login app or a code by e-mail. One confirmation covers the next 10 minutes. Login → «Ask for a passkey before changing code» switches it off.
+
+= What is strict mode? =
+
+An option for sites that are already set up: Draco's settings can be seen but not changed, and Draco cannot be switched off from the dashboard, until someone uploads an unlock file to the server by FTP or the hosting file manager. A stolen password, session or passkey is then not enough to switch Draco off. Make sure you can upload files before you switch it on; `define('DRACO_STRICT_OFF', true);` in wp-config.php is the way out.
 
 = I lost the phone with my login app =
 
@@ -294,6 +302,12 @@ The list of common providers on that screen only fills in the form: nothing is d
 Service: the mail provider the administrator has an account with, under the terms and privacy policy the administrator accepted with that provider. Draco has no agreement with any of them.
 
 == Changelog ==
+
+= 0.4.9 =
+* Login: installing, updating, activating or editing plugins and themes, and giving someone an administrator role, first ask for the person's passkey (or login app, or a code by e-mail). One confirmation lasts 10 minutes.
+* Strict mode (off by default): Draco's settings change, and Draco can be switched off, only after uploading an unlock file to the server.
+* Passkeys: offered to every user on new sites, with a «Log in with a passkey» button in WooCommerce's My account.
+* Firewall: shown as «Firewall (WAF)».
 
 = 0.4.8 =
 * Login: an approved administrator who lost every way in can get back in by uploading a file to the server, once, to set up a new passkey. On by default; the Login screen switches it off.
