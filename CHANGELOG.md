@@ -2,6 +2,10 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## 0.4.10
+
+* Login — the confirmation before changing code now also covers deleting: a plugin's or theme's «Delete», the bulk «Delete» on Plugins and its «Yes, delete these files» step, and the quick deletes of the Plugins and Themes screens (the REST routes were already covered). The confirmation screen and the setting's description say so, in every language.
+
 ## 0.4.9
 
 * Login — confirm it is you before changing code (ADR 0017, phase 1; on whenever Two-step login is on). Installing, updating, activating or editing a plugin or theme, and giving someone an administrator-level role (a new user, a role change, the bulk change), first ask the person to confirm with their passkey (it starts by itself), a code from the login app or a backup code; someone with neither gets a code by e-mail, unless the site chose «Without a passkey: not allowed». One confirmation covers 10 minutes of that session (5 to 15, in Login). It covers the dashboard, admin-ajax and the REST routes for plugins, themes and users' roles; application passwords, automatic updates and what other plugins do by themselves are not asked. The settings that already need the account-lock confirmation are left as they were. `define('DRACO_STEPUP_OFF', true);` in wp-config.php switches it off. Deleting a plugin is not asked yet.
