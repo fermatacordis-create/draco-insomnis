@@ -85,4 +85,20 @@ final class RecoveryFileCheckTest extends TestCase
             $this->assertSame('not_plain', RecoveryFileCheck::read($this->dir, $link, time() - 10, time())[0], 'a link');
         }
     }
+
+    public function test_an_unlock_ticket_is_not_a_recovery_ticket(): void
+    {
+        $id = RecoveryFileCheck::newId();
+        $code = RecoveryFileCheck::newCode();
+        $this->assertSame('draco-unlock-' . $id . '.php', RecoveryFileCheck::fileName($id, 'unlock'));
+        $this->assertSame('draco-recovery-' . $id . '.php', RecoveryFileCheck::fileName($id));
+        $this->assertSame($code, RecoveryFileCheck::codeIn(RecoveryFileCheck::content($code, 'unlock'), 'unlock'));
+        $this->assertSame('', RecoveryFileCheck::codeIn(RecoveryFileCheck::content($code, 'unlock')), 'not as recovery');
+        $this->assertSame('', RecoveryFileCheck::codeIn(RecoveryFileCheck::content($code), 'unlock'), 'not as unlock');
+        file_put_contents($this->dir . '/' . RecoveryFileCheck::fileName($id, 'unlock'), RecoveryFileCheck::content($code, 'unlock'));
+        $this->assertSame(['ok', $code], RecoveryFileCheck::read($this->dir, $id, time() - 10, time(), 'unlock'));
+        $this->assertSame('missing', RecoveryFileCheck::read($this->dir, $id, time() - 10, time())[0], 'looked for under the other name');
+        $this->assertTrue(RecoveryFileCheck::remove($this->dir, $id, 'unlock'));
+        $this->assertFileDoesNotExist($this->dir . '/' . RecoveryFileCheck::fileName($id, 'unlock'));
+    }
 }
