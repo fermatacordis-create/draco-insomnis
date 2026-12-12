@@ -496,8 +496,10 @@ Functions for a form Draco does not build (both do nothing while the anti-bot sh
 Check `function_exists('draco_insomnis_form_fields')` first: older versions do not have them.
 
 `wp-config.php` switches for emergencies: `define('DRACO_MFA_OFF', true);`, `define('DRACO_COSIGN_OFF', true);`,
-`define('DRACO_LOCK_OFF', true);` and `define('DRACO_WAF_OFF', true);` (it also stops early protection
-from the next request, by deleting the guard's settings file). They switch protection off for
+`define('DRACO_LOCK_OFF', true);`, `define('DRACO_WAF_OFF', true);` (it also stops early protection
+from the next request, by deleting the guard's settings file), `define('DRACO_STEPUP_OFF', true);`
+(no confirmation before code changes, docs/adr/0017) and `define('DRACO_STRICT_OFF', true);` (strict
+mode off, docs/adr/0019-strict-mode.md). They switch protection off for
 everyone; one approved administrator can get back in alone with a recovery file from the login page
 (option `draco_recovery_file`, on by default; docs/adr/0018-recovery-file.md). Keys for the link lists:
 `DRACO_PHISHTANK_KEY` (optional) and `DRACO_URLHAUS_KEY` (standalone plugin only).
