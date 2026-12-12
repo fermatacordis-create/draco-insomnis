@@ -4,7 +4,7 @@ Tags: security, firewall, anti-spam, login, smtp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.4.9
+Stable tag: 0.4.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -302,6 +302,9 @@ The list of common providers on that screen only fills in the form: nothing is d
 Service: the mail provider the administrator has an account with, under the terms and privacy policy the administrator accepted with that provider. Draco has no agreement with any of them.
 
 == Changelog ==
+
+= 0.4.10 =
+* Login: deleting a plugin or theme now also asks the person to confirm it is them first, like installing or updating does.
 
 = 0.4.9 =
 * Login: installing, updating, activating or editing plugins and themes, and giving someone an administrator role, first ask for the person's passkey (or login app, or a code by e-mail). One confirmation lasts 10 minutes.
