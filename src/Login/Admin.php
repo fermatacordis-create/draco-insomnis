@@ -58,6 +58,10 @@ final class Admin
         update_option(Mfa::OPTION_OPTIONAL, empty($_POST['optional']) ? 'no' : 'yes');
         update_option(Mfa::OPTION_TRUST, empty($_POST['trust']) ? 'no' : 'yes');
         update_option(PasskeyLogin::OPTION, empty($_POST['passkey_login']) ? 'no' : 'yes');
+        update_option(StepUp::OPTION, empty($_POST['stepup']) ? 'no' : 'yes');
+        $minutes = isset($_POST['stepup_minutes']) ? (int) $_POST['stepup_minutes'] : 10; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked above
+        update_option(StepUp::OPTION_MINUTES, (string) ($minutes >= 5 && $minutes <= 15 ? $minutes : 10));
+        update_option(StepUp::OPTION_NOPASSKEY, Input::post('stepup_nopasskey') === 'deny' ? 'deny' : 'email');
         update_option(RecoveryFile::OPTION, empty($_POST['recovery_file']) ? 'no' : 'yes');
         $cosign = !empty($_POST['cosign']);
         // Never switched on when nobody could co-sign your own next login.
@@ -186,6 +190,17 @@ final class Admin
         Brand::toggle('trust', get_option(Mfa::OPTION_TRUST, 'yes') === 'yes', sprintf(__('Offer "Trust this device for %d days"', 'draco-insomnis'), TrustedDevice::DAYS), __('Trusted devices skip only the verification code. A second administrator approval is still required when CoSign is enabled.', 'draco-insomnis'));
         Brand::toggle('passkey_login', PasskeyLogin::enabled(), __('Show «Log in with a passkey» on the login page', 'draco-insomnis'), __('People who added a passkey (Users → Passkeys) can log in with it alone: it checks their fingerprint, face or PIN, so it counts as both steps. Accounts that need a co-signature log in with their password.', 'draco-insomnis'));
         Brand::toggle('recovery_file', RecoveryFile::enabled(), __('Get back in by uploading a file to the server', 'draco-insomnis'), __('An approved administrator who lost every way in asks for a file on the login page, uploads it next to wp-config.php and gets 15 minutes to set up a new passkey. Everyone else is told by e-mail. Only someone who can already write files on the server can use it.', 'draco-insomnis'));
+        Brand::toggle('stepup', get_option(StepUp::OPTION, 'yes') === 'yes', __('Ask for a passkey before changing code', 'draco-insomnis'), __('Before installing, updating, activating or editing a plugin or theme, or giving someone rights to change the site, the person confirms it is them. A stolen session cannot do it. Automatic updates and what other plugins do by themselves are not asked.', 'draco-insomnis'));
+        echo '<p class="draco-inline"><label for="draco-stepup-minutes">' . esc_html__('Not asked again for', 'draco-insomnis') . '</label> <select id="draco-stepup-minutes" name="stepup_minutes">';
+        foreach ([5, 10, 15] as $m) {
+            /* translators: %d: minutes */
+            echo '<option value="' . esc_attr((string) $m) . '"' . selected(StepUp::minutes(), $m, false) . '>' . esc_html(sprintf(__('%d minutes', 'draco-insomnis'), $m)) . '</option>';
+        }
+        echo '</select></p>';
+        Brand::modes('stepup_nopasskey', StepUp::withoutPasskey(), [
+            'email' => [__('Without a passkey: a code by e-mail', 'draco-insomnis'), __('For people with no passkey and no login app.', 'draco-insomnis'), 'email-alt'],
+            'deny' => [__('Without a passkey: not allowed', 'draco-insomnis'), __('They add a passkey or the login app first.', 'draco-insomnis'), 'dismiss'],
+        ]);
         Brand::toggle('cosign', get_option(CoSign::OPTION_ENABLED, 'no') === 'yes', __('Administrator co-sign', 'draco-insomnis'), __('A second administrator must approve this sign-in. The session belongs only to the first account.', 'draco-insomnis'));
         $approvers = CoSign::approvers(get_current_user_id());
         echo '<p class="description">' . esc_html($approvers !== []

@@ -153,7 +153,7 @@ final class Brand
     public static function enqueue(): void
     {
         $page = self::currentPage();
-        if (isset(self::modules()[$page]) || in_array($page, [\DracoInsomnis\Login\Recovery::SLUG, \DracoInsomnis\Login\AppScreen::SLUG, \DracoInsomnis\Login\PasskeyScreen::SLUG], true)) {
+        if (isset(self::modules()[$page]) || in_array($page, [\DracoInsomnis\Login\Recovery::SLUG, \DracoInsomnis\Login\AppScreen::SLUG, \DracoInsomnis\Login\PasskeyScreen::SLUG, \DracoInsomnis\Login\StepUp::SLUG], true)) {
             wp_enqueue_style('draco-insomnis-admin', plugins_url('assets/admin.css', DRACO_INSOMNIS_FILE), [], DRACO_INSOMNIS_VERSION);
         }
     }
