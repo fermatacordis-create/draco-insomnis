@@ -23,7 +23,7 @@ final class PasskeyLogin
 {
     public const OPTION = 'draco_passkey_login';
     private const COOKIE = 'draco_pkl';
-    private const NONCE = 'draco_pk_login';
+    public const NONCE = 'draco_pk_login';
     /** Before Draco's own steps (co-sign and the second step run last), after WordPress's password check. */
     private const PRIORITY = 30;
 
@@ -52,7 +52,7 @@ final class PasskeyLogin
         }
     }
 
-    private static function cid(): string
+    public static function cid(): string
     {
         $id = isset($_COOKIE[self::COOKIE]) ? sanitize_key(wp_unslash((string) $_COOKIE[self::COOKIE])) : '';
 

@@ -68,6 +68,7 @@ final class Mfa
         PasskeyScreen::register();
         AccountCard::register();
         PasskeyLogin::boot();
+        ShopLogin::boot();
     }
 
     /** This address failed too often lately (8 in 5 minutes): refused for 15 minutes. */
@@ -116,7 +117,7 @@ final class Mfa
     /** Everyone else may turn the second step on for themselves, with a passkey or the login app. */
     public static function optional(): bool
     {
-        return get_option(self::OPTION_OPTIONAL, 'no') === 'yes';
+        return get_option(self::OPTION_OPTIONAL, 'yes') === 'yes';
     }
 
     /** Not required of this person, but they turned it on: they have a passkey or the login app. */

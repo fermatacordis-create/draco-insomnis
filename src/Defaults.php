@@ -44,7 +44,7 @@ final class Defaults
         'draco_gate_comments' => 'yes',
         'draco_mfa_enabled' => 'no',
         'draco_mfa_who' => 'admins',
-        'draco_mfa_optional' => 'no',
+        'draco_mfa_optional' => 'yes',
         'draco_mfa_trust' => 'yes',
         'draco_passkey_login' => 'yes',
         'draco_guardia_csp_report' => 'no',
