@@ -137,7 +137,7 @@ final class Brand
             'draco-insomnis-shield' => [__('Anti-bot shield', 'draco-insomnis'), 'shield-alt', $on('draco_shield_enabled')],
             'draco-insomnis-forms' => [__('Forms and sign-ups', 'draco-insomnis'), 'feedback', $on('draco_gate_enabled')],
             'draco-insomnis-login' => [__('Two-step login', 'draco-insomnis'), 'lock', $on('draco_mfa_enabled')],
-            'draco-insomnis-firewall' => [__('Firewall', 'draco-insomnis'), 'privacy', $waf],
+            'draco-insomnis-firewall' => [__('Firewall', 'draco-insomnis') . ' (WAF)', 'privacy', $waf],
             'draco-insomnis-anticopy' => [__('Anti-copy', 'draco-insomnis'), 'hidden', $copy],
             'draco-insomnis-integrity' => [__('Vigía', 'draco-insomnis'), 'visibility', \DracoInsomnis\Guardia\Admin::state()],
             'draco-insomnis-mail' => [__('Site mail (SMTP)', 'draco-insomnis'), 'email-alt', \DracoInsomnis\Mail\Settings::active() ? 'on' : 'off'],

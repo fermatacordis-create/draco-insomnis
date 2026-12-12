@@ -26,7 +26,7 @@ final class Admin
 
     public static function menu(): void
     {
-        $title = __('Firewall', 'draco-insomnis');
+        $title = __('Firewall', 'draco-insomnis') . ' (WAF)'; // WAF is a name, the same in every language.
         if (Brand::nestedParent() !== '') {
             return; // Brand::menuNested() registers it inside the host plugin's menu.
         }
@@ -149,7 +149,7 @@ final class Admin
     {
         $on = get_option(Waf::OPTION_ENABLED, 'no') === 'yes';
         $mode = (string) get_option(Waf::OPTION_MODE, 'log');
-        Brand::open(__('Firewall', 'draco-insomnis'), __('Stops requests with the shape of an attack (database injection, reading server files, running code, scripts in links) and the scanners that look for weak spots. People who can edit the site are never inspected.', 'draco-insomnis'));
+        Brand::open(__('Firewall', 'draco-insomnis') . ' (WAF)', __('Stops requests with the shape of an attack (database injection, reading server files, running code, scripts in links) and the scanners that look for weak spots. People who can edit the site are never inspected.', 'draco-insomnis'));
         if (Input::get('result') === 'ok') {
             Brand::toast(__('Changes saved.', 'draco-insomnis'));
         }
