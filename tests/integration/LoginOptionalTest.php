@@ -29,9 +29,20 @@ final class LoginOptionalTest extends TestCase
         return (string) ob_get_clean();
     }
 
-    public function test_off_by_default_it_changes_nothing(): void
+    public function test_on_by_default_it_only_offers(): void
     {
         update_option('draco_mfa_enabled', 'yes');
+        $customer = $this->user('subscriber');
+        $this->assertTrue(Mfa::optional(), 'everyone may add a passkey unless the site switches it off');
+        $this->assertTrue(Mfa::canEnrol($customer));
+        $this->assertFalse(Mfa::appliesTo($customer), 'offered, never imposed');
+        $this->assertSame($customer, Mfa::afterPassword($customer, 'Long-Pass-123!'));
+    }
+
+    public function test_switched_off_it_changes_nothing(): void
+    {
+        update_option('draco_mfa_enabled', 'yes');
+        update_option(Mfa::OPTION_OPTIONAL, 'no');
         $customer = $this->user('subscriber');
         $this->assertFalse(Mfa::optional());
         $this->assertFalse(Mfa::canEnrol($customer));
@@ -73,6 +84,7 @@ final class LoginOptionalTest extends TestCase
     public function test_woocommerce_lets_them_into_the_two_screens_only(): void
     {
         update_option('draco_mfa_enabled', 'yes');
+        update_option(Mfa::OPTION_OPTIONAL, 'no');
         $customer = $this->user('subscriber');
         wp_set_current_user($customer->ID);
         $_GET['page'] = PasskeyScreen::SLUG;

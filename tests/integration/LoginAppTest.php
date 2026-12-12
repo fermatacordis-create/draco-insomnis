@@ -152,6 +152,7 @@ final class LoginAppTest extends TestCase
     public function test_nothing_to_set_up_without_the_two_step_login(): void
     {
         update_option('draco_mfa_enabled', 'yes');
+        update_option('draco_mfa_optional', 'no'); // the offer to everyone is on by default
         $html = $this->screen($this->user('subscriber'));
         $this->assertStringContainsString('nothing to set up here', $html);
         $this->assertStringNotContainsString('draco-app-begin', $html);
