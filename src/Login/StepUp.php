@@ -15,7 +15,7 @@ defined('ABSPATH') || exit;
  * A passkey before changing the site's code (docs/adr/0017, phase 1).
  *
  * Logging in is well guarded; what a session can do afterwards was not. Before a person installs, uploads,
- * updates, activates or edits a plugin or theme, or gives someone administrator, editor or shop-manager
+ * updates, activates, edits or deletes a plugin or theme, or gives someone administrator, editor or shop-manager
  * rights, Draco asks them to confirm it is them: with a passkey (a stolen cookie cannot produce one), the
  * login app, or, for someone with neither, a code by e-mail (the owner's choice; a setting turns it into
  * "not allowed"). Then the same person, in the same session, is not asked again for a few minutes, like
@@ -39,8 +39,8 @@ final class StepUp
 
     /** update.php and update-core.php actions that put new code on the site. */
     private const UPDATE_ACTIONS = ['install-plugin', 'upload-plugin', 'install-theme', 'upload-theme', 'upgrade-plugin', 'upgrade-theme', 'update-selected', 'update-selected-themes', 'do-core-upgrade', 'do-core-reinstall', 'do-plugin-upgrade', 'do-theme-upgrade'];
-    /** admin-ajax actions of the same kind (the "shiny" installs and updates, and the code editors' save). */
-    private const AJAX_ACTIONS = ['install-plugin', 'update-plugin', 'install-theme', 'update-theme', 'edit-theme-plugin-file'];
+    /** admin-ajax actions of the same kind (the "shiny" installs, updates and deletions, and the code editors' save). */
+    private const AJAX_ACTIONS = ['install-plugin', 'update-plugin', 'delete-plugin', 'install-theme', 'update-theme', 'delete-theme', 'edit-theme-plugin-file'];
     /** Capabilities that make a role "privileged": giving it to someone is asked for. */
     private const PRIVILEGED_CAPS = ['manage_options', 'edit_others_posts', 'manage_woocommerce', 'promote_users', 'edit_users', 'install_plugins', 'edit_plugins'];
 
@@ -152,9 +152,11 @@ final class StepUp
             case 'theme-editor.php':
                 return 'code';
             case 'plugins.php':
-                return in_array($action, ['activate', 'activate-selected'], true) ? 'code' : '';
+                // delete-selected: the row's «Delete» link, the bulk action, and the «Yes, delete these files» step.
+                return in_array($action, ['activate', 'activate-selected', 'delete-selected'], true) ? 'code' : '';
             case 'themes.php':
-                return $action === 'activate' ? 'code' : '';
+                // delete: a theme's «Delete» link; delete-selected: the network's themes list (multisite).
+                return in_array($action, ['activate', 'delete', 'delete-selected'], true) ? 'code' : '';
             case 'user-new.php':
                 return $method === 'POST' && self::privilegedRole((string) ($req['role'] ?? '')) ? 'role' : '';
             case 'users.php':
@@ -387,7 +389,7 @@ final class StepUp
         $id = (int) $user->ID;
         Brand::open(__('Confirm it is you', 'draco-insomnis'), sprintf(
             /* translators: %d: minutes */
-            __('You are about to change the site\'s code (install, update, activate or edit a plugin or theme) or give someone rights to change the site. Confirm it is you; for the next %d minutes you will not be asked again in this session.', 'draco-insomnis'),
+            __('You are about to change the site\'s code (install, update, activate, edit or delete a plugin or theme) or give someone rights to change the site. Confirm it is you; for the next %d minutes you will not be asked again in this session.', 'draco-insomnis'),
             self::minutes()
         ));
         $messages = [
