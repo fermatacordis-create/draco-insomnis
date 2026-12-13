@@ -2,6 +2,12 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## 0.4.13
+
+* Vigía — quantum readiness (ADR 0015, phases 1 and 2). A read-only card shows what cryptography the site's entry point presents today, seen from the server: the TLS version, the certificate's key, its validity and its chain, with a score over what could be observed (for example «70 / 70 observable») and a daily history. Post-quantum key agreement (such as X25519MLKEM768) is negotiated by the web server and PHP cannot see it, so it is shown as unknown and left out of the score; rows that cannot be observed are never counted as passed. Checked once a day and with «Check now». It does not count in the security posture score.
+* Warnings on that card, and one e-mail for each new one through Vigía's alerts: an RSA key shorter than 3072 bits, TLS 1.2 or older, and a certificate that expires in under 14 days or has expired. Certificates that renew by themselves (Let's Encrypt lasts 90 days) give no warning.
+* Draco only observes: it changes no TLS or server setting. Uninstalling removes what the card keeps.
+
 ## 0.4.12
 
 * Login — «Log in only with my passkey» (ADR 0009, addendum). A person who has a passkey can choose, in Users → Passkeys, that their account opens only with it: after the password the second step is the passkey alone, with no e-mail code, login app or backup code, and a trusted device is not enough. The confirmation before changing code then takes only the passkey too. «Log in with a passkey» without a password works as before; application passwords are not changed.

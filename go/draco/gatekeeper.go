@@ -57,7 +57,7 @@ type CrowdSecConfig struct {
 }
 
 // Version is the Draco Insomnis release this engine belongs to.
-const Version = "0.4.12"
+const Version = "0.4.13"
 
 // Sensitive path endings, besides any POST.
 var Sensitive = []string{
