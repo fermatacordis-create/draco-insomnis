@@ -94,4 +94,13 @@ final class GuardiaDiffTest extends TestCase
         $this->assertSame('upload_php', Diff::kindOf('upload_php|2026/11/a|b.php'));
         $this->assertSame('2026/11/a|b.php', Diff::keyOf('upload_php|2026/11/a|b.php'));
     }
+
+    public function test_a_new_uploads_file_that_cannot_do_anything_is_a_note(): void
+    {
+        $known = ['admin|owner' => self::k(Diff::PRESENT, 'x')];
+        $out = Diff::compare($known, ['admin|owner' => ['fp' => 'x'], 'upload_php|2026/12/index.php' => ['fp' => 'a', 'quiet' => true], 'upload_php|2026/12/x.php' => ['fp' => 'b'], 'upload_php|2026/12/y.php' => ['fp' => 'c', 'quiet' => true, 'danger' => true]], false);
+        $this->assertSame([Diff::INFO, Diff::MEDIUM, Diff::HIGH], array_column($out, 'severity'));
+        $out = Diff::compare($known, ['admin|owner' => ['fp' => 'x'], 'mu_plugin|z.php' => ['fp' => 'd', 'quiet' => true]], false);
+        $this->assertSame(Diff::HIGH, $out[0]['severity'], 'quiet only counts in uploads');
+    }
 }

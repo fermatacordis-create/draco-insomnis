@@ -13,7 +13,7 @@ defined('ABSPATH') || exit;
  * kinds at once and the files to read; advance() reads files until a deadline, so a scheduled scan can
  * go on in the next request where the last one stopped.
  *
- * @phpstan-type Job array{started: int, items: array<string, array{fp: string, danger?: bool}>, labels: array<string, string>,
+ * @phpstan-type Job array{started: int, items: array<string, array{fp: string, danger?: bool, quiet?: bool}>, labels: array<string, string>,
  *     partial: array<string, string>, truncated: bool, core: array{i: int, modified: array<string, string>}|null,
  *     uploads: array{base: string, files: list<string>, i: int},
  *     plugins?: array{list: list<array{slug: string, version: string, file: string}>, i: int, unchecked: list<string>}}
@@ -24,7 +24,7 @@ final class Inventory
     public const MAX_UPLOAD_FILES = 5000;
     /** Bytes of each uploads PHP file read to look for dangerous calls. */
     private const SNIFF = 262144;
-    private const PHP_EXT = '/\.(php\d?|phtml|phar|pht)$/i';
+    private const PHP_EXT = UploadsRules::PHP_NAME;
 
     /** @return Job */
     public static function start(): array
@@ -291,7 +291,7 @@ final class Inventory
 
     /**
      * @param array<string, string> $labels
-     * @return array<string, array{fp: string, danger?: bool}> every file and folder in mu-plugins
+     * @return array<string, array{fp: string, danger?: bool, quiet?: bool}> every file and folder in mu-plugins
      */
     private static function muPlugins(array &$labels): array
     {
@@ -429,17 +429,21 @@ final class Inventory
      * A file's fingerprint; with $sniff, whether it holds dangerous calls. Only for uploads: legitimate
      * mu-plugins and drop-ins may use those functions, and flagging them would only be noise.
      *
-     * @return array{fp: string, danger: bool}
+     * Quiet: a file that cannot do anything (CoreFiles::harmless), reported as a note.
+     *
+     * @return array{fp: string, danger: bool, quiet: bool}
      */
     private static function file(string $path, bool $sniff): array
     {
         $fp = (string) @hash_file('sha256', $path);
         $danger = false;
-        if ($sniff && preg_match(self::PHP_EXT, $path) === 1) {
+        $quiet = false;
+        if ($sniff && preg_match(self::PHP_EXT, basename($path)) === 1) {
             $head = @file_get_contents($path, false, null, 0, self::SNIFF);
             $danger = is_string($head) && Diff::dangerous($head);
+            $quiet = !$danger && is_string($head) && CoreFiles::harmless(basename($path), $head);
         }
 
-        return ['fp' => $fp, 'danger' => $danger];
+        return ['fp' => $fp, 'danger' => $danger, 'quiet' => $quiet];
     }
 }

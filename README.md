@@ -151,6 +151,8 @@ build.
   messages.
 - `src/Core/AdminWatch.php` — the administrators' list kept and compared, for the new-administrator
   e-mail of the editions without WordPress (`Guardia/AdminAlert`).
+- `src/Guardia/UploadsWatch.php` — every hour, only the names of the PHP files in uploads: one that the last
+  scan did not see starts the scan at once (it reports, e-mails and blocks as always; nothing is moved).
 - `src/Core/UploadsLock.php` — the `.htaccess` section that keeps PHP from running in a media folder,
   its probes and its undo, for the editions without WordPress's own (`Guardia/UploadsGuard`).
 - `src/Core/` — plain PHP, no CMS. The building blocks: scoring (`BotScore`), network lists

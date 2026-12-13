@@ -22,6 +22,9 @@ final class UploadsRules
     /** php, php5, php7, php8, phtml, phar, pht, phps, in any case, also before another extension (shell.php.jpg). */
     public const PATTERN = '\.([Pp][Hh][Pp][0-9]?|[Pp][Hh][Tt][Mm][Ll]|[Pp][Hh][Aa][Rr]|[Pp][Hh][Tt]|[Pp][Hh][Pp][Ss])(\.|$)';
 
+    /** The same names as a PHP regular expression on a file name, for what Vigía reads in uploads. */
+    public const PHP_NAME = '/\.(php\d?|phtml|phar|pht|phps)(\.|$)/i';
+
     public static function section(): string
     {
         return implode("\n", [

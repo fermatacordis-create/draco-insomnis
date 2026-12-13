@@ -55,6 +55,7 @@ final class Admin
         AdminAlert::register(); // docs/adr/0011: a new administrator is e-mailed at once
         ThirdParties::register(); // docs/adr/0012: the report-only content policy and its reports
         UploadsGuard::register(); // no PHP in the media folder runs from the web (5-dic-2026)
+        UploadsWatch::register(); // a new PHP file there starts a scan within the hour (13-dic-2026)
     }
 
     public static function menu(): void
