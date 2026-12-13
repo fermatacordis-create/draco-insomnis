@@ -4,7 +4,7 @@ Tags: security, firewall, anti-spam, login, smtp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.4.10
+Stable tag: 0.4.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -302,6 +302,9 @@ The list of common providers on that screen only fills in the form: nothing is d
 Service: the mail provider the administrator has an account with, under the terms and privacy policy the administrator accepted with that provider. Draco has no agreement with any of them.
 
 == Changelog ==
+
+= 0.4.11 =
+* Vigía: a new PHP file in the media folder is looked at within the hour, not at the next scan. It also reads names like shell.php.jpg, and a harmless index.php there is only a note.
 
 = 0.4.10 =
 * Login: deleting a plugin or theme now also asks the person to confirm it is them first, like installing or updating does.

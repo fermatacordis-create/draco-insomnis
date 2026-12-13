@@ -2,6 +2,12 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## 0.4.11
+
+* Vigía — a new PHP file in the media folder is looked at within the hour, not at the next scan (up to 12 hours later). Every hour Draco lists only the names of the PHP files in uploads, for 5 seconds at most; one the last scan did not see starts the scan at once, which reports, e-mails and, with «Block web shells by itself», blocks as always. Nothing is moved or deleted. Only once there is a baseline and Vigía scans by itself.
+* Vigía now reads every name the uploads rule refuses to run: also `shell.php.jpg`, `.phps` and `wp-config.php.bak`, which it did not list before. Such files already there may show up once.
+* A new PHP file in uploads that cannot do anything (an `index.php` «Silence is golden», static HTML) is a note, not a warning, so it sends no e-mail.
+
 ## 0.4.10
 
 * Login — the confirmation before changing code now also covers deleting: a plugin's or theme's «Delete», the bulk «Delete» on Plugins and its «Yes, delete these files» step, and the quick deletes of the Plugins and Themes screens (the REST routes were already covered). The confirmation screen and the setting's description say so, in every language.
