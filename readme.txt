@@ -111,7 +111,7 @@ Shows what an intruder changed to stay, and what comes back after you removed it
 
 * **Files against WordPress.org**: core, plugins and every installed theme; a modified file, or PHP the release does not ship, is high. Themes not on WordPress.org are watched, and yours can be marked as trusted.
 * **Seen by a visitor**: the home page and newest post, as a Windows computer, a Mac and a phone get them, for code from new sites and ClickFix lures. Optionally, visitors' browsers report new third-party sites.
-* **Also watched**: administrators (an e-mail at once for a new one), plugins, must-use plugins, drop-ins, wp-config.php, .htaccess, PHP in uploads (a new one is looked at within the hour, not at the next scan), tasks without code, and code injected into posts, widgets, options and post meta.
+* **Also watched**: administrators (an e-mail at once for a new one), plugins, must-use plugins, drop-ins, wp-config.php, .htaccess, PHP in uploads, tasks without code, and code injected into posts, widgets, options and post meta.
 * **Known vulnerabilities** (optional): Wordfence Intelligence (through OPNV), WPVulnerability or both.
 * **Baseline first**, reviewed once; then only what is new, changes or comes back, each return raising the level. Scans twice a day; e-mails what is medium or worse (optional).
 * **Clean up**: official copies, injected code removed, an unknown administrator's rights removed, plugins deactivated, tasks unscheduled. All undoable.
