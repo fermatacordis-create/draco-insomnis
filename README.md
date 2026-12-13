@@ -120,7 +120,12 @@ On WordPress it installs from [WordPress.org](https://wordpress.org/plugins/drac
   «Fix»: a rule in Draco's `.htaccess` section, `Options -Indexes`, hide user names, hide versions
   (`docs/adr/0005-guardia-exposure-and-fix.md`). A security posture score sums it all up — from 100 down,
   only subtraction, each cause with its points and where to fix it, capped at D while a critical problem is
-  open, no grade before Vigía's baseline (`docs/adr/0006-security-posture-score.md`).
+  open, no grade before Vigía's baseline (`docs/adr/0006-security-posture-score.md`). Quantum readiness,
+  read only: once a day one TLS connection from PHP to the site's own address records the TLS version,
+  the certificate chain, key and expiry, scored over what could be observed (post-quantum key agreement
+  is Unknown from PHP and left out), with a history and warnings for RSA 2048, TLS 1.2 or older and a
+  certificate expiring in under 90 days; it changes no TLS setting and is not part of the posture score
+  (`docs/adr/0015-post-quantum-readiness.md`).
 - **Overview** — every module at a glance, a checklist, and whether the site's PHP version still gets
   security updates.
 
@@ -154,6 +159,9 @@ build.
   e-mail of the editions without WordPress (`Guardia/AdminAlert`).
 - `src/Guardia/UploadsWatch.php` — every hour, only the names of the PHP files in uploads: one that the last
   scan did not see starts the scan at once (it reports, e-mails and blocks as always; nothing is moved).
+- `src/Guardia/Pqc.php` — quantum readiness, the pure part (score, warnings, daily history; unit-tested);
+  `PqcCheck.php` makes the daily TLS connection to the site's own address and mails new warnings, and
+  `PqcCard.php` is its read-only card in Vigía (`docs/adr/0015-post-quantum-readiness.md`).
 - `src/Core/UploadsLock.php` — the `.htaccess` section that keeps PHP from running in a media folder,
   its probes and its undo, for the editions without WordPress's own (`Guardia/UploadsGuard`).
 - `src/Core/` — plain PHP, no CMS. The building blocks: scoring (`BotScore`), network lists
@@ -489,6 +497,7 @@ bin/ci-http-smoke.sh                     # 403 pages, confirmation link, sign-up
 | `draco_insomnis_crawler_verified` | filter | `(null, $ip, $crawler)`: return `true`/`false` to decide a crawler check yourself (tests, a local list); `null` runs the DNS check. |
 | `draco_insomnis_menu_parent` | filter | Only for a copy bundled inside another plugin (`DRACO_INSOMNIS_BUNDLED`): the menu slug Draco hangs from, as one entry. The standalone plugin ignores it and keeps its own menu. |
 | `draco_insomnis_guardia_budget` | filter | Seconds of reading per request of Vigía's scheduled scan (default: half of `max_execution_time`, at most 20). |
+| `draco_insomnis_pqc_pre_observe` | filter | `(null, $host)`: return an observation array to use instead of Vigía's daily TLS connection for quantum readiness (tests, or a host that measures its entry point itself); `null` connects as usual. |
 | `draco_insomnis_mail_forgotten` | action | Fired when the SMTP connection is deleted; Draco switches the login code off here, since codes might not arrive. |
 
 Functions for a form Draco does not build (both do nothing while the anti-bot shield is off):
