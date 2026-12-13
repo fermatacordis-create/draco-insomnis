@@ -2,6 +2,13 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## 0.4.12
+
+* Login — «Log in only with my passkey» (ADR 0009, addendum). A person who has a passkey can choose, in Users → Passkeys, that their account opens only with it: after the password the second step is the passkey alone, with no e-mail code, login app or backup code, and a trusted device is not enough. The confirmation before changing code then takes only the passkey too. «Log in with a passkey» without a password works as before; application passwords are not changed.
+* It is the person's choice, never imposed. Switching it on needs the password and a ticked box under two warnings: never on a shared phone or computer (anyone who can unlock it could log in), and how to get back in if every device is lost. Switching it off needs the password. The person gets an e-mail both times.
+* It ends by itself with the last passkey: when the person removes it, or when an administrator uses «Remove the passkeys (lost phone)». Administrators also have the recovery file (ADR 0018). The filter `draco_insomnis_passkey_only_allowed` refuses it on a site.
+* Passkeys — a serious warning about shared devices above «Add a passkey», and a line in WooCommerce's invitation: only on a phone or computer that nobody else uses.
+
 ## 0.4.11
 
 * Vigía — a new PHP file in the media folder is looked at within the hour, not at the next scan (up to 12 hours later). Every hour Draco lists only the names of the PHP files in uploads, for 5 seconds at most; one the last scan did not see starts the scan at once, which reports, e-mails and, with «Block web shells by itself», blocks as always. Nothing is moved or deleted. Only once there is a baseline and Vigía scans by itself.
