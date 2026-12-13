@@ -57,7 +57,7 @@ final class Diff
 
     /**
      * @param array<string, array{state: string, fp: string, back: int}> $known   «kind|key» => what was stored
-     * @param array<string, array{fp: string, danger?: bool}>             $seen    «kind|key» => what this scan found
+     * @param array<string, array{fp: string, danger?: bool, quiet?: bool}>             $seen    «kind|key» => what this scan found
      * @param bool $baseline true when nothing is stored yet (first scan)
      * @return list<array{id: string, event: string, state: string, back: int, severity: string, fp: string}>
      */
@@ -67,9 +67,11 @@ final class Diff
         foreach ($seen as $id => $now) {
             $fp = (string) $now['fp'];
             $danger = !empty($now['danger']);
+            // An uploads PHP file that cannot do anything (an index.php «Silence is golden», static HTML): a note.
+            $quiet = !$danger && !empty($now['quiet']) && self::kindOf($id) === self::UPLOAD_PHP;
             if (!isset($known[$id])) {
                 $event = $baseline ? self::BASELINE : self::NEW;
-                $out[] = ['id' => $id, 'event' => $event, 'state' => self::PRESENT, 'back' => 0, 'severity' => $baseline ? ($danger ? self::HIGH : self::INFO) : self::newSeverity(self::kindOf($id), $danger, $fp), 'fp' => $fp];
+                $out[] = ['id' => $id, 'event' => $event, 'state' => self::PRESENT, 'back' => 0, 'severity' => $baseline || $quiet ? ($danger ? self::HIGH : self::INFO) : self::newSeverity(self::kindOf($id), $danger, $fp), 'fp' => $fp];
                 continue;
             }
             $was = $known[$id];

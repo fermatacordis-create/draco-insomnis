@@ -155,7 +155,7 @@ final class Scanner
     private static function finish(array $job, bool $auto): array
     {
         Store::ensure();
-        /** @var array<string, array{fp: string, danger?: bool}> $seen */
+        /** @var array<string, array{fp: string, danger?: bool, quiet?: bool}> $seen */
         $seen = $job['items'];
         /** @var array<string, string> $labels */
         $labels = $job['labels'];
@@ -300,7 +300,7 @@ final class Scanner
      * their baseline, not news.
      *
      * @param array<string, array{state: string, fp: string, back: int}> $known
-     * @param array<string, array{fp: string, danger?: bool}>             $seen
+     * @param array<string, array{fp: string, danger?: bool, quiet?: bool}>             $seen
      * @param callable(string): bool $isFirst which items take a new baseline
      * @return list<array{id: string, event: string, state: string, back: int, severity: string, fp: string}>
      */
@@ -316,7 +316,7 @@ final class Scanner
      * is their new baseline, recorded but not alerted, unless it holds dangerous calls.
      *
      * @param list<array{id: string, event: string, state: string, back: int, severity: string, fp: string}> $events
-     * @param array<string, array{fp: string, danger?: bool}> $seen
+     * @param array<string, array{fp: string, danger?: bool, quiet?: bool}> $seen
      * @param list<string> $prefixes «theme_file|<slug>/» of each updated theme
      * @return list<array{id: string, event: string, state: string, back: int, severity: string, fp: string}>
      */

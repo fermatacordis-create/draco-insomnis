@@ -100,6 +100,7 @@ final class Plugin
         wp_clear_scheduled_hook(\DracoInsomnis\Guardia\Advisories\Advisories::HOOK);
         // The media folder's section stays while Draco is switched off, like Guardia's blocks; uninstalling removes it.
         wp_clear_scheduled_hook(\DracoInsomnis\Guardia\UploadsGuard::HOOK);
+        wp_clear_scheduled_hook(\DracoInsomnis\Guardia\UploadsWatch::HOOK);
         // Early protection leaves the server's files with Draco (the stub stays: see Firewall\Early).
         wp_clear_scheduled_hook(\DracoInsomnis\Firewall\Early::HOOK_VERIFY);
         if (\DracoInsomnis\Firewall\Early::enabled()) {
