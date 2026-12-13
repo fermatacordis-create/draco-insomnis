@@ -181,7 +181,7 @@ ClickFix is a fake «verify you are human» box on a hacked site that copies a c
 
 = Is my site ready for post-quantum cryptography? =
 
-Vigía's «Quantum readiness» card shows what can be observed. Once a day Draco opens one connection from your server to your own site's address and records the TLS version, the certificate, its key and its expiry, with a score over what it could see and a history. It warns, and e-mails once, about an RSA 2048 key, TLS 1.2 or older, and a certificate that expires in under 90 days. Post-quantum key agreement (such as X25519MLKEM768) is negotiated by the web server and PHP cannot see it, so it is shown as unknown and left out of the score. Draco never changes TLS or server settings, nothing is sent to anyone else, and this score is not part of the security posture.
+Vigía's «Quantum readiness» card shows what can be observed. Once a day Draco opens one connection from your server to your own site's address and records the TLS version, the certificate, its key and its expiry, with a score over what it could see and a history. It warns, and e-mails once, about an RSA 2048 key, TLS 1.2 or older, and a certificate that expires in under 14 days (Let's Encrypt's 90-day certificates renew well before that). Post-quantum key agreement (such as X25519MLKEM768) is negotiated by the web server and PHP cannot see it, so it is shown as unknown and left out of the score. Draco never changes TLS or server settings, nothing is sent to anyone else, and this score is not part of the security posture.
 
 = What is early protection? =
 

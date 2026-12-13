@@ -65,13 +65,13 @@ final class GuardiaPqcTest extends TestCase
 
     public function test_warnings_are_mailed_once_per_change(): void
     {
-        $this->site('1.2', ['key' => 'rsa', 'bits' => 2048, 'curve' => '', 'sig' => 'sha256WithRSAEncryption', 'to' => time() + 30 * DAY_IN_SECONDS]);
+        $this->site('1.2', ['key' => 'rsa', 'bits' => 2048, 'curve' => '', 'sig' => 'sha256WithRSAEncryption', 'to' => time() + 10 * DAY_IN_SECONDS]);
         PqcCheck::run();
         $mails = $this->readinessMails();
         $this->assertCount(1, $mails);
         $this->assertStringContainsString('RSA 2048', $mails[0]['message']);
         $this->assertStringContainsString('TLS 1.2', $mails[0]['message']);
-        $this->assertStringContainsString('under 90 days', $mails[0]['message']);
+        $this->assertStringContainsString('under 14 days', $mails[0]['message']);
         $this->assertSame([['date' => gmdate('Y-m-d'), 'score' => 10, 'observable' => 70]], PqcCheck::history());
 
         PqcCheck::run(); // the same: no second e-mail, and still one point today
@@ -86,6 +86,19 @@ final class GuardiaPqcTest extends TestCase
         $this->site('1.2', []); // back: a new change
         PqcCheck::run();
         $this->assertCount(2, $this->readinessMails());
+    }
+
+    public function test_a_lets_encrypt_certificate_15_days_from_expiry_is_full_points_and_13_days_warns(): void
+    {
+        $this->site('1.3', ['to' => time() + 15 * DAY_IN_SECONDS]);
+        PqcCheck::run();
+        $this->assertSame(70, PqcCheck::history()[0]['score']);
+        $this->assertSame([], $this->readinessMails());
+        $this->site('1.3', ['to' => time() + 13 * DAY_IN_SECONDS]);
+        PqcCheck::run();
+        $this->assertSame(60, PqcCheck::history()[0]['score']);
+        $this->assertCount(1, $this->readinessMails());
+        $this->assertSame(['soon'], get_option(PqcCheck::OPTION_ALERTED));
     }
 
     public function test_the_email_switch_is_respected(): void
@@ -126,7 +139,7 @@ final class GuardiaPqcTest extends TestCase
 
     public function test_the_card_shows_unknown_rows_as_not_counted(): void
     {
-        $this->site('1.3', ['to' => time() + 60 * DAY_IN_SECONDS]);
+        $this->site('1.3', ['to' => time() + 10 * DAY_IN_SECONDS]);
         PqcCheck::run();
         if (!function_exists('submit_button')) {
             require_once ABSPATH . 'wp-admin/includes/template.php';
@@ -139,7 +152,7 @@ final class GuardiaPqcTest extends TestCase
         $this->assertStringContainsString('Unknown (not visible from PHP)', $html);
         $this->assertStringContainsString('not counted', $html);
         $this->assertStringContainsString('ECDSA P-256', $html);
-        $this->assertStringContainsString('in under 90 days', $html);
+        $this->assertStringContainsString('in under 14 days', $html);
         $this->assertStringContainsString('data-do="pqc_now"', $html);
         $this->assertStringNotContainsString('quantum encryption', strtolower($html));
     }

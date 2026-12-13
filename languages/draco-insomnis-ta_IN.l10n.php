@@ -1517,7 +1517,7 @@ return array (
     'Only on a phone or computer that nobody else uses.' => 'வேறு யாரும் பயன்படுத்தாத தொலைபேசி அல்லது கணினியில் மட்டும்.',
     'RSA %s key in the certificate: ECDSA, or RSA 3072 or longer, is the stronger choice.' => 'சான்றிதழில் RSA %s விசை: ECDSA அல்லது 3072 பிட் அல்லது அதற்கு மேற்பட்ட RSA வலுவான தேர்வு.',
     'TLS %s at the entry point: TLS 1.3 is the version that post-quantum key agreement needs.' => 'நுழைவு இடத்தில் TLS %s: பிந்தைய குவாண்டம் விசை ஒப்பந்தத்துக்குத் தேவையான பதிப்பு TLS 1.3.',
-    'The certificate expires on %s, in under 90 days.' => 'சான்றிதழ் %s அன்று காலாவதியாகிறது, 90 நாட்களுக்குள்.',
+    'The certificate expires on %s, in under 14 days.' => 'சான்றிதழ் %s அன்று காலாவதியாகிறது, 14 நாட்களுக்குள்.',
     'The certificate expired on %s.' => 'சான்றிதழ் %s அன்று காலாவதியானது.',
     'Quantum readiness: something to look at' => 'பிந்தைய குவாண்டம் தயார்நிலை: பார்க்க வேண்டிய ஒன்று உள்ளது',
     'Vigía\'s daily look at the certificate and TLS of %s found:' => '%s இன் சான்றிதழ் மற்றும் TLS மீது Vigía செய்த தினசரி சோதனையில் கண்டது:',

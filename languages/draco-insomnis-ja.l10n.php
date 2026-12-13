@@ -1517,7 +1517,7 @@ return array (
     'Only on a phone or computer that nobody else uses.' => 'ほかの誰も使わないスマートフォンやパソコンでのみ。',
     'RSA %s key in the certificate: ECDSA, or RSA 3072 or longer, is the stronger choice.' => '証明書の鍵が RSA %s です。ECDSA、または 3072 ビット以上の RSA のほうが強力です。',
     'TLS %s at the entry point: TLS 1.3 is the version that post-quantum key agreement needs.' => '入口で TLS %s です。耐量子の鍵合意に必要なのは TLS 1.3 です。',
-    'The certificate expires on %s, in under 90 days.' => '証明書は %s に期限切れになります（90 日未満）。',
+    'The certificate expires on %s, in under 14 days.' => '証明書は %s に期限切れになります（14 日未満）。',
     'The certificate expired on %s.' => '証明書は %s に期限切れになりました。',
     'Quantum readiness: something to look at' => '耐量子暗号への備え: 確認したい点があります',
     'Vigía\'s daily look at the certificate and TLS of %s found:' => '%s の証明書と TLS に対する Vigía の毎日の確認で、次の点が見つかりました:',

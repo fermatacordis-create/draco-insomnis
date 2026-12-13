@@ -1517,7 +1517,7 @@ return array (
     'Only on a phone or computer that nobody else uses.' => 'Sa phone o computer lang na walang ibang gumagamit.',
     'RSA %s key in the certificate: ECDSA, or RSA 3072 or longer, is the stronger choice.' => 'RSA %s na susi sa sertipiko: mas matibay na pagpipilian ang ECDSA, o RSA na 3072 bit pataas.',
     'TLS %s at the entry point: TLS 1.3 is the version that post-quantum key agreement needs.' => 'TLS %s sa entry point: TLS 1.3 ang bersyong kailangan ng post-quantum na key agreement.',
-    'The certificate expires on %s, in under 90 days.' => 'Mag-e-expire ang sertipiko sa %s, wala nang 90 araw.',
+    'The certificate expires on %s, in under 14 days.' => 'Mag-e-expire ang sertipiko sa %s, wala nang 14 araw.',
     'The certificate expired on %s.' => 'Nag-expire ang sertipiko noong %s.',
     'Quantum readiness: something to look at' => 'Kahandaan sa post-quantum: may dapat tingnan',
     'Vigía\'s daily look at the certificate and TLS of %s found:' => 'Nakita ng araw-araw na pagsusuri ng Vigía sa sertipiko at TLS ng %s:',

@@ -1517,7 +1517,7 @@ return array (
     'Only on a phone or computer that nobody else uses.' => 'Hanya di ponsel atau komputer yang tidak dipakai orang lain.',
     'RSA %s key in the certificate: ECDSA, or RSA 3072 or longer, is the stronger choice.' => 'Kunci RSA %s di sertifikat: ECDSA, atau RSA 3072 bit ke atas, adalah pilihan yang lebih kuat.',
     'TLS %s at the entry point: TLS 1.3 is the version that post-quantum key agreement needs.' => 'TLS %s di titik masuk: TLS 1.3 adalah versi yang dibutuhkan kesepakatan kunci pascakuantum.',
-    'The certificate expires on %s, in under 90 days.' => 'Sertifikat kedaluwarsa pada %s, kurang dari 90 hari lagi.',
+    'The certificate expires on %s, in under 14 days.' => 'Sertifikat kedaluwarsa pada %s, kurang dari 14 hari lagi.',
     'The certificate expired on %s.' => 'Sertifikat kedaluwarsa pada %s.',
     'Quantum readiness: something to look at' => 'Kesiapan pascakuantum: ada yang perlu dilihat',
     'Vigía\'s daily look at the certificate and TLS of %s found:' => 'Pemeriksaan harian Vigía atas sertifikat dan TLS %s menemukan:',

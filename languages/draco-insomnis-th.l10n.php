@@ -1517,7 +1517,7 @@ return array (
     'Only on a phone or computer that nobody else uses.' => 'เฉพาะบนโทรศัพท์หรือคอมพิวเตอร์ที่ไม่มีคนอื่นใช้',
     'RSA %s key in the certificate: ECDSA, or RSA 3072 or longer, is the stronger choice.' => 'คีย์ RSA %s ในใบรับรอง: ECDSA หรือ RSA ตั้งแต่ 3072 บิตขึ้นไปเป็นตัวเลือกที่แข็งแรงกว่า',
     'TLS %s at the entry point: TLS 1.3 is the version that post-quantum key agreement needs.' => 'TLS %s ที่จุดเข้า: TLS 1.3 คือเวอร์ชันที่การตกลงคีย์หลังควอนตัมต้องใช้',
-    'The certificate expires on %s, in under 90 days.' => 'ใบรับรองจะหมดอายุวันที่ %s ภายในไม่ถึง 90 วัน',
+    'The certificate expires on %s, in under 14 days.' => 'ใบรับรองจะหมดอายุวันที่ %s ภายในไม่ถึง 14 วัน',
     'The certificate expired on %s.' => 'ใบรับรองหมดอายุแล้วเมื่อวันที่ %s',
     'Quantum readiness: something to look at' => 'ความพร้อมหลังควอนตัม: มีสิ่งที่ควรดู',
     'Vigía\'s daily look at the certificate and TLS of %s found:' => 'การตรวจรายวันของ Vigía ต่อใบรับรองและ TLS ของ %s พบว่า:',

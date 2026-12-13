@@ -124,7 +124,7 @@ On WordPress it installs from [WordPress.org](https://wordpress.org/plugins/drac
   read only: once a day one TLS connection from PHP to the site's own address records the TLS version,
   the certificate chain, key and expiry, scored over what could be observed (post-quantum key agreement
   is Unknown from PHP and left out), with a history and warnings for RSA 2048, TLS 1.2 or older and a
-  certificate expiring in under 90 days; it changes no TLS setting and is not part of the posture score
+  certificate expiring in under 14 days; it changes no TLS setting and is not part of the posture score
   (`docs/adr/0015-post-quantum-readiness.md`).
 - **Overview** — every module at a glance, a checklist, and whether the site's PHP version still gets
   security updates.

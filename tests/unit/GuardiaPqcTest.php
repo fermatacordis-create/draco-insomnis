@@ -29,18 +29,19 @@ final class GuardiaPqcTest extends TestCase
         return array_column($s['warnings'], 'value', 'code');
     }
 
-    public function test_the_fleet_today_scores_over_70_with_ml_kem_unknown(): void
+    public function test_the_fleet_today_scores_70_of_70_with_ml_kem_unknown(): void
     {
         $s = Pqc::score($this->obs(), self::NOW);
         $this->assertSame(Pqc::PASS, $s['rows']['tls']['state']);
         $this->assertSame(Pqc::PASS, $s['rows']['key']['state']);
-        $this->assertSame(Pqc::PARTIAL, $s['rows']['validity']['state']); // Let's Encrypt: 80 days left
+        // Let's Encrypt, 80 of its 90 days left: renewed automatically long before 14 days, so full points.
+        $this->assertSame(Pqc::PASS, $s['rows']['validity']['state']);
         $this->assertSame(Pqc::UNKNOWN, $s['rows']['mlkem']['state']);
         $this->assertSame(Pqc::UNKNOWN, $s['rows']['mldsa']['state']);
-        $this->assertSame(60, $s['score']);
+        $this->assertSame(70, $s['score']);
         $this->assertSame(70, $s['observable']);
         $this->assertSame(80, $s['days']);
-        $this->assertSame([Pqc::W_SOON], array_keys($this->codes($s)));
+        $this->assertSame([], $s['warnings']);
     }
 
     public function test_ecdsa_is_strong(): void
@@ -75,7 +76,7 @@ final class GuardiaPqcTest extends TestCase
         $s = Pqc::score($this->obs(['key' => '', 'bits' => 0, 'curve' => '']), self::NOW);
         $this->assertSame(Pqc::FAIL, $s['rows']['key']['state']);
         $this->assertSame(70, $s['observable']);
-        $this->assertSame([Pqc::W_SOON], array_keys($this->codes($s)));
+        $this->assertSame([], $s['warnings']);
     }
 
     public function test_tls_1_3_scores_and_1_2_warns(): void
@@ -110,13 +111,14 @@ final class GuardiaPqcTest extends TestCase
 
     public function test_validity_valid_soon_and_expired(): void
     {
-        $valid = Pqc::score($this->obs(['to' => self::NOW + 90 * self::DAY]), self::NOW);
+        $this->assertSame(14, Pqc::SOON_DAYS);
+        $valid = Pqc::score($this->obs(['to' => self::NOW + 14 * self::DAY]), self::NOW);
         $this->assertSame(20, $valid['rows']['validity']['points']);
         $this->assertSame([], $valid['warnings']);
 
-        $soon = Pqc::score($this->obs(['to' => self::NOW + 89 * self::DAY]), self::NOW);
+        $soon = Pqc::score($this->obs(['to' => self::NOW + 14 * self::DAY - 1]), self::NOW);
         $this->assertSame(10, $soon['rows']['validity']['points']);
-        $this->assertSame([Pqc::W_SOON => (string) (self::NOW + 89 * self::DAY)], $this->codes($soon));
+        $this->assertSame([Pqc::W_SOON], array_keys($this->codes($soon)));
 
         $expired = Pqc::score($this->obs(['to' => self::NOW - self::DAY]), self::NOW);
         $this->assertSame(Pqc::FAIL, $expired['rows']['validity']['state']);
@@ -124,6 +126,24 @@ final class GuardiaPqcTest extends TestCase
         $this->assertSame(-1, $expired['days']);
         $this->assertSame([Pqc::W_EXPIRED], array_keys($this->codes($expired)));
         $this->assertSame(70, $expired['observable']);
+    }
+
+    public function test_15_days_left_is_full_points_without_a_warning(): void
+    {
+        $s = Pqc::score($this->obs(['to' => self::NOW + 15 * self::DAY]), self::NOW);
+        $this->assertSame(Pqc::PASS, $s['rows']['validity']['state']);
+        $this->assertSame(20, $s['rows']['validity']['points']);
+        $this->assertSame(15, $s['days']);
+        $this->assertSame([], $s['warnings']);
+    }
+
+    public function test_13_days_left_is_half_points_and_a_warning(): void
+    {
+        $s = Pqc::score($this->obs(['to' => self::NOW + 13 * self::DAY]), self::NOW);
+        $this->assertSame(Pqc::PARTIAL, $s['rows']['validity']['state']);
+        $this->assertSame(10, $s['rows']['validity']['points']);
+        $this->assertSame(13, $s['days']);
+        $this->assertSame([Pqc::W_SOON => (string) (self::NOW + 13 * self::DAY)], $this->codes($s));
     }
 
     public function test_unknown_or_unchecked_expiry_is_zero_never_a_pass(): void

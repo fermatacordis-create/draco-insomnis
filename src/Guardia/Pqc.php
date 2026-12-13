@@ -24,7 +24,7 @@ final class Pqc
     public const MLKEM_POINTS = 15;
     public const MLDSA_POINTS = 15;
     /** Under this many days a certificate takes half the validity points and warns (phase 2). */
-    public const SOON_DAYS = 90;
+    public const SOON_DAYS = 14;
     /** RSA keys this long or longer are strong. */
     public const STRONG_RSA_BITS = 3072;
     /** Points of history kept: two years, one a day. */

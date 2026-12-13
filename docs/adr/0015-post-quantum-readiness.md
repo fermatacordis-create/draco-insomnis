@@ -5,6 +5,7 @@
 - **Status:** accepted by the owner, 2026-12-09. Phases 1 and 2 implemented in #232. Numbered 0015 because 0014 is the server edition's web set-up (#202).
 - **Scope:** Draco Insomnis for WordPress (standalone and bundled in OPNV WP). Draco Server and Draco Agent (ADR 0013) can observe more; see 2.8. No edition is authorised to change TLS.
 - **Inputs:** the owner's decision of 2026-12-09: readiness is audit, inventory, compliance, observability and history. Draco does not implement post-quantum algorithms and does not change the host's TLS. Corrected on 2026-12-09 after review: what PHP can and cannot observe (2.2, 2.3, 2.4).
+- **Note, 13-dic-2026:** the owner lowered the certificate-expiry threshold from 90 to 14 days (2.3, 2.4, 2.6). Certificates are now short-lived and renewed automatically (Let's Encrypt's last 90 days), so with 90 days every such site would always warn and lose points.
 
 ## 1. Context
 
@@ -77,7 +78,7 @@ It needs no external dependency, no SaaS call and no root. It works on shared ho
 
 - RSA 2048
 - TLS 1.2 or older
-- certificates close to expiry (under 90 days)
+- certificates close to expiry (under 14 days; 90 until 13-dic-2026)
 
 «PQC not observable» is **not** an alert: on shared hosting it would show on every site for something the owner cannot change. It is a line on the card.
 
@@ -109,7 +110,7 @@ Draco recognises their identifiers (OIDs) with `openssl_x509_parse`. It does not
 Rules:
 - **TLS row.** Only an observed TLS 1.3 takes the 25 points. TLS 1.2, anything older, or TLS not observed scores 0. TLS 1.2 is also a Phase 2 alert.
 - **Key row.** RSA 2048 does not take the strong-key points; it is a Phase 2 alert.
-- **Validity row.** 20 when the certificate is observed, currently valid, and expires in 90 days or more. Under 90 days the row is 10 and the card warns. Expired, or expiry not observed, is 0.
+- **Validity row.** 20 when the certificate is observed, currently valid, and expires in 14 days or more. Under 14 days the row is 10 and the card warns (90 days until 13-dic-2026: see the note at the top). Expired, or expiry not observed, is 0.
 - **Rows that cannot be observed.** A row Draco cannot observe is **left out of the total**, not counted as 0. The card shows the score over what could be observed, for example «58 / 70 observable», and lists the rows left out as Unknown. Two sites can then be compared fairly, and the number never claims a check that did not happen.
 - **What the plugin can reach today.** From WordPress the reachable total is 70 (TLS, key, validity). The Phase 3 row is Unknown (2.2). The Phase 4 row becomes observable as soon as Phase 4 ships, because certificates are readable from PHP.
 - **OpenSSL linked into PHP** is shown under «Environment» and scores nothing (2.2).
@@ -137,21 +138,21 @@ Same pattern as the read-only cards in Integrity (ADR 0012): no switch that bloc
 
 ```text
 Quantum Readiness
-Score: 58 / 70 observable
+Score: 35 / 70 observable
 Measured at: entry point (Cloudflare)
 TLS          TLS 1.3
 Key          RSA 2048
-Validity     expires in 67 days
+Validity     expires in 12 days
 ML-KEM       Unknown (not visible from PHP)
 ML-DSA       Not observed
 Environment: PHP's OpenSSL 3.5.5 (client side, not scored)
 Warnings:
-  Certificate expires in 67 days
+  Certificate expires in 12 days
   RSA 2048 detected
 History:
-  2026-12-01  55 / 70
-  2026-12-05  58 / 70
-  2026-12-09  58 / 70
+  2026-12-01  45 / 70
+  2026-12-05  45 / 70
+  2026-12-09  35 / 70
 ```
 
 The copy says «readiness», «observed», «not observed» and «unknown». It never says «quantum encryption».

@@ -1517,7 +1517,7 @@ return array (
     'Only on a phone or computer that nobody else uses.' => 'Yalnızca başka kimsenin kullanmadığı bir telefonda veya bilgisayarda.',
     'RSA %s key in the certificate: ECDSA, or RSA 3072 or longer, is the stronger choice.' => 'Sertifikada RSA %s anahtarı: ECDSA ya da 3072 bit veya daha uzun RSA daha güçlü bir seçimdir.',
     'TLS %s at the entry point: TLS 1.3 is the version that post-quantum key agreement needs.' => 'Giriş noktasında TLS %s: kuantum sonrası anahtar anlaşmasının ihtiyaç duyduğu sürüm TLS 1.3\'tür.',
-    'The certificate expires on %s, in under 90 days.' => 'Sertifikanın süresi %s tarihinde, 90 günden kısa sürede doluyor.',
+    'The certificate expires on %s, in under 14 days.' => 'Sertifikanın süresi %s tarihinde, 14 günden kısa sürede doluyor.',
     'The certificate expired on %s.' => 'Sertifikanın süresi %s tarihinde doldu.',
     'Quantum readiness: something to look at' => 'Kuantum sonrası hazırlık: bakılacak bir şey var',
     'Vigía\'s daily look at the certificate and TLS of %s found:' => 'Vigía\'nın %s için sertifika ve TLS günlük denetimi şunları buldu:',

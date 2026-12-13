@@ -1517,7 +1517,7 @@ return array (
     'Only on a phone or computer that nobody else uses.' => 'केवल ऐसे फ़ोन या कंप्यूटर पर जिसे कोई और इस्तेमाल नहीं करता।',
     'RSA %s key in the certificate: ECDSA, or RSA 3072 or longer, is the stronger choice.' => 'प्रमाणपत्र में RSA %s कुंजी: ECDSA, या 3072 बिट या उससे लंबी RSA, अधिक मज़बूत विकल्प है।',
     'TLS %s at the entry point: TLS 1.3 is the version that post-quantum key agreement needs.' => 'प्रवेश बिंदु पर TLS %s: पोस्ट-क्वांटम कुंजी समझौते को TLS 1.3 की ज़रूरत है।',
-    'The certificate expires on %s, in under 90 days.' => 'प्रमाणपत्र %s को समाप्त हो रहा है, 90 दिन से कम में।',
+    'The certificate expires on %s, in under 14 days.' => 'प्रमाणपत्र %s को समाप्त हो रहा है, 14 दिन से कम में।',
     'The certificate expired on %s.' => 'प्रमाणपत्र %s को समाप्त हो गया।',
     'Quantum readiness: something to look at' => 'पोस्ट-क्वांटम तैयारी: देखने लायक कुछ है',
     'Vigía\'s daily look at the certificate and TLS of %s found:' => '%s के प्रमाणपत्र और TLS की Vigía की रोज़ की जाँच में यह मिला:',

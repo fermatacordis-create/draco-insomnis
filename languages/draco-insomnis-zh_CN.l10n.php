@@ -1517,7 +1517,7 @@ return array (
     'Only on a phone or computer that nobody else uses.' => '仅限没有其他人使用的手机或电脑。',
     'RSA %s key in the certificate: ECDSA, or RSA 3072 or longer, is the stronger choice.' => '证书使用 RSA %s 密钥：ECDSA，或 3072 位及以上的 RSA，是更强的选择。',
     'TLS %s at the entry point: TLS 1.3 is the version that post-quantum key agreement needs.' => '入口处为 TLS %s：后量子密钥协商需要的是 TLS 1.3。',
-    'The certificate expires on %s, in under 90 days.' => '证书将于 %s 到期，不到 90 天。',
+    'The certificate expires on %s, in under 14 days.' => '证书将于 %s 到期，不到 14 天。',
     'The certificate expired on %s.' => '证书已于 %s 到期。',
     'Quantum readiness: something to look at' => '后量子就绪度：有需要查看的地方',
     'Vigía\'s daily look at the certificate and TLS of %s found:' => 'Vigía 每日对 %s 的证书和 TLS 的检查发现：',

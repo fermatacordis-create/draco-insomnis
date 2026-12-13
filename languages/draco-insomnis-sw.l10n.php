@@ -1517,7 +1517,7 @@ return array (
     'Only on a phone or computer that nobody else uses.' => 'Tu kwenye simu au kompyuta isiyotumiwa na mtu mwingine yeyote.',
     'RSA %s key in the certificate: ECDSA, or RSA 3072 or longer, is the stronger choice.' => 'Ufunguo wa RSA %s kwenye cheti: ECDSA, au RSA ya biti 3072 au zaidi, ni chaguo imara zaidi.',
     'TLS %s at the entry point: TLS 1.3 is the version that post-quantum key agreement needs.' => 'TLS %s kwenye mlango wa kuingia: TLS 1.3 ndilo toleo ambalo makubaliano ya funguo ya baada ya kwantamu yanahitaji.',
-    'The certificate expires on %s, in under 90 days.' => 'Cheti kinaisha muda tarehe %s, chini ya siku 90 kutoka sasa.',
+    'The certificate expires on %s, in under 14 days.' => 'Cheti kinaisha muda tarehe %s, chini ya siku 14 kutoka sasa.',
     'The certificate expired on %s.' => 'Cheti kiliisha muda tarehe %s.',
     'Quantum readiness: something to look at' => 'Utayari wa baada ya kwantamu: kuna jambo la kuangalia',
     'Vigía\'s daily look at the certificate and TLS of %s found:' => 'Ukaguzi wa kila siku wa Vigía kwenye cheti na TLS ya %s umepata:',

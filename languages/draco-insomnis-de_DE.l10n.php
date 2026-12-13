@@ -1517,7 +1517,7 @@ return array (
     'Only on a phone or computer that nobody else uses.' => 'Nur auf einem Handy oder Computer, den sonst niemand benutzt.',
     'RSA %s key in the certificate: ECDSA, or RSA 3072 or longer, is the stronger choice.' => 'RSA-%s-Schlüssel im Zertifikat: ECDSA oder RSA mit 3072 Bit oder mehr ist die stärkere Wahl.',
     'TLS %s at the entry point: TLS 1.3 is the version that post-quantum key agreement needs.' => 'TLS %s am Eingangspunkt: TLS 1.3 ist die Version, die eine Post-Quanten-Schlüsselvereinbarung braucht.',
-    'The certificate expires on %s, in under 90 days.' => 'Das Zertifikat läuft am %s ab, in weniger als 90 Tagen.',
+    'The certificate expires on %s, in under 14 days.' => 'Das Zertifikat läuft am %s ab, in weniger als 14 Tagen.',
     'The certificate expired on %s.' => 'Das Zertifikat ist am %s abgelaufen.',
     'Quantum readiness: something to look at' => 'Post-Quanten-Bereitschaft: etwas zum Ansehen',
     'Vigía\'s daily look at the certificate and TLS of %s found:' => 'Vigías tägliche Prüfung von Zertifikat und TLS von %s hat Folgendes gefunden:',

@@ -1517,7 +1517,7 @@ return array (
     'Only on a phone or computer that nobody else uses.' => 'Chỉ trên điện thoại hoặc máy tính không ai khác dùng.',
     'RSA %s key in the certificate: ECDSA, or RSA 3072 or longer, is the stronger choice.' => 'Khóa RSA %s trong chứng chỉ: ECDSA, hoặc RSA từ 3072 bit trở lên, là lựa chọn mạnh hơn.',
     'TLS %s at the entry point: TLS 1.3 is the version that post-quantum key agreement needs.' => 'TLS %s tại điểm vào: TLS 1.3 là phiên bản mà thỏa thuận khóa hậu lượng tử cần.',
-    'The certificate expires on %s, in under 90 days.' => 'Chứng chỉ hết hạn vào %s, còn chưa đến 90 ngày.',
+    'The certificate expires on %s, in under 14 days.' => 'Chứng chỉ hết hạn vào %s, còn chưa đến 14 ngày.',
     'The certificate expired on %s.' => 'Chứng chỉ đã hết hạn vào %s.',
     'Quantum readiness: something to look at' => 'Mức sẵn sàng hậu lượng tử: có điều cần xem',
     'Vigía\'s daily look at the certificate and TLS of %s found:' => 'Lần kiểm tra hằng ngày của Vigía đối với chứng chỉ và TLS của %s phát hiện:',

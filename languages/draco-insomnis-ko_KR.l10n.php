@@ -1517,7 +1517,7 @@ return array (
     'Only on a phone or computer that nobody else uses.' => '다른 사람이 쓰지 않는 휴대폰이나 컴퓨터에서만.',
     'RSA %s key in the certificate: ECDSA, or RSA 3072 or longer, is the stronger choice.' => '인증서 키가 RSA %s입니다. ECDSA 또는 3072비트 이상의 RSA가 더 강력한 선택입니다.',
     'TLS %s at the entry point: TLS 1.3 is the version that post-quantum key agreement needs.' => '진입점에서 TLS %s입니다. 양자내성 키 합의에 필요한 버전은 TLS 1.3입니다.',
-    'The certificate expires on %s, in under 90 days.' => '인증서가 %s에 만료됩니다(90일 미만).',
+    'The certificate expires on %s, in under 14 days.' => '인증서가 %s에 만료됩니다(14일 미만).',
     'The certificate expired on %s.' => '인증서가 %s에 만료되었습니다.',
     'Quantum readiness: something to look at' => '양자내성 암호 준비도: 살펴볼 것이 있습니다',
     'Vigía\'s daily look at the certificate and TLS of %s found:' => '%s의 인증서와 TLS에 대한 Vigía의 일일 확인에서 다음을 찾았습니다:',

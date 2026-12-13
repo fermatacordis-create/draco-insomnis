@@ -1517,7 +1517,7 @@ return array (
     'Only on a phone or computer that nobody else uses.' => 'فقط روی گوشی یا رایانه‌ای که کس دیگری از آن استفاده نمی‌کند.',
     'RSA %s key in the certificate: ECDSA, or RSA 3072 or longer, is the stronger choice.' => 'کلید RSA %s در گواهی: ECDSA یا RSA با ۳۰۷۲ بیت یا بیشتر انتخاب قوی‌تری است.',
     'TLS %s at the entry point: TLS 1.3 is the version that post-quantum key agreement needs.' => 'TLS %s در نقطهٔ ورود: TLS 1.3 نسخه‌ای است که توافق کلید پساکوانتومی به آن نیاز دارد.',
-    'The certificate expires on %s, in under 90 days.' => 'گواهی در %s منقضی می‌شود، کمتر از ۹۰ روز دیگر.',
+    'The certificate expires on %s, in under 14 days.' => 'گواهی در %s منقضی می‌شود، کمتر از ۱۴ روز دیگر.',
     'The certificate expired on %s.' => 'گواهی در %s منقضی شد.',
     'Quantum readiness: something to look at' => 'آمادگی پساکوانتومی: چیزی برای نگاه کردن',
     'Vigía\'s daily look at the certificate and TLS of %s found:' => 'بررسی روزانهٔ Vigía روی گواهی و TLS سایت %s این موارد را یافت:',

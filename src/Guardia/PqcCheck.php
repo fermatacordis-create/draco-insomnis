@@ -10,7 +10,7 @@ defined('ABSPATH') || exit;
  * Post-quantum readiness (docs/adr/0015), phases 1 and 2: once a day Draco opens one TLS connection from
  * PHP to the site's own address and keeps what it showed (protocol, cipher, certificate chain), a point of
  * history, and an e-mail when a warning appears (RSA under 3072 bits, TLS 1.2 or older, a certificate
- * expiring in under 90 days or expired). Read only: no TLS or server setting is changed, nothing is sent
+ * expiring in under 14 days or expired). Read only: no TLS or server setting is changed, nothing is sent
  * anywhere else, and it does not feed the security posture (ADR 0006).
  */
 final class PqcCheck
@@ -222,7 +222,7 @@ final class PqcCheck
                 return sprintf(__('TLS %s at the entry point: TLS 1.3 is the version that post-quantum key agreement needs.', 'draco-insomnis'), $w['value']);
             case Pqc::W_SOON:
                 /* translators: %s: date */
-                return sprintf(__('The certificate expires on %s, in under 90 days.', 'draco-insomnis'), gmdate('Y-m-d', (int) $w['value']));
+                return sprintf(__('The certificate expires on %s, in under 14 days.', 'draco-insomnis'), gmdate('Y-m-d', (int) $w['value']));
             case Pqc::W_EXPIRED:
                 /* translators: %s: date */
                 return sprintf(__('The certificate expired on %s.', 'draco-insomnis'), gmdate('Y-m-d', (int) $w['value']));

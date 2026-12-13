@@ -1517,7 +1517,7 @@ return array (
     'Only on a phone or computer that nobody else uses.' => 'শুধু এমন ফোন বা কম্পিউটারে যা আর কেউ ব্যবহার করে না।',
     'RSA %s key in the certificate: ECDSA, or RSA 3072 or longer, is the stronger choice.' => 'সার্টিফিকেটে RSA %s কী: ECDSA, অথবা ৩০৭২ বিট বা তার বেশি RSA, বেশি শক্তিশালী পছন্দ।',
     'TLS %s at the entry point: TLS 1.3 is the version that post-quantum key agreement needs.' => 'প্রবেশ বিন্দুতে TLS %s: পোস্ট-কোয়ান্টাম কী চুক্তির জন্য দরকার TLS 1.3।',
-    'The certificate expires on %s, in under 90 days.' => 'সার্টিফিকেটের মেয়াদ %s তারিখে শেষ হবে, ৯০ দিনের কম সময়ে।',
+    'The certificate expires on %s, in under 14 days.' => 'সার্টিফিকেটের মেয়াদ %s তারিখে শেষ হবে, ১৪ দিনের কম সময়ে।',
     'The certificate expired on %s.' => 'সার্টিফিকেটের মেয়াদ %s তারিখে শেষ হয়েছে।',
     'Quantum readiness: something to look at' => 'পোস্ট-কোয়ান্টাম প্রস্তুতি: দেখার মতো কিছু আছে',
     'Vigía\'s daily look at the certificate and TLS of %s found:' => '%s-এর সার্টিফিকেট ও TLS নিয়ে Vigía-র দৈনিক যাচাইয়ে পাওয়া গেছে:',
