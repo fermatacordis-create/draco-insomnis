@@ -98,6 +98,30 @@ The Laravel edition has no login screen of its own: the application has one (the
 4. Laravel: migration, routes, script, component, middleware, tests.
 5. Texts, translations, README and readme.txt, the privacy page («nothing leaves the server»); release 0.3.0.
 
+## Addendum (13-dic-2026): «Log in only with my passkey»
+
+**Why.** With a passkey, the password alone was never enough: the login asks for the second step. But
+that step can also be the code by e-mail or the login app, so a stolen password **and** a stolen mailbox
+(or an app enrolled by the thief) still open the account.
+
+**What.** A person who has a passkey may choose, in Users → Passkeys, that their account opens only with
+it (`PasskeyOnly`, user meta `_draco_passkey_only`):
+
+- After the password, the second step is only the passkey: no code by e-mail, no login app, no backup
+  code, and a trusted device is not enough. A form that asks for another way is refused and the passkey
+  step starts again. «Log in with a passkey» works as before.
+- The confirmation before changing code (ADR 0017) takes only the passkey too.
+- Switching it on needs the password and a box ticked under two warnings: never add a passkey on a device
+  other people use (anyone who can unlock it could log in), and the way back if every device is lost.
+  Switching it off needs the password. The person is told by e-mail both times.
+- It is never imposed, and it ends by itself with the last passkey: removing it, or an administrator
+  removing the passkeys for a lost phone, switches it off. For an administrator, the recovery file
+  (ADR 0018) is also a way back. A site can refuse it with `draco_insomnis_passkey_only_allowed`.
+- Application passwords (integrations) are not changed: they are their own credentials, made from the
+  dashboard behind the confirmation.
+
+The warning about shared devices is also shown above «Add a passkey» and in WooCommerce's invitation.
+
 ## Not now
 
 - **Passkeys required for some roles:** a policy for later, once people have them.

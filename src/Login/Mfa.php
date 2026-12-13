@@ -164,7 +164,8 @@ final class Mfa
             return $user; // CoSign @99 already redirected, or require a fresh login.
         }
         // Trusted device skips the e-mail code only — never administrator co-signature.
-        if (get_option(self::OPTION_TRUST, 'yes') === 'yes' && TrustedDevice::isValid((int) $user->ID)) {
+        // Not for someone who logs in only with a passkey: the device is not the passkey.
+        if (get_option(self::OPTION_TRUST, 'yes') === 'yes' && !PasskeyOnly::on((int) $user->ID) && TrustedDevice::isValid((int) $user->ID)) {
             if (CoSign::satisfiedFor((int) $user->ID)) {
                 CoSign::markMfaCompleted((int) $user->ID, true);
             }
@@ -306,6 +307,11 @@ final class Mfa
             check_admin_referer(self::ACTION);
             if ($row === null) {
                 $errors->add('expired', __('The code has expired. Log in again.', 'draco-insomnis'));
+            } elseif ($row['factor'] !== 'passkey' && PasskeyOnly::on($row['user_id']) || PasskeyOnly::on($row['user_id']) && (!empty($_POST['resend']) || !empty($_POST['recovery']) || !empty($_POST['use_email']) || !empty($_POST['use_app']))) {
+                // Only the passkey: no other way is sent or checked, whatever the form says.
+                $errors->add('passkey_only', __('This account confirms only with its passkey.', 'draco-insomnis'));
+                $row = Challenge::create($row['user_id'], Challenge::newCode(), $row['auth_id'], 'passkey');
+                self::setCookie($row['id'], time() + Challenge::TTL);
             } elseif (!empty($_POST['resend']) || !empty($_POST['recovery']) || !empty($_POST['use_email'])) {
                 $user = get_userdata($row['user_id']);
                 if (!empty($_POST['recovery']) && !Recovery::useRecovery($row['user_id'])) {
@@ -474,12 +480,16 @@ final class Mfa
         }
         echo '<p class="forgetmenot"><label><input type="checkbox" name="remember" value="1"> ' . esc_html__('Remember me', 'draco-insomnis') . '</label></p>';
         echo '<div class="submit" style="clear:both;padding-top:8px">' . Passkeys::button('get', $options, __('Use my passkey', 'draco-insomnis'), 'button button-primary button-large', $auto) . '</div></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Passkeys::button escapes
-        echo '<form action="' . $action . '" method="post" style="margin-top:8px;padding:0 24px;background:none;box-shadow:none;border:0">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above
-        wp_nonce_field(self::ACTION);
-        if (AppFactor::enabled((int) $user->ID) && !AppFactor::loginBlocked((int) $user->ID)) {
-            echo '<button type="submit" name="use_app" value="1" class="button-link">' . esc_html__('Use my login app instead', 'draco-insomnis') . '</button><br>';
+        if (PasskeyOnly::on((int) $user->ID)) {
+            echo '<p style="margin-top:8px;padding:0 24px">' . esc_html(__('This account confirms only with its passkey.', 'draco-insomnis')) . '</p>';
+        } else {
+            echo '<form action="' . $action . '" method="post" style="margin-top:8px;padding:0 24px;background:none;box-shadow:none;border:0">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above
+            wp_nonce_field(self::ACTION);
+            if (AppFactor::enabled((int) $user->ID) && !AppFactor::loginBlocked((int) $user->ID)) {
+                echo '<button type="submit" name="use_app" value="1" class="button-link">' . esc_html__('Use my login app instead', 'draco-insomnis') . '</button><br>';
+            }
+            echo '<button type="submit" name="use_email" value="1" class="button-link" style="margin-top:8px">' . esc_html__('Send the code by e-mail instead', 'draco-insomnis') . '</button></form>';
         }
-        echo '<button type="submit" name="use_email" value="1" class="button-link" style="margin-top:8px">' . esc_html__('Send the code by e-mail instead', 'draco-insomnis') . '</button></form>';
         self::fileWay('margin-top:8px;padding:0 24px');
         echo '<script>' . Passkeys::script() . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed script
     }

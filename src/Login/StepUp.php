@@ -325,6 +325,9 @@ final class StepUp
 
                 return 'ok';
             case 'app':
+                if (PasskeyOnly::on($userId)) {
+                    return 'denied';
+                }
                 if (!AppFactor::enabled($userId) || AppFactor::check($userId, Input::post('code')) === '') {
                     Mfa::recordFailure();
 
@@ -380,7 +383,7 @@ final class StepUp
     {
         $id = (int) $user->ID;
 
-        return self::withoutPasskey() === 'email' && !(Passkeys::available() && Passkeys::has($id)) && !AppFactor::enabled($id);
+        return self::withoutPasskey() === 'email' && !(Passkeys::available() && Passkeys::has($id)) && !AppFactor::enabled($id) && !PasskeyOnly::on($id);
     }
 
     public static function render(): void
@@ -406,7 +409,7 @@ final class StepUp
             Brand::notice($messages[$result][0], $messages[$result][1]);
         }
         $passkey = Passkeys::available() && Passkeys::has($id);
-        $app = AppFactor::enabled($id);
+        $app = AppFactor::enabled($id) && !PasskeyOnly::on($id);
         Brand::card('lock', __('Confirm', 'draco-insomnis'));
         if ($passkey) {
             $options = Passkeys::webauthn(true)->requestOptions(Passkeys::newChallenge('stepup_' . $id), Passkeys::ids($id));

@@ -191,6 +191,10 @@ Not the plugin's code, but it shields it. With Known vulnerabilities on (Vigía)
 
 Yes, with Two-step login on: each person adds them in Users → Passkeys (the site must use HTTPS). On new sites every user is offered one, not only administrators; with WooCommerce, customers find the button in My account too. After the password the login asks for the passkey; «Log in with a passkey» on the login page needs no password at all. Passkeys only work on your site, so a fake login page cannot catch them, and the site keeps only their public keys.
 
+= Can an account open only with its passkey? =
+
+Yes, if the person chooses it: Users → Passkeys → «Log in only with my passkey». Then the password, even with the code by e-mail or the login app, is not enough: only the passkey opens the account. Never add a passkey on a device other people use: anyone who can unlock that device could log in. If every device with the passkey is lost, an administrator removes the passkeys and the account accepts the password and the other ways again.
+
 = Why does Draco ask for my passkey before installing a plugin? =
 
 A stolen session (a copied cookie) is enough to install a plugin with hidden code. So with Two-step login on, installing, updating, activating, editing or deleting plugins and themes, and giving someone an administrator role, ask the person to confirm with their passkey, login app or a code by e-mail. One confirmation covers the next 10 minutes. Login → «Ask for a passkey before changing code» switches it off.

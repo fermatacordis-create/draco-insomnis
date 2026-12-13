@@ -185,6 +185,9 @@ final class Passkeys
             return false;
         }
         $left === [] ? delete_user_meta($userId, self::META) : update_user_meta($userId, self::META, $left);
+        if ($left === []) {
+            PasskeyOnly::set($userId, false); // no passkey left: «only with my passkey» ends with it
+        }
 
         return true;
     }
@@ -193,6 +196,7 @@ final class Passkeys
     {
         $n = count(self::all($userId));
         delete_user_meta($userId, self::META);
+        PasskeyOnly::set($userId, false);
 
         return $n;
     }

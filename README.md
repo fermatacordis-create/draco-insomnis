@@ -71,7 +71,8 @@ On WordPress it installs from [WordPress.org](https://wordpress.org/plugins/drac
   encrypted) with ten one-time backup codes; the e-mail code stays as the way back (docs/adr/0003).
   And passkeys (Users → Passkeys): first as the second step, and «Log in with a passkey» without a
   password when the passkey checks the person; checked on the server with no library, only the public
-  key is kept (docs/adr/0009). Identity stays on WordPress; see `docs/identity/`.
+  key is kept (docs/adr/0009). A person can choose «Log in only with my passkey»: then the password,
+  even with the code by e-mail or the app, is not enough. Identity stays on WordPress; see `docs/identity/`.
   Who must use it: administrators, everyone who can edit content, or every user. An optional switch
   lets everyone else turn it on for themselves with a passkey or the app; with WooCommerce they do it
   from a card in My account → Account details.
