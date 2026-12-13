@@ -56,6 +56,7 @@ final class Admin
         ThirdParties::register(); // docs/adr/0012: the report-only content policy and its reports
         UploadsGuard::register(); // no PHP in the media folder runs from the web (5-dic-2026)
         UploadsWatch::register(); // a new PHP file there starts a scan within the hour (13-dic-2026)
+        PqcCheck::register(); // docs/adr/0015: quantum readiness, read only, once a day
     }
 
     public static function menu(): void
@@ -123,6 +124,9 @@ final class Admin
         } elseif ($do === 'csp') {
             update_option(ThirdParties::OPTION_CSP, empty($_POST['csp']) ? 'no' : 'yes', true);
             $result = 'csp';
+        } elseif ($do === 'pqc_now') {
+            PqcCheck::run();
+            $result = 'pqc';
         } elseif ($do === 'trust_theme' || $do === 'untrust_theme') {
             // docs/adr/0012: a theme that is not on wordpress.org, said to be the site's own.
             Store::ensure();
@@ -202,6 +206,7 @@ final class Admin
             $entry = in_array(substr($result, 2), [Package::CODE_SENT, Package::CODE_WRONG], true) ? $name : '';
         }
         $anchor = $result === 'a_' . Confirm::SENT || $result === 'a_' . Confirm::WRONG ? '#draco-autoblock' : (str_starts_with($result, 'g_') ? '#draco-requests' : (in_array($result, ['advisories', 'vpatch', 'vpatch_no'], true) ? '#draco-advisories' : (str_starts_with($result, 'q_') || str_starts_with($result, 'r_') || str_starts_with($result, 'c_') || str_starts_with($result, 'p_') || str_starts_with($result, 'x_') || str_starts_with($result, 'd_') ? '#draco-quarantine' : (str_starts_with($result, 'b_') || str_starts_with($result, 'u_') || str_starts_with($result, 'w_') || str_starts_with($result, 'e_') || str_starts_with($result, 'k_') || str_starts_with($result, 'm_') ? '#draco-findings' : (str_starts_with($result, 'a_') ? '#draco-autoblock' : '')))));
+        $anchor = $result === 'pqc' ? '#draco-pqc' : $anchor;
         wp_safe_redirect(admin_url('admin.php?page=' . self::SLUG . '&result=' . $result . (($extra ?? '') !== '' ? '&extra=' . $extra : '') . (($entry ?? '') !== '' ? '&entry=' . $entry : '')) . $anchor);
         exit;
     }
@@ -707,6 +712,7 @@ final class Admin
         // docs/adr/0012
         Cards::thirdParties(static fn (string $do): string => self::form($do));
         Cards::clam();
+        PqcCard::render(static fn (string $do): string => self::form($do)); // docs/adr/0015
         self::quarantineCard();
         self::switchedOffCard();
         self::bulkScript();
@@ -977,6 +983,8 @@ final class Admin
             ];
             [$type, $text] = $texts[$result] ?? ['error', __('That is not possible for this finding now (or it was already done).', 'draco-insomnis')];
             Brand::notice($type, $text);
+        } elseif ($result === 'pqc') {
+            Brand::notice('success', __('Quantum readiness checked.', 'draco-insomnis'));
         } elseif ($result === 'csp') {
             Brand::notice('success', ThirdParties::cspOn() ? __('Reports are on: visitors\' browsers will report sites that are not on the list. Nothing is blocked.', 'draco-insomnis') : __('Reports are off.', 'draco-insomnis'));
         } elseif (str_starts_with($result, 't_')) {
