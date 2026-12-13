@@ -4,7 +4,7 @@ Tags: security, firewall, anti-spam, login, smtp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.4.12
+Stable tag: 0.4.13
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -310,6 +310,9 @@ The list of common providers on that screen only fills in the form: nothing is d
 Service: the mail provider the administrator has an account with, under the terms and privacy policy the administrator accepted with that provider. Draco has no agreement with any of them.
 
 == Changelog ==
+
+= 0.4.13 =
+* Vigía: a read-only «Quantum readiness» card (TLS version, certificate key and validity, a score over what can be observed and a daily history), with warnings for weak keys, old TLS and certificates about to expire.
 
 = 0.4.12 =
 * Login: each person can choose «Log in only with my passkey» (no e-mail code or login app as the second step), with a serious warning about shared devices.
