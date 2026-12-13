@@ -81,9 +81,35 @@ final class PasskeyScreen
                 AppFactor::tell($user, 'passkey_removed', sprintf(__('The passkey «%s» was removed from your account.', 'draco-insomnis'), (string) $pk['name']));
                 $result = 'removed';
             }
+        } elseif ($do === 'only_on' || $do === 'only_off') {
+            $result = self::only($user, $do === 'only_on');
         }
         wp_safe_redirect(admin_url('users.php?page=' . self::SLUG . '&result=' . $result));
         exit;
+    }
+
+    /** «Log in only with my passkey»: on needs the password and the warning read; off needs the password. */
+    private static function only(\WP_User $user, bool $on): string
+    {
+        $id = (int) $user->ID;
+        $password = isset($_POST['password']) && is_string($_POST['password']) ? wp_unslash($_POST['password']) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.NonceVerification.Missing -- a password, compared as typed; the nonce was checked in save()
+        if ($on && !PasskeyOnly::canChoose($id)) {
+            return 'missing';
+        }
+        if ($on && Input::post('understood') !== '1') {
+            return 'mustagree';
+        }
+        if (!wp_check_password($password, (string) $user->user_pass, $id)) {
+            Mfa::recordFailure();
+
+            return 'badpassword_only';
+        }
+        PasskeyOnly::set($id, $on);
+        AppFactor::tell($user, $on ? 'passkey_only_on' : 'passkey_only_off', $on
+            ? __('Your account now opens only with a passkey: the password alone, the code by e-mail and the login app are no longer accepted. If this was not you, contact the site administrator at once.', 'draco-insomnis')
+            : __('Your account accepts the password with the code by e-mail or the login app again.', 'draco-insomnis'));
+
+        return $on ? 'only_on' : 'only_off';
     }
 
     private static function add(\WP_User $user): string
@@ -150,6 +176,9 @@ final class PasskeyScreen
         if ($n > 0) {
             /* translators: %d: number of passkeys */
             echo '<p>' . esc_html(sprintf(__('Passkeys: %d', 'draco-insomnis'), $n)) . '</p>';
+            if (PasskeyOnly::on($id)) {
+                echo '<p>' . esc_html__('This person logs in only with a passkey. Removing the passkeys lets them log in with the password and the other second steps again.', 'draco-insomnis') . '</p>';
+            }
             $url = wp_nonce_url(add_query_arg(['action' => self::RESET, 'user' => $id], admin_url('admin-post.php')), self::RESET . '_' . $id);
             echo '<p><a class="button" href="' . esc_url($url) . '" onclick="return confirm(' . esc_attr((string) wp_json_encode(__('Remove all of this person\'s passkeys? They log in with their password and the other second steps until they add new ones.', 'draco-insomnis'))) . ')">' . esc_html__('Remove the passkeys (lost phone)', 'draco-insomnis') . '</a></p>';
         } else {
@@ -174,6 +203,10 @@ final class PasskeyScreen
             'badpassword' => ['error', __('Wrong password. Nothing was removed.', 'draco-insomnis')],
             'missing' => ['error', __('That passkey is no longer there.', 'draco-insomnis')],
             'cancelled' => ['warning', __('Cancelled.', 'draco-insomnis')],
+            'only_on' => ['success', __('Done: your account now opens only with your passkey.', 'draco-insomnis')],
+            'only_off' => ['success', __('The other ways to log in work again.', 'draco-insomnis')],
+            'mustagree' => ['error', __('Tick the box to confirm you read the warning. Nothing changed.', 'draco-insomnis')],
+            'badpassword_only' => ['error', __('Wrong password. Nothing changed.', 'draco-insomnis')],
             'nokey' => ['warning', __('No passkey was added. Pressing Enter does not add one: type the name if you want, then press «Add a passkey» and confirm on your device.', 'draco-insomnis')],
         ];
         Brand::open(__('Passkeys', 'draco-insomnis'), __('A passkey is a key kept by your phone, computer or a security key, unlocked with your fingerprint, face or PIN. It only works on this site, so a fake page cannot catch it, and this site keeps only its public half.', 'draco-insomnis'));
@@ -217,6 +250,7 @@ final class PasskeyScreen
             Brand::emptyRow(5, __('No passkeys yet. Your second step is the login app or a code by e-mail.', 'draco-insomnis'), 'info');
         }
         echo '</tbody></table></div>';
+        Brand::notice('warning', __('Never add a passkey on a computer, tablet or phone that other people use (family, work, a library or an internet café). Anyone who can unlock that device with its PIN, fingerprint or face could log in to your account without a password. If you did, remove that passkey here now.', 'draco-insomnis'));
         if (count($list) < Passkeys::MAX) {
             $site = wp_specialchars_decode((string) get_bloginfo('name'), ENT_QUOTES);
             $options = Passkeys::webauthn(false)->creationOptions(
@@ -234,6 +268,9 @@ final class PasskeyScreen
             echo '</form>';
         }
         Brand::cardEnd();
+        if (PasskeyOnly::canChoose($id)) {
+            self::onlyCard($id);
+        }
         Brand::card('lightbulb', __('Good to know', 'draco-insomnis'), '', '', 'info');
         echo '<ul class="draco-list">';
         foreach ([
@@ -247,6 +284,27 @@ final class PasskeyScreen
         echo '</ul>';
         Brand::cardEnd();
         Brand::close();
+    }
+
+    /** «Log in only with my passkey»: what it does, the warnings, and the switch (with the password). */
+    private static function onlyCard(int $id): void
+    {
+        $on = PasskeyOnly::on($id);
+        Brand::card('shield', __('Log in only with my passkey', 'draco-insomnis'), $on
+            ? __('On: your account opens only with a passkey. The password alone, the code by e-mail and the login app are not accepted.', 'draco-insomnis')
+            : __('Switch it on and your account opens only with a passkey: a stolen password, even with your e-mail, is not enough.', 'draco-insomnis'), Brand::pill(Brand::stateLabel($on ? 'on' : 'off'), $on ? 'on' : 'off'));
+        if (!$on) {
+            Brand::notice('error', __('Never add a passkey on a computer, tablet or phone that other people use (family, work, a library or an internet café). Anyone who can unlock that device with its PIN, fingerprint or face could log in to your account without a password. If you did, remove that passkey here now.', 'draco-insomnis'));
+            Brand::notice('warning', __('If you lose every device that holds your passkey, only an administrator of this site can let you back in, by removing your passkeys. Add a second passkey (another device, or a security key) before you switch this on.', 'draco-insomnis'));
+        }
+        self::open($on ? 'only_off' : 'only_on', 'draco-pk-only');
+        if (!$on) {
+            echo '<p><label><input type="checkbox" name="understood" value="1" required> ' . esc_html__('I understand: my passkeys are only on devices that only I use, and I know how to get back in if I lose them.', 'draco-insomnis') . '</label></p>';
+        }
+        echo '<div class="draco-field"><label>' . esc_html__('Your password', 'draco-insomnis') . ' <input type="password" name="password" autocomplete="current-password" required></label></div>';
+        submit_button($on ? __('Allow the other ways again', 'draco-insomnis') : __('Log in only with my passkey', 'draco-insomnis'), $on ? 'secondary' : 'primary', 'submit', false);
+        echo '</form>';
+        Brand::cardEnd();
     }
 
     /** Enter in the name field does not send the form: it says to press the button, and points at it. */

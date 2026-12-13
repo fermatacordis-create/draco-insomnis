@@ -63,6 +63,6 @@ final class ShopLogin
             return;
         }
         echo '<p class="draco-pk-invite">' . esc_html__('Log in faster next time: add a passkey and use your fingerprint, face or PIN instead of your password.', 'draco-insomnis')
-            . ' <a href="' . esc_url(admin_url('users.php?page=' . PasskeyScreen::SLUG)) . '">' . esc_html__('Add a passkey', 'draco-insomnis') . '</a></p>';
+            . ' <a href="' . esc_url(admin_url('users.php?page=' . PasskeyScreen::SLUG)) . '">' . esc_html__('Add a passkey', 'draco-insomnis') . '</a><br><strong>' . esc_html__('Only on a phone or computer that nobody else uses.', 'draco-insomnis') . '</strong></p>';
     }
 }
