@@ -2,6 +2,12 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## 0.4.14
+
+* Strict mode — its screen now explains what it does: what it protects you from, what is locked while it is on, what keeps working, how to change something with an unlock file, what you need before switching it on, the way out in an emergency and when to use it.
+* Settings — every option now says in plain words what it does and what it can break. Among them: the country filter can shut you out of the login when you log in from somewhere new; «Log only» still refuses blocked addresses and applies the failed-login limit; «Only approved accounts» shuts the others out at once and forgets every approval when switched off; co-sign needs a second person for every administrator's login; the visitor address applies to all of Draco; unconfirmed messages and accounts are deleted after 48 hours; the plugin shield can stop a vulnerable plugin's forms for visitors; the pace limit can reach shared networks. Each lock-out risk names its way back in wp-config.php. Less jargon everywhere, in every language.
+* «Withdraw approval» now asks before it acts, and «Make new backup codes» says the old ones stop working. The Overview shows the co-sign and firewall lines only when those are on. No behaviour changed.
+
 ## 0.4.13
 
 * Vigía — quantum readiness (ADR 0015, phases 1 and 2). A read-only card shows what cryptography the site's entry point presents today, seen from the server: the TLS version, the certificate's key, its validity and its chain, with a score over what could be observed (for example «70 / 70 observable») and a daily history. Post-quantum key agreement (such as X25519MLKEM768) is negotiated by the web server and PHP cannot see it, so it is shown as unknown and left out of the score; rows that cannot be observed are never counted as passed. Checked once a day and with «Check now». It does not count in the security posture score.
