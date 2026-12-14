@@ -71,19 +71,20 @@ final class Admin
         wp_nonce_field(self::ACTION);
         echo '<input type="hidden" name="action" value="' . esc_attr(self::ACTION) . '">';
         echo '<div class="draco-grid">';
-        Brand::card('rest-api', __('Content API', 'draco-insomnis'), __('WordPress publishes every post, page and image as JSON at /wp-json/wp/v2/, which lets anyone download the whole site in a few requests. This closes those reads to anonymous visitors; the pages themselves stay public.', 'draco-insomnis'), $pill($rest));
+        Brand::card('rest-api', __('Content API', 'draco-insomnis'), __('WordPress publishes every post, page and image as data at /wp-json/wp/v2/, which lets anyone download the whole site in a few requests. «Block» closes those reads to visitors who are not logged in, while the pages stay public: theme features that load posts with JavaScript (load more, live search, sliders), apps and other sites reading your posts stop working for them. Start with «Log only» and add the routes they use below.', 'draco-insomnis'), $pill($rest));
         Brand::modes('rest', $rest, $modes());
         echo '<div class="draco-field"><label for="draco_allow">' . esc_html__('Routes that stay open', 'draco-insomnis') . '</label>';
         echo '<textarea id="draco_allow" name="allow" rows="4" class="large-text code" placeholder="/wp/v2/posts">' . esc_textarea((string) get_option(Guard::OPTION_REST_ALLOW, '')) . '</textarea>';
         echo '<p class="description">' . esc_html__('One per line, for example /wp/v2/posts if your theme loads more posts with JavaScript. The log below shows which routes visitors really use. Other APIs (forms, shop, embeds) are never affected.', 'draco-insomnis') . '</p></div>';
         Brand::cardEnd();
 
-        Brand::card('performance', __('Pace', 'draco-insomnis'), __('More pages per minute than a person reads get "429 Too many requests" for the rest of that minute. Google, Bing, Apple and Yandex are recognised by their reverse DNS and never limited; a program that only pretends to be them is.', 'draco-insomnis'), $pill($rate));
+        Brand::card('performance', __('Pace', 'draco-insomnis'), __('Limits how many pages one address can ask for in a minute; over the limit, visitors see «Too many requests» until the minute ends. A school, an office or a phone network can share one address, and among robots only Google, Bing, Apple and Yandex are never limited: uptime monitors, link previews of social networks and SEO tools are. Start with «Log only».', 'draco-insomnis'), $pill($rate));
         Brand::modes('rate', $rate, $modes());
         $ip = (int) get_option(Guard::OPTION_RATE_IP, Guard::DEFAULT_RATE_IP);
         $net = (int) get_option(Guard::OPTION_RATE_NET, Guard::DEFAULT_RATE_NET);
         echo '<div class="draco-inline"><div class="draco-field"><label for="draco-rate-ip">' . esc_html__('Pages per minute from one address', 'draco-insomnis') . '</label><input id="draco-rate-ip" type="number" min="10" name="rate_ip" value="' . esc_attr((string) $ip) . '" class="small-text"></div>';
         echo '<div class="draco-field"><label for="draco-rate-net">' . esc_html__('Pages per minute from one network (the 256 addresses around it)', 'draco-insomnis') . '</label><input id="draco-rate-net" type="number" min="10" name="rate_net" value="' . esc_attr((string) $net) . '" class="small-text"></div></div>';
+        echo '<p class="draco-hint">' . esc_html__('Defaults: 120 per address and 600 per network. Lower numbers stop copiers sooner but catch more real people.', 'draco-insomnis') . '</p>';
         echo '<p class="draco-hint">' . esc_html__('Only requests that reach WordPress count: images, styles and pages served by a cache do not. Each counted request writes two small counters, so on a very busy site without an object cache keep this off or in log mode.', 'draco-insomnis') . '</p>';
         Brand::cardEnd();
         echo '</div><p>';

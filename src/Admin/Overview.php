@@ -55,11 +55,11 @@ final class Overview
             ],
             'draco-insomnis-login' => [
                 Mfa::active() ? self::who() : __('Only the password is asked for.', 'draco-insomnis'),
-                get_option(Mfa::OPTION_TRUST, 'yes') === 'yes' ? __('Trusted devices skip only the verification code. Administrator co-sign approval remains mandatory.', 'draco-insomnis') : __('A code at every login.', 'draco-insomnis'),
+                get_option(Mfa::OPTION_TRUST, 'yes') === 'yes' ? self::trustedLine() : __('A code at every login.', 'draco-insomnis'),
             ],
             'draco-insomnis-firewall' => [
                 Waf::active() ? (Waf::blocking() ? __('Stopping attacks.', 'draco-insomnis') : __('Recording attacks without stopping them.', 'draco-insomnis')) : __('No request is inspected.', 'draco-insomnis'),
-                __('User list hidden, failed logins limited, XML-RPC tamed.', 'draco-insomnis'),
+                Waf::active() ? __('User list hidden, failed logins limited, XML-RPC tamed.', 'draco-insomnis') : __('Off: user names, failed logins and XML-RPC are not protected.', 'draco-insomnis'),
             ],
             'draco-insomnis-anticopy' => [
                 __('Content API for anonymous visitors and pages per minute.', 'draco-insomnis'),
@@ -104,7 +104,9 @@ final class Overview
         echo '<li><span class="dashicons dashicons-' . ($cosignOk ? 'yes-alt is-ok' : 'minus') . '" aria-hidden="true"></span><span>' . esc_html__('Second administrator approval', 'draco-insomnis') . '</span></li>';
         echo '<li><span class="dashicons dashicons-' . ($trustOk ? 'yes-alt is-ok' : 'minus') . '" aria-hidden="true"></span><span>' . esc_html__('Trusted devices', 'draco-insomnis') . '</span></li>';
         echo '</ul>';
-        echo '<p class="description">' . esc_html__('Trusted devices skip only the verification code. Administrator co-sign approval remains mandatory.', 'draco-insomnis') . '</p>';
+        if ($trustOk) {
+            echo '<p class="description">' . esc_html(self::trustedLine()) . '</p>';
+        }
         echo '</div><div class="draco-card__foot"><a href="' . esc_url(admin_url('admin.php?page=draco-insomnis-login')) . '">' . esc_html__('Open', 'draco-insomnis') . ' →</a>';
         Brand::cardEnd();
 
@@ -173,6 +175,14 @@ final class Overview
             echo ' · <a href="' . esc_url($url) . '">' . esc_html__('Set it up', 'draco-insomnis') . ' →</a>';
         }
         echo '</span></li>';
+    }
+
+    /** What a trusted device skips; co-sign is named only while it is on. */
+    private static function trustedLine(): string
+    {
+        return CoSign::active()
+            ? __('Trusted devices skip only the e-mail code. The password and co-sign approval are still asked.', 'draco-insomnis')
+            : __('Trusted devices skip only the e-mail code. The password is always asked.', 'draco-insomnis');
     }
 
     private static function who(): string

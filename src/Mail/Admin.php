@@ -154,6 +154,7 @@ final class Admin
             submit_button(__('Go back to PHP mail() and forget the connection', 'draco-insomnis'), 'secondary', 'submit', false);
             echo '</form>';
         } elseif (Settings::tested()) {
+            echo '<p>' . esc_html__('From then on all the site\'s e-mail, from every plugin, leaves through this mailbox. If its password changes or the provider blocks it, mail stops, login codes and form confirmations included.', 'draco-insomnis') . '</p>';
             self::open('enable');
             submit_button(__('Switch on SMTP for this site', 'draco-insomnis'), 'primary', 'submit', false);
             echo '</form>';
@@ -229,7 +230,7 @@ final class Admin
         $row('draco-mail-region', __('Where is your mailbox?', 'draco-insomnis'), $cascade, sprintf(__('Preferably a mailbox on the domain of this site, @%1$s. Country → provider fills SMTP server, encryption and port automatically (shown in the note and editable below). If yours is missing, type the server by hand (often mail.%2$s) and confirm it with them.', 'draco-insomnis'), $domain, $domain));
         $row('draco-mail-host', __('Outgoing server (SMTP)', 'draco-insomnis'), '<input id="draco-mail-host" type="text" name="host" class="regular-text" required placeholder="smtp.example.com" value="' . esc_attr((string) $s['host']) . '">', __('Filled when you choose a provider. You can still edit it. Your provider gives it to you.', 'draco-insomnis'));
         $row('draco-mail-secure', __('Encryption and port', 'draco-insomnis'), '<select id="draco-mail-secure" name="secure"><option value="ssl"' . selected($s['secure'], 'ssl', false) . '>SSL (465)</option><option value="tls"' . selected($s['secure'], 'tls', false) . '>STARTTLS (587)</option></select> '
-            . '<label>' . esc_html__('Port', 'draco-insomnis') . ' <input id="draco-mail-port" type="number" name="port" class="small-text" min="1" max="65535" value="' . (int) $s['port'] . '"></label>', __('Filled with the provider preset. Some providers use other values — check the note and change them here if needed.', 'draco-insomnis'));
+            . '<label>' . esc_html__('Port', 'draco-insomnis') . ' <input id="draco-mail-port" type="number" name="port" class="small-text" min="1" max="65535" value="' . (int) $s['port'] . '"></label>', __('How the site connects securely to your mail server. Choosing your provider fills it in; change it only if your provider says so.', 'draco-insomnis'));
         $row('draco-mail-user', __('Username', 'draco-insomnis'), '<input id="draco-mail-user" type="text" name="user" class="regular-text" autocomplete="off" required placeholder="' . esc_attr($example) . '" value="' . esc_attr((string) $s['user']) . '">', $known['user'] ?? $userHelp);
         $row('draco-mail-pass', __('Password', 'draco-insomnis'), '<input id="draco-mail-pass" type="password" name="password" class="regular-text" autocomplete="new-password" placeholder="' . esc_attr($s['pass'] !== '' ? __('Saved. Leave empty to keep it', 'draco-insomnis') : '') . '">', ($known['pass'] ?? $passHelp) . ' ' . __('It is stored encrypted.', 'draco-insomnis'));
         $row('draco-mail-from', __('Sender address (optional)', 'draco-insomnis'), '<input id="draco-mail-from" type="email" name="from" class="regular-text" placeholder="' . esc_attr($example) . '" value="' . esc_attr((string) $s['from']) . '">', __('The address people see. Empty uses the username above, which is normal. If you fill it in, it must be a mailbox or authorised alias on the domain of this site.', 'draco-insomnis'));
@@ -436,6 +437,7 @@ final class Admin
         $blockEmail = sanitize_email(Input::get('block'));
         if ($blockEmail !== '') {
             Brand::card('dismiss', __('Block this address?', 'draco-insomnis'), $blockEmail, '', 'bad');
+            echo '<p>' . esc_html__('Forms and sign-ups that give this address are held or refused for the time you choose.', 'draco-insomnis') . '</p>';
             self::open('block');
             echo '<input type="hidden" name="email" value="' . esc_attr($blockEmail) . '">';
             echo '<div class="draco-inline"><select name="days" aria-label="' . esc_attr__('For', 'draco-insomnis') . '">';

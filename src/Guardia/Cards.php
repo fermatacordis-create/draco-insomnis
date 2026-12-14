@@ -27,7 +27,7 @@ final class Cards
         echo '<div id="draco-third-parties"></div>';
         Brand::card('admin-site-alt3', __('Third parties', 'draco-insomnis'), __('The other sites your pages load code, frames and styles from, as the scans found them. With reports on, visitors\' browsers also report a site that is not on this list. Nothing is blocked. Anybody can send such a report, so check a reported site before you trust it.', 'draco-insomnis'), Brand::pill($on ? __('Reports on', 'draco-insomnis') : __('Reports off', 'draco-insomnis'), $on ? 'on' : 'off'));
         echo $form('csp'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- form() escapes
-        Brand::toggle('csp', $on, __('Ask visitors\' browsers to report new sites (report-only content policy)', 'draco-insomnis'), __('Public pages send Content-Security-Policy-Report-Only with the sites below. It is not sent when the server or another plugin already sends a content policy.', 'draco-insomnis'));
+        Brand::toggle('csp', $on, __('Ask visitors\' browsers to report new sites', 'draco-insomnis'), __('Public pages ask visitors\' browsers to tell this site when a page loads from a site not on this list. Nothing is blocked and pages look the same. Not sent when the server or another plugin already sets such a policy.', 'draco-insomnis'));
         echo '<p style="margin-top:8px">';
         submit_button(__('Save', 'draco-insomnis'), 'secondary', 'submit', false);
         echo '</p></form>';

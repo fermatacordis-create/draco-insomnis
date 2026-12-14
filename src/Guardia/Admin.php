@@ -523,7 +523,7 @@ final class Admin
     {
         $s = UploadsGuard::status();
         $on = UploadsGuard::enabled();
-        $hint = __('A flaw in a plugin that lets someone upload a file usually leaves a PHP file in uploads and opens it from the web. Draco tells the server to refuse those requests; images, documents and plugins that load their own files keep working.', 'draco-insomnis');
+        $hint = __('A flaw in a plugin that lets someone upload a file usually leaves a PHP file in uploads and opens it from the web. Draco tells the server to refuse those requests; images, documents and plugins that load their own files keep working. On by default; it works on servers that read .htaccess (Apache, LiteSpeed), and on nginx your hosting has to do it.', 'draco-insomnis');
         if ($on && UploadsGuard::present()) {
             $hint .= ' ' . __('Checked: the server refuses them.', 'draco-insomnis');
         } elseif ($on && $s['state'] === UploadsGuard::NOT_EFFECTIVE) {
@@ -1100,7 +1100,7 @@ final class Admin
     {
         $waiting = in_array($result, ['a_' . Confirm::SENT, 'a_' . Confirm::WRONG], true);
         echo '<div id="draco-autoblock" class="draco-switch-group">';
-        Brand::toggle('autoblock', AutoBlock::enabled() || $waiting, __('Block known web shells by themselves', 'draco-insomnis'), __('After each scan, a new PHP file in uploads with the name or the marks of a known web shell AND dangerous calls is blocked, checked by a request, as you would do it. Nothing is moved or deleted by itself. Off unless you switch it on.', 'draco-insomnis'));
+        Brand::toggle('autoblock', AutoBlock::enabled() || $waiting, __('Block known web shells by themselves', 'draco-insomnis'), __('After each scan, a new PHP file in the media folder that looks like a known back door (a «web shell») is blocked from the web at once, without waiting for you. It is not moved or deleted, and you can lift the block from Findings. Off unless you switch it on; switching it on may ask for a code by e-mail.', 'draco-insomnis'));
         if ($waiting) {
             echo '<p><input type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" size="7" required autocomplete="one-time-code" placeholder="' . esc_attr__('Code', 'draco-insomnis') . '" aria-label="' . esc_attr__('the code sent to your e-mail', 'draco-insomnis') . '"> ' . esc_html__('the code sent to your e-mail', 'draco-insomnis') . '</p>';
         }
@@ -1120,7 +1120,7 @@ final class Admin
             Remediation::RESTORE_ADMIN => [__('Give the rights back', 'draco-insomnis'), __('The account gets back the roles it had. Give them back?', 'draco-insomnis')],
             Remediation::DEACTIVATE_PLUGIN => [__('Deactivate', 'draco-insomnis'), __('The plugin stops running; its own deactivation code is not run. Its files stay where they are, so you can activate it again. Deactivate it?', 'draco-insomnis')],
             Remediation::ACTIVATE_PLUGIN => [__('Activate again', 'draco-insomnis'), __('The plugin runs again. Activate it?', 'draco-insomnis')],
-            Remediation::UNSCHEDULE => [__('Unschedule', 'draco-insomnis'), __('Every run of this task is taken off the schedule and kept, so you can schedule it again. Unschedule it?', 'draco-insomnis')],
+            Remediation::UNSCHEDULE => [__('Unschedule', 'draco-insomnis'), __('Every run of this task is taken off the schedule and kept, so you can schedule it again. If the task belongs to a plugin you use (backups, newsletters, shop e-mails), that work stops until then. Unschedule it?', 'draco-insomnis')],
             Remediation::RESCHEDULE => [__('Schedule again', 'draco-insomnis'), __('The task goes back on the schedule as it was. Schedule it again?', 'draco-insomnis')],
         ];
         foreach ($labels as $action => [$label, $question]) {
@@ -1503,7 +1503,7 @@ final class Admin
         echo '<div id="draco-vpatch" class="draco-switch-group" style="margin-top:16px">';
         echo '<h3 style="margin:0 0 6px">' . esc_html__('Plugin shield', 'draco-insomnis') . '</h3>';
         echo self::form('vpatch'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-        Brand::toggle('vpatch', $on, __('Shield plugins with a known vulnerability until they are updated', 'draco-insomnis'), __('When an active plugin has a vulnerability that works without logging in, visitors who are not logged in cannot reach its AJAX and form actions, its REST routes or its PHP files. Critical and high ones are blocked, medium ones only recorded. It lifts when the plugin is updated. It is a stopgap, not a fix: update the plugin.', 'draco-insomnis'));
+        Brand::toggle('vpatch', $on, __('Shield plugins with a known vulnerability until they are updated', 'draco-insomnis'), __('While an active plugin has a known flaw that works without logging in, visitors who are not logged in cannot use what that plugin offers them: its forms, bookings, search or buttons may stop working until you update it. Critical and high flaws are blocked, medium ones only recorded. On by default; for a plugin your visitors need, choose «Record only» below and update it soon.', 'draco-insomnis'));
         submit_button(__('Save', 'draco-insomnis'), 'secondary', 'submit', false);
         echo '</form>';
         if ($on && $list !== []) {
@@ -1552,7 +1552,7 @@ final class Admin
 
     private static function resetCard(): void
     {
-        Brand::card('backup', __('Start again', 'draco-insomnis'), __('The next scan takes a new baseline. Only after cleaning the site, or if the baseline was taken on a site you did not trust.', 'draco-insomnis'));
+        Brand::card('backup', __('Start again', 'draco-insomnis'), __('Deletes everything Vigía recorded, and the next scan takes a new baseline. The «Switched off by Vigía» list and its undo buttons go too: administrators without their rights, deactivated plugins and unscheduled tasks stay that way and must be restored by hand. Files in Quarantine stay. Only after cleaning the site, or if the baseline was taken on a site you did not trust.', 'draco-insomnis'));
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         wp_nonce_field(self::ACTION);
         echo '<input type="hidden" name="action" value="' . esc_attr(self::ACTION) . '"><input type="hidden" name="do" value="reset">';

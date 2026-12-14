@@ -528,7 +528,7 @@ final class Recovery
             'resend_limit' => ['error', __('Too many codes this hour. Try again later.', 'draco-insomnis')],
         ];
 
-        Brand::open(__('Recovery e-mail', 'draco-insomnis'), __('Up to three mailboxes for your login code, like nested PUKs. Prefer providers different from your main e-mail (for example Gmail if the main one is on this site\'s domain).', 'draco-insomnis'));
+        Brand::open(__('Recovery e-mail', 'draco-insomnis'), __('Up to three extra mailboxes that can receive your login code and password-reset links if your main one fails. Whoever controls one can get into your account, so use only mailboxes you alone control, ideally with another provider (for example Gmail if the main one is on this site\'s domain). With administrator co-sign on, addresses 2 and 3 can also approve your logins.', 'draco-insomnis'));
         if (isset($messages[$result])) {
             Brand::notice($messages[$result][0], $messages[$result][1]);
         }
