@@ -290,13 +290,14 @@ final class StrictMode
             check_admin_referer(self::ACTION);
             [$result, $code] = self::act(Input::post('do'), $user);
         }
-        Brand::open(__('Strict mode', 'draco-insomnis'), __('Draco\'s settings can be seen but not changed, and Draco cannot be switched off from the dashboard, until someone uploads a file to the server. A stolen session, password or passkey is not enough. Each change takes FTP or the hosting file manager.', 'draco-insomnis'));
+        Brand::open(__('Strict mode', 'draco-insomnis'), __('Lock Draco so that only someone who can upload files to the server can change its settings or switch it off.', 'draco-insomnis'));
         if ($result !== '' && ($m = self::message($result)) !== null) {
             Brand::notice($m[0], $m[1]);
         }
         if (defined('DRACO_STRICT_OFF') && DRACO_STRICT_OFF) {
             Brand::notice('warning', __('DRACO_STRICT_OFF is set in wp-config.php: strict mode is off. Remove that line when you are done.', 'draco-insomnis'));
         }
+        self::explain();
         if (!self::allowedUser($user)) {
             Brand::notice('info', __('Only an approved administrator can manage strict mode.', 'draco-insomnis'));
             Brand::close();
@@ -324,6 +325,52 @@ final class StrictMode
         }
         Brand::cardEnd();
         Brand::close();
+    }
+
+    /** «What strict mode does»: the same card in every state, above the switch. */
+    private static function explain(): void
+    {
+        $off = '<code>' . esc_html("define('DRACO_STRICT_OFF', true);") . '</code>';
+        $sections = [
+            [__('What it protects you from', 'draco-insomnis'), [
+                ['shield', esc_html__('Someone may get into the dashboard as an administrator: with a stolen password, session or passkey, through a hijacked browser, or with an account a vulnerable plugin created. Without strict mode, they could switch Draco off or weaken it before doing harm. With it, they also need access to the server.', 'draco-insomnis')],
+            ]],
+            [__('While it is on', 'draco-insomnis'), [
+                ['visibility', esc_html__('Draco\'s settings can be seen but not changed.', 'draco-insomnis')],
+                ['admin-plugins', esc_html__('Draco cannot be deactivated or deleted from the dashboard. Neither can the plugin Draco comes in, if it came inside another plugin.', 'draco-insomnis')],
+                ['admin-users', esc_html__('Nobody can remove other people\'s passkeys or switch off their login app. Your own passkeys, login app and recovery e-mails stay yours to manage.', 'draco-insomnis')],
+                ['lock', esc_html__('Switching strict mode off also takes an unlock file.', 'draco-insomnis')],
+            ]],
+            [__('What keeps working as usual', 'draco-insomnis'), [
+                ['yes-alt', esc_html__('All of Draco\'s protection and its automatic work: the firewall, Vigía scans, alerts and blocks. Draco\'s updates too.', 'draco-insomnis')],
+                ['admin-site-alt3', esc_html__('Logging in, the rest of the site, other plugins and content. Strict mode locks only Draco.', 'draco-insomnis')],
+            ]],
+            [__('To change something', 'draco-insomnis'), [
+                ['upload', esc_html__('An approved administrator asks for an unlock file on this screen. Within 15 minutes, they upload it with FTP or the hosting file manager to the folder that holds wp-config.php.', 'draco-insomnis')],
+                ['clock', esc_html__('The settings then stay open for 15 minutes, only for that person and in that session. «Lock now» closes them sooner.', 'draco-insomnis')],
+                ['trash', esc_html__('The file works only once. Draco deletes it; if the host does not let it, Draco asks you to delete it.', 'draco-insomnis')],
+                ['email-alt', esc_html__('Every switch on, switch off and unlock is e-mailed to the approved administrators and the site owner\'s address, and logged.', 'draco-insomnis')],
+            ]],
+            [__('Before switching it on', 'draco-insomnis'), [
+                ['warning', esc_html__('Make sure you can upload files to the server, with FTP or the hosting file manager. Without that, nobody can change Draco\'s settings.', 'draco-insomnis')],
+            ]],
+            [__('In an emergency', 'draco-insomnis'), [
+                /* translators: %s: a line of PHP code */
+                ['sos', sprintf(esc_html__('Add %s to wp-config.php to switch strict mode off. This also needs access to the server. Remove the line when you are done.', 'draco-insomnis'), $off)],
+            ]],
+            [__('When to use it', 'draco-insomnis'), [
+                ['lightbulb', esc_html__('Once the site is set up the way you want. Above all when several people or clients have administrator accounts.', 'draco-insomnis')],
+            ]],
+        ];
+        Brand::card('info-outline', __('What strict mode does', 'draco-insomnis'), '', '', 'info');
+        foreach ($sections as [$heading, $items]) {
+            echo '<h3 style="margin:14px 0 2px">' . esc_html($heading) . '</h3><ul class="draco-list">';
+            foreach ($items as [$icon, $html]) {
+                echo '<li><span class="dashicons dashicons-' . esc_attr($icon) . '" aria-hidden="true"></span>' . wp_kses($html, ['code' => []]) . '</li>';
+            }
+            echo '</ul>';
+        }
+        Brand::cardEnd();
     }
 
     /** @param array{fid: string, at: int} $req */

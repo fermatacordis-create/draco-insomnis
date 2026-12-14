@@ -76,6 +76,11 @@ On WordPress it installs from [WordPress.org](https://wordpress.org/plugins/drac
   Who must use it: administrators, everyone who can edit content, or every user. An optional switch
   lets everyone else turn it on for themselves with a passkey or the app; with WooCommerce they do it
   from a card in My account → Account details.
+- **Strict mode** (off by default) — Draco's settings can be seen but not changed, Draco cannot be
+  deactivated or deleted from the dashboard, and other people's passkeys and login app cannot be removed,
+  until an approved administrator uploads a one-time unlock file next to wp-config.php; the settings then
+  stay open for 15 minutes, for that person in that session. Its screen explains what it does; every
+  switch on, switch off and unlock is e-mailed (`docs/adr/0019-strict-mode.md`).
 - **Anti-copy** — closes the bulk JSON door (/wp-json/wp/v2/) to anonymous visitors with an allow
   list, and limits pages per minute per address and network; verified search engines are never limited.
   Its log says the kind of route asked for (content, search, user accounts), the answer the visitor
