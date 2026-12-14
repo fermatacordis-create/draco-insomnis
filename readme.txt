@@ -205,7 +205,7 @@ A stolen session (a copied cookie) is enough to install a plugin with hidden cod
 
 = What is strict mode? =
 
-An option for sites that are already set up: Draco's settings can be seen but not changed, and Draco cannot be switched off from the dashboard, until someone uploads an unlock file to the server by FTP or the hosting file manager. A stolen password, session or passkey is then not enough to switch Draco off. Make sure you can upload files before you switch it on; `define('DRACO_STRICT_OFF', true);` in wp-config.php is the way out.
+An option (off by default) for sites that are already set up the way you want, above all when several people or clients are administrators. While it is on, Draco's settings can be seen but not changed, Draco cannot be deactivated or deleted from the dashboard, and nobody can remove other people's passkeys or login app. The firewall, Vigía, alerts, logging in and the rest of the site keep working as usual. To change something, an approved administrator asks for an unlock file in Draco → Strict mode and uploads it next to wp-config.php by FTP or the hosting file manager: the settings then stay open for 15 minutes, for that person in that session. The file works once, and every switch on, switch off and unlock is e-mailed to the approved administrators and the owner. So a stolen password, session or passkey is not enough to switch Draco off. Make sure you can upload files before you switch it on; `define('DRACO_STRICT_OFF', true);` in wp-config.php is the way out in an emergency.
 
 = I lost the phone with my login app =
 
