@@ -279,6 +279,7 @@ final class AppScreen
             echo '<div class="draco-field"><label for="' . esc_attr($id) . '">' . esc_html__('Code from the app, or a backup code', 'draco-insomnis') . '</label>'
                 . '<input id="' . esc_attr($id) . '" type="text" name="proof" maxlength="11" autocomplete="one-time-code" spellcheck="false" required></div>';
         };
+        echo '<p class="description">' . esc_html__('New backup codes replace the old ones: those stop working as soon as the new ones are made.', 'draco-insomnis') . '</p>';
         echo '<details class="draco-details"><summary class="button">' . esc_html__('Make new backup codes', 'draco-insomnis') . '</summary>';
         self::open('codes');
         $proof('draco-proof-codes');

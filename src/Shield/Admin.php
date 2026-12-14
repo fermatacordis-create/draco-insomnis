@@ -135,7 +135,7 @@ final class Admin
         echo '<div class="draco-grid">';
         Brand::card('shield-alt', __('Settings', 'draco-insomnis'), __('WordPress, WooCommerce and RealHomes sign-up forms.', 'draco-insomnis'), Brand::pill(Brand::stateLabel($on ? 'on' : 'off'), $on ? 'on' : 'off'));
         echo self::open('settings'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-        Brand::toggle('shield', $on, __('Protect sign-ups (WordPress, WooCommerce and RealHomes)', 'draco-insomnis'), __('A hidden trap field and a signed page stamp: people never solve puzzles.', 'draco-insomnis'));
+        Brand::toggle('shield', $on, __('Protect sign-ups (WordPress, WooCommerce and RealHomes)', 'draco-insomnis'), __('A hidden trap field and a signed page stamp, with no puzzles for people. A sign-up that looks like a program is told «registration complete», but no account is created. Rarely a real person (JavaScript off, on some VPNs) is taken for one: if someone could not sign up, look at «Recent suspicious attempts».', 'draco-insomnis'));
         $trusted = (string) get_option(Guard::OPTION_TRUSTED, '');
         self::proxyCheck($proxy);
         $setup = WpHost::request()->proxySetup();
@@ -146,21 +146,24 @@ final class Admin
             echo '<option value="' . esc_attr($value) . '"' . selected($proxy, $value, false) . '>' . esc_html($label) . '</option>';
         }
         echo '</select>';
+        echo '<p class="description">' . esc_html__('Which address Draco takes as the visitor\'s, everywhere: blocks, the firewall, the failed-login limit, countries and anti-copy. If it does not match how visits reach the site, every visitor can look like the same address, and one block or limit then hits everyone. Keep the first choice unless the check above recommends another.', 'draco-insomnis') . '</p>';
         if (WpHost::request()->proxyHeaderIgnored($proxy, $trusted)) {
             /* translators: %s: the connection address, e.g. 203.0.113.7 */
             echo '<p class="description" style="color:#b32d2e">' . esc_html(sprintf(__('The header is ignored: this connection (%s) does not come from Cloudflare or from a trusted proxy. If your proxy is on the internet, add its addresses below.', 'draco-insomnis'), WpHost::request()->remote())) . '</p>';
         }
         echo '</div>';
-        echo '<div class="draco-field"><label for="draco-trusted">' . esc_html__('Trusted proxies (one per line, e.g. 203.0.113.10 or 203.0.113.0/24; empty = this server and private networks)', 'draco-insomnis') . '</label>';
-        echo '<textarea id="draco-trusted" name="trusted" rows="2" class="large-text code">' . esc_textarea($trusted) . '</textarea></div>';
+        echo '<div class="draco-field"><label for="draco-trusted">' . esc_html__('Trusted proxies (one per line; empty = this server and private networks)', 'draco-insomnis') . '</label>';
+        echo '<textarea id="draco-trusted" name="trusted" rows="2" class="large-text code">' . esc_textarea($trusted) . '</textarea>';
+        echo '<p class="description">' . esc_html__('Only for a proxy or CDN of your own on the internet: the addresses whose forwarded visitor address Draco believes. A line like 203.0.113.0/24 covers 256 addresses. Leave it empty unless the check above tells you to fill it.', 'draco-insomnis') . '</p></div>';
         echo '</details>';
-        echo '<div class="draco-field"><label for="draco-nets">' . esc_html__('Rented-server networks to watch, besides the ones already known (one per line, e.g. 198.51.100.0/24)', 'draco-insomnis') . '</label>';
-        echo '<textarea id="draco-nets" name="nets" rows="3" class="large-text code">' . esc_textarea((string) get_option(Guard::OPTION_NETS, '')) . '</textarea></div>';
+        echo '<div class="draco-field"><label for="draco-nets">' . esc_html__('Rented-server networks to watch, besides the ones already known (one per line)', 'draco-insomnis') . '</label>';
+        echo '<textarea id="draco-nets" name="nets" rows="3" class="large-text code">' . esc_textarea((string) get_option(Guard::OPTION_NETS, '')) . '</textarea>';
+        echo '<p class="description">' . esc_html__('Address ranges of server companies; a line like 198.51.100.0/24 covers 256 addresses. Sign-ups from them count as more suspicious, and with «Forms and sign-ups» on, their messages and comments wait without a confirmation e-mail until you press «Deliver now».', 'draco-insomnis') . '</p></div>';
         submit_button(__('Save', 'draco-insomnis'), 'primary', 'submit', false);
         echo '</form>';
         Brand::cardEnd();
 
-        Brand::card('dismiss', __('Block a sender', 'draco-insomnis'), __('Never an administrator, nor your own address.', 'draco-insomnis'), '', 'bad');
+        Brand::card('dismiss', __('Block a sender', 'draco-insomnis'), __('Sign-ups with this e-mail or from this address are refused, and with «Forms and sign-ups» on, its messages and comments are held. While the firewall is on, a blocked address can read pages but cannot log in or send anything, orders included. Never an administrator, nor your own address.', 'draco-insomnis'), '', 'bad');
         echo self::open('block'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
         echo '<div class="draco-field"><label for="draco-b-email">' . esc_html__('E-mail', 'draco-insomnis') . '</label><input id="draco-b-email" type="email" name="email" class="large-text"></div>';
         echo '<div class="draco-inline"><div class="draco-field"><label for="draco-b-ip">' . esc_html__('IP or range (e.g. 203.0.113.0/24)', 'draco-insomnis') . '</label><input id="draco-b-ip" type="text" name="ip"></div>';
@@ -169,6 +172,7 @@ final class Admin
             echo '<option value="' . (int) $days . '"' . selected($days, 30, false) . '>' . esc_html(Store::daysLabel($days)) . '</option>';
         }
         echo '</select></div></div>';
+        echo '<p class="description">' . esc_html__('A range or «Forever» can also shut out real customers who share that network.', 'draco-insomnis') . '</p>';
         echo '<div class="draco-field" style="margin-top:12px"><label for="draco-b-reason">' . esc_html__('Reason', 'draco-insomnis') . '</label><input id="draco-b-reason" type="text" name="reason" class="large-text"></div>';
         submit_button(__('Block', 'draco-insomnis'), 'secondary', 'submit', false);
         echo '</form>';

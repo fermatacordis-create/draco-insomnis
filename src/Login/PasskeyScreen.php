@@ -295,7 +295,7 @@ final class PasskeyScreen
             : __('Switch it on and your account opens only with a passkey: a stolen password, even with your e-mail, is not enough.', 'draco-insomnis'), Brand::pill(Brand::stateLabel($on ? 'on' : 'off'), $on ? 'on' : 'off'));
         if (!$on) {
             Brand::notice('error', __('Never add a passkey on a computer, tablet or phone that other people use (family, work, a library or an internet café). Anyone who can unlock that device with its PIN, fingerprint or face could log in to your account without a password. If you did, remove that passkey here now.', 'draco-insomnis'));
-            Brand::notice('warning', __('If you lose every device that holds your passkey, only an administrator of this site can let you back in, by removing your passkeys. Add a second passkey (another device, or a security key) before you switch this on.', 'draco-insomnis'));
+            Brand::notice('warning', __('If you lose every device that holds your passkey, an administrator of this site can let you back in by removing your passkeys; an approved administrator can also use «Get back in by uploading a file to the server», if it is on. Add a second passkey (another device, or a security key) before you switch this on.', 'draco-insomnis'));
         }
         self::open($on ? 'only_off' : 'only_on', 'draco-pk-only');
         if (!$on) {

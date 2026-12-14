@@ -261,7 +261,7 @@ final class Admin
         if ($row !== null) {
             Brand::card('dismiss', __('Block this sender?', 'draco-insomnis'), (string) $row['email'] . ' · IP ' . (string) $row['ip'], '', 'bad');
             echo self::open('block') . '<input type="hidden" name="id" value="' . (int) $row['id'] . '">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-            echo '<div class="draco-inline"><label class="draco-switch" style="padding:0"><input type="checkbox" name="ip" value="1"><span class="draco-switch__text"><strong>' . esc_html__('Also block the IP address', 'draco-insomnis') . '</strong></span></label>';
+            echo '<div class="draco-inline"><label class="draco-switch" style="padding:0"><input type="checkbox" name="ip" value="1"><span class="draco-switch__text"><strong>' . esc_html__('Also block the IP address', 'draco-insomnis') . '</strong><span>' . esc_html__('Everyone who shares that address, such as an office or a phone network, is blocked too.', 'draco-insomnis') . '</span></span></label>';
             echo '<select name="days" aria-label="' . esc_attr__('For', 'draco-insomnis') . '">';
             foreach (Blocks::BLOCK_DAYS as $days) {
                 echo '<option value="' . (int) $days . '"' . selected($days, 30, false) . '>' . esc_html(Blocks::daysLabel($days)) . '</option>';
@@ -274,8 +274,8 @@ final class Admin
 
         Brand::card('feedback', __('Settings', 'draco-insomnis'), __('Contact Form 7, WPForms, Elementor, Divi, RealHomes, comments and new accounts.', 'draco-insomnis'), Brand::pill(Brand::stateLabel($enabled ? 'on' : 'off'), $enabled ? 'on' : 'off'));
         echo self::open('settings'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-        Brand::toggle('enabled', $enabled, __('Verify contact forms and sign-ups', 'draco-insomnis'), __('The sender gets an e-mail with a button; nothing is delivered until it is pressed.', 'draco-insomnis'));
-        Brand::toggle('registration', get_option(Gate::OPTION_REGISTRATION, 'yes') === 'yes', __('Include new user accounts (accounts created while paying in the shop are never held)', 'draco-insomnis'));
+        Brand::toggle('enabled', $enabled, __('Verify contact forms and sign-ups', 'draco-insomnis'), __('Messages, comments and new accounts wait until the sender presses the button in an e-mail we send them. If they do not confirm within 48 hours (often because the e-mail went to spam), it is deleted and never reaches you. Needs Site mail (SMTP) working.', 'draco-insomnis'));
+        Brand::toggle('registration', get_option(Gate::OPTION_REGISTRATION, 'yes') === 'yes', __('Include new user accounts (accounts created while paying in the shop are never held)', 'draco-insomnis'), __('New accounts from public sign-up forms cannot log in until their owner confirms the e-mail. Those not confirmed within 48 hours are deleted, unless they already have content or orders.', 'draco-insomnis'));
         Brand::toggle('comments', get_option(Gate::OPTION_COMMENTS, 'yes') === 'yes', __('Include blog comments: they are not saved, not even as pending, until the author confirms. Trackbacks and pingbacks are dropped.', 'draco-insomnis'));
         Brand::toggle('credit', get_option(Template::OPTION_CREDIT, 'no') === 'yes', __('Mention Draco Insomnis in the footer of confirmation e-mails', 'draco-insomnis'));
         echo '<p style="margin-top:12px">';

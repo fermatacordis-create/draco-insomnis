@@ -116,7 +116,7 @@ final class Admin
         $on = AccountLock::active();
         Brand::card('shield', __('Accounts that can change the site', 'draco-insomnis'), __('Administrators, editors and shop managers only work once you approved them, so an account created by an attack cannot log in. If the site e-mail, its address, the default role or open registration change without you, they are all paused until you confirm from your e-mail.', 'draco-insomnis'), Brand::pill(Brand::stateLabel($on ? 'on' : 'off'), $on ? 'on' : 'off'));
         self::formOpen();
-        Brand::toggle('lock_enabled', $on, __('Only approved accounts can change the site', 'draco-insomnis'), __('Switching it on approves you and keeps your e-mail for confirmations. Other privileged accounts wait until you approve them below.', 'draco-insomnis'));
+        Brand::toggle('lock_enabled', $on, __('Only approved accounts can change the site', 'draco-insomnis'), __('Administrators, editors and shop managers can log in, or connect through apps, only once you approve them below. Switching it on approves only you: the others are shut out at once until you do. Switching it off forgets every approval, and so does changing the security keys in wp-config.php; locked out, add define(\'DRACO_LOCK_OFF\', true);.', 'draco-insomnis'));
         echo '<input type="hidden" name="switch" value="1"><p style="margin-top:12px">';
         submit_button(__('Save', 'draco-insomnis'), 'primary', 'submit', false);
         echo '</p></form>';
@@ -137,7 +137,8 @@ final class Admin
                     . esc_html($ok ? __('Approved', 'draco-insomnis') : __('Waiting for approval', 'draco-insomnis')) . '</td><td>';
                 if (!($ok && $user->ID === get_current_user_id())) {
                     self::formOpen();
-                    echo '<input type="hidden" name="user" value="' . (int) $user->ID . '"><button class="button" name="' . ($ok ? 'revoke' : 'approve') . '" value="1">'
+                    echo '<input type="hidden" name="user" value="' . (int) $user->ID . '"><button class="button" name="' . ($ok ? 'revoke' : 'approve') . '" value="1"'
+                        . ($ok ? Brand::ask(__('This account stops working at once, even if it is logged in now, until you approve it again. Its content and its roles stay. Withdraw approval?', 'draco-insomnis'), __('Withdraw approval', 'draco-insomnis')) : '') . '>' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Brand::ask escapes
                         . esc_html($ok ? __('Withdraw approval', 'draco-insomnis') : __('Approve', 'draco-insomnis')) . '</button></form>';
                 }
                 echo '</td></tr>';
@@ -178,19 +179,19 @@ final class Admin
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         wp_nonce_field(self::ACTION);
         echo '<input type="hidden" name="action" value="' . esc_attr(self::ACTION) . '">';
-        Brand::toggle('enabled', $on, __('Ask for a code by e-mail after the password', 'draco-insomnis'));
+        Brand::toggle('enabled', $on, __('Ask for a code by e-mail after the password', 'draco-insomnis'), __('After the right password, the people chosen below type a 6-digit code we e-mail them. If it does not arrive they cannot log in, so add a recovery e-mail first. Locked out? Add define(\'DRACO_MFA_OFF\', true); to wp-config.php.', 'draco-insomnis'));
         echo '<p class="draco-field__label" style="margin-top:10px">' . esc_html__('Who has to enter it:', 'draco-insomnis') . '</p>';
         Brand::modes('who', $who, [
-            'admins' => [__('Administrators', 'draco-insomnis'), '', 'admin-network'],
-            'editors' => [__('Anyone who can write or edit content', 'draco-insomnis'), '', 'edit'],
-            'all' => [__('Every user', 'draco-insomnis'), '', 'groups'],
+            'admins' => [__('Administrators', 'draco-insomnis'), __('Accounts that can change the site\'s settings.', 'draco-insomnis'), 'admin-network'],
+            'editors' => [__('Anyone who can write or edit content', 'draco-insomnis'), __('Also editors, authors, contributors and shop managers: anyone who can write posts.', 'draco-insomnis'), 'edit'],
+            'all' => [__('Every user', 'draco-insomnis'), __('Also customers and subscribers: every login, the shop\'s included, asks for the e-mail code. More e-mails, and a customer whose code does not arrive cannot log in.', 'draco-insomnis'), 'groups'],
         ], 'draco-modes--stack');
         Brand::toggle('optional', Mfa::optional(), __('Everyone else can switch it on for themselves', 'draco-insomnis'), __('Customers, subscribers and anyone else not chosen above can add a passkey or set up the login app (Users → Passkeys and Users → Login app; with WooCommerce, from My account → Account details). From then on their login asks for it too.', 'draco-insomnis'));
         /* translators: %d: days */
-        Brand::toggle('trust', get_option(Mfa::OPTION_TRUST, 'yes') === 'yes', sprintf(__('Offer "Trust this device for %d days"', 'draco-insomnis'), TrustedDevice::DAYS), __('Trusted devices skip only the verification code. A second administrator approval is still required when CoSign is enabled.', 'draco-insomnis'));
+        Brand::toggle('trust', get_option(Mfa::OPTION_TRUST, 'yes') === 'yes', sprintf(__('Offer "Trust this device for %d days"', 'draco-insomnis'), TrustedDevice::DAYS), __('After the code, people can tick «Trust this device» so that browser is not asked for the code again for that many days. The password is always asked, and so is co-sign approval if it is on. Switching this off makes everyone type the code at every login.', 'draco-insomnis'));
         Brand::toggle('passkey_login', PasskeyLogin::enabled(), __('Show «Log in with a passkey» on the login page', 'draco-insomnis'), __('People who added a passkey (Users → Passkeys) can log in with it alone: it checks their fingerprint, face or PIN, so it counts as both steps. Accounts that need a co-signature log in with their password.', 'draco-insomnis'));
         Brand::toggle('recovery_file', RecoveryFile::enabled(), __('Get back in by uploading a file to the server', 'draco-insomnis'), __('An approved administrator who lost every way in asks for a file on the login page, uploads it next to wp-config.php and gets 15 minutes to set up a new passkey. Everyone else is told by e-mail. Only someone who can already write files on the server can use it.', 'draco-insomnis'));
-        Brand::toggle('stepup', get_option(StepUp::OPTION, 'yes') === 'yes', __('Ask for a passkey before changing code', 'draco-insomnis'), __('Before installing, updating, activating, editing or deleting a plugin or theme, or giving someone rights to change the site, the person confirms it is them. A stolen session cannot do it. Automatic updates and what other plugins do by themselves are not asked.', 'draco-insomnis'));
+        Brand::toggle('stepup', get_option(StepUp::OPTION, 'yes') === 'yes', __('Confirm it is you before changing code', 'draco-insomnis'), __('Before someone installs, updates, activates, edits or deletes a plugin or theme, or gives someone rights to change the site, they confirm it is them: with a passkey, the login app or, if allowed below, an e-mail code. Works only while the e-mail code above is on. Automatic updates are not affected.', 'draco-insomnis'));
         echo '<p class="draco-inline"><label for="draco-stepup-minutes">' . esc_html__('Not asked again for', 'draco-insomnis') . '</label> <select id="draco-stepup-minutes" name="stepup_minutes">';
         foreach ([5, 10, 15] as $m) {
             /* translators: %d: minutes */
@@ -199,17 +200,17 @@ final class Admin
         echo '</select></p>';
         Brand::modes('stepup_nopasskey', StepUp::withoutPasskey(), [
             'email' => [__('Without a passkey: a code by e-mail', 'draco-insomnis'), __('For people with no passkey and no login app.', 'draco-insomnis'), 'email-alt'],
-            'deny' => [__('Without a passkey: not allowed', 'draco-insomnis'), __('They add a passkey or the login app first.', 'draco-insomnis'), 'dismiss'],
+            'deny' => [__('Without a passkey: not allowed', 'draco-insomnis'), __('Until they add a passkey or the login app, they cannot install, update, activate, edit or delete plugins and themes from the dashboard. Automatic updates keep working.', 'draco-insomnis'), 'dismiss'],
         ]);
-        Brand::toggle('cosign', get_option(CoSign::OPTION_ENABLED, 'no') === 'yes', __('Administrator co-sign', 'draco-insomnis'), __('A second administrator must approve this sign-in. The session belongs only to the first account.', 'draco-insomnis'));
+        Brand::toggle('cosign', get_option(CoSign::OPTION_ENABLED, 'no') === 'yes', __('Administrator co-sign', 'draco-insomnis'), __('Every administrator\'s login also needs a second approval: another administrator types their own username and password on the login screen, or a link sent to the recovery e-mail 2 or 3 of the account logging in is approved from there. If nobody can approve, administrators cannot log in; the way back is define(\'DRACO_COSIGN_OFF\', true); in wp-config.php.', 'draco-insomnis'));
         $approvers = CoSign::approvers(get_current_user_id());
         echo '<p class="description">' . esc_html($approvers !== []
             /* translators: %s: recovery e-mail addresses */
             ? sprintf(__('Your sign-ins can be approved by a link sent to recovery e-mails 2 and 3 (%s), or by another administrator.', 'draco-insomnis'), implode(', ', $approvers))
             : __('Add recovery e-mails 2 and 3 to approve your sign-ins by a link sent to them, without a second administrator account.', 'draco-insomnis')) . '</p>';
         if ($cosignOn) {
-            echo '<p class="description">' . esc_html__('Service accounts cannot be used for co-sign approval.', 'draco-insomnis') . '</p>';
-            echo '<p class="description">' . esc_html__('Trust Device is not a trusted login: passwords A and B and co-sign stay mandatory; only the e-mail code may be skipped. Prefer a quiet approval account (Admin B) with its own mailbox, unused on the public site.', 'draco-insomnis') . '</p>';
+            echo '<p class="description">' . esc_html__('Accounts that sign in with application passwords (used by apps and integrations) cannot co-sign.', 'draco-insomnis') . '</p>';
+            echo '<p class="description">' . esc_html__('A trusted device skips only the e-mail code: the password and the co-signature are asked every time. A second administrator account used only for approving, with its own mailbox, works best.', 'draco-insomnis') . '</p>';
         }
         echo '<p style="margin-top:12px">';
         submit_button(__('Save', 'draco-insomnis'), 'primary', 'submit', false);
@@ -229,7 +230,7 @@ final class Admin
             echo '<option value="' . (int) $n . '"' . selected(Passwords::minLength(), $n, false) . '>' . esc_html($label) . '</option>';
         }
         echo '</select></div>';
-        Brand::toggle('pwd_breached', Passwords::checksBreaches(), __('Refuse passwords that appear in known data breaches, and warn people who log in with one', 'draco-insomnis'), __('Asks Have I Been Pwned with only the first 5 characters of the password\'s SHA-1: the password never leaves your site. If the service does not answer in 3 seconds, the password is accepted.', 'draco-insomnis'));
+        Brand::toggle('pwd_breached', Passwords::checksBreaches(), __('Refuse passwords that appear in known data breaches, and warn people who log in with one', 'draco-insomnis'), __('When someone chooses a password, Draco checks it against Have I Been Pwned, an outside list of passwords leaked from other sites. Only a short, unreadable fragment of it is sent, never the password. If the service does not answer in 3 seconds, the password is accepted.', 'draco-insomnis'));
         echo '<p style="margin-top:12px">';
         submit_button(__('Save', 'draco-insomnis'), 'primary', 'submit', false);
         echo '</p></form>';

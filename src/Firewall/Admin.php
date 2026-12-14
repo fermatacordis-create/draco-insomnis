@@ -165,20 +165,20 @@ final class Admin
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         wp_nonce_field(self::ACTION);
         echo '<input type="hidden" name="action" value="' . esc_attr(self::ACTION) . '">';
-        Brand::toggle('enabled', $on, __('Switch on the firewall', 'draco-insomnis'));
+        Brand::toggle('enabled', $on, __('Switch on the firewall', 'draco-insomnis'), __('Checks every visit, except those of people who can edit the site, and records or stops attacks as chosen below. Hiding user names, the failed-login limit, the XML-RPC options and the country filter work only while this is on.', 'draco-insomnis'));
         Brand::modes('mode', $mode, [
-            'log' => [__('Log only', 'draco-insomnis'), __('Writes down what it would stop, without stopping it. Start here for a few days.', 'draco-insomnis'), 'visibility'],
-            'block' => [__('Block', 'draco-insomnis'), __('Stops those requests. Five in 10 minutes put the address on the block list for 7 days.', 'draco-insomnis'), 'dismiss'],
+            'log' => [__('Log only', 'draco-insomnis'), __('Attacks are written down, not stopped: start here for a few days and look at «Recent attacks». Even in this mode, blocked addresses cannot log in or send forms, and the failed-login limit applies.', 'draco-insomnis'), 'visibility'],
+            'block' => [__('Block', 'draco-insomnis'), __('Attack-shaped requests get a «Request blocked» page, with a form to ask you for a review. Five in 10 minutes put the address on the block list for 7 days: it can still read pages, but cannot log in, comment, send forms or check out.', 'draco-insomnis'), 'dismiss'],
         ]);
         Brand::toggle('hide_users', get_option(Waf::OPTION_HIDE_USERS, 'yes') === 'yes', __('Hide the list of user names from anonymous visitors (?author=1 and /wp-json/wp/v2/users), the first step of password attacks', 'draco-insomnis'));
-        Brand::toggle('login_limit', get_option(Waf::OPTION_LOGIN_LIMIT, 'yes') === 'yes', __('Limit failed logins: 10 in 10 minutes lock that address out of the login for 30 minutes', 'draco-insomnis'));
-        Brand::toggle('headers', get_option(Headers::OPTION_SAFE, 'no') === 'yes', __('Send security headers on public pages (no sniffing of file types, no framing by other sites, less referrer data, no camera, microphone or location for embedded content)', 'draco-insomnis'), __('Safe for almost every site. If another plugin or the server already sends one of them, Draco leaves it alone.', 'draco-insomnis'));
+        Brand::toggle('login_limit', get_option(Waf::OPTION_LOGIN_LIMIT, 'yes') === 'yes', __('Limit failed logins: 10 in 10 minutes lock that address out of the login for 30 minutes', 'draco-insomnis'), __('During those 30 minutes even the right password is refused, for you too. An office or a phone network shared by many people counts as one address.', 'draco-insomnis'));
+        Brand::toggle('headers', get_option(Headers::OPTION_SAFE, 'no') === 'yes', __('Send security headers on public pages (no sniffing of file types, no framing by other sites, less referrer data, no camera, microphone or location for embedded content)', 'draco-insomnis'), __('Safe for almost every site. If your pages are shown inside another site, in a frame, they stop showing there. If another plugin or the server already sends one of these headers, Draco leaves it alone.', 'draco-insomnis'));
         if (Headers::opnvWpPresent()) {
             Brand::toggle(
                 'headers_mic',
                 get_option(Headers::OPTION_MIC, 'no') === 'yes',
                 __('Allow the microphone for this site (OPNV Accessibility voice commands)', 'draco-insomnis'),
-                __('Only when security headers are on. Reading aloud never needs the microphone. Voice commands do: this sets microphone=(self) so this site may ask for it, while camera, location and embeds stay blocked.', 'draco-insomnis')
+                __('Lets this site\'s own pages ask for the microphone, for voice commands; reading aloud never needs it. Camera, location and embedded content stay blocked. Works only while security headers are on.', 'draco-insomnis')
             );
         }
         Brand::toggle('hsts', get_option(Headers::OPTION_HSTS, 'no') === 'yes', __('Force HTTPS in browsers for 6 months (HSTS)', 'draco-insomnis'), __('Only when the whole site works on HTTPS and will keep working: browsers remember it and refuse plain HTTP until it expires.', 'draco-insomnis'));
@@ -186,14 +186,14 @@ final class Admin
             'hide_versions',
             Versions::active(),
             __('Hide versions on public pages (WordPress, theme and plugins)', 'draco-insomnis'),
-            __('Takes out the "generator" tags and turns "?ver=" of styles and scripts into a code that still changes on every update. It makes the site harder to list for robots looking for old versions; it does not fix anything: keep everything updated. readme.html and license.txt are sent by the web server without WordPress, so no plugin can refuse them: refuse them in the server.', 'draco-insomnis')
+            __('Removes the WordPress, theme and plugin version numbers from the page source, so robots looking for old versions learn less. It protects nothing on its own: keep everything updated. readme.html and license.txt can still be opened, because the web server sends them without WordPress: ask your hosting to block them.', 'draco-insomnis')
         );
         Brand::toggle(
             'securitytxt',
             get_option(SecurityTxt::OPTION, 'no') === 'yes',
             __('Publish /.well-known/security.txt (how to report a security problem)', 'draco-insomnis'),
             SecurityTxt::atRoot()
-                ? __('The standard file (RFC 9116) that tells whoever finds a weakness how to reach you. Draco renews its expiry date by itself.', 'draco-insomnis')
+                ? __('A public file that tells people who find a security problem how to reach you. Anyone can read it, robots included, so use an address you do not mind getting spam at. Draco renews its expiry date by itself.', 'draco-insomnis')
                 : __('Not possible here: the standard wants the file at the root of the domain, and this WordPress is in a folder.', 'draco-insomnis')
         );
         // A value that did not validate on the last save: say which, and give back what was typed.
@@ -218,7 +218,7 @@ final class Admin
         } elseif (get_option(SecurityTxt::OPTION, 'no') === 'yes' && SecurityTxt::contact() === '') {
             echo '<p class="description">' . esc_html__('Not published yet: write a valid contact.', 'draco-insomnis') . '</p>';
         }
-        Brand::toggle('xmlrpc_off', get_option(Waf::OPTION_XMLRPC_OFF, 'no') === 'yes', __('Turn off XML-RPC completely (leave it on if you use Jetpack or the WordPress mobile app; its riskiest parts are always off)', 'draco-insomnis'));
+        Brand::toggle('xmlrpc_off', get_option(Waf::OPTION_XMLRPC_OFF, 'no') === 'yes', __('Turn off XML-RPC completely', 'draco-insomnis'), __('XML-RPC is an old way for apps to connect to WordPress. Turning it off stops the WordPress mobile app, Jetpack and some publishing tools. While the firewall is on, the part used to try hundreds of passwords at once is always blocked.', 'draco-insomnis'));
         echo '<p style="margin-top:12px">';
         submit_button(__('Save', 'draco-insomnis'), 'primary', 'submit', false);
         echo '</p></form>';
@@ -329,14 +329,14 @@ final class Admin
         Brand::card(
             'shield-alt',
             __('Early protection', 'draco-insomnis'),
-            __('Runs the firewall rules and the block list before WordPress and its plugins load, so an attack on a vulnerable plugin is refused before that plugin\'s code runs. Draco writes a small file in the site\'s root and one line for PHP in .htaccess or .user.ini, checks that the site still answers, and undoes it by itself if not. Logged-in people are left to the normal firewall.', 'draco-insomnis'),
+            __('Starts the firewall rules and the block list a moment earlier, before WordPress and its plugins load, so an attack on a weak plugin is stopped before that plugin\'s code runs. Draco adds a small file and a line to the server settings, checks that the site still opens, and undoes it by itself if not. Logged-in people are left to the normal firewall.', 'draco-insomnis'),
             Brand::pill(Brand::stateLabel($state), $state)
         );
         $messages = [
             Early::OK => __('On: PHP loads Draco before WordPress.', 'draco-insomnis'),
             Early::PENDING => __('Written. The server reads .user.ini again within a few minutes; Draco checks by itself.', 'draco-insomnis'),
-            Early::NOT_SUPPORTED => __('This server does not let a site set it from its own files. Your hosting can set auto_prepend_file to the file draco-insomnis-early.php in the site\'s root.', 'draco-insomnis'),
-            Early::OTHER_PREPEND => __('Another file is already loaded first (auto_prepend_file), probably another security plugin. Draco leaves it alone.', 'draco-insomnis'),
+            Early::NOT_SUPPORTED => __('This server does not let a site do this from its own files. Ask your hosting to have PHP load the file draco-insomnis-early.php, in the site\'s root, before every request.', 'draco-insomnis'),
+            Early::OTHER_PREPEND => __('Another file already loads first, probably from another security plugin. Draco leaves it alone.', 'draco-insomnis'),
             Early::NO_WRITE => __('Draco cannot write the files it needs in the site\'s root.', 'draco-insomnis'),
             Early::NOT_EFFECTIVE => __('The server ignored the line, so Draco took it out again.', 'draco-insomnis'),
             Early::SITE_DOWN => __('The site stopped answering after the change, so Draco undid it at once.', 'draco-insomnis'),
@@ -369,7 +369,7 @@ final class Admin
             Brand::toast(__('Country list downloaded.', 'draco-insomnis'));
         }
         $state = $mode === 'off' ? 'off' : (get_option(GeoFilter::OPTION_ACTION, 'log') === 'block' ? 'on' : 'log');
-        Brand::card('admin-site-alt3', __('Countries', 'draco-insomnis'), __('Most of your visitors may come from many countries, and an attacker changes country with a VPN. Filter only logging in, signing up and forms, and start with "Log only". Administrators, people you let through and search engines are never filtered.', 'draco-insomnis'), Brand::pill(Brand::stateLabel($state), $state));
+        Brand::card('admin-site-alt3', __('Countries', 'draco-insomnis'), __('Refuses or logs visits from the countries you choose; it works only while the firewall is on. Search engines, people you let through and addresses an administrator used recently are skipped, but logging in from somewhere new is not: with «Only the countries listed» you can shut yourself out of the login and the dashboard. Start with «Log only» and with logging in, signing up and forms; if you are locked out, add define(\'DRACO_WAF_OFF\', true); to wp-config.php.', 'draco-insomnis'), Brand::pill(Brand::stateLabel($state), $state));
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         wp_nonce_field(self::ACTION);
         echo '<input type="hidden" name="action" value="' . esc_attr(self::ACTION) . '"><input type="hidden" name="do" value="geo">';
@@ -410,7 +410,7 @@ final class Admin
         /* translators: %d: number of review requests waiting */
         $pill = Brand::pill(sprintf(__('Waiting: %d', 'draco-insomnis'), $pending), $pending > 0 ? 'log' : 'off');
         echo '<div id="draco-reviews"></div>';
-        Brand::card('format-chat', __('Review requests', 'draco-insomnis'), __('People the firewall stopped can ask from the block page. Let them through for a while if it was a mistake. Draco never writes to them: answer from your own mail if you want.', 'draco-insomnis'), $pill, '', 'draco-card--flush');
+        Brand::card('format-chat', __('Review requests', 'draco-insomnis'), __('People the firewall stopped can ask from the block page. «Let through»: the firewall, the country filter and anti-copy no longer check that address for the time chosen; «Deny» changes nothing; «Attacker» puts it on the block list for 90 days. Draco never writes to them: answer from your own mail if you want.', 'draco-insomnis'), $pill, '', 'draco-card--flush');
         echo '<div class="draco-table-wrap"><table class="widefat striped draco-table"><thead><tr><th>' . esc_html__('Date (UTC)', 'draco-insomnis') . '</th><th>IP</th><th>' . esc_html__('E-mail', 'draco-insomnis') . '</th><th>' . esc_html__('Message', 'draco-insomnis') . '</th><th>' . esc_html__('Result', 'draco-insomnis') . '</th></tr></thead><tbody>';
         $states = ['approved' => [__('Let through', 'draco-insomnis'), 'on'], 'denied' => [__('Denied', 'draco-insomnis'), 'off'], 'attacker' => [__('Attacker: blocked', 'draco-insomnis'), 'bad']];
         foreach ($rows as $r) {
