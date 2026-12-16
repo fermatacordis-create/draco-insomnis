@@ -160,12 +160,14 @@ final class Mfa
             return $user;
         }
         // CoSign must complete first when enabled; never send a code without it.
-        if (CoSign::active() && CoSign::requiredFor($user) && !CoSign::satisfiedFor((int) $user->ID)) {
+        $cosignLeft = CoSign::active() && CoSign::requiredFor($user) && !CoSign::satisfiedFor((int) $user->ID);
+        if ($cosignLeft && !CoSignMemory::valid($user)) {
             return $user; // CoSign @99 already redirected, or require a fresh login.
         }
         // Trusted device skips the e-mail code only — never administrator co-signature.
         // Not for someone who logs in only with a passkey: the device is not the passkey.
-        if (get_option(self::OPTION_TRUST, 'yes') === 'yes' && !PasskeyOnly::on((int) $user->ID) && TrustedDevice::isValid((int) $user->ID)) {
+        // Nor while the co-signature is remembered: the password alone would then open an administrator's account.
+        if (!$cosignLeft && get_option(self::OPTION_TRUST, 'yes') === 'yes' && !PasskeyOnly::on((int) $user->ID) && TrustedDevice::isValid((int) $user->ID)) {
             if (CoSign::satisfiedFor((int) $user->ID)) {
                 CoSign::markMfaCompleted((int) $user->ID, true);
             }

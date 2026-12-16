@@ -2,6 +2,11 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## Unreleased
+
+* Login — with administrator co-sign on, «Log in with a passkey» no longer sends you back to your password: after the passkey only the co-signature is asked, and the passkey is asked once (ADR 0020).
+* Login — new option, off by default: «Ask for the second approval once every 7 days on each device». Every login still needs the passkey, or the password and the code, even on a trusted device. A new password or e-mail, an approver who is no longer an administrator, or switching the option off ends it at once. Whoever approves is told that it lasts 7 days.
+
 ## 0.4.14
 
 * Strict mode — its screen now explains what it does: what it protects you from, what is locked while it is on, what keeps working, how to change something with an unlock file, what you need before switching it on, the way out in an emergency and when to use it.

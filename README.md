@@ -66,7 +66,8 @@ On WordPress it installs from [WordPress.org](https://wordpress.org/plugins/drac
   hold a comment for moderation and add a warning to a message (`docs/adr/0007-link-feeds-common-interface.md`).
 - **Two-step login** — a 6-digit code by e-mail after the right password (can be sent again after 30 s),
   optional administrator co-sign (another administrator's password, or a one-time link to recovery
-  e-mails 2 and 3; session always of A), trusted devices (code only — never co-sign), and up to three
+  e-mails 2 and 3; session always of A), trusted devices (code only — never co-sign; the co-sign has its own option, once every 7 days per
+  device, docs/adr/0020), and up to three
   recovery e-mails. Each person can also use an authenticator app (TOTP, QR drawn in the browser, secret
   encrypted) with ten one-time backup codes; the e-mail code stays as the way back (docs/adr/0003).
   And passkeys (Users → Passkeys): first as the second step, and «Log in with a passkey» without a
