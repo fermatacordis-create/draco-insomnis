@@ -4,7 +4,7 @@ Tags: security, firewall, anti-spam, login, smtp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.4.14
+Stable tag: 0.4.15
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -310,6 +310,10 @@ The list of common providers on that screen only fills in the form: nothing is d
 Service: the mail provider the administrator has an account with, under the terms and privacy policy the administrator accepted with that provider. Draco has no agreement with any of them.
 
 == Changelog ==
+
+= 0.4.15 =
+* With administrator co-sign on, logging in with a passkey goes straight to the approval: the password is no longer asked.
+* New option, off by default: ask for the second approval once every 7 days on each device.
 
 = 0.4.14 =
 * Every setting now explains in plain words what it does and what it can break, and the Strict mode screen explains what strict mode is.
