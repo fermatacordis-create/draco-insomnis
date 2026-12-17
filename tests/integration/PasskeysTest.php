@@ -184,9 +184,9 @@ final class PasskeysTest extends TestCase
         $this->assertInstanceOf(\WP_Error::class, PasskeyLogin::authenticate(null, '', ''), 'a bad nonce');
 
         update_option('draco_cosign_enabled', 'yes');
+        remove_filter('authenticate', [\DracoInsomnis\Login\CoSign::class, 'atAuthenticate'], \DracoInsomnis\Login\CoSign::PRIORITY);
         $got = $this->passwordless($a);
-        $this->assertInstanceOf(\WP_Error::class, $got);
-        $this->assertSame('draco_passkey_cosign', $got->get_error_code());
+        $this->assertInstanceOf(\WP_Error::class, $got, 'the co-signature is on but its step is not there (CoSignMemoryTest has the rest)');
         update_option('draco_cosign_enabled', 'no');
 
         update_option(AccountLock::OPTION_ENABLED, 'yes');

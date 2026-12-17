@@ -72,7 +72,7 @@ After the right password, WordPress asks for a passkey, or a 6-digit code from a
 * **Login app and backup codes** (per person): any authenticator app, set up from a QR code, plus ten backup codes.
 * **Passkeys** (per person): a fingerprint, face or PIN instead of a code; they also log in without a password.
 * **Trust this device for 7 days** (optional); a new password or e-mail revokes it.
-* **Administrator co-sign** (optional): a second approval, by another administrator or a link to recovery e-mails 2 and 3. Emergency exit: `define('DRACO_COSIGN_OFF', true);`.
+* **Administrator co-sign** (optional): another administrator or recovery e-mail 2 or 3 approves, each login or weekly. Emergency exit: `define('DRACO_COSIGN_OFF', true);`.
 * **No lock-outs from missing mail.** It only switches on with SMTP working and switches itself off if that connection is forgotten.
 * **Recovery e-mails, like a phone's PUK.** Up to three confirmed mailboxes for the code and "Lost your password?".
 * **Emergency exit:** `define('DRACO_MFA_OFF', true);` in wp-config.php, for whoever has server access.

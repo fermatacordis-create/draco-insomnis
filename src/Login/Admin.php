@@ -70,6 +70,11 @@ final class Admin
             $result = 'cosign_blocked';
         }
         update_option(CoSign::OPTION_ENABLED, $cosign ? 'yes' : 'no');
+        $remember = $cosign && !empty($_POST['cosign_remember']);
+        update_option(CoSignMemory::OPTION, $remember ? 'yes' : 'no');
+        if (!$remember) {
+            CoSignMemory::forgetAll();
+        }
         if (empty($_POST['trust'])) {
             TrustedDevice::revokeAll(get_current_user_id());
         }
@@ -189,7 +194,7 @@ final class Admin
         Brand::toggle('optional', Mfa::optional(), __('Everyone else can switch it on for themselves', 'draco-insomnis'), __('Customers, subscribers and anyone else not chosen above can add a passkey or set up the login app (Users → Passkeys and Users → Login app; with WooCommerce, from My account → Account details). From then on their login asks for it too.', 'draco-insomnis'));
         /* translators: %d: days */
         Brand::toggle('trust', get_option(Mfa::OPTION_TRUST, 'yes') === 'yes', sprintf(__('Offer "Trust this device for %d days"', 'draco-insomnis'), TrustedDevice::DAYS), __('After the code, people can tick «Trust this device» so that browser is not asked for the code again for that many days. The password is always asked, and so is co-sign approval if it is on. Switching this off makes everyone type the code at every login.', 'draco-insomnis'));
-        Brand::toggle('passkey_login', PasskeyLogin::enabled(), __('Show «Log in with a passkey» on the login page', 'draco-insomnis'), __('People who added a passkey (Users → Passkeys) can log in with it alone: it checks their fingerprint, face or PIN, so it counts as both steps. Accounts that need a co-signature log in with their password.', 'draco-insomnis'));
+        Brand::toggle('passkey_login', PasskeyLogin::enabled(), __('Show «Log in with a passkey» on the login page', 'draco-insomnis'), __('People who added a passkey (Users → Passkeys) can log in with it alone: it checks their fingerprint, face or PIN, so it counts as both steps. Accounts that need a co-signature are asked for it right after the passkey.', 'draco-insomnis'));
         Brand::toggle('recovery_file', RecoveryFile::enabled(), __('Get back in by uploading a file to the server', 'draco-insomnis'), __('An approved administrator who lost every way in asks for a file on the login page, uploads it next to wp-config.php and gets 15 minutes to set up a new passkey. Everyone else is told by e-mail. Only someone who can already write files on the server can use it.', 'draco-insomnis'));
         Brand::toggle('stepup', get_option(StepUp::OPTION, 'yes') === 'yes', __('Confirm it is you before changing code', 'draco-insomnis'), __('Before someone installs, updates, activates, edits or deletes a plugin or theme, or gives someone rights to change the site, they confirm it is them: with a passkey, the login app or, if allowed below, an e-mail code. Works only while the e-mail code above is on. Automatic updates are not affected.', 'draco-insomnis'));
         echo '<p class="draco-inline"><label for="draco-stepup-minutes">' . esc_html__('Not asked again for', 'draco-insomnis') . '</label> <select id="draco-stepup-minutes" name="stepup_minutes">';
@@ -203,6 +208,8 @@ final class Admin
             'deny' => [__('Without a passkey: not allowed', 'draco-insomnis'), __('Until they add a passkey or the login app, they cannot install, update, activate, edit or delete plugins and themes from the dashboard. Automatic updates keep working.', 'draco-insomnis'), 'dismiss'],
         ]);
         Brand::toggle('cosign', get_option(CoSign::OPTION_ENABLED, 'no') === 'yes', __('Administrator co-sign', 'draco-insomnis'), __('Every administrator\'s login also needs a second approval: another administrator types their own username and password on the login screen, or a link sent to the recovery e-mail 2 or 3 of the account logging in is approved from there. If nobody can approve, administrators cannot log in; the way back is define(\'DRACO_COSIGN_OFF\', true); in wp-config.php.', 'draco-insomnis'));
+        /* translators: %d: days */
+        Brand::toggle('cosign_remember', get_option(CoSignMemory::OPTION, 'no') === 'yes', sprintf(__('Ask for the second approval once every %d days on each device', 'draco-insomnis'), CoSignMemory::DAYS), __('After a co-signed login, that browser is not asked for the approval again for that many days. Each login still needs the passkey, or the password and the code, even on a trusted device. A new password or e-mail, or switching this off, asks for the approval again. It needs the e-mail code above switched on.', 'draco-insomnis'));
         $approvers = CoSign::approvers(get_current_user_id());
         echo '<p class="description">' . esc_html($approvers !== []
             /* translators: %s: recovery e-mail addresses */
@@ -210,7 +217,9 @@ final class Admin
             : __('Add recovery e-mails 2 and 3 to approve your sign-ins by a link sent to them, without a second administrator account.', 'draco-insomnis')) . '</p>';
         if ($cosignOn) {
             echo '<p class="description">' . esc_html__('Accounts that sign in with application passwords (used by apps and integrations) cannot co-sign.', 'draco-insomnis') . '</p>';
-            echo '<p class="description">' . esc_html__('A trusted device skips only the e-mail code: the password and the co-signature are asked every time. A second administrator account used only for approving, with its own mailbox, works best.', 'draco-insomnis') . '</p>';
+            if (!CoSignMemory::enabled()) {
+                echo '<p class="description">' . esc_html__('A trusted device skips only the e-mail code: the password and the co-signature are asked every time. A second administrator account used only for approving, with its own mailbox, works best.', 'draco-insomnis') . '</p>';
+            }
         }
         echo '<p style="margin-top:12px">';
         submit_button(__('Save', 'draco-insomnis'), 'primary', 'submit', false);

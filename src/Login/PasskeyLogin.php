@@ -16,8 +16,8 @@ defined('ABSPATH') || exit;
  * It goes through WordPress's own login (the authenticate filter, wp_signon), so the session, «Remember
  * me», the wp_login action and other plugins' checks are as usual. What Draco adds around the login
  * still applies: an address blocked for failures is refused, an account the lock refuses is refused, and
- * an account that needs a co-signature is sent to log in with its password (which then asks for the
- * co-signature and the second step).
+ * an account that needs a co-signature goes to it next (CoSign runs last, knows the passkey was checked
+ * and opens the session itself once somebody has co-signed): the password is never asked.
  */
 final class PasskeyLogin
 {
@@ -26,6 +26,9 @@ final class PasskeyLogin
     public const NONCE = 'draco_pk_login';
     /** Before Draco's own steps (co-sign and the second step run last), after WordPress's password check. */
     private const PRIORITY = 30;
+
+    /** The account this very request proved with a passkey, 0 when none. */
+    private static int $proven = 0;
 
     public static function boot(): void
     {
@@ -76,6 +79,12 @@ final class PasskeyLogin
             . 'document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-draco-passkey]");if(t&&t.form){var n=t.form.querySelector("input[name=draco_pk_login]");if(n){n.disabled=false;}}},true);' . Passkeys::script() . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed script
     }
 
+    /** Whether this request proved $userId with a passkey. Not a cookie nor a stored flag: it ends with the request. */
+    public static function proven(int $userId): bool
+    {
+        return $userId > 0 && self::$proven === $userId;
+    }
+
     /**
      * @param \WP_User|\WP_Error|null $user
      * @param string $username
@@ -84,6 +93,7 @@ final class PasskeyLogin
      */
     public static function authenticate($user, $username, $password)
     {
+        self::$proven = 0;
         if (empty($_POST['draco_pk_login']) || empty($_POST['pk_id'])) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked next
             return $user;
         }
@@ -116,11 +126,13 @@ final class PasskeyLogin
         if (AccountLock::active() && AccountLock::refused($account)) {
             return new \WP_Error('draco_lock', __('This account can change the site, so it has to be approved by the site owner first. Log in with your password to ask for it.', 'draco-insomnis'));
         }
-        if (CoSign::active() && CoSign::requiredFor($account) && !CoSign::satisfiedFor($uid)) {
-            return new \WP_Error('draco_passkey_cosign', __('This account needs another administrator to co-sign. Log in with your password: your passkey is asked for after the co-signature.', 'draco-insomnis'));
+        // The co-signature runs after every other check. If its step is not there, nobody gets in without it.
+        if (CoSign::active() && CoSign::requiredFor($account) && has_filter('authenticate', [CoSign::class, 'atAuthenticate']) === false) {
+            return $refuse();
         }
         Passkeys::used($uid, (string) $pk['id'], $r['count'], $r['bs']);
         CoSign::auditEndpoint('login:passkey', $account, ['user_id' => $uid, 'passwordless' => true, 'timestamp' => time()]);
+        self::$proven = $uid;
 
         return $account;
     }

@@ -39,6 +39,7 @@ final class Defaults
         'draco_vpatch_enabled' => 'yes',
         'draco_lock_enabled' => 'no',
         'draco_cosign_enabled' => 'no',
+        'draco_cosign_remember' => 'no',
         'draco_gate_enabled' => 'no',
         'draco_gate_registration' => 'yes',
         'draco_gate_comments' => 'yes',

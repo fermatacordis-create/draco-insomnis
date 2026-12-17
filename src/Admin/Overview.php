@@ -7,6 +7,7 @@ namespace DracoInsomnis\Admin;
 use DracoInsomnis\Firewall\Waf;
 use DracoInsomnis\Gate\Gate;
 use DracoInsomnis\Login\CoSign;
+use DracoInsomnis\Login\CoSignMemory;
 use DracoInsomnis\Login\Mfa;
 use DracoInsomnis\Login\Recovery;
 use DracoInsomnis\Mail\Settings;
@@ -180,6 +181,11 @@ final class Overview
     /** What a trusted device skips; co-sign is named only while it is on. */
     private static function trustedLine(): string
     {
+        if (CoSign::active() && CoSignMemory::enabled()) {
+            /* translators: %d: days */
+            return sprintf(__('Ask for the second approval once every %d days on each device', 'draco-insomnis'), CoSignMemory::DAYS);
+        }
+
         return CoSign::active()
             ? __('Trusted devices skip only the e-mail code. The password and co-sign approval are still asked.', 'draco-insomnis')
             : __('Trusted devices skip only the e-mail code. The password is always asked.', 'draco-insomnis');

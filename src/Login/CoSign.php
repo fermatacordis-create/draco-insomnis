@@ -15,7 +15,12 @@ defined('ABSPATH') || exit;
  * Second-administrator co-signature before MFA: session belongs only to the primary account.
  *
  * Trust Device ≠ Trusted Login: a trusted cookie never skips this step. Password A, Password B
- * and CoSign stay mandatory; only the MFA e-mail code may be omitted.
+ * and CoSign stay mandatory; only the MFA e-mail code may be omitted. The one exception is the
+ * site's choice to ask for the co-signature once every 7 days per device (CoSignMemory, off by
+ * default), and then the second step is never skipped.
+ *
+ * Someone who logs in with a passkey comes here right after it: the passkey counts as both of
+ * their own steps, so only the co-signature is left.
  *
  * Audit chain (same auth_id): login:cosign_success → login:mfa → login:session
  * (trusted device: login:cosign_success → login:session, no login:mfa). Failures keep auth_id.
@@ -113,7 +118,7 @@ final class CoSign
      */
     public static function atAuthenticate($user, $username, $password)
     {
-        return $user instanceof \WP_User ? self::afterPrimaryPassword($user, (string) $password) : $user;
+        return $user instanceof \WP_User ? self::afterPrimaryPassword($user, (string) $password, PasskeyLogin::proven((int) $user->ID)) : $user;
     }
 
     public static function active(): bool
@@ -131,24 +136,31 @@ final class CoSign
     /**
      * @param \WP_User|\WP_Error $user
      * @param string $password
+     * @param bool $passkey this request proved the account with a passkey: there is no password to check
      * @return \WP_User|\WP_Error
      */
-    public static function afterPrimaryPassword($user, $password)
+    public static function afterPrimaryPassword($user, $password, bool $passkey = false)
     {
         if (!$user instanceof \WP_User || !self::active() || !self::requiredFor($user)) {
             return $user;
         }
-        if (!wp_check_password((string) $password, (string) $user->user_pass, (int) $user->ID)) {
+        if (!$passkey && !wp_check_password((string) $password, (string) $user->user_pass, (int) $user->ID)) {
             return $user;
         }
         if (self::satisfiedFor((int) $user->ID)) {
+            return $user;
+        }
+        if (CoSignMemory::valid($user)) {
+            // Not asked again here; Mfa then asks for the second step even on a trusted device.
+            self::auditEndpoint('login:cosign_remembered', $user, ['user_id' => (int) $user->ID, 'passwordless' => $passkey, 'timestamp' => time()]);
+
             return $user;
         }
         if (wp_doing_ajax() || (defined('REST_REQUEST') && REST_REQUEST) || (defined('XMLRPC_REQUEST') && XMLRPC_REQUEST)) {
             /* translators: %s: login page URL */
             return new \WP_Error('draco_cosign_page', sprintf(__('This account needs a second administrator to co-sign. Log in from %s.', 'draco-insomnis'), wp_login_url()));
         }
-        $token = self::createChallenge($user);
+        $token = self::createChallenge($user, $passkey);
         $inline = self::inlineInput();
         $row = $inline !== null ? self::getChallenge($token) : null;
         if ($inline !== null && $row !== null && !$inline['mail']) {
@@ -160,6 +172,11 @@ final class CoSign
             $result = self::verify($token, $row, $inline['log'], $inline['pwd']);
             self::destroy($token);
             if ($result === 'ok') {
+                if ($passkey) {
+                    // Both of the account's own steps are done: no code follows, only the session.
+                    self::markMfaCompleted((int) $user->ID, true);
+                }
+
                 // Granted for this request: the e-mail code (MFA) and the session follow as usual.
                 return $user;
             }
@@ -192,7 +209,8 @@ final class CoSign
             . '<a class="button button-secondary" href="' . esc_url(home_url('/')) . '">' . esc_html__('Go to the site', 'draco-insomnis') . '</a></p>';
     }
 
-    public static function createChallenge(\WP_User $primary): string
+    /** @param bool $passkey the account was proved with a passkey, which counts as both steps */
+    public static function createChallenge(\WP_User $primary, bool $passkey = false): string
     {
         $token = bin2hex(random_bytes(16));
         $ip = Guard::clientIp();
@@ -203,6 +221,7 @@ final class CoSign
             'created_at' => time(),
             'ip' => $ip,
             'ua_hash' => self::uaHash($ua),
+            'passkey' => $passkey,
         ], self::TTL);
 
         return $token;
@@ -321,6 +340,9 @@ final class CoSign
                 echo '<p>' . esc_html__('Ask for approval by e-mail: a link goes to your recovery e-mails 2 and 3. Whoever reads them approves or rejects this sign-in; no other account is needed.', 'draco-insomnis') . '</p>';
                 echo '<p class="forgetmenot"><label><input type="checkbox" name="rememberme" value="1"> ' . esc_html__('Remember me', 'draco-insomnis') . '</label></p>';
                 echo '<p class="submit"><input type="submit" class="button button-primary button-large" value="' . esc_attr__('Send the approval link', 'draco-insomnis') . '"></p></form>';
+            }
+            if (self::memoryLine() !== '') {
+                echo '<p class="message" style="margin-top:16px">' . esc_html(self::memoryLine()) . '</p>';
             }
             if ($admins > 0) {
                 echo '<form name="dracocosign" id="loginform" action="' . $action . '" method="post"' . ($approvers !== [] ? ' style="margin-top:16px"' : '') . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -485,6 +507,10 @@ final class CoSign
                 'mfa_completed' => $done,
                 'timestamp' => time(),
             ]);
+            // Only here, with the login complete: a co-signature whose code never came is not remembered.
+            if ($done) {
+                CoSignMemory::remember($primary, $cosignerId);
+            }
         }
         self::clearSatisfied($primaryId);
     }
@@ -518,9 +544,15 @@ final class CoSign
     {
         $primary = get_userdata($row['primary_user_id']);
         $authId = (string) ($row['auth_id'] ?? '');
+        $passkey = self::byPasskey($token);
         self::setCookie('', time() - YEAR_IN_SECONDS);
         self::destroy($token);
         if ($primary instanceof \WP_User) {
+            if ($passkey && self::satisfiedFor((int) $primary->ID)) {
+                self::markMfaCompleted((int) $primary->ID, true);
+                self::issueSession($primary, '', $remember);
+                exit;
+            }
             $mfaOn = Mfa::active() && Mfa::requiredFor($primary);
             $trustOk = get_option(Mfa::OPTION_TRUST, 'yes') === 'yes' && TrustedDevice::isValid((int) $primary->ID);
             if ($mfaOn && !$trustOk) {
@@ -532,6 +564,23 @@ final class CoSign
         }
         wp_safe_redirect(wp_login_url());
         exit;
+    }
+
+    /** The sign-in behind this co-signature started with a passkey. */
+    private static function byPasskey(string $token): bool
+    {
+        $raw = preg_match('/^[a-f0-9]{32}$/', $token) === 1 ? get_transient(self::KEY . $token) : false;
+
+        return is_array($raw) && ($raw['passkey'] ?? false) === true;
+    }
+
+    /** What the approver grants beyond this sign-in, or '' when every sign-in is approved on its own. */
+    private static function memoryLine(): string
+    {
+        return CoSignMemory::enabled()
+            /* translators: %d: days */
+            ? sprintf(__('If it is approved, that device does not need another approval for %d days.', 'draco-insomnis'), CoSignMemory::DAYS)
+            : '';
     }
 
     /** @return array<int, string> recovery slot (2 or 3) => address: the mailboxes that may approve. */
@@ -606,7 +655,8 @@ final class CoSign
             $from = sprintf(__('From IP %1$s · %2$s · %3$s UTC', 'draco-insomnis'), $ip, $ua !== '' ? $ua : '-', gmdate('Y-m-d H:i'));
             $what = __('Open the link to approve or reject it. If you do not know about this sign-in, reject it: nobody gets in. Then change the password of the account.', 'draco-insomnis');
             $tail = __('The link works once and expires in 10 minutes. You receive it because this address is a recovery e-mail of the account.', 'draco-insomnis');
-            $sent = Template::send($email, sprintf('[%s] %s', $site, $title), $who . "\n\n" . $from . "\n\n" . $what . "\n\n" . $url . "\n\n" . $tail, $title, [$who, $from, $what], [
+            $lines = array_values(array_filter([$who, $from, $what, self::memoryLine()]));
+            $sent = Template::send($email, sprintf('[%s] %s', $site, $title), implode("\n\n", $lines) . "\n\n" . $url . "\n\n" . $tail, $title, $lines, [
                 'tone' => 'orange', 'url' => $url, 'button' => __('Review the sign-in', 'draco-insomnis'), 'after' => [$tail],
             ]) || $sent;
         }
@@ -647,6 +697,9 @@ final class CoSign
             /* translators: %s: account login */
             echo '<p>' . esc_html(sprintf(__('%s is trying to sign in.', 'draco-insomnis'), $primary->user_login)) . '</p>';
             echo '<p style="margin:12px 0;color:#50575e">IP ' . esc_html((string) $mail['ip']) . '<br>' . esc_html((string) $mail['ua']) . '<br>' . esc_html(gmdate('Y-m-d H:i', (int) $mail['sent_at'])) . ' UTC</p>';
+            if (self::memoryLine() !== '') {
+                echo '<p style="margin:12px 0">' . esc_html(self::memoryLine()) . '</p>';
+            }
             echo '<p class="submit" style="display:flex;gap:8px;justify-content:space-between"><button type="submit" name="choice" value="deny" class="button button-large">' . esc_html__('It was not me', 'draco-insomnis') . '</button>'
                 . '<button type="submit" name="choice" value="approve" class="button button-primary button-large">' . esc_html__('Approve', 'draco-insomnis') . '</button></p></form>';
         }
