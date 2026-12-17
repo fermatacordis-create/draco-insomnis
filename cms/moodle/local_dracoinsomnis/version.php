@@ -16,7 +16,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_dracoinsomnis';
-$plugin->version = 2026121400;
+$plugin->version = 2026121700;
 $plugin->requires = 2024100700; // Moodle 4.5.
 $plugin->maturity = MATURITY_BETA;
-$plugin->release = '0.4.14';
+$plugin->release = '0.4.15';
