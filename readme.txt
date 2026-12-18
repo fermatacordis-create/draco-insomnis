@@ -231,6 +231,22 @@ Service: GitHub, Inc. Terms of service: https://docs.github.com/en/site-policy/g
 
 Data licence: "IP to Country Lite" by DB-IP (https://db-ip.com), Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
 
+= Crawler address lists (Anthropic, OpenAI, Perplexity, Google, Microsoft, Apple) =
+
+What and why: to tell the real crawlers from robots that use their names (Anti-copy → «Fake crawlers»). Each company publishes the addresses its crawler uses; Draco downloads those lists and compares the address of a request that uses the crawler's name with them, on the site itself.
+
+When: only if «Fake crawlers» is switched on: once a day, and a minute after switching it on.
+
+Data sent: nothing but ordinary download requests, from the server, with the user agent «Draco Insomnis/<version> (WordPress; crawler address lists)». The site's address and visitor data are not sent.
+
+Services and their lists:
+* Anthropic: https://claude.com/crawling/bots.json · Privacy policy: https://www.anthropic.com/legal/privacy
+* OpenAI: https://openai.com/gptbot.json, https://openai.com/searchbot.json, https://openai.com/chatgpt-user.json (about them: https://platform.openai.com/docs/bots) · Privacy policy: https://openai.com/policies/privacy-policy/
+* Perplexity: https://www.perplexity.ai/perplexitybot.json, https://www.perplexity.ai/perplexity-user.json (about them: https://docs.perplexity.ai/guides/bots) · Privacy policy: https://www.perplexity.ai/hub/legal/privacy-policy
+* Google: the lists under https://developers.google.com/static/crawling/ipranges/ (about them: https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests) · Privacy policy: https://policies.google.com/privacy
+* Microsoft (Bing): https://www.bing.com/toolbox/bingbot.json (about it: https://www.bing.com/webmasters/help/verify-bingbot-2195837f) · Privacy statement: https://privacy.microsoft.com/privacystatement
+* Apple: https://search.developer.apple.com/applebot.json (about it: https://support.apple.com/en-us/119829) · Privacy policy: https://www.apple.com/legal/privacy/
+
 = Breached passwords (Have I Been Pwned) =
 
 What and why: to refuse passwords that appear in known data breaches.

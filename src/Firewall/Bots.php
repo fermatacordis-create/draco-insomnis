@@ -16,7 +16,9 @@ defined('ABSPATH') || exit;
  * GPTBot, Googlebot… from an address that is not on that company's published list gets a short 403.
  * People never see anything: no person's browser calls itself a crawler.
  *
- * The lists are downloaded once a day (and soon after the first activation). A list that fails to
+ * Off by default: the lists come from the companies' own sites (readme, «External services»), so nothing
+ * is downloaded until an administrator switches it on. Then they are downloaded once a day (and a minute
+ * after switching it on). A list that fails to
  * download keeps the last good copy; one that is ten days old stops counting, so nobody is refused
  * because of a stale list.
  *
@@ -42,9 +44,9 @@ final class Bots
 
     public static function mode(): string
     {
-        $mode = (string) get_option(self::OPTION_MODE, 'log');
+        $mode = (string) get_option(self::OPTION_MODE, 'off');
 
-        return in_array($mode, self::MODES, true) ? $mode : 'log';
+        return in_array($mode, self::MODES, true) ? $mode : 'off';
     }
 
     /** @return array<string, array{at: int, nets: list<string>, created: string}> */

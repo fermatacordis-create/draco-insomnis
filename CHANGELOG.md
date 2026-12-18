@@ -5,7 +5,7 @@ Every version of Draco Insomnis. The WordPress.org page shows only the latest on
 ## 0.4.16
 
 * Anti-copy — fake crawlers (ADR 0021). Many robots copy sites under the name of a well-known crawler (ClaudeBot, GPTBot, Googlebot…). Anthropic, OpenAI, Perplexity, Google, Bing and Apple publish the addresses their crawlers use; Draco downloads those lists once a day and answers «Forbidden» to a request that uses one of those names from any other address. People never see it, and the real crawlers are never touched. A list that could not be downloaded for ten days stops counting, so nobody is refused because of an old list.
-* With early protection on, the check runs before WordPress loads; otherwise as soon as the plugins load. Fake crawlers are counted per day in a small file, and only a sample goes to the firewall's list, so a flood of them never becomes a flood of database rows. Starts in «Log only»; the Anti-copy screen shows each list, its date and the count per day.
+* With early protection on, the check runs before WordPress loads; otherwise as soon as the plugins load. Fake crawlers are counted per day in a small file, and only a sample goes to the firewall's list, so a flood of them never becomes a flood of database rows. Off by default, because the lists are downloaded from those companies' sites (see «External services» in the readme); start with «Log only». The Anti-copy screen shows each list, its date and the count per day.
 
 ## 0.4.15
 

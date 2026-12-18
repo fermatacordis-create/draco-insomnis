@@ -45,7 +45,7 @@ final class Admin
         $allow = isset($_POST['allow']) && is_string($_POST['allow']) ? sanitize_textarea_field(wp_unslash($_POST['allow'])) : '';
         update_option(Guard::OPTION_REST_ALLOW, $allow, false);
         $bots = Input::post('bots');
-        update_option(Bots::OPTION_MODE, in_array($bots, Bots::MODES, true) ? $bots : 'log');
+        update_option(Bots::OPTION_MODE, in_array($bots, Bots::MODES, true) ? $bots : 'off');
         update_option(Guard::OPTION_RATE_IP, max(10, Input::postInt('rate_ip', Guard::DEFAULT_RATE_IP)));
         update_option(Guard::OPTION_RATE_NET, max(10, Input::postInt('rate_net', Guard::DEFAULT_RATE_NET)));
         wp_safe_redirect(admin_url('admin.php?page=' . self::SLUG . '&result=ok'));
