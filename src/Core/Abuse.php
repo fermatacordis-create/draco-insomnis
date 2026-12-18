@@ -136,6 +136,7 @@ final class Abuse
         $map = [
             'sqli' => 'SQL injection attempts', 'traversal' => 'path traversal attempts', 'lfi' => 'file inclusion attempts', 'rce' => 'remote code execution attempts',
             'xss' => 'cross-site scripting attempts', 'scanner' => 'vulnerability scanning', 'probe' => 'vulnerability scanning', 'multicall' => 'XML-RPC brute force',
+            'fake_bot' => 'automated scraping under a search or AI crawler\'s name',
         ];
         if ($rule !== '') {
             return $map[$rule] ?? 'web attack attempts';

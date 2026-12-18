@@ -66,6 +66,8 @@ add_action('plugins_loaded', static function (): void {
     load_plugin_textdomain('draco-insomnis', false, dirname(plugin_basename(DRACO_INSOMNIS_FILE)) . '/languages'); // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound
 }, 0);
 add_action('plugins_loaded', [\DracoInsomnis\Firewall\Waf::class, 'boot'], 1);
+// Fake crawlers (docs/adr/0021), when early protection did not already check them.
+add_action('plugins_loaded', [\DracoInsomnis\Firewall\Bots::class, 'boot'], 1);
 // Uploads through ClamAV, where the server has clamd and wp-config.php switches it on (docs/adr/0008).
 add_action('plugins_loaded', [\DracoInsomnis\Firewall\Uploads::class, 'boot'], 1);
 add_action('plugins_loaded', [\DracoInsomnis\AntiCopy\Guard::class, 'boot'], 2);

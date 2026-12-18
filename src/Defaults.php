@@ -27,6 +27,7 @@ final class Defaults
         'draco_waf_xmlrpc_off' => 'no',
         'draco_waf_login_limit' => 'yes',
         'draco_early' => 'no',
+        'draco_bots_mode' => 'log',
         'draco_geo_mode' => 'off',
         'draco_geo_scope' => 'sensitive',
         'draco_geo_action' => 'log',

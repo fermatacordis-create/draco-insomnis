@@ -44,6 +44,7 @@ final class Plugin
         FirewallAdmin::register();
         \DracoInsomnis\Firewall\GeoFilter::register();
         \DracoInsomnis\Firewall\Early::register();
+        \DracoInsomnis\Firewall\Bots::register();
         \DracoInsomnis\Firewall\Headers::register();
         \DracoInsomnis\Firewall\Versions::register();
         \DracoInsomnis\Firewall\SecurityTxt::register();
@@ -96,6 +97,7 @@ final class Plugin
     {
         wp_clear_scheduled_hook(self::HOOK_CLEANUP);
         wp_clear_scheduled_hook(Gate::HOOK_CLEANUP);
+        wp_clear_scheduled_hook(\DracoInsomnis\Firewall\Bots::HOOK_REFRESH);
         \DracoInsomnis\Guardia\Scanner::unschedule();
         wp_clear_scheduled_hook(\DracoInsomnis\Guardia\Advisories\Advisories::HOOK);
         // The media folder's section stays while Draco is switched off, like Guardia's blocks; uninstalling removes it.

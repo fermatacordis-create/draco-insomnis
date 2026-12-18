@@ -35,7 +35,10 @@ final class EarlyGuard
     public static function decide(array $config, Request $r, array $cookieNames, int $now): array
     {
         $pass = ['action' => 'pass', 'rule' => '', 'ip' => ''];
-        if ((int) ($config['expires'] ?? 0) < $now || !in_array($config['mode'] ?? '', ['log', 'block'], true)) {
+        $botsMode = (string) ($config['bots_mode'] ?? 'off');
+        $wafMode = (string) ($config['mode'] ?? '');
+        $bots = in_array($botsMode, ['log', 'block'], true);
+        if ((int) ($config['expires'] ?? 0) < $now || (!$bots && !in_array($wafMode, ['log', 'block'], true))) {
             return $pass;
         }
         $prefix = (string) ($config['login_cookie'] ?? 'wordpress_logged_in_');
@@ -48,7 +51,14 @@ final class EarlyGuard
         if (in_array($ip, (array) ($config['admin_ips'] ?? []), true)) {
             return $pass;
         }
-        $action = $config['mode'] === 'block' ? 'block' : 'log';
+        // A crawler's name from an address its company does not use (BotLists). Works with the firewall off.
+        if ($bots && BotLists::verdict($r->rawUserAgent, $ip, (array) ($config['bots'] ?? []), $now) === 'fake') {
+            return ['action' => $botsMode === 'block' ? 'block' : 'log', 'rule' => 'fake_bot', 'ip' => $ip];
+        }
+        if (!in_array($wafMode, ['log', 'block'], true)) {
+            return $pass;
+        }
+        $action = $wafMode === 'block' ? 'block' : 'log';
         $sensitive = $r->method === 'POST';
         foreach (self::SENSITIVE as $ending) {
             $sensitive = $sensitive || str_ends_with($r->path, $ending);
