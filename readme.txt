@@ -14,33 +14,31 @@ Security for WordPress without captchas: firewall (WAF), integrity checks, spam 
 
 Draco Insomnis brings together, in one plugin, the protections a WordPress site usually needs several plugins for, each switched on separately. The firewall and anti-copy start in log-only mode, so you see what they would stop first.
 
-* **Firewall (WAF)**: stops requests shaped like attacks and scanners looking for weak spots, and says what each one was after.
-* **Fake sign-ups**: spots bot registrations before the account exists, without captchas, and keeps evidence for abuse reports.
-* **Forms and comments confirmed by e-mail**: spam never reaches you, because bots do not confirm.
+* **Firewall (WAF)**: stops attacks and scanners, and says what each was after.
+* **Fake sign-ups**: spots bot registrations without captchas.
+* **Forms and comments confirmed by e-mail**: bots do not confirm.
 * **Two-step login**: a stolen password alone is no longer enough.
 * **Site mail (SMTP)**: login codes, forms and orders actually arrive.
-* **Anti-copy**: makes it harder to copy the whole site in one go, without getting in the way of visitors or search engines.
-* **Vigía**: checks core, plugin and theme files against WordPress.org, finds injected code, ClickFix lures and what the site exposes, cleans up what it finds, and scores the site's security posture.
+* **Anti-copy**: harder to copy the whole site, and fake crawlers stopped.
+* **Vigía**: finds what an intruder changed, cleans it up and scores the site.
 
 Free software, made by Notorius Vision: the open-source security core of OPNV. *Ab insomni custodita dracone.*
 
 = Fake sign-ups =
 
-Bots that create fake accounts usually post straight to the registration endpoint, ask for roles that do not exist, fill every field they see and come from rented servers. Draco Insomnis scores every public sign-up on those signs before the account exists.
+Draco Insomnis scores every public sign-up on the signs bots leave (direct posts, invented roles, every field filled, rented servers) before the account exists.
 
 * **No captcha.** People never solve puzzles. A hidden trap field and a signed page stamp do the work.
 * **Bots are fooled, not warned.** A bot is told "registration complete" after a short, capped wait. No account is created.
 * **Doubtful is not guilty.** One weak sign alone (a VPN, an odd username) never rejects a person.
 * **Evidence for abuse reports.** Suspicious attempts are kept 90 days and can be downloaded per address as CSV for the network provider.
 * **Automatic blocks.** Three bot attempts in a day block the address for a week. Administrators' recent addresses are never blocked.
-* **Defence only.** Nothing is ever sent back to the attacker's machine.
-* **Not security by obscurity.** Field names and the stamp key differ on every site.
 
 Protects the registration forms of WordPress, WooCommerce and the RealHomes theme.
 
 = Site mail (SMTP) =
 
-Sends the mail of the site through a real mailbox instead of PHP mail(), so login codes, forms and orders actually arrive.
+Sends the site's mail through a real mailbox instead of PHP mail().
 
 * **Test before it counts.** Nothing changes until a test message succeeds; changing any setting switches it off until you test again.
 * **Encrypted password.** Stored with AES-256-GCM using a key from the site's own security keys.
@@ -51,7 +49,7 @@ Sends the mail of the site through a real mailbox instead of PHP mail(), so logi
 
 = Forms and sign-ups =
 
-Holds every contact message, blog comment and new account until the sender confirms from their e-mail. Bots do not confirm, so their spam never reaches you.
+Holds every contact message, blog comment and new account until the sender confirms from their e-mail.
 
 * **Works with** Contact Form 7, WPForms, Elementor Pro, Divi and RealHomes forms, WordPress and WooCommerce registration, and blog comments.
 * **Nothing is lost.** The message is kept exactly as the form built it, attachments included, and delivered when confirmed. Unconfirmed ones are erased after 48 hours.
@@ -65,7 +63,7 @@ Needs working site mail: it only switches on when SMTP is set up.
 
 = Two-step login =
 
-After the right password, WordPress asks for a passkey, or a 6-digit code from an authenticator app or sent by e-mail. A stolen password alone is no longer enough.
+After the right password, WordPress asks for a passkey, or a 6-digit code from an authenticator app or sent by e-mail.
 
 * **For administrators by default**, or for everyone who can edit, or for every user.
 * **The code is only sent after the right password**, expires in 10 minutes and allows 5 tries. Repeated failures block the address for 15 minutes.
@@ -78,8 +76,6 @@ After the right password, WordPress asks for a passkey, or a 6-digit code from a
 * **Emergency exit:** `define('DRACO_MFA_OFF', true);` in wp-config.php, for whoever has server access.
 
 = Firewall =
-
-Stops requests with the shape of an attack, and the scanners that look for weak spots.
 
 * **Precise signatures, not word lists.** Attacks are matched by their shape, so ordinary messages with words like "select" or "delete" go through.
 * **Scanners and probes.** Tools such as sqlmap, WPScan or Nikto, and requests for .env, .git, wp-config backups, phpinfo or known web shells.
@@ -94,20 +90,17 @@ Stops requests with the shape of an attack, and the scanners that look for weak 
 * **Early protection** (optional): the signatures and the block list run before WordPress loads.
 * **Never inspects people who can edit the site** and never blocks an address an administrator used recently. Emergency exit: `define('DRACO_WAF_OFF', true);` in wp-config.php.
 
-The Overview screen shows every module, a checklist, and a warning 90 days before the site's PHP version loses security updates.
-
 = Anti-copy =
-
-Makes it harder to copy the whole site in one go, without getting in the way of visitors or search engines.
 
 * **Content API closed to anonymous visitors.** /wp-json/wp/v2/ lists every post, page and image as JSON; reads there need a login, except the routes you keep open. Pages stay public, and other APIs (forms, shop, embeds) are untouched.
 * **Pace limit.** More pages per minute than a person reads, from one address or from one network, get "429 Too many requests" until the minute ends.
 * **Search engines are verified** by DNS (Google, Bing, Apple, Yandex), not by name.
+* **Fake crawlers** (optional): a request that calls itself ClaudeBot, GPTBot, Googlebot and the like, from an address outside the list its company publishes, is logged or refused before the page is built.
 * **Log first.** Both parts have a log-only mode; the log says the kind of route, the answer and the browser.
 
 = Vigía =
 
-Shows what an intruder changed to stay, and what comes back after you removed it. Nothing changes by itself unless you switch on automatic block.
+Shows what an intruder changed, and what comes back. Nothing changes by itself unless you switch on automatic block.
 
 * **Files against WordPress.org**: core, plugins and every installed theme; a modified file, or PHP the release does not ship, is high. Themes not on WordPress.org are watched, and yours can be marked as trusted.
 * **Seen by a visitor**: the home page and newest post, as a Windows computer, a Mac and a phone get them, for code from new sites and ClickFix lures. Optionally, visitors' browsers report new third-party sites.
@@ -233,19 +226,14 @@ Data licence: "IP to Country Lite" by DB-IP (https://db-ip.com), Creative Common
 
 = Crawler address lists (Anthropic, OpenAI, Perplexity, Google, Microsoft, Apple) =
 
-What and why: to tell the real crawlers from robots that use their names (Anti-copy → «Fake crawlers»). Each company publishes the addresses its crawler uses; Draco downloads those lists and compares the address of a request that uses the crawler's name with them, on the site itself.
+Only if «Fake crawlers» is switched on, once a day: Draco downloads the address lists these companies publish for their crawlers and compares them, on the site, with requests that use a crawler's name. Only ordinary downloads are made (user agent «Draco Insomnis/<version>»); no site or visitor data is sent.
 
-When: only if «Fake crawlers» is switched on: once a day, and a minute after switching it on.
-
-Data sent: nothing but ordinary download requests, from the server, with the user agent «Draco Insomnis/<version> (WordPress; crawler address lists)». The site's address and visitor data are not sent.
-
-Services and their lists:
-* Anthropic: https://claude.com/crawling/bots.json · Privacy policy: https://www.anthropic.com/legal/privacy
-* OpenAI: https://openai.com/gptbot.json, https://openai.com/searchbot.json, https://openai.com/chatgpt-user.json (about them: https://platform.openai.com/docs/bots) · Privacy policy: https://openai.com/policies/privacy-policy/
-* Perplexity: https://www.perplexity.ai/perplexitybot.json, https://www.perplexity.ai/perplexity-user.json (about them: https://docs.perplexity.ai/guides/bots) · Privacy policy: https://www.perplexity.ai/hub/legal/privacy-policy
-* Google: the lists under https://developers.google.com/static/crawling/ipranges/ (about them: https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests) · Privacy policy: https://policies.google.com/privacy
-* Microsoft (Bing): https://www.bing.com/toolbox/bingbot.json (about it: https://www.bing.com/webmasters/help/verify-bingbot-2195837f) · Privacy statement: https://privacy.microsoft.com/privacystatement
-* Apple: https://search.developer.apple.com/applebot.json (about it: https://support.apple.com/en-us/119829) · Privacy policy: https://www.apple.com/legal/privacy/
+* Anthropic: https://claude.com/crawling/bots.json · Privacy: https://www.anthropic.com/legal/privacy
+* OpenAI: https://openai.com/gptbot.json, searchbot.json, chatgpt-user.json · Privacy: https://openai.com/policies/privacy-policy/
+* Perplexity: https://www.perplexity.ai/perplexitybot.json, perplexity-user.json · Privacy: https://www.perplexity.ai/hub/legal/privacy-policy
+* Google: https://developers.google.com/static/crawling/ipranges/ · Privacy: https://policies.google.com/privacy
+* Microsoft: https://www.bing.com/toolbox/bingbot.json · Privacy: https://privacy.microsoft.com/privacystatement
+* Apple: https://search.developer.apple.com/applebot.json · Privacy: https://www.apple.com/legal/privacy/
 
 = Breached passwords (Have I Been Pwned) =
 
