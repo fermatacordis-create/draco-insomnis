@@ -126,11 +126,12 @@ Shows what an intruder changed, and what comes back. Nothing changes by itself u
 
 == Screenshots ==
 
-1. Overview — bots stopped, forms checked, firewall and modules at a glance.
-2. Anti-bot shield — protect sign-ups without captchas; evidence for abuse reports.
-3. Site mail (SMTP) — real mailbox, encrypted password, DMARC-friendly sender.
-4. Two-step login — e-mail codes after the password, recovery e-mail, trusted devices; each person can add a login app (Users → Login app).
-5. Firewall (WAF) — log-only or block; attack signatures without word-list false positives.
+1. Overview — a security score with what to fix first, and every module at a glance.
+2. Anti-bot shield — protects sign-ups without captchas; bots are told "registration complete" and kept as evidence.
+3. Firewall (WAF) — start in log-only to see what it would stop; attack signatures without word-list false positives.
+4. Fake crawlers — robots that use the name of ClaudeBot, GPTBot or Googlebot are checked against the address list each company publishes.
+5. Vigía — a PHP file planted in the uploads folder, flagged high, with block and quarantine buttons.
+6. Two-step login — passkeys, a login app or an e-mail code after the password; recovery e-mails and trusted devices.
 
 == Frequently Asked Questions ==
 
