@@ -235,6 +235,7 @@ final class Admin
             'waf_sqli' => __('database injection', 'draco-insomnis'), 'waf_traversal' => __('reading server files', 'draco-insomnis'),
             'waf_code' => __('running code', 'draco-insomnis'), 'waf_xss' => __('script in the link', 'draco-insomnis'),
             'waf_multicall' => __('many passwords in one XML-RPC call', 'draco-insomnis'),
+            'waf_fake_bot' => __('a crawler\'s name from an address that is not that crawler\'s', 'draco-insomnis'),
             'waf_geo' => __('country not allowed', 'draco-insomnis'),
             // What "looking for sensitive files" was looking for (Explain::kind()).
             'secrets' => __('looking for configuration and keys', 'draco-insomnis'),

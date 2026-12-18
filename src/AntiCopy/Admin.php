@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DracoInsomnis\AntiCopy;
 
 use DracoInsomnis\Admin\Brand;
+use DracoInsomnis\Firewall\Bots;
 use DracoInsomnis\Input;
 use DracoInsomnis\Shield\Store;
 
@@ -43,10 +44,48 @@ final class Admin
         }
         $allow = isset($_POST['allow']) && is_string($_POST['allow']) ? sanitize_textarea_field(wp_unslash($_POST['allow'])) : '';
         update_option(Guard::OPTION_REST_ALLOW, $allow, false);
+        $bots = Input::post('bots');
+        update_option(Bots::OPTION_MODE, in_array($bots, Bots::MODES, true) ? $bots : 'off');
         update_option(Guard::OPTION_RATE_IP, max(10, Input::postInt('rate_ip', Guard::DEFAULT_RATE_IP)));
         update_option(Guard::OPTION_RATE_NET, max(10, Input::postInt('rate_net', Guard::DEFAULT_RATE_NET)));
         wp_safe_redirect(admin_url('admin.php?page=' . self::SLUG . '&result=ok'));
         exit;
+    }
+
+    /**
+     * Crawlers that are not who they say they are (Firewall\Bots, docs/adr/0021).
+     *
+     * @param array<string, array<int, string>> $modes
+     */
+    private static function botsCard(array $modes, callable $pill): void
+    {
+        $mode = Bots::mode();
+        Brand::card('admin-users', __('Fake crawlers', 'draco-insomnis'), __('Many robots copy sites under the name of a well-known crawler (ClaudeBot, GPTBot, Googlebot…), because sites let those in. Each of those companies publishes the addresses its crawler uses; Draco downloads the lists once a day and answers «Forbidden» to a request that uses the name from any other address. People never see it: no browser calls itself a crawler. The real crawlers are never touched, and a list that could not be downloaded for ten days stops counting.', 'draco-insomnis'), $pill($mode));
+        Brand::modes('bots', $mode, $modes);
+        $names = [
+            'anthropic' => 'Anthropic (ClaudeBot)', 'openai_gptbot' => 'OpenAI (GPTBot)', 'openai_search' => 'OpenAI (OAI-SearchBot)',
+            'openai_user' => 'OpenAI (ChatGPT-User)', 'perplexity_bot' => 'Perplexity (PerplexityBot)', 'perplexity_user' => 'Perplexity (Perplexity-User)',
+            'google' => 'Google', 'bing' => 'Bing', 'apple' => 'Apple (Applebot)',
+        ];
+        $lists = Bots::lists();
+        echo '<table class="widefat striped draco-table"><thead><tr><th>' . esc_html__('Crawler', 'draco-insomnis') . '</th><th>' . esc_html__('Address ranges', 'draco-insomnis') . '</th><th>' . esc_html__('Downloaded (UTC)', 'draco-insomnis') . '</th></tr></thead><tbody>';
+        foreach (array_keys(\DracoInsomnis\Core\BotLists::SOURCES) as $id) {
+            $list = is_array($lists[$id] ?? null) ? $lists[$id] : [];
+            $count = count((array) ($list['nets'] ?? []));
+            $at = (int) ($list['at'] ?? 0);
+            $when = $at > 0 ? gmdate('Y-m-d H:i', $at) : __('not yet', 'draco-insomnis');
+            $fresh = $at >= time() - \DracoInsomnis\Core\BotLists::STALE_AFTER;
+            echo '<tr><td>' . esc_html($names[$id] ?? $id) . '</td><td>' . esc_html((string) $count) . '</td><td>' . esc_html($when) . ($at > 0 && !$fresh ? ' ' . Brand::pill(__('Too old: not used', 'draco-insomnis'), 'bad') : '') . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Brand::pill() escapes
+        }
+        echo '</tbody></table>';
+        $daily = Bots::daily();
+        $line = [];
+        foreach ($daily as $day => $count) {
+            $line[] = $day . ': ' . number_format_i18n($count);
+        }
+        echo '<p class="draco-hint">' . esc_html__('Fake crawlers seen per day:', 'draco-insomnis') . ' ' . esc_html($line === [] ? __('none yet', 'draco-insomnis') : implode(' · ', $line)) . '</p>';
+        echo '<p class="draco-hint">' . esc_html__('With early protection on (Firewall screen), the check runs before WordPress loads and costs almost nothing; without it, it runs as soon as the plugins load. Only a sample goes to the firewall\'s list, so thousands of fake visits never become thousands of database rows.', 'draco-insomnis') . '</p>';
+        Brand::cardEnd();
     }
 
     public static function render(): void
@@ -87,6 +126,8 @@ final class Admin
         echo '<p class="draco-hint">' . esc_html__('Defaults: 120 per address and 600 per network. Lower numbers stop copiers sooner but catch more real people.', 'draco-insomnis') . '</p>';
         echo '<p class="draco-hint">' . esc_html__('Only requests that reach WordPress count: images, styles and pages served by a cache do not. Each counted request writes two small counters, so on a very busy site without an object cache keep this off or in log mode.', 'draco-insomnis') . '</p>';
         Brand::cardEnd();
+
+        self::botsCard($modes(), $pill);
         echo '</div><p>';
         submit_button(__('Save', 'draco-insomnis'), 'primary', 'submit', false);
         echo '</p></form>';

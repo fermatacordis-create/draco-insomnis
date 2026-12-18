@@ -231,7 +231,7 @@ final class Early
                 'title' => __('Request blocked', 'draco-insomnis'),
                 'text' => __('This request was stopped for security reasons.', 'draco-insomnis'),
             ],
-        ];
+        ] + Bots::earlyConfig();
         if (!wp_mkdir_p(self::dir())) {
             return false;
         }

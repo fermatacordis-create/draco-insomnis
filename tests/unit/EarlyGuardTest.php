@@ -8,7 +8,7 @@ use DracoInsomnis\Core\EarlyGuard;
 use DracoInsomnis\Core\Request;
 use PHPUnit\Framework\TestCase;
 
-foreach (['NetList', 'WafRules', 'Request', 'EarlyGuard'] as $draco_class) {
+foreach (['NetList', 'WafRules', 'Request', 'BotLists', 'EarlyGuard'] as $draco_class) {
     require_once dirname(__DIR__, 2) . '/src/Core/' . $draco_class . '.php';
 }
 
@@ -47,6 +47,42 @@ final class EarlyGuardTest extends TestCase
         $this->assertSame(['action' => 'block', 'rule' => 'scanner', 'ip' => '203.0.113.7'], $d);
         $d = EarlyGuard::decide(self::config(['mode' => 'log']), self::req(ua: self::SCANNER), [], self::NOW);
         $this->assertSame('log', $d['action']);
+    }
+
+    private const CLAUDE = 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)';
+
+    /** @param array<string, mixed> $over @return array<string, mixed> */
+    private static function withBots(string $botsMode, array $over = []): array
+    {
+        return self::config($over + [
+            'bots_mode' => $botsMode,
+            'bots' => ['anthropic' => ['at' => self::NOW - 3600, 'nets' => ['216.73.216.0/22']]],
+        ]);
+    }
+
+    public function test_a_fake_crawler_is_refused_even_with_the_firewall_off(): void
+    {
+        $fake = self::req(ua: self::CLAUDE);
+        $this->assertSame(['action' => 'block', 'rule' => 'fake_bot', 'ip' => '203.0.113.7'], EarlyGuard::decide(self::withBots('block', ['mode' => 'off']), $fake, [], self::NOW));
+        $this->assertSame('log', EarlyGuard::decide(self::withBots('log'), $fake, [], self::NOW)['action']);
+        $this->assertSame('pass', EarlyGuard::decide(self::withBots('off', ['mode' => 'off']), $fake, [], self::NOW)['action']);
+    }
+
+    public function test_the_real_crawler_and_people_pass(): void
+    {
+        $this->assertSame('pass', EarlyGuard::decide(self::withBots('block'), self::req(ua: self::CLAUDE, ip: '216.73.217.40'), [], self::NOW)['action']);
+        $this->assertSame('pass', EarlyGuard::decide(self::withBots('block', ['mode' => 'off']), self::req(), [], self::NOW)['action']);
+        $this->assertSame('pass', EarlyGuard::decide(self::withBots('block'), self::req(ua: self::CLAUDE), ['wordpress_logged_in_abc'], self::NOW)['action']);
+        $this->assertSame('pass', EarlyGuard::decide(self::withBots('block', ['admin_ips' => ['203.0.113.7']]), self::req(ua: self::CLAUDE), [], self::NOW)['action']);
+        // A stale list never refuses anyone.
+        $stale = self::withBots('block', ['bots' => ['anthropic' => ['at' => self::NOW - 30 * 86400, 'nets' => ['216.73.216.0/22']]]]);
+        $this->assertSame('pass', EarlyGuard::decide($stale, self::req(ua: self::CLAUDE), [], self::NOW)['action']);
+    }
+
+    public function test_with_the_crawler_check_on_the_firewall_rules_still_follow_their_own_mode(): void
+    {
+        $this->assertSame('scanner', EarlyGuard::decide(self::withBots('log'), self::req(ua: self::SCANNER), [], self::NOW)['rule']);
+        $this->assertSame('pass', EarlyGuard::decide(self::withBots('block', ['mode' => 'off']), self::req(ua: self::SCANNER), [], self::NOW)['action']);
     }
 
     public function test_an_ordinary_visit_passes(): void

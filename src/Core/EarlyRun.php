@@ -31,7 +31,7 @@ final class EarlyRun
             if (!is_array($config)) {
                 return;
             }
-            foreach (['NetList', 'WafRules', 'Host', 'Request', 'EarlyGuard', 'Firewall'] as $class) {
+            foreach (['NetList', 'WafRules', 'Host', 'Request', 'BotLists', 'EarlyGuard', 'Firewall'] as $class) {
                 if (!class_exists(__NAMESPACE__ . '\\' . $class, false) && !interface_exists(__NAMESPACE__ . '\\' . $class, false)) {
                     require_once __DIR__ . '/' . $class . '.php';
                 }
@@ -67,6 +67,19 @@ final class EarlyRun
                 return;
             }
             $log = dirname($configFile) . '/early-events.log';
+            if ($decision['rule'] === 'fake_bot') {
+                // A day counter for all of them, and a line in the log only for a sample (BotLists::countFake).
+                $seen = BotLists::countFake(dirname($configFile), time());
+                if ($seen['sample'] && (!is_file($log) || filesize($log) < 2 * 1024 * 1024)) {
+                    file_put_contents($log, EarlyGuard::logLine($request, $decision['ip'], 'fake_bot', $decision['action'], time()), FILE_APPEND | LOCK_EX); // phpcs:ignore WordPress.WP.AlternativeFunctions -- WordPress is not loaded yet
+                }
+                if ($decision['action'] === 'block') {
+                    BotLists::refuse();
+                    exit;
+                }
+
+                return;
+            }
             if (!is_file($log) || filesize($log) < 2 * 1024 * 1024) {
                 file_put_contents($log, EarlyGuard::logLine($request, $decision['ip'], $decision['rule'], $decision['action'], time()), FILE_APPEND | LOCK_EX); // phpcs:ignore WordPress.WP.AlternativeFunctions -- WordPress is not loaded yet
             }
