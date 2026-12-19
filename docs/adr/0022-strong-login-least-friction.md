@@ -1,6 +1,6 @@
 # ADR 0022 — Strong login with the least friction; co-signature only when chosen
 
-- **Status:** proposed, 2026-12-19, for the owner's review. Only step 0 (the approval-link fix) is implemented, on `fix/cosign-approvers`, tested in the lab and not released. The rest is a decision, not code.
+- **Status:** proposed, 2026-12-19, for the owner's review. Implemented and not released: step 0 (the approval-link fix, #243) and step 1 (only other administrators co-sign, the approver proves who they are, reloading does not resend). The rest is a decision, not code.
 - **Scope:** Draco Insomnis for WordPress, standalone and bundled in OPNV WP: how people log in, recover access and confirm sensitive actions. It does not cover OPNV's own ADRs or the Mini PC.
 - **Follows:** ADR 0003 (login app and backup codes), ADR 0009 (passkeys), ADR 0017 (confirmation before changing code), ADR 0018 (recovery file), ADR 0019 (strict mode), ADR 0020 (passkey then co-signature once a week).
 
@@ -55,17 +55,24 @@ The owner's conclusion: Draco should not make two administrators approve each ot
 
 The co-signature stays **optional and off by default** (`draco_cosign_enabled = no`), for sites where the client's account and the agency's account belong to different people.
 
-**Step 0 — the approval-link fix (implemented, lab only).** When the co-signature is on:
+**Step 0 — the approval-link fix (#243).** When the co-signature is on:
 
-- **Who receives the link.** It goes to every *other* administrator who could co-sign by hand, and to recovery e-mails 2 and 3 of the account. An administrator counts if they still hold `manage_options`, are approved by the account lock when that is on, and are not marked as a service account.
+- **Who receives the link.** It goes to every *other* administrator who could co-sign by hand. An administrator counts if they still hold `manage_options`, are approved by the account lock when that is on, and are not marked as a service account. (Step 0 also sent it to recovery e-mails 2 and 3; step 1 stopped that.)
 - **No self-approval.** No address of the account logging in ever receives the link, not even when it was saved as a recovery e-mail. A link opened in a browser logged in as that same account cannot approve. An administrator who lost the role before pressing «Approve», or before the login picks the approval up, does not count.
 - **Clear errors.** The page says *why* nothing was sent: nobody to send it to (with the way out), too many requests this hour, the step expired, or the site could not send any e-mail. If no e-mail left, the page does not wait for an approval that cannot come.
-- **Recovery kept.** Recovery e-mails 2 and 3 still receive their link, as before.
+- **Recovery kept.** Recovery e-mails 2 and 3 keep their own role: getting back in. (In step 0 they also received the approval link; step 1 stopped that.)
 - **Audit:**
   - `login:cosign_mail` keeps the requester, the number of recipients, who received it and the result;
-  - `login:cosign_decision` keeps who approved or rejected (administrator or recovery mailbox) and the decision;
+  - `login:cosign_decision` keeps who approved or rejected and the decision;
   - `login:cosign_success` keeps the approving administrator's account.
 - **Tests:** `tests/integration/CoSignTest.php` covers each point above, including the masajesmenorca.es case.
+
+**Step 1 — co-signature means another person (owner's review of 2026-12-19).**
+
+- **Only another administrator co-signs.** Recovery e-mails 2 and 3 no longer receive the link nor approve: they may be the same person's other mailboxes, and then the person would approve themselves. They stay a way to *recover* access, not to co-sign. A week remembered from a recovery mailbox before this change no longer counts.
+- **Alone, nobody is locked out.** An administrator with no other administrator who could approve is not asked for the co-signature: they keep their own two steps. The settings screen says so, and co-sign cannot be switched on by an administrator who is alone.
+- **The approver proves who they are.** Opening the link still approves nothing. To press «Approve», the administrator must also be logged in as themselves, or use their passkey, or type their password on that page. The password of the person signing in, an application password or the link alone do not count. This page opens no session. Failed attempts count towards the same limit as the co-signature (5 in 15 minutes per address). «It was not me» needs no proof: it only stops the sign-in.
+- **Reloading does not resend.** After «Send the approval link», the page opens again as a plain page load. Reloading it (F5) does not send new links, and does not cancel an approval already given.
 
 ### The redesigned login (decided here, built later, each step with the owner's go)
 
@@ -77,7 +84,7 @@ The co-signature stays **optional and off by default** (`draco_cosign_enabled = 
 
 ## Consequences
 
-- masajesmenorca.es, and every site like it, can log in with the co-signature on, as long as there is another administrator or a recovery e-mail 2 or 3. When there is nobody, the page says so and gives the way out.
+- masajesmenorca.es, and every site like it, can log in with the co-signature on, as long as there is another administrator. An administrator who is alone keeps their own two steps.
 - Other administrators receive approval e-mails they did not get before. Each e-mail says why they receive it, and every request is limited per hour.
 - The default does not change: the co-signature stays off unless a site turns it on.
 - No new outside service: approvals use the site's own e-mail, as before.
@@ -85,4 +92,4 @@ The co-signature stays **optional and off by default** (`draco_cosign_enabled = 
 ## Not in this ADR
 
 - Physical administration keys for servers (PAS). That is a separate, independent project, outside this repository.
-- Any change to the live sites: step 0 reaches them only with a release and the owner's go.
+- Any change to the live sites: steps 0 and 1 reach them only with a release and the owner's go.

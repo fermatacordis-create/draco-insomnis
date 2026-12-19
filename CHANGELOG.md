@@ -5,6 +5,7 @@ Every version of Draco Insomnis. The WordPress.org page shows only the latest on
 ## Unreleased
 
 * Login — with administrator co-sign on, «Send the approval link» now also goes to the other administrators, not only to recovery e-mails 2 and 3 of the account logging in. Before, an administrator without those two e-mails got no link at all. No address of the account logging in ever receives it, and that account cannot approve itself. If nothing could be sent, the page says why (nobody to send it to, too many requests this hour, or the site could not send e-mail) instead of waiting. The log keeps who asked, who approved or rejected, and the result (ADR 0022, step 0). Co-sign stays optional and off by default.
+* Login — co-sign now means another person (ADR 0022, step 1). Only other administrators receive the approval link and approve: recovery e-mails 2 and 3 no longer do, because they may be the same person's other mailboxes. To press «Approve», the administrator also confirms who they are with their passkey or password (or is already logged in as themselves); having the e-mail is not enough. An administrator with no other administrator keeps their own two steps instead of being locked out. Reloading the page after sending the link no longer sends new links nor cancels an approval.
 
 ## 0.4.16
 
