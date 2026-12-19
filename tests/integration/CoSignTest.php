@@ -142,13 +142,14 @@ final class CoSignTest extends TestCase
         $this->assertNull(CoSign::getChallenge($c['token']), 'the challenge is gone');
     }
 
-    public function test_mail_approval_needs_recovery_2_or_3_and_cosign_needs_someone(): void
+    public function test_mail_approval_needs_someone_to_receive_it(): void
     {
         $this->recoveryMailboxes(1);
         $c = $this->challenge();
         $this->assertSame([], CoSign::approvers($this->adminA->ID));
-        $this->assertFalse(CoSign::requestApproval($c['token'], $c, false));
-        $this->assertSame([], $this->mails);
+        $this->assertTrue(CoSign::requestApproval($c['token'], $c, false), 'admin B receives the link');
+        $this->assertSame([], $this->mailsTo('r1@example.org'), 'recovery e-mail 1 is for codes, not approvals');
+        $this->assertCount(1, $this->mailsTo($this->adminB->user_email));
         $this->assertTrue(CoSign::reachableFor($this->adminA), 'admin B can still co-sign');
         // Admin A alone: every other administrator (the test site has its own) becomes an editor for a moment.
         $others = get_users(['role' => 'administrator', 'exclude' => [$this->adminA->ID]]);
@@ -156,6 +157,14 @@ final class CoSignTest extends TestCase
             $other->set_role('editor');
         }
         try {
+            $this->mails = [];
+            $alone = $this->challenge();
+            $this->assertSame([], CoSign::recipients($this->adminA->ID));
+            $this->assertSame('none', CoSign::requestApprovalResult($alone['token'], $alone, false), 'nobody to send it to');
+            $this->assertSame([], $this->mails);
+            $f = $this->fields('login:cosign_mail');
+            $this->assertSame('none', $f['result'] ?? '');
+            $this->assertSame($this->adminA->ID, (int) ($f['requester_user_id'] ?? 0));
             $this->assertFalse(CoSign::reachableFor($this->adminA), 'alone and without recovery 2 or 3');
             $this->recoveryMailboxes(2);
             $this->assertSame([2 => 'r2@example.org'], CoSign::approvers($this->adminA->ID));
@@ -174,7 +183,146 @@ final class CoSignTest extends TestCase
         for ($i = 0; $i < 3; $i++) {
             $this->assertTrue(CoSign::requestApproval($c['token'], $c, false), 'request ' . ($i + 1));
         }
-        $this->assertFalse(CoSign::requestApproval($c['token'], $c, false), 'the fourth in an hour');
+        $this->assertSame('limit', CoSign::requestApprovalResult($c['token'], $c, false), 'the fourth in an hour');
+    }
+
+    /** masajesmenorca.es, 18-dic: an administrator without recovery e-mails 2 and 3 got no link at all. */
+    public function test_the_approval_link_goes_to_the_other_administrators(): void
+    {
+        $c = $this->challenge();
+        $this->assertSame([], CoSign::approvers($this->adminA->ID), 'no recovery e-mails 2 or 3');
+        $users = array_column(CoSign::recipients($this->adminA->ID), 'user');
+        $this->assertContains($this->adminB->ID, $users);
+        $this->assertNotContains($this->adminA->ID, $users, 'never the account that signs in');
+
+        $this->assertSame('sent', CoSign::requestApprovalResult($c['token'], $c, false));
+        $this->assertSame([], $this->mailsTo($this->adminA->user_email), 'the account signing in gets no link');
+        $link = $this->linkSentTo($this->adminB->user_email);
+        $this->assertStringContainsString('another administrator', html_entity_decode($this->mailsTo($this->adminB->user_email)[0]['message']));
+        $f = $this->fields('login:cosign_mail');
+        $this->assertSame('sent', $f['result'] ?? '');
+        $this->assertSame($this->adminA->ID, (int) ($f['requester_user_id'] ?? 0));
+        $this->assertStringContainsString('admin:' . $this->adminB->ID, (string) ($f['delivered'] ?? ''));
+
+        $this->assertSame('approve', CoSign::decide($link, 'approve'));
+        $d = $this->fields('login:cosign_decision');
+        $this->assertSame($this->adminB->ID, (int) ($d['approver_user_id'] ?? 0));
+        $this->assertSame($this->adminA->ID, (int) ($d['requester_user_id'] ?? 0));
+        $this->assertSame('approve', $d['decision'] ?? '');
+        $this->assertSame($c['auth_id'], $d['auth_id'] ?? '');
+
+        $this->assertTrue($this->acceptMail($c['token'], $c));
+        $this->assertTrue(CoSign::satisfiedFor($this->adminA->ID));
+        $s = $this->fields('login:cosign_success');
+        $this->assertSame($this->adminB->ID, (int) ($s['cosigner_user_id'] ?? 0));
+        $this->assertSame(strtolower($this->adminB->user_email), $s['cosigner_email'] ?? '');
+        $this->assertSame(0, (int) ($s['recovery_slot'] ?? -1));
+        $this->assertNoSession();
+        CoSign::clearSatisfied($this->adminA->ID);
+    }
+
+    public function test_recovery_mailboxes_still_receive_the_link_next_to_the_administrators(): void
+    {
+        $this->recoveryMailboxes();
+        $c = $this->challenge();
+        $this->assertSame('sent', CoSign::requestApprovalResult($c['token'], $c, false));
+        $this->linkSentTo('r2@example.org');
+        $this->linkSentTo('r3@example.org');
+        $this->linkSentTo($this->adminB->user_email);
+    }
+
+    public function test_nobody_approves_their_own_sign_in(): void
+    {
+        // A recovery e-mail that is the account's own address is never a recipient.
+        update_user_meta($this->adminA->ID, Recovery::META_LIST, ['r1@example.org', strtoupper($this->adminA->user_email)]);
+        $emails = array_column(CoSign::recipients($this->adminA->ID), 'email');
+        $this->assertNotContains(strtolower($this->adminA->user_email), $emails);
+
+        $c = $this->challenge();
+        $this->assertTrue(CoSign::requestApproval($c['token'], $c, false));
+        $this->assertSame([], $this->mailsTo($this->adminA->user_email));
+        $link = $this->linkSentTo($this->adminB->user_email);
+
+        // The link forwarded to the person signing in, opened in their own logged-in browser.
+        wp_set_current_user($this->adminA->ID);
+        $this->assertSame('', CoSign::decide($link, 'approve'), 'logged in as the account that asks');
+        wp_set_current_user(0);
+        $this->assertSame('COSIGNER_EQUALS_PRIMARY', $this->fields('login:cosign_failure')['reason'] ?? '');
+        $this->assertFalse($this->acceptMail($c['token'], $c), 'still not approved');
+        $this->assertSame('approve', CoSign::decide($link, 'approve'), 'the real approver still can');
+        $this->assertTrue($this->acceptMail($c['token'], $c));
+        CoSign::clearSatisfied($this->adminA->ID);
+    }
+
+    public function test_an_administrator_who_lost_the_role_cannot_approve(): void
+    {
+        $c = $this->challenge();
+        $this->assertTrue(CoSign::requestApproval($c['token'], $c, false));
+        $link = $this->linkSentTo($this->adminB->user_email);
+        $this->adminB->set_role('editor');
+        $this->assertSame('', CoSign::decide($link, 'approve'), 'no longer an administrator');
+        $this->adminB->set_role('administrator');
+        $this->assertSame('approve', CoSign::decide($link, 'approve'));
+        // Demoted between the click and the browser picking it up.
+        $this->adminB->set_role('editor');
+        $this->assertFalse($this->acceptMail($c['token'], $c));
+        $this->assertFalse(CoSign::satisfiedFor($this->adminA->ID));
+        $this->adminB->set_role('administrator');
+    }
+
+    public function test_unapproved_or_service_administrators_get_no_link(): void
+    {
+        $this->assertContains($this->adminB->ID, array_column(CoSign::recipients($this->adminA->ID), 'user'));
+        wp_set_current_user($this->adminA->ID);
+        AccountLock::enable($this->adminA);
+        wp_set_current_user(0);
+        $this->assertFalse(AccountLock::approved($this->adminB));
+        $this->assertNotContains($this->adminB->ID, array_column(CoSign::recipients($this->adminA->ID), 'user'), 'account lock: not approved yet');
+        delete_option(AccountLock::OPTION_ENABLED);
+        $this->assertContains($this->adminB->ID, array_column(CoSign::recipients($this->adminA->ID), 'user'));
+        $bEmail = $this->adminB->user_email;
+        $service = static fn (bool $is, \WP_User $u): bool => $is || $u->user_email === $bEmail;
+        add_filter('draco_insomnis_cosign_service_account', $service, 10, 2);
+        $this->assertNotContains($this->adminB->ID, array_column(CoSign::recipients($this->adminA->ID), 'user'), 'service account');
+        remove_filter('draco_insomnis_cosign_service_account', $service, 10);
+    }
+
+    public function test_a_failed_send_says_so_and_leaves_nothing_pending(): void
+    {
+        $this->recoveryMailboxes();
+        $fail = static fn () => false;
+        add_filter('pre_wp_mail', $fail, 10);
+        try {
+            $c = $this->challenge();
+            $this->assertSame('failed', CoSign::requestApprovalResult($c['token'], $c, false));
+        } finally {
+            remove_filter('pre_wp_mail', $fail, 10);
+        }
+        $this->assertSame([], $this->mails);
+        $f = $this->fields('login:cosign_mail');
+        $this->assertSame('failed', $f['result'] ?? '');
+        $this->assertFalse((bool) ($f['sent'] ?? true));
+        $state = new \ReflectionMethod(CoSign::class, 'mailState');
+        $state->setAccessible(true);
+        $this->assertNull($state->invoke(null, $c['token']), 'the page does not wait for an e-mail that never left');
+        $this->assertNotNull(CoSign::getChallenge($c['token']), 'the person can still try again or co-sign by hand');
+        $this->assertSame('sent', CoSign::requestApprovalResult($c['token'], $c, false), 'once mail works again');
+    }
+
+    public function test_each_reason_has_its_own_message(): void
+    {
+        $m = new \ReflectionMethod(CoSign::class, 'mailError');
+        $m->setAccessible(true);
+        $texts = array_map(static fn (string $code): string => (string) $m->invoke(null, $code), ['none', 'limit', 'expired', 'failed']);
+        $this->assertCount(4, array_unique($texts));
+        $this->assertStringContainsString('DRACO_COSIGN_OFF', $texts[0], 'the way out when nobody can approve');
+    }
+
+    public function test_cosign_is_off_unless_the_site_turns_it_on(): void
+    {
+        delete_option(CoSign::OPTION_ENABLED);
+        $this->assertFalse(CoSign::active(), 'two administrators do not switch it on');
+        $this->assertSame($this->adminA, CoSign::afterPrimaryPassword($this->adminA, 'Long-Pass-123!'));
     }
 
     public function test_challenge_is_bound_to_primary_and_expires_from_lookup(): void

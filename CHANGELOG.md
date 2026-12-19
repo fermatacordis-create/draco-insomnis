@@ -2,6 +2,10 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## Unreleased
+
+* Login — with administrator co-sign on, «Send the approval link» now also goes to the other administrators, not only to recovery e-mails 2 and 3 of the account logging in. Before, an administrator without those two e-mails got no link at all. No address of the account logging in ever receives it, and that account cannot approve itself. If nothing could be sent, the page says why (nobody to send it to, too many requests this hour, or the site could not send e-mail) instead of waiting. The log keeps who asked, who approved or rejected, and the result (ADR 0022, step 0). Co-sign stays optional and off by default.
+
 ## 0.4.16
 
 * Anti-copy — fake crawlers (ADR 0021). Many robots copy sites under the name of a well-known crawler (ClaudeBot, GPTBot, Googlebot…). Anthropic, OpenAI, Perplexity, Google, Bing and Apple publish the addresses their crawlers use; Draco downloads those lists once a day and answers «Forbidden» to a request that uses one of those names from any other address. People never see it, and the real crawlers are never touched. A list that could not be downloaded for ten days stops counting, so nobody is refused because of an old list.

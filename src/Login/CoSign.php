@@ -25,6 +25,10 @@ defined('ABSPATH') || exit;
  * Audit chain (same auth_id): login:cosign_success → login:mfa → login:session
  * (trusted device: login:cosign_success → login:session, no login:mfa). Failures keep auth_id.
  *
+ * Optional and off by default (ADR 0022): having several administrators never turns it on.
+ * Approval by e-mail goes to the other administrators and to recovery e-mails 2 and 3 of the
+ * account (recipients()); never to an address of the account that is signing in.
+ *
  * Emergency exit: define('DRACO_COSIGN_OFF', true); in wp-config.php.
  */
 final class CoSign
@@ -190,8 +194,11 @@ final class CoSign
         $to = isset($_REQUEST['redirect_to']) && is_string($_REQUEST['redirect_to']) ? esc_url_raw(wp_unslash($_REQUEST['redirect_to'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification
         Challenge::setRedirect((int) $user->ID, $to);
         $args = ['action' => self::ACTION];
-        if ($inline !== null && $row !== null && $inline['mail'] && !self::requestApproval($token, $row, !empty($_POST['rememberme']))) { // phpcs:ignore WordPress.Security.NonceVerification
-            $args['mail'] = 'failed';
+        if ($inline !== null && $row !== null && $inline['mail']) {
+            $sent = self::requestApprovalResult($token, $row, !empty($_POST['rememberme'])); // phpcs:ignore WordPress.Security.NonceVerification
+            if ($sent !== 'sent') {
+                $args['mail'] = $sent;
+            }
         }
         wp_safe_redirect(add_query_arg($args, wp_login_url()));
         exit;
@@ -271,10 +278,11 @@ final class CoSign
             } elseif (self::blocked()) {
                 $errors->add('locked', __('Too many attempts. Try again later.', 'draco-insomnis'));
             } elseif (Input::post('do') === 'mail') {
-                if (self::requestApproval($token, $row, !empty($_POST['rememberme']))) {
+                $sent = self::requestApprovalResult($token, $row, !empty($_POST['rememberme']));
+                if ($sent === 'sent') {
                     $row = self::getChallenge($token);
                 } else {
-                    $errors->add('mail', __('The approval e-mail could not be sent. Wait a few minutes and try again.', 'draco-insomnis'));
+                    $errors->add('mail', self::mailError($sent));
                 }
             } else {
                 $login = sanitize_text_field(wp_unslash((string) ($_POST['log'] ?? '')));
@@ -291,8 +299,9 @@ final class CoSign
                 }
             }
         }
-        if (Input::method() !== 'POST' && $row !== null && Input::get('mail') === 'failed' && self::mailState($token) === null) {
-            $errors->add('mail', __('The approval e-mail could not be sent. Wait a few minutes and try again.', 'draco-insomnis'));
+        $code = Input::get('mail');
+        if (Input::method() !== 'POST' && $row !== null && in_array($code, ['none', 'limit', 'expired', 'failed'], true) && self::mailState($token) === null) {
+            $errors->add('mail', self::mailError($code));
         }
         $mail = $row !== null ? self::mailState($token) : null;
         if ($row !== null && $mail !== null && !$errors->has_errors()) {
@@ -309,7 +318,7 @@ final class CoSign
                 $row = null;
                 $errors->add('denied', __('The sign-in was rejected from a recovery e-mail. Nobody was logged in.', 'draco-insomnis'));
             } elseif ($mail['state'] === 'pending') {
-                $info = __('We sent a link to your recovery e-mails 2 and 3. Open it, check the details and press «Approve»: this page continues on its own.', 'draco-insomnis');
+                $info = __('We sent an approval link to the other administrators and to your recovery e-mails 2 and 3. Whoever opens it checks the details and presses «Approve»: this page continues on its own.', 'draco-insomnis');
             }
         }
         if ($row === null && !$errors->has_errors()) {
@@ -331,13 +340,13 @@ final class CoSign
         login_header(__('Administrator co-signature', 'draco-insomnis'), $message !== '' ? '<p class="message">' . esc_html($message) . '</p>' : '', $errors);
         if ($row !== null && $primary instanceof \WP_User) {
             $action = esc_url(add_query_arg('action', self::ACTION, site_url('wp-login.php', 'login_post')));
-            $approvers = self::approvers((int) $primary->ID);
+            $approvers = self::recipients((int) $primary->ID);
             $admins = self::otherAdmins((int) $primary->ID);
             if ($approvers !== [] && $info === '') {
                 echo '<form name="dracocosignmail" id="loginform" action="' . $action . '" method="post">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
                 wp_nonce_field(self::ACTION);
                 echo '<input type="hidden" name="do" value="mail">';
-                echo '<p>' . esc_html__('Ask for approval by e-mail: a link goes to your recovery e-mails 2 and 3. Whoever reads them approves or rejects this sign-in; no other account is needed.', 'draco-insomnis') . '</p>';
+                echo '<p>' . esc_html__('Ask for approval by e-mail: a link goes to the other administrators and to your recovery e-mails 2 and 3. Whoever opens it approves or rejects this sign-in.', 'draco-insomnis') . '</p>';
                 echo '<p class="forgetmenot"><label><input type="checkbox" name="rememberme" value="1"> ' . esc_html__('Remember me', 'draco-insomnis') . '</label></p>';
                 echo '<p class="submit"><input type="submit" class="button button-primary button-large" value="' . esc_attr__('Send the approval link', 'draco-insomnis') . '"></p></form>';
             }
@@ -364,6 +373,21 @@ final class CoSign
         echo self::exitLinks($row === null); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside
         login_footer();
         exit;
+    }
+
+    /** What the person signing in reads when the approval link did not go out. */
+    private static function mailError(string $code): string
+    {
+        switch ($code) {
+            case 'none':
+                return __('Nobody can receive the approval link: there is no other administrator with an e-mail and no recovery e-mail 2 or 3. Another administrator can still co-sign here with their own password; if there is none, add define(\'DRACO_COSIGN_OFF\', true); in wp-config.php.', 'draco-insomnis');
+            case 'limit':
+                return __('Too many approval e-mails in the last hour. Wait a little and try again, or let another administrator co-sign here.', 'draco-insomnis');
+            case 'expired':
+                return __('The co-signature step has expired. Log in again.', 'draco-insomnis');
+            default:
+                return __('The approval e-mail could not be sent: the site could not send any e-mail. Check the e-mail settings of the site, or let another administrator co-sign here.', 'draco-insomnis');
+        }
     }
 
     /**
@@ -583,7 +607,7 @@ final class CoSign
             : '';
     }
 
-    /** @return array<int, string> recovery slot (2 or 3) => address: the mailboxes that may approve. */
+    /** @return array<int, string> recovery slot (2 or 3) => address: the account's own mailboxes that may approve. */
     public static function approvers(int $userId): array
     {
         $emails = Recovery::emails($userId);
@@ -595,6 +619,51 @@ final class CoSign
         }
 
         return $out;
+    }
+
+    /**
+     * Everyone who receives the approval link for a sign-in of $primaryId: the other administrators
+     * who could co-sign by hand (same checks as verify()), and the account's recovery e-mails 2 and 3.
+     * Never an address of the account that is signing in: nobody approves their own sign-in.
+     *
+     * @return list<array{email: string, user: int, slot: int}> user: the approving administrator, 0 for a recovery mailbox; slot: 2 or 3 for a recovery mailbox, 0 for an administrator
+     */
+    public static function recipients(int $primaryId): array
+    {
+        $primary = get_userdata($primaryId);
+        $own = $primary instanceof \WP_User ? strtolower(trim((string) $primary->user_email)) : '';
+        $seen = $own !== '' ? [$own => true] : [];
+        $out = [];
+        foreach (get_users(['role' => 'administrator', 'exclude' => [$primaryId], 'orderby' => 'ID']) as $admin) {
+            $email = strtolower(trim((string) $admin->user_email));
+            if (!is_email($email) || isset($seen[$email]) || !self::canApprove($admin)) {
+                continue;
+            }
+            $seen[$email] = true;
+            $out[] = ['email' => $email, 'user' => (int) $admin->ID, 'slot' => 0];
+        }
+        foreach (self::approvers($primaryId) as $slot => $email) {
+            if (isset($seen[$email])) {
+                continue;
+            }
+            $seen[$email] = true;
+            $out[] = ['email' => $email, 'user' => 0, 'slot' => (int) $slot];
+        }
+
+        return $out;
+    }
+
+    /** An administrator who may approve someone else's sign-in: the same rules as co-signing on the login screen. */
+    private static function canApprove(\WP_User $admin): bool
+    {
+        if (!user_can($admin, 'manage_options')) {
+            return false;
+        }
+        if (AccountLock::active() && !AccountLock::approved($admin)) {
+            return false;
+        }
+
+        return !(bool) apply_filters('draco_insomnis_cosign_service_account', false, $admin);
     }
 
     /** Administrators other than $userId (at most 1 is counted: only «any» matters). */
@@ -609,7 +678,7 @@ final class CoSign
         return self::otherAdmins((int) $user->ID) > 0 || self::approvers((int) $user->ID) !== [];
     }
 
-    /** @return array{state: string, slot: int, remember: bool, ip: string, ua: string, sent_at: int, keys: list<string>}|null */
+    /** @return array{state: string, slot: int, user?: int, email?: string, remember: bool, ip: string, ua: string, sent_at: int, keys: list<string>}|null */
     private static function mailState(string $token): ?array
     {
         $raw = preg_match('/^[a-f0-9]{32}$/', $token) === 1 ? get_transient(self::KEY . $token) : false;
@@ -618,21 +687,44 @@ final class CoSign
     }
 
     /**
-     * Sends recovery e-mails 2 and 3 their own one-time link to approve or reject this sign-in.
+     * Sends every recipient (the other administrators, and recovery e-mails 2 and 3) their own
+     * one-time link to approve or reject this sign-in.
      *
      * @param array{primary_user_id: int, auth_id: string, created_at: int, ip: string, ua_hash: string} $row
      */
     public static function requestApproval(string $token, array $row, bool $remember): bool
     {
+        return self::requestApprovalResult($token, $row, $remember) === 'sent';
+    }
+
+    /**
+     * As requestApproval(), with the reason when nothing went out.
+     *
+     * @param array{primary_user_id: int, auth_id: string, created_at: int, ip: string, ua_hash: string} $row
+     * @return string sent | none (nobody can receive it) | limit (too many this hour) | expired | failed (no e-mail could be sent)
+     */
+    public static function requestApprovalResult(string $token, array $row, bool $remember): string
+    {
         $primary = get_userdata($row['primary_user_id']);
         $raw = get_transient(self::KEY . $token);
         if (!$primary instanceof \WP_User || !is_array($raw)) {
-            return false;
+            return 'expired';
         }
-        $to = self::approvers((int) $primary->ID);
+        $to = self::recipients((int) $primary->ID);
         $left = self::TTL - (time() - (int) $row['created_at']);
-        if ($to === [] || $left < 60 || Store::bump(self::KEY . 'mail_' . (int) $primary->ID, HOUR_IN_SECONDS) > self::MAIL_PER_HOUR) {
-            return false;
+        $audit = ['auth_id' => (string) $row['auth_id'], 'requester_user_id' => (int) $primary->ID, 'recipients' => count($to), 'timestamp' => time()];
+        $result = '';
+        if ($to === []) {
+            $result = 'none';
+        } elseif ($left < 60) {
+            $result = 'expired';
+        } elseif (Store::bump(self::KEY . 'mail_' . (int) $primary->ID, HOUR_IN_SECONDS) > self::MAIL_PER_HOUR) {
+            $result = 'limit';
+        }
+        if ($result !== '') {
+            self::auditEndpoint('login:cosign_mail', $primary, $audit + ['sent' => false, 'result' => $result]);
+
+            return $result;
         }
         foreach ((array) ($raw['mail']['keys'] ?? []) as $old) {
             delete_transient(self::KEY . 'ap_' . $old);
@@ -642,29 +734,46 @@ final class CoSign
         $site = wp_specialchars_decode((string) get_bloginfo('name'), ENT_QUOTES);
         $title = __('Approve a sign-in', 'draco-insomnis');
         $keys = [];
-        $sent = false;
-        foreach ($to as $slot => $email) {
+        $delivered = [];
+        foreach ($to as $r) {
             $secret = bin2hex(random_bytes(16));
             $key = hash('sha256', $secret);
-            $keys[] = $key;
-            set_transient(self::KEY . 'ap_' . $key, ['token' => $token, 'slot' => $slot], $left);
+            set_transient(self::KEY . 'ap_' . $key, ['token' => $token, 'slot' => $r['slot'], 'user' => $r['user'], 'email' => $r['email']], $left);
             $url = add_query_arg(['action' => self::APPROVE, 't' => $secret], wp_login_url());
             /* translators: 1: account login, 2: site name */
             $who = sprintf(__('%1$s wants to sign in to %2$s and needs your approval.', 'draco-insomnis'), $primary->user_login, $site);
             /* translators: 1: IP address, 2: browser, 3: date and time (UTC) */
             $from = sprintf(__('From IP %1$s · %2$s · %3$s UTC', 'draco-insomnis'), $ip, $ua !== '' ? $ua : '-', gmdate('Y-m-d H:i'));
             $what = __('Open the link to approve or reject it. If you do not know about this sign-in, reject it: nobody gets in. Then change the password of the account.', 'draco-insomnis');
-            $tail = __('The link works once and expires in 10 minutes. You receive it because this address is a recovery e-mail of the account.', 'draco-insomnis');
+            $tail = $r['user'] > 0
+                ? __('The link works once and expires in 10 minutes. You receive it because you are another administrator of this site.', 'draco-insomnis')
+                : __('The link works once and expires in 10 minutes. You receive it because this address is a recovery e-mail of the account.', 'draco-insomnis');
             $lines = array_values(array_filter([$who, $from, $what, self::memoryLine()]));
-            $sent = Template::send($email, sprintf('[%s] %s', $site, $title), implode("\n\n", $lines) . "\n\n" . $url . "\n\n" . $tail, $title, $lines, [
+            $ok = Template::send($r['email'], sprintf('[%s] %s', $site, $title), implode("\n\n", $lines) . "\n\n" . $url . "\n\n" . $tail, $title, $lines, [
                 'tone' => 'orange', 'url' => $url, 'button' => __('Review the sign-in', 'draco-insomnis'), 'after' => [$tail],
-            ]) || $sent;
+            ]);
+            if ($ok) {
+                $keys[] = $key;
+                $delivered[] = $r['user'] > 0 ? 'admin:' . $r['user'] : 'recovery:' . $r['slot'];
+            } else {
+                // A link nobody received must not approve anything.
+                delete_transient(self::KEY . 'ap_' . $key);
+            }
         }
-        $raw['mail'] = ['state' => 'pending', 'slot' => 0, 'remember' => $remember, 'ip' => $ip, 'ua' => $ua, 'sent_at' => time(), 'keys' => $keys];
-        set_transient(self::KEY . $token, $raw, $left);
-        self::auditEndpoint('login:cosign_mail', $primary, ['auth_id' => (string) $row['auth_id'], 'slots' => implode(',', array_keys($to)), 'sent' => $sent, 'timestamp' => time()]);
+        $audit += ['delivered' => implode(',', $delivered)];
+        if ($keys === []) {
+            // Not «pending»: the page must not wait for an e-mail that never left.
+            unset($raw['mail']);
+            set_transient(self::KEY . $token, $raw, $left);
+            self::auditEndpoint('login:cosign_mail', $primary, $audit + ['sent' => false, 'result' => 'failed']);
 
-        return $sent;
+            return 'failed';
+        }
+        $raw['mail'] = ['state' => 'pending', 'slot' => 0, 'user' => 0, 'remember' => $remember, 'ip' => $ip, 'ua' => $ua, 'sent_at' => time(), 'keys' => $keys];
+        set_transient(self::KEY . $token, $raw, $left);
+        self::auditEndpoint('login:cosign_mail', $primary, $audit + ['sent' => true, 'result' => 'sent']);
+
+        return 'sent';
     }
 
     /**
@@ -677,10 +786,14 @@ final class CoSign
         $found = self::approval($secret);
         $errors = new \WP_Error();
         $done = '';
+        $self = $found !== null && self::selfApproval($found['primary']);
         if ($found !== null && Input::method() === 'POST') {
             $done = self::decide($secret, Input::post('choice'));
         }
-        if ($found === null || ($done === '' && Input::method() === 'POST')) {
+        if ($self && $done !== 'deny') {
+            $done = '';
+            $errors->add('same', __('You are signed in as the account that is asking for approval: you cannot approve your own sign-in. The link goes to the other administrators and to the recovery e-mails 2 and 3; one of them has to open it.', 'draco-insomnis'));
+        } elseif ($found === null || ($done === '' && Input::method() === 'POST')) {
             $errors->add('gone', __('This link has expired or was already used.', 'draco-insomnis'));
         }
         login_header(__('Approve a sign-in', 'draco-insomnis'), '', $errors);
@@ -726,7 +839,25 @@ final class CoSign
         }
         $primary = get_userdata((int) ($raw['primary_user_id'] ?? 0));
 
-        return $primary instanceof \WP_User ? ['key' => $key, 'token' => $token, 'slot' => (int) ($link['slot'] ?? 0), 'raw' => $raw, 'mail' => $raw['mail'], 'primary' => $primary] : null;
+        return $primary instanceof \WP_User ? [
+            'key' => $key,
+            'token' => $token,
+            'slot' => (int) ($link['slot'] ?? 0),
+            'user' => (int) ($link['user'] ?? 0),
+            'email' => (string) ($link['email'] ?? ''),
+            'raw' => $raw,
+            'mail' => $raw['mail'],
+            'primary' => $primary,
+        ] : null;
+    }
+
+    /**
+     * The person opening the link is the one signing in (logged in as that account in this browser):
+     * they may not approve themselves.
+     */
+    private static function selfApproval(\WP_User $primary): bool
+    {
+        return is_user_logged_in() && get_current_user_id() === (int) $primary->ID;
     }
 
     /** Approve or reject from an e-mail link: returns $choice, or '' when the link no longer holds. Every link of that sign-in is spent. */
@@ -736,13 +867,38 @@ final class CoSign
         if ($found === null || ($choice !== 'approve' && $choice !== 'deny')) {
             return '';
         }
+        $primary = $found['primary'];
+        $authId = (string) ($found['raw']['auth_id'] ?? '');
+        if ($choice === 'approve' && self::selfApproval($primary)) {
+            self::auditFailure('COSIGNER_EQUALS_PRIMARY', (int) $primary->ID, $primary, $authId);
+
+            return '';
+        }
+        // The approving administrator must still be one when the button is pressed.
+        $approver = $found['user'] > 0 ? get_userdata($found['user']) : null;
+        if ($choice === 'approve' && $found['user'] > 0 && (!$approver instanceof \WP_User || $found['user'] === (int) $primary->ID || !self::canApprove($approver))) {
+            self::auditFailure('COSIGNER_NOT_ADMIN', (int) $primary->ID, $approver instanceof \WP_User ? $approver : null, $authId);
+
+            return '';
+        }
         $raw = $found['raw'];
         $raw['mail']['state'] = $choice === 'approve' ? 'approved' : 'denied';
         $raw['mail']['slot'] = $found['slot'];
+        $raw['mail']['user'] = $found['user'];
+        $raw['mail']['email'] = $found['email'];
         foreach ((array) $raw['mail']['keys'] as $k) {
             delete_transient(self::KEY . 'ap_' . $k);
         }
         set_transient(self::KEY . $found['token'], $raw, max(1, self::TTL - (time() - (int) ($raw['created_at'] ?? 0))));
+        self::auditEndpoint('login:cosign_decision', $primary, [
+            'auth_id' => $authId,
+            'requester_user_id' => (int) $primary->ID,
+            'approver_user_id' => $found['user'],
+            'approver_email' => $found['email'],
+            'recovery_slot' => $found['slot'],
+            'decision' => $choice,
+            'timestamp' => time(),
+        ]);
 
         return $choice;
     }
@@ -766,15 +922,26 @@ final class CoSign
             return false;
         }
         $slot = (int) $mail['slot'];
-        self::grant($primary, 0, $row['auth_id'], $slot);
+        $by = (int) ($mail['user'] ?? 0);
+        if ($by > 0) {
+            // An administrator approved by e-mail: they must still be one, and not this account.
+            $approver = get_userdata($by);
+            if ($by === (int) $primary->ID || !$approver instanceof \WP_User || !self::canApprove($approver)) {
+                self::auditFailure('COSIGNER_NOT_ADMIN', (int) $primary->ID, $approver instanceof \WP_User ? $approver : null, $row['auth_id']);
+                self::destroy($token);
+
+                return false;
+            }
+        }
+        self::grant($primary, $by, $row['auth_id'], $by > 0 ? 0 : $slot);
         $ip = Guard::clientIp();
         Store::ensureTables();
         Store::log($ip, $ip, 'login:cosign_success', ['score' => 0, 'verdict' => 'human', 'reasons' => ['cosign_mail']], substr(Input::server('HTTP_USER_AGENT'), 0, 255), [
             'auth_id' => $row['auth_id'],
             'primary_user_id' => (int) $primary->ID,
             'primary_email' => (string) $primary->user_email,
-            'cosigner_user_id' => 0,
-            'cosigner_email' => (string) (self::approvers((int) $primary->ID)[$slot] ?? ''),
+            'cosigner_user_id' => $by,
+            'cosigner_email' => (string) ($mail['email'] ?? '') !== '' ? (string) $mail['email'] : (string) (self::approvers((int) $primary->ID)[$slot] ?? ''),
             'timestamp' => time(),
             'mfa_required' => Mfa::active() && Mfa::requiredFor($primary),
             'mfa_completed' => false,
