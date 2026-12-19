@@ -241,19 +241,29 @@ final class CoSignMemoryTest extends TestCase
 
     public function test_an_approval_by_email_is_remembered_and_says_so(): void
     {
-        update_user_meta($this->a->ID, Recovery::META_LIST, ['r1@example.org', 'r2@example.org']);
         $token = CoSign::createChallenge($this->a);
         $row = CoSign::getChallenge($token);
         $this->assertTrue(CoSign::requestApproval($token, $row, false));
-        $mail = $this->mailsTo('r2@example.org')[0]['message'];
+        $mail = $this->mailsTo($this->b->user_email)[0]['message'];
         $this->assertStringContainsString('does not need another approval for 7 days', $mail);
         preg_match('/[?&;]t=([a-f0-9]{32})/', html_entity_decode($mail), $m);
         $this->assertSame('approve', CoSign::decide($m[1], 'approve'));
         $this->assertTrue((new \ReflectionMethod(CoSign::class, 'acceptMailApproval'))->invoke(null, $token, $row));
         CoSign::markMfaCompleted($this->a->ID, true);
         $this->assertTrue(CoSignMemory::valid($this->a));
-        delete_user_meta($this->a->ID, Recovery::META_LIST);
-        $this->assertFalse(CoSignMemory::valid($this->a), 'no mailbox can approve any more');
+        $this->b->set_role('editor');
+        $this->assertFalse(CoSignMemory::valid($this->a), 'the administrator who approved no longer is one');
+        $this->b->set_role('administrator');
+    }
+
+    public function test_a_week_approved_from_a_recovery_mailbox_no_longer_counts(): void
+    {
+        // Remembered before ADR 0022 from recovery e-mail 2 (approver 0): not another person's approval.
+        $m = new \ReflectionMethod(CoSignMemory::class, 'approverStands');
+        $m->setAccessible(true);
+        update_user_meta($this->a->ID, Recovery::META_LIST, ['r1@example.org', 'r2@example.org']);
+        $this->assertFalse((bool) $m->invoke(null, $this->a, 0));
+        $this->assertTrue((bool) $m->invoke(null, $this->a, $this->b->ID));
     }
 
     public function test_switching_it_off_forgets_every_device(): void

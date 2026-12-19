@@ -79,7 +79,8 @@ final class CoSignMemory
     private static function approverStands(\WP_User $user, int $by): bool
     {
         if ($by <= 0) {
-            return CoSign::approvers((int) $user->ID) !== [];
+            // Approved from a recovery mailbox (before ADR 0022): no longer a co-signature.
+            return false;
         }
         $approver = get_userdata($by);
 
