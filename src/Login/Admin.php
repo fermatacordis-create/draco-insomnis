@@ -207,14 +207,16 @@ final class Admin
             'email' => [__('Without a passkey: a code by e-mail', 'draco-insomnis'), __('For people with no passkey and no login app.', 'draco-insomnis'), 'email-alt'],
             'deny' => [__('Without a passkey: not allowed', 'draco-insomnis'), __('Until they add a passkey or the login app, they cannot install, update, activate, edit or delete plugins and themes from the dashboard. Automatic updates keep working.', 'draco-insomnis'), 'dismiss'],
         ]);
-        Brand::toggle('cosign', get_option(CoSign::OPTION_ENABLED, 'no') === 'yes', __('Administrator co-sign', 'draco-insomnis'), __('Every administrator\'s login also needs a second approval: another administrator types their own username and password on the login screen, or a link sent to the recovery e-mail 2 or 3 of the account logging in is approved from there. If nobody can approve, administrators cannot log in; the way back is define(\'DRACO_COSIGN_OFF\', true); in wp-config.php.', 'draco-insomnis'));
+        Brand::toggle('cosign', get_option(CoSign::OPTION_ENABLED, 'no') === 'yes', __('Administrator co-sign', 'draco-insomnis'), __('Optional, for sites where two different people must agree. Every administrator\'s login also needs a second approval: another administrator types their own username and password on the login screen, or approves a link sent by e-mail to the other administrators and to recovery e-mails 2 and 3 of the account logging in. Nobody approves their own login. If nobody can approve, administrators cannot log in; the way back is define(\'DRACO_COSIGN_OFF\', true); in wp-config.php.', 'draco-insomnis'));
         /* translators: %d: days */
         Brand::toggle('cosign_remember', get_option(CoSignMemory::OPTION, 'no') === 'yes', sprintf(__('Ask for the second approval once every %d days on each device', 'draco-insomnis'), CoSignMemory::DAYS), __('After a co-signed login, that browser is not asked for the approval again for that many days. Each login still needs the passkey, or the password and the code, even on a trusted device. A new password or e-mail, or switching this off, asks for the approval again. It needs the e-mail code above switched on.', 'draco-insomnis'));
         $approvers = CoSign::approvers(get_current_user_id());
         echo '<p class="description">' . esc_html($approvers !== []
             /* translators: %s: recovery e-mail addresses */
-            ? sprintf(__('Your sign-ins can be approved by a link sent to recovery e-mails 2 and 3 (%s), or by another administrator.', 'draco-insomnis'), implode(', ', $approvers))
-            : __('Add recovery e-mails 2 and 3 to approve your sign-ins by a link sent to them, without a second administrator account.', 'draco-insomnis')) . '</p>';
+            ? sprintf(__('Your sign-ins can be approved by a link sent to recovery e-mails 2 and 3 (%s) and to any other administrator, or by another administrator on the login screen.', 'draco-insomnis'), implode(', ', $approvers))
+            : (CoSign::otherAdmins(get_current_user_id()) > 0
+                ? __('Your sign-ins can be approved by a link sent to the other administrators, or by another administrator on the login screen. Add recovery e-mails 2 and 3 so a link can also go to them.', 'draco-insomnis')
+                : __('Add recovery e-mails 2 and 3 to approve your sign-ins by a link sent to them, without a second administrator account.', 'draco-insomnis'))) . '</p>';
         if ($cosignOn) {
             echo '<p class="description">' . esc_html__('Accounts that sign in with application passwords (used by apps and integrations) cannot co-sign.', 'draco-insomnis') . '</p>';
             if (!CoSignMemory::enabled()) {
