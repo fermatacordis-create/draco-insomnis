@@ -26,8 +26,9 @@ defined('ABSPATH') || exit;
  * (trusted device: login:cosign_success → login:session, no login:mfa). Failures keep auth_id.
  *
  * Optional and off by default (ADR 0022): having several administrators never turns it on.
- * Only another administrator co-signs (cosigners()): by hand on the login screen, or by an e-mail
- * link after proving who they are (passkey, password, or already logged in as themselves). Recovery
+ * Only another administrator with a passkey or the login app co-signs (cosigners()): by hand on the
+ * login screen (password + login app code), or by an e-mail link after proving who they are (passkey,
+ * or password + login app code; never the password alone, never just a session). Recovery
  * e-mails never co-sign: they may belong to the same person. An administrator with nobody else to
  * co-sign keeps their own two steps.
  *
@@ -48,6 +49,18 @@ final class CoSign
     private const FAIL_WINDOW = 900;
     private const NEUTRAL = 'draco_cosign_fail';
     private const GRANT_COOKIE = 'draco_cosign_grant';
+    /** The browser that opened an approval link (against cross-site posts to the approve page). */
+    private const AP_COOKIE = 'draco_cosign_ap';
+    /** Failed proofs per account before its password stops counting for a while (a passkey still does). */
+    private const ACCOUNT_FAILS = 10;
+    /** After «It was not me»: no new approval e-mail for that account for this long. */
+    private const DENY_COOLOFF = 900;
+    /** After a new password or e-mail, the password (even with the app code) does not approve for this long. */
+    public const CRED_COOLOFF = DAY_IN_SECONDS;
+    /** When the account's password or e-mail last changed (unix time). */
+    public const META_CRED_CHANGED = '_draco_cred_changed_at';
+    /** The current generation of challenges, links and grants: a new one each time co-sign or MFA is switched. */
+    public const OPTION_EPOCH = 'draco_cosign_epoch';
     /** Runs after every other authenticate filter (WordPress core, lockout and security plugins). */
     public const PRIORITY = PHP_INT_MAX - 1;
 
@@ -56,6 +69,13 @@ final class CoSign
 
     public static function boot(): void
     {
+        // Always, even while co-sign is off: a password or e-mail changed today must not approve tomorrow's sign-in.
+        add_action('password_reset', [self::class, 'credentialsChanged']);
+        add_action('after_password_reset', [self::class, 'credentialsChanged']);
+        // Not wp_set_password: WordPress also calls it to re-hash an unchanged password at login.
+        add_action('profile_update', [self::class, 'onProfileUpdate'], 10, 2);
+        add_action('update_option_' . self::OPTION_ENABLED, [self::class, 'newEpoch']);
+        add_action('update_option_' . Mfa::OPTION_ENABLED, [self::class, 'newEpoch']);
         if (!self::active()) {
             return;
         }
@@ -63,6 +83,96 @@ final class CoSign
         add_action('login_form_' . self::ACTION, [self::class, 'page']);
         add_action('login_form_' . self::APPROVE, [self::class, 'approvePage']);
         add_action('login_form', [self::class, 'loginFields']);
+        // A co-signature serves one sign-in: spent as soon as that sign-in opens its session.
+        add_action('wp_login', [self::class, 'onLogin'], 1, 2);
+    }
+
+    /** @param \WP_User|mixed $user */
+    public static function credentialsChanged($user): void
+    {
+        if ($user instanceof \WP_User) {
+            update_user_meta((int) $user->ID, self::META_CRED_CHANGED, time());
+        }
+    }
+
+    /** @param \WP_User|array<string, mixed>|null $old */
+    public static function onProfileUpdate(int $userId, $old = null): void
+    {
+        $user = get_userdata($userId);
+        if (!$user instanceof \WP_User || !$old instanceof \WP_User) {
+            return;
+        }
+        if ((string) $old->user_pass !== (string) $user->user_pass || strtolower((string) $old->user_email) !== strtolower((string) $user->user_email)) {
+            update_user_meta($userId, self::META_CRED_CHANGED, time());
+        }
+    }
+
+    /** The password or e-mail of $userId changed less than CRED_COOLOFF ago. */
+    public static function credentialsFresh(int $userId): bool
+    {
+        $at = (int) get_user_meta($userId, self::META_CRED_CHANGED, true);
+
+        return $at > 0 && time() - $at < self::CRED_COOLOFF;
+    }
+
+    /** Co-sign or the e-mail code was switched on or off: every pending co-signature ends here. */
+    public static function newEpoch(): void
+    {
+        update_option(self::OPTION_EPOCH, bin2hex(random_bytes(8)), false);
+        foreach (get_users(['role' => 'administrator', 'fields' => 'ID']) as $id) {
+            delete_transient(self::KEY . 'ok_' . (int) $id);
+        }
+    }
+
+    private static function epoch(): string
+    {
+        return (string) get_option(self::OPTION_EPOCH, '');
+    }
+
+    /**
+     * The sign-in opened its session: its co-signature is spent (with the e-mail code off nothing
+     * else would spend it, and the next login in this browser would skip the co-signature).
+     *
+     * @param string $login
+     * @param \WP_User|mixed $user
+     */
+    public static function onLogin($login, $user = null): void
+    {
+        if (!$user instanceof \WP_User || get_transient(self::KEY . 'ok_' . (int) $user->ID) === false) {
+            return;
+        }
+        if (self::satisfiedFor((int) $user->ID)) {
+            self::markMfaCompleted((int) $user->ID);
+
+            return;
+        }
+        self::clearSatisfied((int) $user->ID);
+    }
+
+    /**
+     * An administrator who can prove who they are beyond a password: a passkey or the login app.
+     * Only they co-sign: an e-mail inbox (and so a password reset) must never be enough (ADR 0022).
+     */
+    public static function strongFactor(\WP_User $admin): bool
+    {
+        return (Passkeys::available() && Passkeys::has((int) $admin->ID)) || (AppFactor::available() && AppFactor::enabled((int) $admin->ID));
+    }
+
+    /**
+     * The typed password, checked the way WordPress checks the login form: as posted (with the
+     * slashes WordPress adds), and also as typed, for passwords saved without them.
+     */
+    private static function passwordMatches(\WP_User $user, string $raw): bool
+    {
+        if ($raw === '') {
+            return false;
+        }
+        if (wp_check_password($raw, (string) $user->user_pass, (int) $user->ID)) {
+            return true;
+        }
+        $plain = wp_unslash($raw);
+
+        return $plain !== $raw && wp_check_password($plain, (string) $user->user_pass, (int) $user->ID);
     }
 
     /**
@@ -89,6 +199,8 @@ final class CoSign
             . '<input type="text" name="draco_cosign_log" id="draco_cosign_log" class="input" autocomplete="off" autocapitalize="off" spellcheck="false"></p>';
         echo '<p><label for="draco_cosign_pwd">' . esc_html__('Co-signer password', 'draco-insomnis') . '</label>'
             . '<input type="password" name="draco_cosign_pwd" id="draco_cosign_pwd" class="input" autocomplete="off"></p>';
+        echo '<p><label for="draco_cosign_code">' . esc_html__('Co-signer login app code (or a backup code)', 'draco-insomnis') . '</label>'
+            . '<input type="text" name="draco_cosign_code" id="draco_cosign_code" class="input" inputmode="numeric" autocomplete="one-time-code" autocapitalize="off" spellcheck="false"></p>';
         echo '<p style="margin-bottom:12px"><button type="submit" name="draco_cosign_do" value="mail" class="button button-secondary">' . esc_html__('Send the approval link', 'draco-insomnis') . '</button></p>';
         echo '</fieldset>';
     }
@@ -96,7 +208,7 @@ final class CoSign
     /**
      * What the login screen brought for the co-signature, or null when nothing was filled in.
      *
-     * @return array{log: string, pwd: string, mail: bool}|null
+     * @return array{log: string, pwd: string, code: string, mail: bool}|null pwd: as posted (slashed), like WordPress's own login
      */
     private static function inlineInput(): ?array
     {
@@ -105,12 +217,13 @@ final class CoSign
         }
         $mail = Input::post('draco_cosign_do') === 'mail';
         $log = sanitize_text_field(wp_unslash((string) ($_POST['draco_cosign_log'] ?? ''))); // phpcs:ignore WordPress.Security.NonceVerification -- the login form has no nonce; checked like the password
-        $pwd = (string) wp_unslash($_POST['draco_cosign_pwd'] ?? ''); // phpcs:ignore WordPress.Security.NonceVerification,WordPress.Security.ValidatedSanitizedInput -- checked with wp_check_password
+        $pwd = (string) ($_POST['draco_cosign_pwd'] ?? ''); // phpcs:ignore WordPress.Security.NonceVerification,WordPress.Security.ValidatedSanitizedInput -- checked with wp_check_password, as WordPress does
+        $code = sanitize_text_field(wp_unslash((string) ($_POST['draco_cosign_code'] ?? ''))); // phpcs:ignore WordPress.Security.NonceVerification -- checked by AppFactor
         if (!$mail && $log === '' && $pwd === '') {
             return null;
         }
 
-        return ['log' => $log, 'pwd' => $pwd, 'mail' => $mail];
+        return ['log' => $log, 'pwd' => $pwd, 'code' => $code, 'mail' => $mail];
     }
 
     /**
@@ -180,7 +293,7 @@ final class CoSign
 
                 return new \WP_Error('draco_cosign_locked', __('Too many attempts. Try again later.', 'draco-insomnis'));
             }
-            $result = self::verify($token, $row, $inline['log'], $inline['pwd']);
+            $result = self::verify($token, $row, $inline['log'], $inline['pwd'], $inline['code']);
             self::destroy($token);
             if ($result === 'ok') {
                 if ($passkey) {
@@ -188,14 +301,14 @@ final class CoSign
                     self::markMfaCompleted((int) $user->ID, true);
                 }
 
-                // Granted for this request: the e-mail code (MFA) and the session follow as usual.
+                // Granted for this request: the e-mail code (MFA) and the session follow as usual,
+                // and the session spends it (onLogin).
                 return $user;
             }
-            self::recordFail();
+            // WordPress reports this failed login itself (wp_login_failed): not counted twice.
+            self::recordFail(self::cosignerByLogin($inline['log']), '');
 
-            return $result === 'same'
-                ? new \WP_Error('draco_cosign_same', __('This is the account that is signing in. Another administrator has to co-sign with their own account.', 'draco-insomnis'))
-                : new \WP_Error(self::NEUTRAL, __('The co-signature could not be verified.', 'draco-insomnis'));
+            return new \WP_Error($result === 'same' ? 'draco_cosign_same' : self::NEUTRAL, self::verifyError($result));
         }
         self::setCookie($token, time() + self::TTL);
         $to = isset($_REQUEST['redirect_to']) && is_string($_REQUEST['redirect_to']) ? esc_url_raw(wp_unslash($_REQUEST['redirect_to'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification
@@ -236,6 +349,7 @@ final class CoSign
             'ip' => $ip,
             'ua_hash' => self::uaHash($ua),
             'passkey' => $passkey,
+            'gen' => self::epoch(),
         ], self::TTL);
 
         return $token;
@@ -248,7 +362,8 @@ final class CoSign
             return null;
         }
         $row = get_transient(self::KEY . $token);
-        if (!is_array($row) || empty($row['primary_user_id']) || time() - (int) ($row['created_at'] ?? 0) > self::TTL) {
+        // From before the last switch of co-sign or the e-mail code: it no longer counts.
+        if (!is_array($row) || empty($row['primary_user_id']) || time() - (int) ($row['created_at'] ?? 0) > self::TTL || (string) ($row['gen'] ?? '') !== self::epoch()) {
             if (is_array($row)) {
                 self::auditFailure('COSIGN_TIMEOUT', (int) ($row['primary_user_id'] ?? 0), null, (string) ($row['auth_id'] ?? ''));
                 self::destroy($token);
@@ -280,8 +395,15 @@ final class CoSign
         $info = '';
         if (Input::method() === 'POST') {
             check_admin_referer(self::ACTION);
+            $state = $row !== null ? self::mailState($token) : null;
             if ($row === null) {
                 $errors->add('expired', __('The co-signature step has expired. Log in again.', 'draco-insomnis'));
+            } elseif ($state !== null && $state['state'] === 'denied') {
+                // «It was not me» is final for this sign-in: nothing on this page undoes it.
+                self::setCookie('', time() - YEAR_IN_SECONDS);
+                self::destroy($token);
+                $row = null;
+                $errors->add('denied', __('The sign-in was rejected from the approval e-mail. Nobody was logged in.', 'draco-insomnis'));
             } elseif (self::blocked()) {
                 $errors->add('locked', __('Too many attempts. Try again later.', 'draco-insomnis'));
             } elseif (Input::post('do') === 'mail') {
@@ -292,21 +414,18 @@ final class CoSign
                 exit;
             } else {
                 $login = sanitize_text_field(wp_unslash((string) ($_POST['log'] ?? '')));
-                $password = (string) wp_unslash($_POST['pwd'] ?? ''); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- checked with wp_check_password
-                $result = self::verify($token, $row, $login, $password);
+                $password = (string) ($_POST['pwd'] ?? ''); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- checked with wp_check_password, as WordPress does
+                $appCode = sanitize_text_field(wp_unslash((string) ($_POST['code'] ?? '')));
+                $result = self::verify($token, $row, $login, $password, $appCode);
                 if ($result === 'ok') {
                     self::proceed($token, $row, !empty($_POST['rememberme'])); // exits
                 }
-                self::recordFail();
-                if ($result === 'same') {
-                    $errors->add('same', __('This is the account that is signing in. Another administrator has to co-sign with their own account.', 'draco-insomnis'));
-                } else {
-                    $errors->add(self::NEUTRAL, __('The co-signature could not be verified.', 'draco-insomnis'));
-                }
+                self::recordFail(self::cosignerByLogin($login), $login);
+                $errors->add($result === 'same' ? 'same' : self::NEUTRAL, self::verifyError($result));
             }
         }
         $code = Input::get('mail');
-        if (Input::method() !== 'POST' && $row !== null && in_array($code, ['none', 'limit', 'expired', 'failed'], true) && self::mailState($token) === null) {
+        if (Input::method() !== 'POST' && $row !== null && in_array($code, ['none', 'limit', 'expired', 'failed', 'denied'], true) && self::mailState($token) === null) {
             $errors->add('mail', self::mailError($code));
         }
         $mail = $row !== null ? self::mailState($token) : null;
@@ -347,7 +466,8 @@ final class CoSign
         if ($row !== null && $primary instanceof \WP_User) {
             $action = esc_url(add_query_arg('action', self::ACTION, site_url('wp-login.php', 'login_post')));
             $approvers = self::recipients((int) $primary->ID);
-            $admins = self::otherAdmins((int) $primary->ID);
+            // By hand here: only an administrator with the login app (password + its code). With only a passkey they use the e-mail link.
+            $admins = count(array_filter(self::cosigners((int) $primary->ID), static fn (\WP_User $a): bool => AppFactor::available() && AppFactor::enabled((int) $a->ID)));
             if ($approvers !== [] && $info === '') {
                 echo '<form name="dracocosignmail" id="loginform" action="' . $action . '" method="post">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
                 wp_nonce_field(self::ACTION);
@@ -363,12 +483,14 @@ final class CoSign
                 echo '<form name="dracocosign" id="loginform" action="' . $action . '" method="post"' . ($approvers !== [] ? ' style="margin-top:16px"' : '') . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
                 wp_nonce_field(self::ACTION);
                 if ($approvers !== []) {
-                    echo '<p>' . esc_html__('Or another administrator co-signs here with their own password:', 'draco-insomnis') . '</p>';
+                    echo '<p>' . esc_html__('Or another administrator co-signs here with their password and their login app code:', 'draco-insomnis') . '</p>';
                 }
                 echo '<p><label for="user_login">' . esc_html__('Co-signer username or e-mail', 'draco-insomnis') . '</label>'
                     . '<input type="text" name="log" id="user_login" class="input" autocomplete="username" required' . ($approvers === [] ? ' autofocus' : '') . '></p>';
                 echo '<p><label for="user_pass">' . esc_html__('Co-signer password', 'draco-insomnis') . '</label>'
                     . '<input type="password" name="pwd" id="user_pass" class="input" autocomplete="current-password" required></p>';
+                echo '<p><label for="draco_cosign_app">' . esc_html__('Co-signer login app code (or a backup code)', 'draco-insomnis') . '</label>'
+                    . '<input type="text" name="code" id="draco_cosign_app" class="input" inputmode="numeric" autocomplete="one-time-code" required></p>';
                 echo '<p class="forgetmenot"><label><input type="checkbox" name="rememberme" value="1"> ' . esc_html__('Remember me', 'draco-insomnis') . '</label></p>';
                 echo '<p class="submit"><input type="submit" class="button button-primary button-large" value="' . esc_attr__('Co-sign and continue', 'draco-insomnis') . '"></p></form>';
             }
@@ -386,11 +508,13 @@ final class CoSign
     {
         switch ($code) {
             case 'none':
-                return __('Nobody can receive the approval link: no other administrator has a valid e-mail address. Another administrator can still co-sign here with their own password; if there is none, add define(\'DRACO_COSIGN_OFF\', true); in wp-config.php.', 'draco-insomnis');
+                return __('Nobody can receive the approval link: no other administrator has a valid e-mail address. Another administrator can still co-sign here with their password and login app code; if there is none, add define(\'DRACO_COSIGN_OFF\', true); in wp-config.php.', 'draco-insomnis');
             case 'limit':
                 return __('Too many approval e-mails in the last hour. Wait a little and try again, or let another administrator co-sign here.', 'draco-insomnis');
             case 'expired':
                 return __('The co-signature step has expired. Log in again.', 'draco-insomnis');
+            case 'denied':
+                return __('A sign-in of this account was just rejected from the approval e-mail. No new approval link can be sent for 15 minutes.', 'draco-insomnis');
             default:
                 return __('The approval e-mail could not be sent: the site could not send any e-mail. Check the e-mail settings of the site, or let another administrator co-sign here.', 'draco-insomnis');
         }
@@ -399,7 +523,7 @@ final class CoSign
     /**
      * @param array{primary_user_id: int, auth_id: string, created_at: int, ip: string, ua_hash: string} $row
      */
-    private static function verify(string $token, array $row, string $login, string $password): string
+    private static function verify(string $token, array $row, string $login, string $password, string $code = ''): string
     {
         $authId = (string) ($row['auth_id'] ?? '');
         $ua = Input::server('HTTP_USER_AGENT');
@@ -428,14 +552,37 @@ final class CoSign
             // Said plainly: whoever is here already passed this account's password, so it gives nothing away.
             return 'same';
         }
+        if (self::accountBlocked((int) $cosigner->ID) || AppFactor::loginBlocked((int) $cosigner->ID)) {
+            self::auditFailure('COSIGNER_LOCKED', $row['primary_user_id'], $cosigner, $authId);
+
+            return 'locked';
+        }
+        // A password is never enough on its own (anyone with the mailbox can reset it): the login app's
+        // code too. Checked before the password, so these answers never tell whether it was right.
+        if (!AppFactor::available() || !AppFactor::enabled((int) $cosigner->ID)) {
+            self::auditFailure('COSIGNER_NO_SECOND_FACTOR', $row['primary_user_id'], $cosigner, $authId);
+
+            return 'noapp';
+        }
+        if (self::credentialsFresh((int) $cosigner->ID)) {
+            self::auditFailure('COSIGNER_CREDENTIALS_CHANGED', $row['primary_user_id'], $cosigner, $authId);
+
+            return 'fresh';
+        }
         // Interactive password only — never Application Password / API token / service credential.
-        if (self::isApplicationPassword($cosigner, $password)) {
+        if (self::isApplicationPassword($cosigner, wp_unslash($password))) {
             self::auditFailure('COSIGNER_SERVICE_ACCOUNT', $row['primary_user_id'], $cosigner, $authId);
 
             return 'bad';
         }
-        if (!wp_check_password($password, (string) $cosigner->user_pass, (int) $cosigner->ID)) {
+        if (!self::passwordMatches($cosigner, $password)) {
             self::auditFailure('COSIGNER_INVALID_PASSWORD', $row['primary_user_id'], $cosigner, $authId);
+
+            return 'bad';
+        }
+        if (AppFactor::check((int) $cosigner->ID, $code) === '') {
+            AppFactor::loginFailed((int) $cosigner->ID);
+            self::auditFailure('COSIGNER_INVALID_CODE', $row['primary_user_id'], $cosigner, $authId);
 
             return 'bad';
         }
@@ -468,6 +615,33 @@ final class CoSign
         return 'ok';
     }
 
+    /** What the person signing in reads when the co-signature typed here was not accepted. */
+    private static function verifyError(string $result): string
+    {
+        switch ($result) {
+            case 'same':
+                return __('This is the account that is signing in. Another administrator has to co-sign with their own account.', 'draco-insomnis');
+            case 'locked':
+                return __('Too many attempts. Try again later.', 'draco-insomnis');
+            case 'noapp':
+                return __('That administrator does not use the login app, so they cannot co-sign here. Ask for approval by e-mail: they approve with their passkey.', 'draco-insomnis');
+            case 'fresh':
+                return __('The password or e-mail of that administrator changed in the last 24 hours: their password cannot co-sign yet. Ask for approval by e-mail: they approve with their passkey.', 'draco-insomnis');
+            default:
+                return __('The co-signature could not be verified.', 'draco-insomnis');
+        }
+    }
+
+    private static function cosignerByLogin(string $login): ?\WP_User
+    {
+        if ($login === '') {
+            return null;
+        }
+        $user = is_email($login) ? get_user_by('email', $login) : get_user_by('login', $login);
+
+        return $user instanceof \WP_User ? $user : null;
+    }
+
     /**
      * The co-signature of $primaryId, only for the browser that went through it.
      *
@@ -477,7 +651,7 @@ final class CoSign
     {
         $row = get_transient(self::KEY . 'ok_' . $primaryId);
         // Co-signed by an administrator (cosigner_id) or by a recovery mailbox (slot 2 or 3).
-        if (!is_array($row) || ((int) ($row['cosigner_id'] ?? 0) <= 0 && (int) ($row['slot'] ?? 0) <= 0) || !is_string($row['grant'] ?? null)) {
+        if (!is_array($row) || ((int) ($row['cosigner_id'] ?? 0) <= 0 && (int) ($row['slot'] ?? 0) <= 0) || !is_string($row['grant'] ?? null) || (string) ($row['gen'] ?? '') !== self::epoch()) {
             return null;
         }
         $presented = self::$grant !== '' ? self::$grant : (isset($_COOKIE[self::GRANT_COOKIE]) ? sanitize_key(wp_unslash((string) $_COOKIE[self::GRANT_COOKIE])) : '');
@@ -671,10 +845,13 @@ final class CoSign
         return $out;
     }
 
-    /** An administrator who may approve someone else's sign-in: the same rules as co-signing on the login screen. */
+    /**
+     * An administrator who may approve someone else's sign-in: the same rules as co-signing on the
+     * login screen, and a passkey or the login app to prove it is them (ADR 0022, step 2).
+     */
     private static function canApprove(\WP_User $admin): bool
     {
-        if (!user_can($admin, 'manage_options')) {
+        if (!user_can($admin, 'manage_options') || !self::strongFactor($admin)) {
             return false;
         }
         if (AccountLock::active() && !AccountLock::approved($admin)) {
@@ -719,7 +896,7 @@ final class CoSign
      * As requestApproval(), with the reason when nothing went out.
      *
      * @param array{primary_user_id: int, auth_id: string, created_at: int, ip: string, ua_hash: string} $row
-     * @return string sent | none (nobody can receive it) | limit (too many this hour) | expired | failed (no e-mail could be sent)
+     * @return string sent | none (nobody can receive it) | limit (too many this hour) | expired | failed (no e-mail could be sent) | denied (rejected: final, then 15 minutes without links)
      */
     public static function requestApprovalResult(string $token, array $row, bool $remember): string
     {
@@ -732,7 +909,13 @@ final class CoSign
         $left = self::TTL - (time() - (int) $row['created_at']);
         $audit = ['auth_id' => (string) $row['auth_id'], 'requester_user_id' => (int) $primary->ID, 'recipients' => count($to), 'timestamp' => time()];
         $result = '';
-        if ($to === []) {
+        $state = is_array($raw['mail'] ?? null) ? (string) ($raw['mail']['state'] ?? '') : '';
+        if ($state !== '' && $state !== 'pending') {
+            // Rejected (or already decided): final for this sign-in. Asking again would undo «It was not me».
+            $result = $state === 'denied' ? 'denied' : 'expired';
+        } elseif (get_transient(self::KEY . 'denied_' . (int) $primary->ID) !== false) {
+            $result = 'denied';
+        } elseif ($to === []) {
             $result = 'none';
         } elseif ($left < 60) {
             $result = 'expired';
@@ -763,7 +946,7 @@ final class CoSign
             /* translators: 1: IP address, 2: browser, 3: date and time (UTC) */
             $from = sprintf(__('From IP %1$s · %2$s · %3$s UTC', 'draco-insomnis'), $ip, $ua !== '' ? $ua : '-', gmdate('Y-m-d H:i'));
             $what = __('Open the link to approve or reject it. If you do not know about this sign-in, reject it: nobody gets in. Then change the password of the account.', 'draco-insomnis');
-            $tail = __('The link works once and expires in 10 minutes. You receive it because you are another administrator of this site. To approve, you confirm who you are with your passkey or your password.', 'draco-insomnis');
+            $tail = __('The link works once and expires in 10 minutes. You receive it because you are another administrator of this site. To approve, you confirm who you are with your passkey, or with your password and your login app code.', 'draco-insomnis');
             $lines = array_values(array_filter([$who, $from, $what, self::memoryLine()]));
             $ok = Template::send($r['email'], sprintf('[%s] %s', $site, $title), implode("\n\n", $lines) . "\n\n" . $url . "\n\n" . $tail, $title, $lines, [
                 'tone' => 'orange', 'url' => $url, 'button' => __('Review the sign-in', 'draco-insomnis'), 'after' => [$tail],
@@ -794,9 +977,11 @@ final class CoSign
 
     /**
      * The link from the e-mail. Opening it only shows the details (mail scanners open links too);
-     * the decision is a button. To approve, the administrator also proves who they are: logged in as
-     * themselves, or their passkey, or their password, right here. Having the mailbox is not enough
-     * (ADR 0022). No session is opened by this page. «It was not me» needs no proof: it only stops.
+     * the decision is a button. To approve, the administrator proves who they are with a passkey, or
+     * with their password and their login app code. Having the mailbox is not enough, and neither is
+     * being logged in: a session may have been opened with a reset password (ADR 0022, step 2). No
+     * session is opened by this page. «It was not me» needs no proof: it only stops, for good. Both
+     * buttons only count when posted from this page in this browser (no cross-site posts).
      */
     public static function approvePage(): void
     {
@@ -807,19 +992,29 @@ final class CoSign
         $gone = $found === null;
         $self = $found !== null && self::selfApproval($found['primary']);
         $approver = $found !== null && $found['user'] > 0 ? get_userdata($found['user']) : false;
+        $posted = $found !== null && Input::method() === 'POST';
+        if ($found !== null && !$posted) {
+            self::browserMark();
+        }
         if ($self) {
             $errors->add('same', __('You are signed in as the account that is asking for approval: you cannot approve your own sign-in. The link goes to the other administrators; one of them has to open it.', 'draco-insomnis'));
-        } elseif ($found !== null && Input::method() === 'POST') {
+        } elseif ($posted) {
             $choice = Input::post('choice');
-            if ($choice === 'approve' && !$approver instanceof \WP_User) {
+            $authId = (string) ($found['raw']['auth_id'] ?? '');
+            if (!self::fromThisPage($found['key'])) {
+                self::auditFailure('COSIGN_CROSS_SITE', (int) $found['primary']->ID, $approver instanceof \WP_User ? $approver : null, $authId);
+                self::browserMark();
+                $errors->add('page', __('This answer did not come from the approval page in this browser. Open the link from the e-mail again.', 'draco-insomnis'));
+            } elseif ($choice === 'approve' && !$approver instanceof \WP_User) {
                 $gone = true;
             } elseif ($choice === 'approve' && self::blocked()) {
                 $errors->add('locked', __('Too many attempts. Try again later.', 'draco-insomnis'));
-            } elseif ($choice === 'approve' && $approver instanceof \WP_User && !self::approverConfirmed($approver, $found['key'])) {
-                self::recordFail();
-                self::auditFailure('COSIGNER_NOT_CONFIRMED', (int) $found['primary']->ID, $approver, (string) ($found['raw']['auth_id'] ?? ''));
-                /* translators: %s: the approving administrator's name */
-                $errors->add('who', sprintf(__('We could not confirm that you are %s. Use your passkey, or type your password.', 'draco-insomnis'), $approver->display_name));
+            } elseif ($choice === 'approve' && $approver instanceof \WP_User && ($proof = self::approverConfirmed($approver, $found['key'])) !== 'ok') {
+                if ($proof === 'bad') {
+                    self::recordFail($approver, $approver->user_login);
+                }
+                self::auditFailure('COSIGNER_NOT_CONFIRMED', (int) $found['primary']->ID, $approver, $authId);
+                $errors->add('who', self::proofError($proof, $approver));
             } else {
                 $done = self::decide($secret, $choice);
                 $gone = $done === '';
@@ -840,39 +1035,109 @@ final class CoSign
         exit;
     }
 
+    /** What the approver reads when their proof was not accepted. */
+    private static function proofError(string $proof, \WP_User $approver): string
+    {
+        switch ($proof) {
+            case 'noapp':
+                return __('Your account does not use the login app, so your password cannot approve. Approve with your passkey.', 'draco-insomnis');
+            case 'fresh':
+                return __('Your password or e-mail changed in the last 24 hours: for now only your passkey can approve.', 'draco-insomnis');
+            case 'locked':
+                return __('Too many attempts. Try again later, or approve with your passkey.', 'draco-insomnis');
+            default:
+                /* translators: %s: the approving administrator's name */
+                return sprintf(__('We could not confirm that you are %s. Use your passkey, or type your password and your login app code.', 'draco-insomnis'), $approver->display_name);
+        }
+    }
+
+    /** The random mark of the browser that opened the link (cookie), made on first sight. */
+    private static string $mark = '';
+
+    private static function browserMark(): string
+    {
+        if (self::$mark !== '') {
+            return self::$mark;
+        }
+        $have = isset($_COOKIE[self::AP_COOKIE]) ? sanitize_key(wp_unslash((string) $_COOKIE[self::AP_COOKIE])) : '';
+        if (preg_match('/^[a-f0-9]{32}$/', $have) === 1) {
+            return self::$mark = $have;
+        }
+        self::$mark = bin2hex(random_bytes(16));
+        if (!headers_sent()) {
+            setcookie(self::AP_COOKIE, self::$mark, ['expires' => time() + self::TTL, 'path' => COOKIEPATH ?: '/', 'domain' => COOKIE_DOMAIN ?: '', 'secure' => is_ssl(), 'httponly' => true, 'samesite' => 'Strict']);
+        }
+
+        return self::$mark;
+    }
+
+    /** The hidden field that ties the approval form to this link and this browser. */
+    private static function pageProof(string $key, string $mark): string
+    {
+        return hash_hmac('sha256', 'cosign-approve|' . $key . '|' . $mark, wp_salt('nonce'));
+    }
+
+    /**
+     * The answer was posted from the approval page, in the browser that opened it: the browser's mark
+     * (a SameSite=Strict cookie, never sent by another site) matches the hidden field, and the Origin,
+     * when the browser sends it, is this site.
+     */
+    private static function fromThisPage(string $key): bool
+    {
+        $mark = isset($_COOKIE[self::AP_COOKIE]) ? sanitize_key(wp_unslash((string) $_COOKIE[self::AP_COOKIE])) : '';
+        $field = isset($_POST['ap']) ? sanitize_key(wp_unslash((string) $_POST['ap'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- this is the check
+        if (preg_match('/^[a-f0-9]{32}$/', $mark) !== 1 || $field === '' || !hash_equals(self::pageProof($key, $mark), $field)) {
+            return false;
+        }
+        $origin = Input::server('HTTP_ORIGIN');
+        if ($origin === '') {
+            return true;
+        }
+        $site = strtolower((string) wp_parse_url(site_url(), PHP_URL_HOST));
+
+        return $site !== '' && strtolower((string) wp_parse_url($origin, PHP_URL_HOST)) === $site;
+    }
+
     /**
      * The details of the sign-in, «It was not me», and «Approve» with the approver's own proof.
      *
-     * @param array{key: string, mail: array<string, mixed>, primary: \WP_User} $found
+     * @param array{key: string, user: int, mail: array<string, mixed>, primary: \WP_User} $found
      */
     private static function approveForm(string $secret, array $found, \WP_User $approver): void
     {
         $mail = $found['mail'];
         $action = esc_url(add_query_arg('action', self::APPROVE, site_url('wp-login.php', 'login_post')));
-        $hidden = '<input type="hidden" name="t" value="' . esc_attr($secret) . '">';
+        $hidden = '<input type="hidden" name="t" value="' . esc_attr($secret) . '">'
+            . '<input type="hidden" name="ap" value="' . esc_attr(self::pageProof($found['key'], self::browserMark())) . '">';
         /* translators: %s: account login */
         echo '<p>' . esc_html(sprintf(__('%s is trying to sign in.', 'draco-insomnis'), $found['primary']->user_login)) . '</p>';
         echo '<p style="margin:12px 0;color:#50575e">IP ' . esc_html((string) $mail['ip']) . '<br>' . esc_html((string) $mail['ua']) . '<br>' . esc_html(gmdate('Y-m-d H:i', (int) $mail['sent_at'])) . ' UTC</p>';
         if (self::memoryLine() !== '') {
             echo '<p style="margin:12px 0">' . esc_html(self::memoryLine()) . '</p>';
         }
+        $passkey = Passkeys::available() && Passkeys::has((int) $approver->ID);
+        $app = AppFactor::available() && AppFactor::enabled((int) $approver->ID);
         echo '<form id="loginform" name="dracoapprove" action="' . $action . '" method="post">' . $hidden . '<input type="hidden" name="choice" value="approve">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above
-        if (is_user_logged_in() && get_current_user_id() === (int) $approver->ID) {
-            /* translators: %s: the approving administrator's name */
-            echo '<p>' . esc_html(sprintf(__('You are signed in as %s.', 'draco-insomnis'), $approver->display_name)) . '</p>';
-            echo '<p class="submit"><button type="submit" class="button button-primary button-large">' . esc_html__('Approve', 'draco-insomnis') . '</button></p>';
-        } else {
-            /* translators: 1: the approving administrator's name, 2: their username */
-            echo '<p>' . esc_html(sprintf(__('To approve, confirm that you are %1$s (%2$s):', 'draco-insomnis'), $approver->display_name, $approver->user_login)) . '</p>';
-            if (Passkeys::available() && Passkeys::all((int) $approver->ID) !== []) {
-                $options = Passkeys::webauthn(true)->requestOptions(Passkeys::newChallenge('cosign_ap_' . $found['key']), []);
-                echo '<p style="margin:12px 0">' . Passkeys::button('get', $options, __('Approve with my passkey', 'draco-insomnis'), 'button button-primary button-large') . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Passkeys::button escapes
-                echo '<script>' . Passkeys::script() . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed script
-                echo '<p>' . esc_html__('Or with your password:', 'draco-insomnis') . '</p>';
+        /* translators: 1: the approving administrator's name, 2: their username */
+        echo '<p>' . esc_html(sprintf(__('To approve, confirm that you are %1$s (%2$s):', 'draco-insomnis'), $approver->display_name, $approver->user_login)) . '</p>';
+        if ($passkey) {
+            $options = Passkeys::webauthn(true)->requestOptions(Passkeys::newChallenge('cosign_ap_' . $found['key']), []);
+            echo '<p style="margin:12px 0">' . Passkeys::button('get', $options, __('Approve with my passkey', 'draco-insomnis'), 'button button-primary button-large') . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Passkeys::button escapes
+            echo '<script>' . Passkeys::script() . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed script
+        }
+        if ($app && self::credentialsFresh((int) $approver->ID)) {
+            echo '<p>' . esc_html__('Your password or e-mail changed in the last 24 hours: for now only your passkey can approve.', 'draco-insomnis') . '</p>';
+        } elseif ($app) {
+            if ($passkey) {
+                echo '<p>' . esc_html__('Or with your password and your login app code:', 'draco-insomnis') . '</p>';
             }
             echo '<p><label for="draco_approver_pwd">' . esc_html__('Your password', 'draco-insomnis') . '</label>'
                 . '<input type="password" name="approver_pwd" id="draco_approver_pwd" class="input" autocomplete="current-password"></p>';
-            echo '<p class="submit"><button type="submit" class="button button-secondary button-large">' . esc_html__('Approve with my password', 'draco-insomnis') . '</button></p>';
+            echo '<p><label for="draco_approver_code">' . esc_html__('Login app code (or a backup code)', 'draco-insomnis') . '</label>'
+                . '<input type="text" name="approver_code" id="draco_approver_code" class="input" inputmode="numeric" autocomplete="one-time-code"></p>';
+            echo '<p class="submit"><button type="submit" class="button button-secondary button-large">' . esc_html__('Approve with my password and code', 'draco-insomnis') . '</button></p>';
+        } elseif (!$passkey) {
+            echo '<p>' . esc_html__('To approve sign-ins, add a passkey or the login app to your account first.', 'draco-insomnis') . '</p>';
         }
         echo '</form>';
         echo '<form action="' . $action . '" method="post" style="margin-top:12px">' . $hidden . '<input type="hidden" name="choice" value="deny">' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above
@@ -880,45 +1145,61 @@ final class CoSign
     }
 
     /**
-     * The administrator the link was sent to proves it is them: already logged in as themselves, or
-     * their passkey (user verification required), or their interactive password (never an application
-     * password). Nothing else counts.
+     * The administrator the link was sent to proves it is them: their passkey (user verification
+     * required), or their interactive password (never an application password) together with a code
+     * from their login app or a backup code. A password alone never counts, nor does a session: both
+     * can come from the mailbox (password reset). For a day after the password or e-mail changes,
+     * only the passkey counts.
+     *
+     * @return string ok | bad | noapp (no login app: only a passkey) | fresh (credentials changed today) | locked
      */
-    private static function approverConfirmed(\WP_User $approver, string $key): bool
+    private static function approverConfirmed(\WP_User $approver, string $key): string
     {
-        if (is_user_logged_in() && get_current_user_id() === (int) $approver->ID) {
-            return true;
-        }
         if (!empty($_POST['pk_id'])) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the signed passkey challenge is the proof
             $challenge = Passkeys::takeChallenge('cosign_ap_' . $key);
             $got = Passkeys::posted(false);
             if ($challenge === '' || $got === null || Passkeys::userByHandle($got['pk_handle']) !== (int) $approver->ID) {
-                return false;
+                return 'bad';
             }
             $pk = Passkeys::find((int) $approver->ID, $got['pk_id']);
             if ($pk === null) {
-                return false;
+                return 'bad';
             }
             $r = Passkeys::webauthn(true)->assert($got['pk_client'], $got['pk_auth'], $got['pk_sig'], $challenge, (string) $pk['key'], (int) $pk['count']);
             if ($r['result'] !== 'ok') {
-                return false;
+                return 'bad';
             }
             Passkeys::used((int) $approver->ID, (string) $pk['id'], $r['count'], $r['bs']);
 
-            return true;
+            return 'ok';
         }
-        $password = (string) wp_unslash($_POST['approver_pwd'] ?? ''); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput -- checked with wp_check_password
-        if ($password === '' || self::isApplicationPassword($approver, $password)) {
-            return false;
+        if (!AppFactor::available() || !AppFactor::enabled((int) $approver->ID)) {
+            return 'noapp';
+        }
+        if (self::credentialsFresh((int) $approver->ID)) {
+            return 'fresh';
+        }
+        if (self::accountBlocked((int) $approver->ID) || AppFactor::loginBlocked((int) $approver->ID)) {
+            return 'locked';
+        }
+        $password = (string) ($_POST['approver_pwd'] ?? ''); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput -- checked with wp_check_password, as WordPress does
+        if ($password === '' || self::isApplicationPassword($approver, wp_unslash($password)) || !self::passwordMatches($approver, $password)) {
+            return 'bad';
+        }
+        $code = sanitize_text_field(wp_unslash((string) ($_POST['approver_code'] ?? ''))); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked by AppFactor
+        if (AppFactor::check((int) $approver->ID, $code) === '') {
+            AppFactor::loginFailed((int) $approver->ID);
+
+            return 'bad';
         }
 
-        return wp_check_password($password, (string) $approver->user_pass, (int) $approver->ID);
+        return 'ok';
     }
 
     /**
      * The pending sign-in behind an e-mail link, or null when the link is unknown, used or expired.
      *
-     * @return array{key: string, token: string, slot: int, raw: array<string, mixed>, mail: array<string, mixed>, primary: \WP_User}|null
+     * @return array{key: string, token: string, slot: int, user: int, email: string, raw: array<string, mixed>, mail: array<string, mixed>, primary: \WP_User}|null
      */
     private static function approval(string $secret): ?array
     {
@@ -929,7 +1210,7 @@ final class CoSign
         $link = get_transient(self::KEY . 'ap_' . $key);
         $token = is_array($link) ? (string) ($link['token'] ?? '') : '';
         $raw = preg_match('/^[a-f0-9]{32}$/', $token) === 1 ? get_transient(self::KEY . $token) : false;
-        if (!is_array($raw) || !is_array($raw['mail'] ?? null) || ($raw['mail']['state'] ?? '') !== 'pending' || !in_array($key, (array) ($raw['mail']['keys'] ?? []), true)) {
+        if (!is_array($raw) || (string) ($raw['gen'] ?? '') !== self::epoch() || !is_array($raw['mail'] ?? null) || ($raw['mail']['state'] ?? '') !== 'pending' || !in_array($key, (array) ($raw['mail']['keys'] ?? []), true)) {
             return null;
         }
         $primary = get_userdata((int) ($raw['primary_user_id'] ?? 0));
@@ -985,6 +1266,10 @@ final class CoSign
             delete_transient(self::KEY . 'ap_' . $k);
         }
         set_transient(self::KEY . $found['token'], $raw, max(1, self::TTL - (time() - (int) ($raw['created_at'] ?? 0))));
+        if ($choice === 'deny') {
+            // Final for this sign-in, and a pause for the account: a fresh login cannot ask again at once.
+            set_transient(self::KEY . 'denied_' . (int) $primary->ID, 1, self::DENY_COOLOFF);
+        }
         self::auditEndpoint('login:cosign_decision', $primary, [
             'auth_id' => $authId,
             'requester_user_id' => (int) $primary->ID,
@@ -1059,6 +1344,7 @@ final class CoSign
             'slot' => $slot,
             'auth_id' => $authId,
             'grant' => self::grantHash($grant),
+            'gen' => self::epoch(),
             'ip' => Guard::clientIp(),
             'ua_hash' => self::uaHash(Input::server('HTTP_USER_AGENT')),
         ], Challenge::TTL);
@@ -1137,17 +1423,47 @@ final class CoSign
         return $via instanceof \WP_User;
     }
 
-    private static function recordFail(): void
+    /**
+     * A failed co-signature or approval: counted for the address (an IPv6 address by its /64, which
+     * one connection can rotate through freely) and for the account that was tried, and reported to
+     * WordPress (wp_login_failed) so lockout and monitoring tools see it. $login '' when WordPress
+     * reports this attempt itself.
+     */
+    private static function recordFail(?\WP_User $account = null, string $login = ''): void
     {
-        $key = 'draco_cosign_fail_' . md5(Guard::clientIp());
-        if (Store::bump($key, self::FAIL_WINDOW) >= self::FAILS) {
-            set_transient('draco_cosign_block_' . md5(Guard::clientIp()), 1, self::FAIL_WINDOW);
+        $net = self::network();
+        if (Store::bump('draco_cosign_fail_' . $net, self::FAIL_WINDOW) >= self::FAILS) {
+            set_transient('draco_cosign_block_' . $net, 1, self::FAIL_WINDOW);
+        }
+        if ($account instanceof \WP_User && Store::bump('draco_cosign_afail_' . (int) $account->ID, self::FAIL_WINDOW) >= self::ACCOUNT_FAILS) {
+            set_transient('draco_cosign_ablock_' . (int) $account->ID, 1, self::FAIL_WINDOW);
+        }
+        if ($login !== '') {
+            do_action('wp_login_failed', $login, new \WP_Error(self::NEUTRAL, __('The co-signature could not be verified.', 'draco-insomnis'))); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- WordPress's own hook
         }
     }
 
     private static function blocked(): bool
     {
-        return (bool) get_transient('draco_cosign_block_' . md5(Guard::clientIp()));
+        return (bool) get_transient('draco_cosign_block_' . self::network());
+    }
+
+    /** Too many failed proofs for this account lately: its password does not co-sign for now (a passkey still does). */
+    private static function accountBlocked(int $userId): bool
+    {
+        return (bool) get_transient('draco_cosign_ablock_' . $userId);
+    }
+
+    /** The client's address as counted for limits: IPv4 as is, IPv6 by its /64 network. */
+    private static function network(): string
+    {
+        $ip = Guard::clientIp();
+        $bin = filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) !== false ? inet_pton($ip) : false;
+        if (is_string($bin) && strlen($bin) === 16) {
+            return md5('v6|' . bin2hex(substr($bin, 0, 8)));
+        }
+
+        return md5($ip);
     }
 
     private static function uaHash(string $ua): string

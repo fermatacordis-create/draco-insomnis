@@ -22,6 +22,8 @@ final class CoSignTest extends TestCase
         parent::setUp();
         $this->adminA = $this->user('administrator', 'admin-a-' . bin2hex(random_bytes(2)) . '@example.org');
         $this->adminB = $this->user('administrator', 'admin-b-' . bin2hex(random_bytes(2)) . '@example.org');
+        // Only an administrator with a passkey or the login app co-signs (ADR 0022, step 2).
+        $this->giveApp($this->adminB);
         update_option(CoSign::OPTION_ENABLED, 'yes');
         update_option(Mfa::OPTION_ENABLED, 'no');
         wp_set_current_user(0);
@@ -39,12 +41,17 @@ final class CoSignTest extends TestCase
         return $row + ['token' => $token];
     }
 
-    private function verify(string $token, array $row, string $login, string $password): string
+    /** $code null: a fresh backup code of the account named by $login, when it has the app. */
+    private function verify(string $token, array $row, string $login, string $password, ?string $code = null): string
     {
         $m = new \ReflectionMethod(CoSign::class, 'verify');
         $m->setAccessible(true);
+        if ($code === null) {
+            $who = is_email($login) ? get_user_by('email', $login) : get_user_by('login', $login);
+            $code = $who instanceof \WP_User && isset($this->backupCodes[(int) $who->ID]) ? $this->nextAppCode($who) : '';
+        }
 
-        return (string) $m->invoke(null, $token, $row, $login, $password);
+        return (string) $m->invoke(null, $token, $row, $login, $password, $code);
     }
 
     /** @return array<string, mixed> */
@@ -91,6 +98,7 @@ final class CoSignTest extends TestCase
     {
         $this->recoveryMailboxes();
         $adminC = $this->user('administrator', 'admin-c-' . bin2hex(random_bytes(2)) . '@example.org');
+        $this->giveApp($adminC);
         $c = $this->challenge();
         $this->assertTrue(CoSign::requestApproval($c['token'], $c, false));
         foreach (['r1@example.org', 'r2@example.org', 'r3@example.org'] as $recovery) {
@@ -256,26 +264,27 @@ final class CoSignTest extends TestCase
     {
         $m = new \ReflectionMethod(CoSign::class, 'approverConfirmed');
         $m->setAccessible(true);
-        $confirm = function (array $post) use ($m): bool {
+        $confirm = function (array $post) use ($m): string {
             $_POST = $post;
             try {
-                return (bool) $m->invoke(null, $this->adminB, str_repeat('a', 64));
+                return (string) $m->invoke(null, $this->adminB, str_repeat('a', 64));
             } finally {
                 $_POST = [];
             }
         };
-        $this->assertFalse($confirm([]), 'the link alone');
-        $this->assertFalse($confirm(['approver_pwd' => 'wrong']), 'a wrong password');
-        $this->assertFalse($confirm(['approver_pwd' => 'Long-Pass-123!', 'pk_id' => 'x']), 'a passkey answer without its challenge');
-        $this->assertTrue($confirm(['approver_pwd' => 'Long-Pass-123!']), 'their own password');
-        wp_set_current_user($this->adminA->ID);
-        $this->assertFalse($confirm([]), 'logged in as somebody else');
+        $pwd = 'Long-Pass-123!';
+        $this->assertSame('bad', $confirm([]), 'the link alone');
+        $this->assertSame('bad', $confirm(['approver_pwd' => 'wrong', 'approver_code' => $this->nextAppCode($this->adminB)]), 'a wrong password');
+        $this->assertSame('bad', $confirm(['approver_pwd' => $pwd, 'pk_id' => 'x']), 'a passkey answer without its challenge');
+        $this->assertSame('bad', $confirm(['approver_pwd' => $pwd]), 'their own password alone (ADR 0022, step 2)');
+        $this->assertSame('bad', $confirm(['approver_pwd' => $pwd, 'approver_code' => '000000']), 'their password and a wrong code');
+        $this->assertSame('ok', $confirm(['approver_pwd' => $pwd, 'approver_code' => $this->nextAppCode($this->adminB)]), 'their password and a backup code');
         wp_set_current_user($this->adminB->ID);
-        $this->assertTrue($confirm([]), 'already logged in as themselves');
+        $this->assertSame('bad', $confirm([]), 'being logged in as themselves is not enough');
         wp_set_current_user(0);
         if (function_exists('wp_is_application_passwords_available') && wp_is_application_passwords_available()) {
             [$app] = \WP_Application_Passwords::create_new_application_password($this->adminB->ID, ['name' => 'ci']);
-            $this->assertFalse($confirm(['approver_pwd' => $app]), 'an application password');
+            $this->assertSame('bad', $confirm(['approver_pwd' => $app, 'approver_code' => $this->nextAppCode($this->adminB)]), 'an application password');
         }
     }
 
@@ -396,6 +405,7 @@ final class CoSignTest extends TestCase
     public function test_cosigner_must_be_admin(): void
     {
         $editor = $this->user('editor');
+        $this->giveApp($editor);
         $c = $this->challenge();
         $this->assertSame('bad', $this->verify($c['token'], $c, $editor->user_login, 'Long-Pass-123!'));
         $this->assertSame('COSIGNER_NOT_ADMIN', $this->fields('login:cosign_failure')['reason'] ?? '');
@@ -499,6 +509,7 @@ final class CoSignTest extends TestCase
     public function test_cosign_failure_preserves_auth_id(): void
     {
         $editor = $this->user('editor');
+        $this->giveApp($editor);
         $c = $this->challenge();
         $authId = (string) $c['auth_id'];
         $this->assertNotSame('', $authId);
@@ -567,7 +578,7 @@ final class CoSignTest extends TestCase
 
     public function test_login_screen_cosigns_directly_in_the_same_request(): void
     {
-        $result = $this->inlineLogin(['draco_cosign_log' => $this->adminB->user_login, 'draco_cosign_pwd' => 'Long-Pass-123!']);
+        $result = $this->inlineLogin(['draco_cosign_log' => $this->adminB->user_login, 'draco_cosign_pwd' => 'Long-Pass-123!', 'draco_cosign_code' => $this->nextAppCode($this->adminB)]);
         $this->assertInstanceOf(\WP_User::class, $result);
         $this->assertSame($this->adminA->ID, $result->ID);
         $this->assertTrue(CoSign::satisfiedFor($this->adminA->ID));

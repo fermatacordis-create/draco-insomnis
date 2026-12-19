@@ -207,7 +207,7 @@ final class Admin
             'email' => [__('Without a passkey: a code by e-mail', 'draco-insomnis'), __('For people with no passkey and no login app.', 'draco-insomnis'), 'email-alt'],
             'deny' => [__('Without a passkey: not allowed', 'draco-insomnis'), __('Until they add a passkey or the login app, they cannot install, update, activate, edit or delete plugins and themes from the dashboard. Automatic updates keep working.', 'draco-insomnis'), 'dismiss'],
         ]);
-        Brand::toggle('cosign', get_option(CoSign::OPTION_ENABLED, 'no') === 'yes', __('Administrator co-sign', 'draco-insomnis'), __('Optional, for sites where two different people must agree. Every administrator\'s login also needs a second approval: another administrator types their own username and password on the login screen, or approves a link sent to them by e-mail after confirming who they are with their passkey or password. Nobody approves their own login, and recovery e-mails do not approve. An administrator with no other administrator keeps their own two steps. Emergency exit: define(\'DRACO_COSIGN_OFF\', true); in wp-config.php.', 'draco-insomnis'));
+        Brand::toggle('cosign', get_option(CoSign::OPTION_ENABLED, 'no') === 'yes', __('Administrator co-sign', 'draco-insomnis'), __('Optional, for sites where two different people must agree. Every administrator\'s login also needs a second approval: another administrator types their username, password and login app code on the login screen, or approves a link sent to them by e-mail after confirming who they are with their passkey, or their password and login app code. Only administrators with a passkey or the login app can approve. Nobody approves their own login, and recovery e-mails do not approve. An administrator with nobody else to approve keeps their own two steps. Emergency exit: define(\'DRACO_COSIGN_OFF\', true); in wp-config.php.', 'draco-insomnis'));
         /* translators: %d: days */
         Brand::toggle('cosign_remember', get_option(CoSignMemory::OPTION, 'no') === 'yes', sprintf(__('Ask for the second approval once every %d days on each device', 'draco-insomnis'), CoSignMemory::DAYS), __('After a co-signed login, that browser is not asked for the approval again for that many days. Each login still needs the passkey, or the password and the code, even on a trusted device. A new password or e-mail, or switching this off, asks for the approval again. It needs the e-mail code above switched on.', 'draco-insomnis'));
         $cosigners = array_map(static fn (\WP_User $u): string => $u->user_login, CoSign::cosigners(get_current_user_id()));
@@ -215,6 +215,14 @@ final class Admin
             /* translators: %s: usernames of the other administrators */
             ? sprintf(__('Your logins can be approved by another administrator (%s): on the login screen, or by a link sent to them.', 'draco-insomnis'), implode(', ', $cosigners))
             : __('There is no other administrator who could approve: co-sign does not apply to your logins, and you keep your own two steps.', 'draco-insomnis')) . '</p>';
+        $weak = array_map(static fn (\WP_User $u): string => $u->user_login, array_values(array_filter(
+            get_users(['role' => 'administrator', 'exclude' => [get_current_user_id()]]),
+            static fn ($u): bool => $u instanceof \WP_User && !CoSign::strongFactor($u)
+        )));
+        if ($weak !== []) {
+            /* translators: %s: usernames of administrators without a passkey or login app */
+            echo '<p class="description">' . esc_html(sprintf(__('These administrators cannot approve until they add a passkey or the login app to their account: %s.', 'draco-insomnis'), implode(', ', $weak))) . '</p>';
+        }
         if ($cosignOn) {
             echo '<p class="description">' . esc_html__('Accounts that sign in with application passwords (used by apps and integrations) cannot co-sign.', 'draco-insomnis') . '</p>';
             if (!CoSignMemory::enabled()) {

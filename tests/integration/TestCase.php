@@ -99,6 +99,27 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
         return new \WP_User($id);
     }
 
+    /** @var array<int, list<string>> backup codes of the accounts given the login app, by user ID */
+    protected array $backupCodes = [];
+
+    /** Turns on the login app for $user, as its set-up screen does. Returns its secret. */
+    protected function giveApp(\WP_User $user): string
+    {
+        $secret = \DracoInsomnis\Login\AppFactor::begin($user->ID);
+        $codes = [];
+        $code = \DracoInsomnis\Login\Totp::code((string) \DracoInsomnis\Login\Totp::base32Decode($secret), time() - 30);
+        $this->assertSame('on', \DracoInsomnis\Login\AppFactor::confirm($user->ID, $code, $codes));
+        $this->backupCodes[(int) $user->ID] = $codes;
+
+        return $secret;
+    }
+
+    /** A backup code of $user (given the login app by giveApp) not used yet. */
+    protected function nextAppCode(\WP_User $user): string
+    {
+        return (string) array_shift($this->backupCodes[(int) $user->ID]);
+    }
+
     protected function track(int $userId): void
     {
         $this->users[] = $userId;

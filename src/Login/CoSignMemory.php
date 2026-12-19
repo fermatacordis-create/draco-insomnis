@@ -84,7 +84,7 @@ final class CoSignMemory
         }
         $approver = get_userdata($by);
 
-        return $approver instanceof \WP_User && user_can($approver, 'manage_options') && (!AccountLock::active() || AccountLock::approved($approver));
+        return $approver instanceof \WP_User && user_can($approver, 'manage_options') && (!AccountLock::active() || AccountLock::approved($approver)) && CoSign::strongFactor($approver);
     }
 
     /** @return list<array{hash: string, expires_at: int, by: int, account: string}> */

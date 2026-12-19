@@ -162,7 +162,10 @@ final class Mfa
         // CoSign must complete first when enabled; never send a code without it.
         $cosignLeft = CoSign::active() && CoSign::requiredFor($user) && !CoSign::satisfiedFor((int) $user->ID);
         if ($cosignLeft && !CoSignMemory::valid($user)) {
-            return $user; // CoSign @99 already redirected, or require a fresh login.
+            // The co-signature step (CoSign, earlier on this filter) redirects or refuses before this
+            // point. Getting here means it did not run (its filter was removed): never let the
+            // password alone in. Fails closed.
+            return new \WP_Error('draco_cosign_page', __('This account needs a second administrator to co-sign. Log in again.', 'draco-insomnis'));
         }
         // Trusted device skips the e-mail code only — never administrator co-signature.
         // Not for someone who logs in only with a passkey: the device is not the passkey.

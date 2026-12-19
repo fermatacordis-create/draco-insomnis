@@ -179,6 +179,8 @@ final class PasskeysTest extends TestCase
     {
         [$user, $a] = $this->withPasskey();
         $other = $this->user('administrator');
+        // Someone who could co-sign (ADR 0022, step 2: a passkey or the login app), so the co-signature applies below.
+        $this->giveApp($other);
         $this->assertInstanceOf(\WP_Error::class, $this->passwordless($a, Passkeys::handle($other->ID)), 'someone else\'s handle');
         $_POST['draco_pk_login'] = 'bad';
         $this->assertInstanceOf(\WP_Error::class, PasskeyLogin::authenticate(null, '', ''), 'a bad nonce');
