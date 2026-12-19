@@ -1,6 +1,6 @@
 # ADR 0022 — Strong login with the least friction; co-signature only when chosen
 
-- **Status:** proposed, 2026-12-19, for the owner's review. Implemented and not released: step 0 (the approval-link fix, #243) and step 1 (only other administrators co-sign, the approver proves who they are, reloading does not resend). The rest is a decision, not code.
+- **Status:** proposed, 2026-12-19, for the owner's review. Implemented and not released: step 0 (the approval-link fix, #243) and step 1 (only other administrators co-sign, the approver proves who they are, reloading does not resend), merged; steps 2 and 3 (the two independent reviews, #245), not merged. The rest is a decision, not code.
 - **Scope:** Draco Insomnis for WordPress, standalone and bundled in OPNV WP: how people log in, recover access and confirm sensitive actions. It does not cover OPNV's own ADRs or the Mini PC.
 - **Follows:** ADR 0003 (login app and backup codes), ADR 0009 (passkeys), ADR 0017 (confirmation before changing code), ADR 0018 (recovery file), ADR 0019 (strict mode), ADR 0020 (passkey then co-signature once a week).
 
@@ -87,6 +87,16 @@ The co-signature stays **optional and off by default** (`draco_cosign_enabled = 
 - **Passwords with quotes or backslashes (finding 7)** co-sign and approve: they are checked as WordPress posts them and as typed.
 - **Tests:** `tests/integration/CoSignAuditTest.php` turns each proof of the review into a regression test. The review's six original proofs, run against this step, no longer show a weakness.
 
+**Step 3 — closing the second review (findings A1–A6, 2026-12-19).** A second independent review of step 2 showed that a session, or the mailbox that resets the password, could still approve: it added a passkey from the Passkeys screen and approved with it at once, inside the 24 hours. Step 3 closes that and five smaller findings.
+
+- **A passkey or login app added today does not approve (A1).** A passkey, or the login app, counts for approving and co-signing only one day after it was added; re-doing the app restarts the day. Until then that administrator does not count as a co-signer, so if they were the only one, the administrator signing in keeps their own two steps (never locked out). A passkey the approver already had still approves the day their password changes. Passkeys and apps from before this step have no date of their own and count as before.
+- **The co-signature fails closed on its own (A2).** A second guard, separate from the co-signature step, refuses an administrator who needs a co-signature and has none if that step did not run, whether the e-mail code is on or off.
+- **Logins proved by another plugin are co-signed too (A3).** When another plugin (a magic link, single sign-on, another passkey plugin) returns the account without its password or Draco's passkey, the co-signature is still asked. Not asked again: the session the browser already has (WordPress's own cookie check) and application passwords, which are for programs and stay outside the co-signature. A plugin that opens a session without going through WordPress's login at all is still outside it.
+- **A wrong code answers like a wrong password (A4).** In the co-signature by hand and on the approval page, a right password with a wrong code no longer closes the co-signer's own login app after five tries: both count only in the co-signature's own limits, so no answer or lock tells whether the password was right.
+- **Creating or deleting the option ends pending co-signatures (A5)**, not only switching it.
+- **The co-signer is reported too (A6).** A failed co-signature on the login screen reaches `wp_login_failed` under the co-signer's username as well as the account signing in.
+- **Tests:** `tests/integration/CoSignAudit2Test.php` turns each proof of the second review into a regression test. Its six original proofs, run against this step, no longer show a weakness.
+
 ### The redesigned login (decided here, built later, each step with the owner's go)
 
 1. **One panel for one person:** username or e-mail and password; «Log in with a passkey»; «Send me a link»; «Lost your password?»; «Back to the site». No second person's fields on the first screen.
@@ -98,7 +108,8 @@ The co-signature stays **optional and off by default** (`draco_cosign_enabled = 
 ## Consequences
 
 - masajesmenorca.es, and every site like it, can log in with the co-signature on, as long as there is another administrator with a passkey or the login app. An administrator who is alone keeps their own two steps.
-- Since step 2, an administrator without a passkey or the login app no longer co-signs. On a site where that was the only co-signer, the other administrator goes back to their own two steps until the co-signer adds one.
+- Since step 2, an administrator without a passkey or the login app no longer co-signs. On a site where that was the only co-signer, the other administrator goes back to their own two steps until the co-signer adds one. Since step 3, a passkey or app counts from the day after it is added.
+- Since step 3, a plugin that logs administrators in by other means (single sign-on, magic links) asks for the co-signature too when co-sign is on.
 - Other administrators receive approval e-mails they did not get before. Each e-mail says why they receive it, and every request is limited per hour.
 - The default does not change: the co-signature stays off unless a site turns it on.
 - No new outside service: approvals use the site's own e-mail, as before.
@@ -106,4 +117,4 @@ The co-signature stays **optional and off by default** (`draco_cosign_enabled = 
 ## Not in this ADR
 
 - Physical administration keys for servers (PAS). That is a separate, independent project, outside this repository.
-- Any change to the live sites: steps 0, 1 and 2 reach them only with a release and the owner's go.
+- Any change to the live sites: steps 0, 1, 2 and 3 reach them only with a release and the owner's go.
