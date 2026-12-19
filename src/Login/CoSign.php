@@ -415,7 +415,7 @@ final class CoSign
             } else {
                 $login = sanitize_text_field(wp_unslash((string) ($_POST['log'] ?? '')));
                 $password = (string) ($_POST['pwd'] ?? ''); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- checked with wp_check_password, as WordPress does
-                $appCode = sanitize_text_field(wp_unslash((string) ($_POST['code'] ?? '')));
+                $appCode = sanitize_text_field(wp_unslash((string) ($_POST['cosign_code'] ?? '')));
                 $result = self::verify($token, $row, $login, $password, $appCode);
                 if ($result === 'ok') {
                     self::proceed($token, $row, !empty($_POST['rememberme'])); // exits
@@ -490,7 +490,7 @@ final class CoSign
                 echo '<p><label for="user_pass">' . esc_html__('Co-signer password', 'draco-insomnis') . '</label>'
                     . '<input type="password" name="pwd" id="user_pass" class="input" autocomplete="current-password" required></p>';
                 echo '<p><label for="draco_cosign_app">' . esc_html__('Co-signer login app code (or a backup code)', 'draco-insomnis') . '</label>'
-                    . '<input type="text" name="code" id="draco_cosign_app" class="input" inputmode="numeric" autocomplete="one-time-code" required></p>';
+                    . '<input type="text" name="cosign_code" id="draco_cosign_app" class="input" inputmode="numeric" autocomplete="one-time-code" required></p>';
                 echo '<p class="forgetmenot"><label><input type="checkbox" name="rememberme" value="1"> ' . esc_html__('Remember me', 'draco-insomnis') . '</label></p>';
                 echo '<p class="submit"><input type="submit" class="button button-primary button-large" value="' . esc_attr__('Co-sign and continue', 'draco-insomnis') . '"></p></form>';
             }
