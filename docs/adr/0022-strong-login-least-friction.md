@@ -74,6 +74,19 @@ The co-signature stays **optional and off by default** (`draco_cosign_enabled = 
 - **The approver proves who they are.** Opening the link still approves nothing. To press «Approve», the administrator must also be logged in as themselves, or use their passkey, or type their password on that page. The password of the person signing in, an application password or the link alone do not count. This page opens no session. Failed attempts count towards the same limit as the co-signature (5 in 15 minutes per address). «It was not me» needs no proof: it only stops the sign-in.
 - **Reloading does not resend.** After «Send the approval link», the page opens again as a plain page load. Reloading it (F5) does not send new links, and does not cancel an approval already given.
 
+**Step 2 — closing the external review (findings 1–7, 2026-12-19).** An independent review of steps 0 and 1 showed that someone who reads the approver's mailbox could still approve: a lost-password reset gives a new password, and the password alone approved. Step 2 closes that and six smaller findings.
+
+- **A password alone never approves (finding 1).** To approve by the link, the administrator uses their passkey, or types their password *and* a code from their login app (or a backup code). Being logged in no longer counts on its own: that session may come from a reset password. Co-signing by hand on the login screen also asks for the login app code.
+- **Only administrators who can prove it co-sign.** An administrator counts as a co-signer only with a passkey or the login app. If nobody else qualifies, the administrator signing in keeps their own two steps (never locked out). The settings screen names the administrators who cannot approve yet.
+- **A day after a new password or e-mail, only the passkey approves.** When the approver's password is reset or changed, or their e-mail changes, their password (even with the code) does not approve for 24 hours. Re-hashing an unchanged password at login does not count as a change.
+- **Only from the approval page, in that browser (finding 2).** «Approve» and «It was not me» count only when posted from the page the link opened, in the same browser: a random mark in a SameSite=Strict cookie must match a signed hidden field, and the Origin, when the browser sends it, must be this site.
+- **Limits that rotation does not escape (finding 3).** Failed attempts count per IPv6 /64 (IPv4 per address) and also per account (10 in 15 minutes stop that account's password, not its passkey). They are reported through `wp_login_failed`, so lockout and monitoring tools see them.
+- **«It was not me» is final (finding 4).** That sign-in cannot ask for a new link, and the account gets no approval links for 15 minutes.
+- **A co-signature serves one sign-in (finding 5).** It is spent when that sign-in opens its session, also with the e-mail code off. Switching co-sign or the e-mail code on or off ends every pending challenge, link and co-signature.
+- **No way around the co-signature (finding 6).** If the co-signature step did not run (its filter was removed), the e-mail code step refuses the login instead of letting the password in.
+- **Passwords with quotes or backslashes (finding 7)** co-sign and approve: they are checked as WordPress posts them and as typed.
+- **Tests:** `tests/integration/CoSignAuditTest.php` turns each proof of the review into a regression test. The review's six original proofs, run against this step, no longer show a weakness.
+
 ### The redesigned login (decided here, built later, each step with the owner's go)
 
 1. **One panel for one person:** username or e-mail and password; «Log in with a passkey»; «Send me a link»; «Lost your password?»; «Back to the site». No second person's fields on the first screen.
@@ -84,7 +97,8 @@ The co-signature stays **optional and off by default** (`draco_cosign_enabled = 
 
 ## Consequences
 
-- masajesmenorca.es, and every site like it, can log in with the co-signature on, as long as there is another administrator. An administrator who is alone keeps their own two steps.
+- masajesmenorca.es, and every site like it, can log in with the co-signature on, as long as there is another administrator with a passkey or the login app. An administrator who is alone keeps their own two steps.
+- Since step 2, an administrator without a passkey or the login app no longer co-signs. On a site where that was the only co-signer, the other administrator goes back to their own two steps until the co-signer adds one.
 - Other administrators receive approval e-mails they did not get before. Each e-mail says why they receive it, and every request is limited per hour.
 - The default does not change: the co-signature stays off unless a site turns it on.
 - No new outside service: approvals use the site's own e-mail, as before.
@@ -92,4 +106,4 @@ The co-signature stays **optional and off by default** (`draco_cosign_enabled = 
 ## Not in this ADR
 
 - Physical administration keys for servers (PAS). That is a separate, independent project, outside this repository.
-- Any change to the live sites: steps 0 and 1 reach them only with a release and the owner's go.
+- Any change to the live sites: steps 0, 1 and 2 reach them only with a release and the owner's go.
