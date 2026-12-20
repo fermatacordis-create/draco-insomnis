@@ -30,6 +30,7 @@ final class CoSignMemoryTest extends TestCase
         parent::setUp();
         $this->a = $this->user('administrator');
         $this->b = $this->user('administrator');
+        $this->giveApp($this->b);
         update_option(Mfa::OPTION_ENABLED, 'yes');
         update_option(CoSign::OPTION_ENABLED, 'yes');
         update_option(CoSignMemory::OPTION, 'yes');
@@ -48,7 +49,7 @@ final class CoSignMemoryTest extends TestCase
     {
         $row = CoSign::getChallenge($token);
         $this->assertNotNull($row);
-        $this->assertSame('ok', (new \ReflectionMethod(CoSign::class, 'verify'))->invoke(null, $token, $row, $this->b->user_login, self::PASS));
+        $this->assertSame('ok', (new \ReflectionMethod(CoSign::class, 'verify'))->invoke(null, $token, $row, $this->b->user_login, self::PASS, $this->nextAppCode($this->b)));
     }
 
     /** A whole co-signed login of admin A: the browser is remembered. */
@@ -140,7 +141,7 @@ final class CoSignMemoryTest extends TestCase
     {
         $k = $this->passkeyOf($this->a);
         $this->assertSame('draco_cosign_fail', $this->passkey($k, ['draco_cosign_log' => $this->b->user_login, 'draco_cosign_pwd' => 'nope']));
-        $this->assertSame('in:' . $this->a->ID, $this->passkey($k, ['draco_cosign_log' => $this->b->user_login, 'draco_cosign_pwd' => self::PASS]));
+        $this->assertSame('in:' . $this->a->ID, $this->passkey($k, ['draco_cosign_log' => $this->b->user_login, 'draco_cosign_pwd' => self::PASS, 'draco_cosign_code' => $this->nextAppCode($this->b)]));
         $this->assertFalse(CoSign::satisfiedFor($this->a->ID), 'the co-signature is spent');
         $this->assertTrue(CoSignMemory::valid($this->a));
     }

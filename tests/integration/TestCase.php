@@ -99,6 +99,41 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
         return new \WP_User($id);
     }
 
+    /** @var array<int, list<string>> backup codes of the accounts given the login app, by user ID */
+    protected array $backupCodes = [];
+
+    /** Turns on the login app for $user, as its set-up screen does. Returns its secret. */
+    protected function giveApp(\WP_User $user, bool $settled = true): string
+    {
+        $secret = \DracoInsomnis\Login\AppFactor::begin($user->ID);
+        $codes = [];
+        $code = \DracoInsomnis\Login\Totp::code((string) \DracoInsomnis\Login\Totp::base32Decode($secret), time() - 30);
+        $this->assertSame('on', \DracoInsomnis\Login\AppFactor::confirm($user->ID, $code, $codes));
+        $this->backupCodes[(int) $user->ID] = $codes;
+        if ($settled) {
+            // Switched on two days ago: a factor added today does not approve (ADR 0022).
+            update_user_meta($user->ID, \DracoInsomnis\Login\AppFactor::META_SINCE, time() - 2 * DAY_IN_SECONDS);
+        }
+
+        return $secret;
+    }
+
+    /** Dates every passkey of $user two days back: a passkey added today does not approve (ADR 0022). */
+    protected function settlePasskeys(\WP_User $user): void
+    {
+        $all = \DracoInsomnis\Login\Passkeys::all($user->ID);
+        foreach ($all as $i => $pk) {
+            $all[$i]['created'] = time() - 2 * DAY_IN_SECONDS;
+        }
+        update_user_meta($user->ID, \DracoInsomnis\Login\Passkeys::META, $all);
+    }
+
+    /** A backup code of $user (given the login app by giveApp) not used yet. */
+    protected function nextAppCode(\WP_User $user): string
+    {
+        return (string) array_shift($this->backupCodes[(int) $user->ID]);
+    }
+
     protected function track(int $userId): void
     {
         $this->users[] = $userId;

@@ -50,7 +50,7 @@ final class RecoveryFile
         add_action('admin_init', [self::class, 'confine'], 1);
         add_filter('rest_authentication_errors', [self::class, 'noRest'], 99);
         add_action('admin_notices', [self::class, 'banner']);
-        add_action('clear_auth_cookie', [self::class, 'onLogout']);
+        add_action('wp_logout', [self::class, 'onLogout'], 10, 1);
     }
 
     /** Who may get back in this way: privileged accounts the account lock approves (decision 3). */
@@ -260,7 +260,7 @@ final class RecoveryFile
             wp_safe_redirect(wp_login_url());
             exit;
         }
-        update_user_meta($userId, self::META_SESSION, ['until' => time() + self::SESSION, 'left' => $removed ? '' : $name]);
+        update_user_meta($userId, self::META_SESSION, ['until' => time() + self::SESSION, 'left' => $removed ? '' : $name, 'since' => time()]);
         Challenge::forgetUser($userId);
         self::tell($user);
         self::log('login:recovery_file_used', $user, ['user_id' => $userId, 'file_removed' => $removed]);
@@ -316,7 +316,7 @@ final class RecoveryFile
             return;
         }
         if (time() >= $s['until']) {
-            delete_user_meta($userId, self::META_SESSION);
+            // wp_logout ends the recovery (onLogout): every session opened during it goes too.
             wp_logout();
             wp_safe_redirect(wp_login_url());
             exit;
@@ -365,11 +365,37 @@ final class RecoveryFile
         echo '</div>';
     }
 
-    public static function onLogout(): void
+    /**
+     * wp_logout: the recovery session ends, and with it every session of the account opened since it
+     * began (a new password re-issues the cookie; none of them was co-signed or passed the second
+     * step). Sessions from before the recovery stay. Not on clear_auth_cookie: WordPress clears and
+     * re-issues the cookie when the password changes, which must not lift the confinement.
+     *
+     * @param int|mixed $userId
+     */
+    public static function onLogout($userId = 0): void
     {
-        $id = get_current_user_id();
-        if ($id > 0) {
-            delete_user_meta($id, self::META_SESSION);
+        $id = is_numeric($userId) && (int) $userId > 0 ? (int) $userId : get_current_user_id();
+        $s = $id > 0 ? get_user_meta($id, self::META_SESSION, true) : null;
+        if (!is_array($s)) {
+            return;
+        }
+        delete_user_meta($id, self::META_SESSION);
+        $since = (int) ($s['since'] ?? ((int) ($s['until'] ?? 0) - self::SESSION));
+        $manager = \WP_Session_Tokens::get_instance($id);
+        if (!$manager instanceof \WP_User_Meta_Session_Tokens) {
+            // Another session store: it cannot be told which sessions began during the recovery.
+            $manager->destroy_all();
+
+            return;
+        }
+        $all = get_user_meta($id, 'session_tokens', true);
+        if (!is_array($all)) {
+            return;
+        }
+        $keep = array_filter($all, static fn ($session): bool => is_array($session) && (int) ($session['login'] ?? 0) < $since);
+        if (count($keep) !== count($all)) {
+            $keep === [] ? delete_user_meta($id, 'session_tokens') : update_user_meta($id, 'session_tokens', $keep);
         }
     }
 
