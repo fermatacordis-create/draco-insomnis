@@ -72,10 +72,11 @@ final class CoSign
         // Always, even while co-sign is off: a password or e-mail changed today must not approve tomorrow's sign-in.
         add_action('password_reset', [self::class, 'credentialsChanged']);
         add_action('after_password_reset', [self::class, 'credentialsChanged']);
-        // Not wp_set_password: WordPress also calls it to re-hash an unchanged password at login.
         add_action('profile_update', [self::class, 'onProfileUpdate'], 10, 2);
-        // Switched on or off, created the first time, or deleted: every pending co-signature ends.
-        foreach ([self::OPTION_ENABLED, Mfa::OPTION_ENABLED] as $option) {
+        // Other plugins and scripts set passwords directly; a re-hash of the same password at login is not a change.
+        add_action('wp_set_password', [self::class, 'onSetPassword'], 10, 3);
+        // Switched on or off, created the first time, or deleted: every pending co-signature and every remembered device ends.
+        foreach ([self::OPTION_ENABLED, Mfa::OPTION_ENABLED, CoSignMemory::OPTION] as $option) {
             add_action('update_option_' . $option, [self::class, 'newEpoch']);
             add_action('add_option_' . $option, [self::class, 'newEpoch']);
             add_action('delete_option_' . $option, [self::class, 'newEpoch']);
@@ -83,10 +84,12 @@ final class CoSign
         if (!self::active()) {
             return;
         }
+        // Every sign-in attempt starts with no account marked as checked (several can run in one request).
+        add_filter('authenticate', [self::class, 'resetChecked'], PHP_INT_MIN, 1);
         add_filter('authenticate', [self::class, 'atAuthenticate'], self::PRIORITY, 3);
         // A second, separate guard: if another plugin removes the step above, an administrator who
         // needs a co-signature is refused, whether the e-mail code is on or off. Fails closed.
-        add_filter('authenticate', [self::class, 'closeGate'], PHP_INT_MAX, 1);
+        add_filter('authenticate', [self::class, 'closeGate'], PHP_INT_MAX, 3);
         add_action('login_form_' . self::ACTION, [self::class, 'page']);
         add_action('login_form_' . self::APPROVE, [self::class, 'approvePage']);
         add_action('login_form', [self::class, 'loginFields']);
@@ -114,6 +117,33 @@ final class CoSign
         }
     }
 
+    /**
+     * wp_set_password (WordPress 6.2+; $old since 6.7): a new password set directly. WordPress also
+     * calls it at login to re-hash the same password: that is not a change, and the old hash tells.
+     *
+     * @param string $password
+     * @param int|string $userId
+     * @param \WP_User|mixed $old the account before the change
+     */
+    public static function onSetPassword($password, $userId = 0, $old = null): void
+    {
+        $userId = (int) $userId;
+        if ($userId <= 0) {
+            return;
+        }
+        if ($old instanceof \WP_User && (string) $old->user_pass !== '' && wp_check_password((string) $password, (string) $old->user_pass, $userId)) {
+            return;
+        }
+        if (!$old instanceof \WP_User) {
+            // Older WordPress (no old hash): a login re-hash comes with a session about to open; a script
+            // or plugin setting a new one does not. Counting a re-hash would only delay approvals by a day.
+            if (did_action('wp_authenticate') > 0 && !did_action('wp_login')) {
+                return;
+            }
+        }
+        update_user_meta($userId, self::META_CRED_CHANGED, time());
+    }
+
     /** The password or e-mail of $userId changed less than CRED_COOLOFF ago. */
     public static function credentialsFresh(int $userId): bool
     {
@@ -129,6 +159,8 @@ final class CoSign
         foreach (get_users(['role' => 'administrator', 'fields' => 'ID']) as $id) {
             delete_transient(self::KEY . 'ok_' . (int) $id);
         }
+        // However the switch was made (the settings screen, WP-CLI, a script): no device stays remembered.
+        CoSignMemory::forgetAll();
     }
 
     private static function epoch(): string
@@ -160,10 +192,15 @@ final class CoSign
      * An administrator who can prove who they are beyond a password: a passkey or the login app,
      * added at least a day ago. Only they co-sign: an e-mail inbox (and so a password reset) must
      * never be enough, nor a session that adds a passkey or the app and approves at once (ADR 0022).
+     *
+     * The login app approves together with the password, so for a day after a new password or
+     * e-mail it does not count: that administrator stops counting as a co-signer for the day (a
+     * passkey still counts). Nobody waits on someone who cannot approve: whoever has no other
+     * co-signer keeps their own two steps for that day.
      */
     public static function strongFactor(\WP_User $admin): bool
     {
-        if (self::appSettled((int) $admin->ID)) {
+        if (self::appSettled((int) $admin->ID) && !self::credentialsFresh((int) $admin->ID)) {
             return true;
         }
         if (!Passkeys::available()) {
@@ -274,26 +311,17 @@ final class CoSign
         }
         $id = (int) $user->ID;
         $password = (string) $password;
-        $passkey = PasskeyLogin::proven($id);
-        $other = false;
-        if (!$passkey && !wp_check_password($password, (string) $user->user_pass, $id)) {
-            if ((string) $username === '' && $password === '' && (int) wp_validate_auth_cookie() === $id) {
-                // The session this browser already has (WordPress's own cookie check): it was co-signed when it began.
-                self::$checked[$id] = true;
+        $how = self::how($user, (string) $username, $password);
+        if ($how === 'session' || $how === 'program') {
+            // The session this browser already has (it was co-signed when it began), or an application
+            // password (for programs, not people: outside the co-signature by design, ADR 0022).
+            self::$checked[$id] = true;
 
-                return $user;
-            }
-            if (self::isApplicationPassword($user, $password)) {
-                // Application passwords are for programs, not people: outside the co-signature by design (ADR 0022).
-                self::$checked[$id] = true;
-
-                return $user;
-            }
-            // Another plugin proved this account some other way (a link, single sign-on, another
-            // passkey plugin): it still needs a co-signature like a password login.
-            $other = true;
+            return $user;
         }
-        $result = self::afterPrimaryPassword($user, $password, $passkey, $other);
+        // 'other': another plugin proved this account some other way (a link, single sign-on, another
+        // passkey plugin): it still needs a co-signature like a password login.
+        $result = self::afterPrimaryPassword($user, $password, $how === 'passkey', $how === 'other');
         if ($result instanceof \WP_User) {
             self::$checked[(int) $result->ID] = true;
         }
@@ -301,25 +329,70 @@ final class CoSign
         return $result;
     }
 
-    /** Accounts whose sign-in went through atAuthenticate in this request. @var array<int, bool> */
+    /**
+     * How this sign-in proved the account: passkey (Draco's), password, session (this browser's own
+     * WordPress session, empty form; never a recovery-file session, which was not co-signed), program
+     * (an application password), or other (another plugin: a link, single sign-on).
+     */
+    private static function how(\WP_User $user, string $username, string $password): string
+    {
+        $id = (int) $user->ID;
+        if (PasskeyLogin::proven($id)) {
+            return 'passkey';
+        }
+        if ($password !== '' && wp_check_password($password, (string) $user->user_pass, $id)) {
+            return 'password';
+        }
+        if ($username === '' && $password === '' && (int) wp_validate_auth_cookie() === $id && RecoveryFile::session($id) === null) {
+            return 'session';
+        }
+        if (self::isApplicationPassword($user, $password)) {
+            return 'program';
+        }
+
+        return 'other';
+    }
+
+    /** Accounts whose sign-in went through atAuthenticate in this sign-in attempt. @var array<int, bool> */
     private static array $checked = [];
 
     /**
-     * Last authenticate filter: an administrator who needs a co-signature and has none gets here only
-     * if atAuthenticate did not run (another plugin removed it). Refused, whatever the e-mail code.
+     * First authenticate filter: a new sign-in attempt, nothing checked yet.
      *
      * @param \WP_User|\WP_Error|null $user
      * @return \WP_User|\WP_Error|null
      */
-    public static function closeGate($user)
+    public static function resetChecked($user)
     {
+        self::$checked = [];
+
+        return $user;
+    }
+
+    /**
+     * Last authenticate filter: an administrator who needs a co-signature and has none gets here only
+     * if atAuthenticate did not run (another plugin removed it). Refused, whatever the e-mail code.
+     * A remembered device counts only for a sign-in with Draco's passkey or the password.
+     *
+     * @param \WP_User|\WP_Error|null $user
+     * @param string $username
+     * @param string $password
+     * @return \WP_User|\WP_Error|null
+     */
+    public static function closeGate($user, $username = '', $password = '')
+    {
+        $checked = $user instanceof \WP_User && isset(self::$checked[(int) $user->ID]);
+        // Spent whatever the outcome: a mark never carries over to another sign-in in this request.
+        self::$checked = [];
         if (!$user instanceof \WP_User) {
             return $user;
         }
         $id = (int) $user->ID;
-        $checked = isset(self::$checked[$id]);
-        unset(self::$checked[$id]);
-        if ($checked || !self::active() || !self::requiredFor($user) || self::satisfiedFor($id) || CoSignMemory::valid($user)) {
+        if ($checked || !self::active() || !self::requiredFor($user) || self::satisfiedFor($id)) {
+            return $user;
+        }
+        $how = self::how($user, (string) $username, (string) $password);
+        if ($how === 'session' || $how === 'program' || (($how === 'passkey' || $how === 'password') && CoSignMemory::valid($user))) {
             return $user;
         }
         self::auditEndpoint('login:cosign_step_missing', $user, ['user_id' => $id, 'timestamp' => time()]);
@@ -362,7 +435,9 @@ final class CoSign
         if (self::satisfiedFor((int) $user->ID)) {
             return $user;
         }
-        if (CoSignMemory::valid($user)) {
+        // Only after Draco's own passkey or the password: a sign-in proved by another plugin might skip
+        // the second step too, and a remembered device must never leave a login with nothing else asked.
+        if (!$other && CoSignMemory::valid($user)) {
             // Not asked again here; Mfa then asks for the second step even on a trusted device.
             self::auditEndpoint('login:cosign_remembered', $user, ['user_id' => (int) $user->ID, 'passwordless' => $passkey, 'timestamp' => time()]);
 
@@ -642,27 +717,30 @@ final class CoSign
             // Said plainly: whoever is here already passed this account's password, so it gives nothing away.
             return 'same';
         }
+        // From here every refusal answers the same 'bad' (and counts as a failed attempt): the answer
+        // never tells someone who only has the primary's password anything about the co-signer's
+        // account (login app or not, added today, new password, locked). The audit log keeps the reason.
         if (self::accountBlocked((int) $cosigner->ID) || AppFactor::loginBlocked((int) $cosigner->ID)) {
             self::auditFailure('COSIGNER_LOCKED', $row['primary_user_id'], $cosigner, $authId);
 
-            return 'locked';
+            return 'bad';
         }
         // A password is never enough on its own (anyone with the mailbox can reset it): the login app's
         // code too. Checked before the password, so these answers never tell whether it was right.
         if (!AppFactor::available() || !AppFactor::enabled((int) $cosigner->ID)) {
             self::auditFailure('COSIGNER_NO_SECOND_FACTOR', $row['primary_user_id'], $cosigner, $authId);
 
-            return 'noapp';
+            return 'bad';
         }
         if (self::credentialsFresh((int) $cosigner->ID)) {
             self::auditFailure('COSIGNER_CREDENTIALS_CHANGED', $row['primary_user_id'], $cosigner, $authId);
 
-            return 'fresh';
+            return 'bad';
         }
         if (!self::appSettled((int) $cosigner->ID)) {
             self::auditFailure('COSIGNER_FACTOR_TOO_NEW', $row['primary_user_id'], $cosigner, $authId);
 
-            return 'young';
+            return 'bad';
         }
         // Interactive password only — never Application Password / API token / service credential.
         if (self::isApplicationPassword($cosigner, wp_unslash($password))) {
@@ -705,6 +783,13 @@ final class CoSign
 
             return 'bad';
         }
+        // Only an administrator who may co-sign this account, the same list the approval e-mails go to
+        // (cosigners(): the administrator role, not a custom role that merely has manage_options).
+        if (!in_array((int) $cosigner->ID, array_map(static fn (\WP_User $u): int => (int) $u->ID, self::cosigners((int) $primary->ID)), true)) {
+            self::auditFailure('COSIGNER_NOT_ELIGIBLE', $row['primary_user_id'], $cosigner, $authId);
+
+            return 'bad';
+        }
         self::grant($primary, (int) $cosigner->ID, $authId, 0);
         $mfaRequired = Mfa::active() && Mfa::requiredFor($primary);
         self::auditSuccess($primary, $cosigner, $mfaRequired, false, $authId);
@@ -718,16 +803,9 @@ final class CoSign
         switch ($result) {
             case 'same':
                 return __('This is the account that is signing in. Another administrator has to co-sign with their own account.', 'draco-insomnis');
-            case 'locked':
-                return __('Too many attempts. Try again later.', 'draco-insomnis');
-            case 'noapp':
-                return __('That administrator does not use the login app, so they cannot co-sign here. Ask for approval by e-mail: they approve with their passkey.', 'draco-insomnis');
-            case 'fresh':
-                return __('The password or e-mail of that administrator changed in the last 24 hours: their password cannot co-sign yet. Ask for approval by e-mail: they approve with their passkey.', 'draco-insomnis');
-            case 'young':
-                return __('That administrator switched on the login app less than 24 hours ago: it cannot co-sign yet. Ask for approval by e-mail, or try again tomorrow.', 'draco-insomnis');
             default:
-                return __('The co-signature could not be verified.', 'draco-insomnis');
+                // One answer for every refusal (W5): what to do, never why.
+                return __('The co-signature could not be verified. Here only an administrator whose login app has been on for more than a day co-signs, with their password and its code; otherwise ask for approval by e-mail.', 'draco-insomnis');
         }
     }
 

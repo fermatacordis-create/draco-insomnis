@@ -1,6 +1,6 @@
 # ADR 0022 — Strong login with the least friction; co-signature only when chosen
 
-- **Status:** proposed, 2026-12-19, for the owner's review. Implemented and not released: step 0 (the approval-link fix, #243) and step 1 (only other administrators co-sign, the approver proves who they are, reloading does not resend), merged; steps 2 and 3 (the two independent reviews, #245), not merged. The rest is a decision, not code.
+- **Status:** proposed, 2026-12-19, for the owner's review. Implemented and not released: step 0 (the approval-link fix, #243) and step 1 (only other administrators co-sign, the approver proves who they are, reloading does not resend), merged; steps 2, 3 and 4 (the three independent reviews, #245), not merged. The rest is a decision, not code.
 - **Scope:** Draco Insomnis for WordPress, standalone and bundled in OPNV WP: how people log in, recover access and confirm sensitive actions. It does not cover OPNV's own ADRs or the Mini PC.
 - **Follows:** ADR 0003 (login app and backup codes), ADR 0009 (passkeys), ADR 0017 (confirmation before changing code), ADR 0018 (recovery file), ADR 0019 (strict mode), ADR 0020 (passkey then co-signature once a week).
 
@@ -97,6 +97,18 @@ The co-signature stays **optional and off by default** (`draco_cosign_enabled = 
 - **The co-signer is reported too (A6).** A failed co-signature on the login screen reaches `wp_login_failed` under the co-signer's username as well as the account signing in.
 - **Tests:** `tests/integration/CoSignAudit2Test.php` turns each proof of the second review into a regression test. Its six original proofs, run against this step, no longer show a weakness.
 
+**Step 4 — closing the third review (findings W1–W8, 2026-12-20).** A third independent review found no way to approve or co-sign without the co-signer's own settled factor. It found one lock-out and seven smaller points. The owner's condition for this step: nobody is locked out.
+
+- **A new password never locks the others out (W1).** The login app approves together with the password, so for a day after a new password or e-mail it does not count: an administrator whose only factor is the app stops counting as a co-signer for that day. Whoever has no other co-signer keeps their own two steps for that day instead of waiting for someone who cannot approve. A passkey the co-signer already had keeps them counting. Cost, accepted: whoever resets that password from the mailbox removes the co-signature of the others for a day; each of them still needs their own two steps.
+- **A password set directly counts as a new one (W2).** Passwords set by other plugins or scripts (`wp_set_password`) start the same day of waiting. A re-hash of the same password at login does not.
+- **Remembered devices end with every switch (W3)**, however it is made (the settings screen, WP-CLI, a script, an import), and also when the «once every 7 days» option itself is switched.
+- **A remembered device counts only after Draco's passkey or the password (W4).** A login proved by another plugin is always co-signed, so it never ends with nothing else asked.
+- **The co-signature by hand answers the same to every refusal (W5)** and counts each one as a failed attempt: someone who has the primary's password learns nothing about the co-signer's account (whether they have the app, added it today, changed their password or are locked). The log keeps the reason. The message says what to do, never why.
+- **Only real co-signers co-sign by hand (W6):** the same list the approval e-mails go to, not a custom role that merely has `manage_options`.
+- **The guard's mark lasts one sign-in attempt (W7):** cleared when each attempt starts and when it ends, whatever the outcome.
+- **A recovery-file session never becomes a normal one (W8).** The browser's own session is not taken as already co-signed while it is a recovery session. When the recovery ends (logout or its 15 minutes), every session of the account opened during it ends too; sessions from before stay. A new password inside the recovery no longer lifts the confinement.
+- **Tests:** `tests/integration/CoSignAudit3Test.php` turns each proof of the third review into a regression test, plus checks that the ordinary paths still let everyone in. Its original proofs, run against this step, no longer show a weakness.
+
 ### The redesigned login (decided here, built later, each step with the owner's go)
 
 1. **One panel for one person:** username or e-mail and password; «Log in with a passkey»; «Send me a link»; «Lost your password?»; «Back to the site». No second person's fields on the first screen.
@@ -110,6 +122,7 @@ The co-signature stays **optional and off by default** (`draco_cosign_enabled = 
 - masajesmenorca.es, and every site like it, can log in with the co-signature on, as long as there is another administrator with a passkey or the login app. An administrator who is alone keeps their own two steps.
 - Since step 2, an administrator without a passkey or the login app no longer co-signs. On a site where that was the only co-signer, the other administrator goes back to their own two steps until the co-signer adds one. Since step 3, a passkey or app counts from the day after it is added.
 - Since step 3, a plugin that logs administrators in by other means (single sign-on, magic links) asks for the co-signature too when co-sign is on.
+- Since step 4, a co-signer whose only factor is the login app does not count for a day after a new password or e-mail; nobody waits on them meanwhile. Ending a recovery-file session also ends the sessions opened during it.
 - Other administrators receive approval e-mails they did not get before. Each e-mail says why they receive it, and every request is limited per hour.
 - The default does not change: the co-signature stays off unless a site turns it on.
 - No new outside service: approvals use the site's own e-mail, as before.
@@ -117,4 +130,4 @@ The co-signature stays **optional and off by default** (`draco_cosign_enabled = 
 ## Not in this ADR
 
 - Physical administration keys for servers (PAS). That is a separate, independent project, outside this repository.
-- Any change to the live sites: steps 0, 1, 2 and 3 reach them only with a release and the owner's go.
+- Any change to the live sites: steps 0 to 4 reach them only with a release and the owner's go.

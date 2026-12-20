@@ -142,7 +142,7 @@ final class CoSignAuditTest extends TestCase
         $this->assertContains((int) $this->adminB->ID, $ids);
         $this->assertNotContains((int) $weak->ID, $ids, 'no passkey, no app: cannot approve');
         $c = CoSign::createChallenge($this->adminA);
-        $this->assertSame('noapp', $this->call('verify', $c, CoSign::getChallenge($c), $weak->user_login, self::PASS, ''));
+        $this->assertSame('bad', $this->call('verify', $c, CoSign::getChallenge($c), $weak->user_login, self::PASS, ''), 'refused, with the same answer as a wrong password (W5)');
 
         // B is the only one who can approve: A needs B. B's only possible approver has no factor: B keeps their own steps.
         $this->assertTrue(CoSign::requiredFor($this->adminA));
@@ -286,6 +286,9 @@ final class CoSignAuditTest extends TestCase
             CoSign::clearSatisfied($this->adminA->ID);
             // Saved from the profile screen, WordPress hashes the slashed form: that one works too.
             wp_set_password(addslashes($plain), $c->ID);
+            // A new password waits a day before it approves (W2): saved two days ago.
+            $this->assertTrue(CoSign::credentialsFresh($c->ID));
+            update_user_meta($c->ID, CoSign::META_CRED_CHANGED, time() - 2 * DAY_IN_SECONDS);
             $c = get_userdata($c->ID);
             $token = CoSign::createChallenge($this->adminA);
             $this->assertSame('ok', $this->call('verify', $token, CoSign::getChallenge($token), $c->user_login, addslashes($plain), $this->nextAppCode($c)), 'saved slashed: ' . $plain);

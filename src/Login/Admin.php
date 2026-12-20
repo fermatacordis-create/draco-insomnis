@@ -221,7 +221,7 @@ final class Admin
         )));
         if ($weak !== []) {
             /* translators: %s: usernames of administrators without a passkey or login app */
-            echo '<p class="description">' . esc_html(sprintf(__('These administrators cannot approve until they add a passkey or the login app to their account (it counts one day after it is added): %s.', 'draco-insomnis'), implode(', ', $weak))) . '</p>';
+            echo '<p class="description">' . esc_html(sprintf(__('These administrators cannot approve now: they need a passkey or the login app added at least a day ago (the login app also stops counting for a day after a new password or e-mail): %s.', 'draco-insomnis'), implode(', ', $weak))) . '</p>';
         }
         if ($cosignOn) {
             echo '<p class="description">' . esc_html__('Accounts that sign in with application passwords (used by apps and integrations) cannot co-sign.', 'draco-insomnis') . '</p>';

@@ -145,7 +145,7 @@ final class CoSignAudit2Test extends TestCase
         $this->assertSame('young', $this->call(CoSign::class, 'approverConfirmed', $this->adminB, str_repeat('f', 64)));
         $_POST = [];
         $tok = CoSign::createChallenge($this->adminA);
-        $this->assertSame('young', $this->call(CoSign::class, 'verify', $tok, CoSign::getChallenge($tok), $this->adminB->user_login, self::PASS, $this->nextAppCode($this->adminB)));
+        $this->assertSame('bad', $this->call(CoSign::class, 'verify', $tok, CoSign::getChallenge($tok), $this->adminB->user_login, self::PASS, $this->nextAppCode($this->adminB)), 'refused; the answer does not say why (W5)');
         $this->assertFalse(CoSign::strongFactor($this->adminB));
     }
 
