@@ -34,6 +34,67 @@ The owner's conclusion: Draco should not make two administrators approve each ot
 | Editors, authors and WooCommerce customers | Their own login only; never a co-signature. Customers keep the shop's normal login (`ShopLogin`). |
 | Recovery | Backup codes, recovery e-mails, and for administrators the recovery file (ADR 0018). As a last resort, the `wp-config.php` defines. |
 
+### Hierarchy of ways in (owner's decision, 2026-12-20)
+
+*Documentation only: decided, not built. Each build step below needs the owner's go.*
+
+Draco offers **alternatives, not a chain**. Having five ways in never means passing five checks: a person passes one first step and, when the site asks for it, one second step. Security follows the risk of what is done, not the number of mechanisms available.
+
+| Order | Way | What it is for | When it is offered |
+|---|---|---|---|
+| 1 | Passkey with user verification | The main way in, and the confirmation of sensitive actions. It counts as both steps. | First, whenever the account has one. |
+| 2 | Trusted device (7 days) | Not asking the second step again on a browser that already passed it. | Only after a complete login on that browser. |
+| 3 | Login app (TOTP), or a backup code in its place | The second step on another computer, or when the passkey is not at hand. | When the account has it. |
+| 4 | E-mail code | The second step when nothing above is at hand. | When the e-mail code is on. |
+| 5 | Recovery: recovery e-mails, backup codes, the recovery file, the `wp-config.php` defines | Getting back in after losing the usual ways. Not for everyday logins. | Only from «Lost access». |
+| Apart | Co-signature | Another person's approval. Not a factor of the person logging in. | Only when the site switched it on and someone can approve. |
+
+**Rules.**
+
+1. **One first step, one second step.** Each screen shows first the way the account prefers (the passkey, when there is one), then a short «Use another way» with the others that account has. The person chooses. Draco never sends someone to their phone when they have a valid passkey.
+2. **A passkey with user verification is both steps** (precise point 1): no code follows it.
+3. **The trusted device skips only the second step.** It never skips the first step or the co-signature. It ends as point 3 says, and with the revocations still to add.
+4. **Recovery stays independent.** A recovery path gets the person back in. It never approves anything and never gives more than a normal login:
+   - a login after an e-mail reset still meets the co-signature when it is on, and the brake of point 5;
+   - a reset password waits a day before it can approve someone else's sign-in (PR #245);
+   - the recovery-file session stays confined, and when it ends, the sessions opened during it end too (PR #245, W8).
+5. **The co-signature is not a factor.** It never replaces the person's own steps, and they never replace it. It applies only when the site switched it on and someone can approve. If no possible co-signer is eligible, the administrator logging in keeps their own two steps (PR #245: A1, W1). Nobody is locked out waiting for someone who cannot approve. Not eligible means one of these:
+   - no passkey or login app;
+   - one added less than a day ago;
+   - only the login app, with a password or e-mail changed less than a day ago.
+6. **Nothing legitimate is removed.** These all stay as ways in: the password with a second step, the e-mail code, backup codes and the recovery file. «Passkey first» is an order of presentation, not an obligation. An account that wants only its passkey can already ask for it («This account confirms only with its passkey»).
+7. **Confirmations after login follow the same order:**
+   - first the passkey, then a login-app code, then an e-mail code where ADR 0017 allows it;
+   - ordinary administration keeps its 10-minute window;
+   - critical operations and maintenance mode are in ADR 0023.
+8. **The existing rules stay.** The co-signature fixes of PR #245 (steps 2 to 4: the approver's own settled factor, one answer for every refusal, nobody locked out by a co-signer's new password) are not reopened by this hierarchy. It only orders what is offered.
+
+**A known defect, to fix in the first build step.** On the second-step passkey page, two things lose the trust choice:
+- the passkey starts at once, before «Trust this device for 7 days» can be ticked;
+- switching from the code to «Use my passkey instead» loses a tick already made, because they are two forms.
+
+The trust choice must be offered before the passkey starts, and kept across the switch.
+
+**Order of work (each step with the owner's go):**
+1. The login flow of this hierarchy, and the trust-choice defect above.
+2. One place to see and revoke trusted devices, with the 7-day expiry and the missing revocations of point 3.
+3. Authentication, recovery and co-signature kept apart on screen and in the code, as the rules above say.
+4. Per-operation confirmation of critical actions (ADR 0023).
+5. Maintenance mode (ADR 0023).
+6. The settings grouped in five parts:
+   - Access: ways in, passkeys, trusted devices;
+   - Recovery: e-mails, backup codes, the recovery file;
+   - Authorisations: confirmations and co-signature;
+   - Maintenance;
+   - Audit.
+
+   Then complete walkthroughs of every path in a throwaway WordPress.
+
+**OPNV Civil Code (CC-001, Libro XIII).**
+- Art. 96 (least intervention): one second step, the least burdensome that reduces the risk.
+- Art. 97 (explicit transitions): the build records which way was used at each step, never assumed.
+- Art. 109: the risk of inaction counts too. If protection is harder to keep than to switch off, people switch it off.
+
 ### Precise points
 
 1. **A synced passkey with user verification is two-factor.** It proves something you have (the device and the key inside it) and something you are or know (fingerprint, face or PIN). Being synced through a password manager or the phone's account does not make it a single factor.
