@@ -4,7 +4,7 @@ Tags: security, firewall, anti-spam, login, smtp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.4.16
+Stable tag: 0.4.17
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -315,6 +315,12 @@ The list of common providers on that screen only fills in the form: nothing is d
 Service: the mail provider the administrator has an account with, under the terms and privacy policy the administrator accepted with that provider. Draco has no agreement with any of them.
 
 == Changelog ==
+
+= 0.4.17 =
+* Administrator co-sign (optional, off by default), reviewed by three independent audits. «Send the approval link» now reaches the other administrators. Only another administrator approves, never the account logging in nor its recovery e-mails, and they confirm it is them with their passkey, or with their password and login app code. A password alone never approves.
+* Co-sign never locks anyone out: an administrator with nobody who can approve keeps their own two steps. A passkey or the login app counts for approving from the day after it is added, and for a day after a new password or e-mail only a passkey approves.
+* Co-sign hardened: approvals count only from the approval page in the same browser, «It was not me» is final, attempts are limited per address and per account, every refused co-signature gets the same answer, logins through other plugins are co-signed too, and remembered devices end whenever co-sign or the e-mail code is switched.
+* Recovery file: when its 15-minute session ends, the sessions opened during it end too.
 
 = 0.4.16 =
 * Anti-copy: new «Fake crawlers», off by default. Requests that use the name of ClaudeBot, GPTBot, Googlebot or another well-known crawler from an address that company does not use get «Forbidden». The real crawlers and people are never touched.
