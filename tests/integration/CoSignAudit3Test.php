@@ -160,7 +160,16 @@ final class CoSignAudit3Test extends TestCase
 
     public function test_w2_a_rehash_of_the_same_password_is_not_a_change(): void
     {
+        global $wp_actions, $wp_version;
+        $old = version_compare((string) $wp_version, '6.7', '<');
+        $saved = $wp_actions;
+        if ($old) {
+            // Before WordPress 6.7 the hook has no old hash: a re-hash is told by happening inside a login.
+            $wp_actions['wp_authenticate'] = 1;
+            unset($wp_actions['wp_login']);
+        }
         wp_set_password(self::PASS, $this->adminB->ID);
+        $wp_actions = $saved;
         $this->assertFalse(CoSign::credentialsFresh($this->adminB->ID));
         $this->assertSame('ok', $this->verify($this->adminA, $this->adminB->user_login, self::PASS, $this->nextAppCode($this->adminB)));
     }
