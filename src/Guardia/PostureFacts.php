@@ -95,8 +95,10 @@ final class PostureFacts
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Guardia's own tables
         $rows = (array) $wpdb->get_results($wpdb->prepare(
             "SELECT o.event, o.severity FROM %i i JOIN %i o ON o.id = (SELECT MAX(x.id) FROM %i x WHERE x.item_id = i.id AND x.event IN ('baseline', 'new', 'changed', 'back', 'restore'))
-             WHERE i.kind NOT IN ('admin', 'exposure') AND i.state <> 'missing' AND i.remediation = 'none'",
+             WHERE i.kind NOT IN ('admin', 'exposure') AND i.state <> 'missing' AND i.remediation = 'none'
+             AND NOT (i.kind IN ('plugin', 'version') AND EXISTS (SELECT 1 FROM %i m WHERE m.item_id = i.id AND m.event = 'mine' AND m.id > o.id))", // «It was me» (docs/adr/0024)
             Store::items(),
+            Store::observations(),
             Store::observations(),
             Store::observations()
         ), ARRAY_A);

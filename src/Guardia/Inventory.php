@@ -16,7 +16,7 @@ defined('ABSPATH') || exit;
  * @phpstan-type Job array{started: int, items: array<string, array{fp: string, danger?: bool, quiet?: bool}>, labels: array<string, string>,
  *     partial: array<string, string>, truncated: bool, core: array{i: int, modified: array<string, string>}|null,
  *     uploads: array{base: string, files: list<string>, i: int},
- *     plugins?: array{list: list<array{slug: string, version: string, file: string}>, i: int, unchecked: list<string>}}
+ *     plugins?: array{list: list<array{slug: string, version: string, file: string}>, i: int, unchecked: list<string>, compared?: list<string>}}
  */
 final class Inventory
 {
@@ -31,7 +31,7 @@ final class Inventory
     {
         $labels = [];
         $items = self::admins($labels) + self::plugins($labels) + self::muPlugins($labels) + self::dropins($labels) + self::critical($labels) + self::cron($labels)
-            + DbClean::items($labels); // docs/adr/0004: code injected into posts and widgets, and the site's address
+            + self::versions($labels) + DbClean::items($labels); // docs/adr/0004: code injected into posts and widgets, and the site's address
         $job = ['started' => time(), 'items' => $items, 'labels' => $labels, 'partial' => [], 'truncated' => false, 'core' => null, 'uploads' => ['base' => '', 'files' => [], 'i' => 0]];
         if (CoreFiles::sums() === null) {
             $job['partial'][Diff::CORE] = CoreFiles::error();
@@ -72,6 +72,7 @@ final class Inventory
                 $job['partial'][Diff::PLUGIN_FILE] = $sums;
             } else {
                 PluginCheck::compare($p['slug'], $sums, $job['items'], $job['labels']);
+                $pl['compared'][] = $p['slug'];
             }
         }
 
@@ -102,6 +103,7 @@ final class Inventory
                 $job['partial'][Diff::THEME_FILE] = $sums;
             } else {
                 ThemeCheck::compare($t['slug'], $sums, $job['items'], $job['labels'], $active);
+                $th['compared'][] = $t['slug'];
             }
         }
 
@@ -284,6 +286,24 @@ final class Inventory
             $id = Diff::PLUGIN . '|' . $file;
             $out[$id] = ['fp' => (string) ($all[$file]['Version'] ?? '')];
             $labels[$id] = (string) ($all[$file]['Name'] ?? $file) . ' ' . (string) ($all[$file]['Version'] ?? '');
+        }
+
+        return $out;
+    }
+
+    /**
+     * @param array<string, string> $labels
+     * @return array<string, array{fp: string}> the installed WordPress and themes (docs/adr/0024): fingerprint = version
+     */
+    private static function versions(array &$labels): array
+    {
+        $wp = (string) $GLOBALS['wp_version'];
+        $out = [Origin::CORE_ID => ['fp' => $wp]];
+        $labels[Origin::CORE_ID] = 'WordPress ' . $wp;
+        foreach (wp_get_themes() as $slug => $theme) {
+            $id = Origin::themeId((string) $slug);
+            $out[$id] = ['fp' => (string) $theme->get('Version')];
+            $labels[$id] = (string) $theme->get('Name') . ' ' . (string) $theme->get('Version');
         }
 
         return $out;

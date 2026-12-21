@@ -166,8 +166,11 @@ build.
 - `src/Guardia/UploadsWatch.php` — every hour, only the names of the PHP files in uploads: one that the last
   scan did not see starts the scan at once (it reports, e-mails and blocks as always; nothing is moved).
 - `src/Guardia/Changes.php` — the sealed record of what changed the code or gave a privileged role: who, how it
-  ran, the confirmation behind it and a digest of what it left (`Digest.php`). Nothing on screen yet
-  (`docs/adr/0024-unconfirmed-changes.md`, step 1).
+  ran, the confirmation behind it and a digest of what it left (`Digest.php`).
+- `src/Guardia/Origin.php` — whether a change Vigía finds was confirmed, official, automatic, done by a person who was
+  not asked, or «changed without confirmation»: the pure part, unit-tested. `Origins.php` feeds it with the record and
+  the disk, writes the answer in Vigía's sealed record and keeps «It was me»
+  (`docs/adr/0024-unconfirmed-changes.md`, steps 1 and 2).
 - `src/Guardia/Pqc.php` — quantum readiness, the pure part (score, warnings, daily history; unit-tested);
   `PqcCheck.php` makes the daily TLS connection to the site's own address and mails new warnings, and
   `PqcCard.php` is its read-only card in Vigía (`docs/adr/0015-post-quantum-readiness.md`).

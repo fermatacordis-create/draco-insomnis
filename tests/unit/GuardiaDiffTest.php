@@ -61,9 +61,10 @@ final class GuardiaDiffTest extends TestCase
         $this->assertSame([3, Diff::CRITICAL_LEVEL], [$out[0]['back'], $out[0]['severity']]);
     }
 
-    public function test_a_plugin_update_is_not_a_change_but_a_rewritten_config_is(): void
+    public function test_a_plugin_update_is_a_note_and_a_rewritten_config_is_more(): void
     {
-        $this->assertSame([], Diff::compare(['plugin|woocommerce/woocommerce.php' => self::k(Diff::PRESENT, '10.3')], ['plugin|woocommerce/woocommerce.php' => ['fp' => '10.4']], false));
+        $out = Diff::compare(['plugin|woocommerce/woocommerce.php' => self::k(Diff::PRESENT, '10.3')], ['plugin|woocommerce/woocommerce.php' => ['fp' => '10.4']], false);
+        $this->assertSame([Diff::CHANGED, Diff::INFO], [$out[0]['event'], $out[0]['severity']], 'its origin says whether it is more (docs/adr/0024)');
         $out = Diff::compare(['critical|wp-config.php' => self::k(Diff::PRESENT, 'a')], ['critical|wp-config.php' => ['fp' => 'b']], false);
         $this->assertSame([Diff::CHANGED, Diff::MEDIUM], [$out[0]['event'], $out[0]['severity']]);
     }
