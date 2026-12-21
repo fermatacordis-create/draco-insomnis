@@ -1020,18 +1020,18 @@ final class Admin
         echo '<div id="draco-mine"></div>';
         if (preg_match('/^done(\d+)$/', $step, $m) === 1) {
             /* translators: %d: number of changes */
-            Brand::notice('success', sprintf(_n('%d change is yours now. The history keeps that it was not confirmed at first.', '%d changes are yours now. The history keeps that they were not confirmed at first.', (int) $m[1], 'draco-insomnis'), (int) $m[1]));
+            Brand::notice('success', sprintf(_n('%d change is yours now. The history keeps that it was not confirmed at first.', '%d changes are yours now. The history keeps that they were not confirmed at first.', (int) $m[1], 'draco-insomnis'), (int) $m[1]), '', '', true);
 
             return;
         }
         $rows = $ids === [] ? [] : array_values(array_filter(Origins::of(Store::findings(self::BULK_MAX, $ids)), static fn (array $r): bool => $r['can_mine']));
         if ($rows === []) {
-            Brand::notice('warning', __('There is nothing to answer for there: somebody already did, or those changes were confirmed.', 'draco-insomnis'));
+            Brand::notice('warning', __('There is nothing to answer for there: somebody already did, or those changes were confirmed.', 'draco-insomnis'), '', '', true);
 
             return;
         }
         Brand::card('lock', __('Was it you?', 'draco-insomnis'), __('Read the list. If you made all these changes, confirm it is you. If there is one you do not recognise, go back and leave it out: your confirmation says you made it.', 'draco-insomnis'));
-        StepUp::notice($step);
+        StepUp::notice($step, true);
         $kinds = self::kinds();
         echo '<div class="draco-table-wrap"><table class="widefat striped draco-table"><thead><tr><th>' . esc_html__('Date (UTC)', 'draco-insomnis') . '</th><th>' . esc_html__('What', 'draco-insomnis') . '</th><th>' . esc_html__('Type', 'draco-insomnis') . '</th><th>' . esc_html__('Item', 'draco-insomnis') . '</th><th>' . esc_html__('Origin', 'draco-insomnis') . '</th></tr></thead><tbody>';
         foreach ($rows as $r) {

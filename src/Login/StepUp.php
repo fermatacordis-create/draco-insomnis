@@ -443,8 +443,8 @@ final class StepUp
         Brand::close();
     }
 
-    /** What the last step answered. */
-    public static function notice(string $result): void
+    /** What the last step answered. $inline: next to the form, for a card further down a page. */
+    public static function notice(string $result, bool $inline = false): void
     {
         $messages = [
             'sent' => ['success', __('We sent you a code by e-mail. It expires in 15 minutes.', 'draco-insomnis')],
@@ -456,7 +456,7 @@ final class StepUp
             'denied' => ['error', __('That way is not available for your account.', 'draco-insomnis')],
         ];
         if (isset($messages[$result])) {
-            Brand::notice($messages[$result][0], $messages[$result][1]);
+            Brand::notice($messages[$result][0], $messages[$result][1], '', '', $inline);
         }
     }
 
