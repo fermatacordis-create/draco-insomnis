@@ -1676,6 +1676,6 @@ return array (
     'Was it you?' => 'Was jij het?',
     'Read the list. If you made all these changes, confirm it is you. If there is one you do not recognise, go back and leave it out: your confirmation says you made it.' => 'Lees de lijst. Als jij al deze wijzigingen hebt gemaakt, bevestig dan dat jij het bent. Staat er één tussen die je niet herkent, ga dan terug en laat die weg: jouw bevestiging zegt dat jij hem hebt gemaakt.',
     'Go back without answering' => 'Ga terug zonder te antwoorden',
-    'Installed WordPress or theme' => 'WordPress of thema geïnstalleerd',
+    'Installed WordPress or theme' => 'Geïnstalleerde WordPress of thema',
   ),
 );

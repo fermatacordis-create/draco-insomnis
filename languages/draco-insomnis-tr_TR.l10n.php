@@ -1674,7 +1674,7 @@ return array (
     '%d change is yours now. The history keeps that it was not confirmed at first.' => '%d değişiklik artık sizin adınıza kayıtlı. Geçmiş, başta onaylanmadığını saklar.' . "\0" . '%d değişiklik artık sizin adınıza kayıtlı. Geçmiş, başta onaylanmadıklarını saklar.',
     'There is nothing to answer for there: somebody already did, or those changes were confirmed.' => 'Orada yanıtlanacak bir şey kalmadı: biri bunu zaten yaptı ya da o değişiklikler onaylanmıştı.',
     'Was it you?' => 'Siz miydiniz?',
-    'Read the list. If you made all these changes, confirm it is you. If there is one you do not recognise, go back and leave it out: your confirmation says you made it.' => 'Listeyi okuyun. Bu değişikliklerin hepsini siz yaptıysanız, sizin olduğunuzu onaylayın. Tanımadığınız biri varsa geri dönün ve onu dışarıda bırakın: onayınız, onu sizin yaptığınızı söyler.',
+    'Read the list. If you made all these changes, confirm it is you. If there is one you do not recognise, go back and leave it out: your confirmation says you made it.' => 'Listeyi okuyun. Bu değişikliklerin hepsini siz yaptıysanız, sizin olduğunuzu onaylayın. Tanımadığınız bir değişiklik varsa geri dönün ve onu dışarıda bırakın: onayınız, onu sizin yaptığınızı söyler.',
     'Go back without answering' => 'Yanıtlamadan geri dön',
     'Installed WordPress or theme' => 'Kurulu WordPress veya tema',
   ),

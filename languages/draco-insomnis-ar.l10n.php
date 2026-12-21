@@ -1670,7 +1670,7 @@ return array (
     'Without confirmation (%d)' => 'دون تأكيد (%d)',
     'Afterwards, «It was me»: %1$s, %2$s UTC, %3$s' => 'بعد ذلك، «أنا فعلت ذلك»: %1$s، %2$s UTC، %3$s',
     'The record of operations was changed: entry %d no longer matches its seal. The changes that rested on it are shown as not confirmed.' => 'تغيّر سجل العمليات: الإدخال %d لم يعد يطابق ختمه. التغييرات التي اعتمدت عليه تظهر دون تأكيد.',
-    'The record of operations was changed: its last entries were removed from the database. The changes that rested on them are shown as not confirmed.' => 'تغيّر سجل العمليات: أُزيلت آخر إدخالته من قاعدة البيانات. التغييرات التي اعتمدت عليها تظهر دون تأكيد.',
+    'The record of operations was changed: its last entries were removed from the database. The changes that rested on them are shown as not confirmed.' => 'تغيّر سجل العمليات: أُزيلت آخر إدخالاته من قاعدة البيانات. التغييرات التي اعتمدت عليها تظهر دون تأكيد.',
     '%d change is yours now. The history keeps that it was not confirmed at first.' => '%d تغيير أصبح باسمك الآن. يحتفظ السجل بأنه لم يكن مؤكدًا في البداية.' . "\0" . '%d تغيير أصبح باسمك الآن. يحتفظ السجل بأنه لم يكن مؤكدًا في البداية.' . "\0" . '%d تغييران أصبحا باسمك الآن. يحتفظ السجل بأنهما لم يكونا مؤكدين في البداية.' . "\0" . '%d تغييرات أصبحت باسمك الآن. يحتفظ السجل بأنها لم تكن مؤكدة في البداية.' . "\0" . '%d تغييرًا أصبحت باسمك الآن. يحتفظ السجل بأنها لم تكن مؤكدة في البداية.' . "\0" . '%d تغيير أصبحت باسمك الآن. يحتفظ السجل بأنها لم تكن مؤكدة في البداية.',
     'There is nothing to answer for there: somebody already did, or those changes were confirmed.' => 'لم يبق هناك ما يُجاب عنه: أحدهم فعل ذلك أصلًا، أو كانت تلك التغييرات مؤكدة.',
     'Was it you?' => 'هل كنت أنت؟',
