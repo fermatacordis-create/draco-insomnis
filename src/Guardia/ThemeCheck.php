@@ -194,8 +194,11 @@ final class ThemeCheck
         if (!function_exists('download_url')) {
             require_once ABSPATH . 'wp-admin/includes/file.php';
         }
-        $tmp = download_url($url, 60);
+        [$tmp, $heard] = WpOrg::listen($url, static fn () => download_url($url, 60));
         if (is_wp_error($tmp)) {
+            if ($heard !== null && (int) wp_remote_retrieve_response_code($heard) === 404) {
+                return null; // «not on wordpress.org», which the host's download plugin made an error of
+            }
             $data = $tmp->get_error_data();
             $code = is_array($data) ? (int) ($data['code'] ?? 0) : (int) $data;
 

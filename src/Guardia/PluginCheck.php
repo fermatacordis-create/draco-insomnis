@@ -85,7 +85,10 @@ final class PluginCheck
                 return self::$sums[$id] = $parsed;
             }
         }
-        $res = wp_safe_remote_get($url, ['timeout' => 15, 'user-agent' => 'Draco-Insomnis']);
+        [$res, $heard] = WpOrg::listen($url, static fn () => wp_safe_remote_get($url, ['timeout' => 15, 'user-agent' => 'Draco-Insomnis']));
+        if (is_wp_error($res) && $heard !== null) {
+            $res = $heard; // wordpress.org did answer; the host's download plugin made an error of it
+        }
         if (is_wp_error($res)) {
             return $res->get_error_message(); // not kept: next scan asks again
         }
