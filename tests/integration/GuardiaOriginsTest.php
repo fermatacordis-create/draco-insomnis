@@ -342,6 +342,9 @@ final class GuardiaOriginsTest extends TestCase
         $html = self::screen(['mine' => (string) $f['id']]);
         $this->assertStringContainsString('Was it you?', $html);
         $this->assertStringContainsString('value="mine_confirm"', $html);
+        // «inline»: WordPress moves any other notice to the top of the page, away from this form.
+        $this->assertStringContainsString('class="notice notice-error inline"><p>That code is not right.', self::screen(['mine' => (string) $f['id'], 'step' => 'wrong']));
+        $this->assertStringContainsString('class="notice notice-success inline"><p>2 changes are yours now.', self::screen(['mine' => '', 'step' => 'done2']));
 
         foreach (['', 'passkey', 'email', 'ok'] as $how) {
             $this->assertStringNotContainsString('step=done', $this->post(['do' => 'mine_confirm', 'how' => $how, 'ids' => (string) $f['id'], 'code' => '000000']));

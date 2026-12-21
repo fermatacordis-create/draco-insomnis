@@ -425,15 +425,18 @@ final class Brand
         echo '<tr><td colspan="' . (int) $columns . '" class="draco-empty"><span class="dashicons dashicons-' . esc_attr($icon) . '" aria-hidden="true"></span>' . esc_html($text) . '</td></tr>';
     }
 
-    /** A WordPress notice that stays below the header. $type: success, error, warning or info. */
-    public static function notice(string $type, string $text, string $link = '', string $linkText = ''): void
+    /**
+     * A WordPress notice that stays below the header. $type: success, error, warning or info.
+     * $inline: it stays where it is printed; WordPress moves the others to the top of the page.
+     */
+    public static function notice(string $type, string $text, string $link = '', string $linkText = '', bool $inline = false): void
     {
-        if (self::$intoPanel) {
+        if (self::$intoPanel && !$inline) {
             self::$panelItems[] = [$type, $text, $link, $linkText];
 
             return;
         }
-        echo '<div class="notice notice-' . esc_attr($type) . '"><p>' . esc_html($text);
+        echo '<div class="notice notice-' . esc_attr($type) . ($inline ? ' inline' : '') . '"><p>' . esc_html($text);
         if ($link !== '') {
             echo ' <a href="' . esc_url($link) . '">' . esc_html($linkText) . '</a>';
         }

@@ -1687,7 +1687,7 @@ return array (
     'Done by %s, not confirmed' => 'Hecho por %s, sin confirmar',
     'From before this record' => 'Anterior a este registro',
     'Being checked' => 'Comprobándose',
-    'passkey' => 'llave de acceso',
+    'passkey' => 'passkey',
     'login app' => 'app de acceso',
     'code by e-mail' => 'código por correo',
     'Also: %d change confirmed by the person who made it, or equal to the official copy.' => 'Además: %d cambio confirmado por quien lo hizo, o igual a la copia oficial.' . "\0" . 'Además: %d cambios confirmados por quien los hizo, o iguales a la copia oficial.',
