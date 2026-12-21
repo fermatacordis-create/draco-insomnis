@@ -98,13 +98,15 @@ class Queue:
                            (now, res.status, res.signature or None, engine_version, res.status, item["fid"]))
                 db.execute("UPDATE draco_scan_queue SET status = ?, completed_at = ?, attempts = attempts + 1 WHERE id = ?",
                            ("done" if res.status != ERROR else "failed", now, item["qid"]))
+                found = None
+                if res.status == INFECTED:
+                    # With the result, not after it: a stop in between left an infected file that the record never mentioned.
+                    found = {"fileId": item["fid"], "path": item["path"], "sha256": item["sha256"], "signature": res.signature, "engine": provider.name}
+                    self.store.event("detection", found, now)
             counts["scanned"] += 1
             counts[{CLEAN: "clean", INFECTED: "infected", SKIPPED: "skipped"}.get(res.status, "errors")] += 1
-            if res.status == INFECTED:
-                found = {"fileId": item["fid"], "path": item["path"], "sha256": item["sha256"], "signature": res.signature, "engine": provider.name}
-                self.store.event("detection", found, now)
-                if on_found is not None:
-                    on_found(found)
+            if found is not None and on_found is not None:
+                on_found(found)
             if on_scanned is not None:
                 on_scanned(item["fid"])  # D4: the risk score, after the detection is on record
             if pause:
