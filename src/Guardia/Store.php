@@ -201,7 +201,7 @@ final class Store
         global $wpdb;
         $out = [];
         foreach (array_chunk(array_map('intval', $items), 500) as $some) {
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Guardia's own table; one %d per item
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Guardia's own table; one %d per item
             foreach ((array) $wpdb->get_results($wpdb->prepare('SELECT event, observed_at, details FROM %i WHERE item_id IN (' . implode(',', array_fill(0, count($some), '%d')) . ") AND event IN ('origin', 'mine') ORDER BY id", self::observations(), ...$some), ARRAY_A) as $r) {
                 $p = explode(' ', (string) $r['details'], 3);
                 $id = (int) $p[0];
@@ -244,14 +244,16 @@ final class Store
     public static function findings(int $limit = 100, array $only = []): array
     {
         global $wpdb;
-        $these = $only === [] ? '' : ' AND o.id IN (' . implode(',', array_map('intval', $only)) . ')';
+        $these = implode(',', array_map('intval', $only));
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Guardia's own tables; $these holds only integers
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Guardia's own tables
         return (array) $wpdb->get_results($wpdb->prepare(
             "SELECT o.id, o.event, o.severity, o.observed_at, o.details, o.back_count, i.id item_id, i.kind, i.item_key, i.state, i.fingerprint, i.remediation FROM %i o JOIN %i i ON i.id = o.item_id
-             WHERE o.event NOT IN ('baseline', 'gone', 'block', 'unblock', 'quarantine', 'restore_file', 'replace_core', 'delete', 'replace_file', 'clean_db', 'revoke_admin', 'restore_role', 'deactivate', 'activate', 'unschedule', 'reschedule', 'fix', 'unfix', 'accept', 'unaccept', 'origin', 'mine')$these ORDER BY o.id DESC LIMIT %d",
+             WHERE o.event NOT IN ('baseline', 'gone', 'block', 'unblock', 'quarantine', 'restore_file', 'replace_core', 'delete', 'replace_file', 'clean_db', 'revoke_admin', 'restore_role', 'deactivate', 'activate', 'unschedule', 'reschedule', 'fix', 'unfix', 'accept', 'unaccept', 'origin', 'mine') AND (%s = '' OR FIND_IN_SET(o.id, %s) > 0) ORDER BY o.id DESC LIMIT %d",
             self::observations(),
             self::items(),
+            $these,
+            $these,
             $limit
         ), ARRAY_A);
     }

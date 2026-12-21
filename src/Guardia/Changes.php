@@ -664,7 +664,7 @@ final class Changes
         self::ensure();
         $out = [];
         foreach (array_chunk(array_map('intval', $ids), 500) as $some) {
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Draco's own table; one %d per id
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Draco's own table; one %d per id
             foreach ((array) $wpdb->get_results($wpdb->prepare('SELECT * FROM %i WHERE id IN (' . implode(',', array_fill(0, count($some), '%d')) . ')', self::table(), ...$some), ARRAY_A) as $r) {
                 $out[(int) $r['id']] = $r;
             }
