@@ -8,7 +8,7 @@ Every version of Draco Insomnis. The WordPress.org page shows only the latest on
 * Vigía — new versions of plugins, themes and WordPress are now findings. One that nobody confirmed, a new plugin and a return to an older version are at least medium. The e-mail lists the unconfirmed ones first and carries the seal of the record.
 * Vigía — «It was me» asks for the passkey, the login app or an e-mail code every time, alone or for several changes at once, and adds one more sealed entry: the history keeps what the change was at first. The answer appears next to its form.
 * Vigía — on hosts whose own plugin serves the downloads of wordpress.org and makes an error of any other answer (Hostinger's «Smart Auto Updates»), «not on wordpress.org» looked like a failed download. The check of plugin and theme files stayed incomplete in every scan, themes that are not on wordpress.org were not watched, and everything was asked again each time. Draco now listens to wordpress.org's own answer.
-* Languages — the WordPress.org translation still comes first, and Draco's own fills the texts it lacks. Before, those appeared in English. The new texts are translated into 26 languages.
+* Languages — in the package from GitHub, which carries Draco's own translations, the WordPress.org translation still comes first and Draco's own fills the texts it lacks. Before, those appeared in English. The package from WordPress.org carries no translations: there, the texts not translated yet stay in English. The new texts are translated into 26 languages.
 * Python agent — an infected file and its entry in the record are saved together, so an agent stopped in between no longer leaves an infected file that the record never mentions.
 
 ## 0.4.17
