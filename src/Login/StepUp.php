@@ -36,6 +36,8 @@ final class StepUp
     public const CODE_TTL = 900;
     public const MAX_TRIES = 5;
     private const NONCE = 'draco_stepup';
+    /** @var array{user: int, how: string, id: string}|null */
+    private static ?array $passed = null;
 
     /** update.php and update-core.php actions that put new code on the site. */
     private const UPDATE_ACTIONS = ['install-plugin', 'upload-plugin', 'install-theme', 'upload-theme', 'upgrade-plugin', 'upgrade-theme', 'update-selected', 'update-selected-themes', 'do-core-upgrade', 'do-core-reinstall', 'do-plugin-upgrade', 'do-theme-upgrade'];
@@ -106,9 +108,41 @@ final class StepUp
         return is_array($o) && (int) ($o['until'] ?? 0) > time() && hash_equals((string) ($o['session'] ?? ''), self::sessionHash());
     }
 
+    /**
+     * The confirmation behind what this request is doing, for the record of changes (docs/adr/0024): how
+     * the person confirmed and its id, the same for everything done in one window. Null when nobody did:
+     * no window, the confirmation switched off, cron, WP-CLI or an application password.
+     *
+     * @return array{how: string, id: string}|null
+     */
+    public static function confirmation(): ?array
+    {
+        if (!self::active() || !self::human() || did_action('application_password_did_authenticate') > 0) {
+            return null;
+        }
+        $userId = get_current_user_id();
+        // Let through at the start of this request: a long update may end after the window does.
+        if (self::$passed !== null && self::$passed['user'] === $userId) {
+            return ['how' => self::$passed['how'], 'id' => self::$passed['id']];
+        }
+        if (!self::open()) {
+            return null;
+        }
+        $o = (array) get_user_meta($userId, self::META_OPEN, true);
+
+        return ['how' => (string) ($o['how'] ?? 'unknown'), 'id' => (string) ($o['id'] ?? '')];
+    }
+
+    /** Keeps the confirmation that let this request through. */
+    private static function passed(): void
+    {
+        $c = self::confirmation();
+        self::$passed = $c === null ? null : ['user' => get_current_user_id()] + $c;
+    }
+
     public static function openNow(int $userId, string $how): void
     {
-        update_user_meta($userId, self::META_OPEN, ['until' => time() + self::minutes() * MINUTE_IN_SECONDS, 'session' => self::sessionHash()]);
+        update_user_meta($userId, self::META_OPEN, ['until' => time() + self::minutes() * MINUTE_IN_SECONDS, 'session' => self::sessionHash(), 'how' => $how, 'id' => bin2hex(random_bytes(8))]);
         delete_user_meta($userId, self::META_CODE);
         self::log('stepup:confirmed', ['how' => $how]);
     }
@@ -199,7 +233,13 @@ final class StepUp
     /** admin_init: a request that changes code, without a recent confirmation, goes to confirm first. */
     public static function gate(): void
     {
-        if (!self::human() || self::open()) {
+        self::$passed = null;
+        if (!self::human()) {
+            return;
+        }
+        if (self::open()) {
+            self::passed();
+
             return;
         }
         global $pagenow;
