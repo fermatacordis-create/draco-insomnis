@@ -1,6 +1,6 @@
 # ADR 0024 — Vigía says whether each change was confirmed, automatic or unconfirmed
 
-- **Status:** proposed, 2026-12-21. The owner gave the go for this text only. Nothing here is built; each build step needs the owner's go, and point 9 has three questions for the owner.
+- **Status:** ACCEPTED by the owner, 2026-12-21, with the three proposals of point 9 («sí a las tres»). Nothing here is built; each build step needs the owner's go.
 - **Scope:** Draco Insomnis for WordPress, standalone and bundled in OPNV WP (the same Draco). What Vigía says about a change it finds. It adds no new block and no new confirmation.
 - **Follows:**
   - ADR 0001 and 0004: Vigía's scans, its sealed record and the comparison with WordPress.org.
@@ -101,11 +101,11 @@ Without this, the label would be silent exactly where there is no official copy 
 - **`unconfirmed` is not «attack».** The owner's own FTP upload looks the same. The text must say «check it», never «you have been hacked».
 - **Ordinary content is outside:** texts, menus and the settings of other plugins. Vigía keeps looking there only for injected code.
 
-### 9. Questions for the owner
+### 9. Owner's decisions (2026-12-21)
 
-1. **The owner's own FTP and WP-CLI work.** Proposed: FTP is `unconfirmed`, because nothing tells it apart from an intruder's; WP-CLI is `declared` and always listed. In both cases «It was me» closes it.
-2. **OPNV, SOLΞ and Kuxu updating by themselves.** Proposed: `declared` with their name, and no warning when the files match the digest of the signed package they installed. A name alone proves nothing, because any plugin can claim to be OPNV. Without that digest it stays `declared` and is listed in the e-mail. This needs a change in OPNV, as a separate work order.
-3. **Point 5 on every site or as an option.** Proposed: on for everyone, with a limit on files per plugin, and a visible notice when a plugin goes over it. The cost has to be measured first on a large site on shared hosting.
+1. **The owner's own FTP and WP-CLI work.** FTP is `unconfirmed`, because nothing tells it apart from an intruder's; WP-CLI is `declared` and always listed. In both cases «It was me» closes it.
+2. **OPNV, SOLΞ and Kuxu updating by themselves.** They are `declared` with their name, and there is no warning when the files match the digest of the signed package they installed. A name alone proves nothing, because any plugin can claim to be OPNV. Without that digest it stays `declared` and is listed in the e-mail. This needs a change in OPNV, as a separate work order.
+3. **Point 5 is for every site, not an option.** It is on for everyone, with a limit on files per plugin, and a visible notice when a plugin goes over it. The cost has to be measured first on a large site on shared hosting.
 
 ## OPNV Civil Code (CC-001, Libro XIII)
 
