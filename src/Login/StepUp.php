@@ -429,12 +429,23 @@ final class StepUp
     public static function render(): void
     {
         $user = wp_get_current_user();
-        $id = (int) $user->ID;
         Brand::open(__('Confirm it is you', 'draco-insomnis'), sprintf(
             /* translators: %d: minutes */
             __('You are about to change the site\'s code (install, update, activate, edit or delete a plugin or theme) or give someone rights to change the site. Confirm it is you; for the next %d minutes you will not be asked again in this session.', 'draco-insomnis'),
             self::minutes()
         ));
+        self::notice(sanitize_key(Input::get('result')));
+        Brand::card('lock', __('Confirm', 'draco-insomnis'));
+        self::ways($user, static function (string $do): void {
+            self::openForm($do);
+        }, Input::get('result') === '');
+        Brand::cardEnd();
+        Brand::close();
+    }
+
+    /** What the last step answered. */
+    public static function notice(string $result): void
+    {
         $messages = [
             'sent' => ['success', __('We sent you a code by e-mail. It expires in 15 minutes.', 'draco-insomnis')],
             'failed' => ['error', __('The passkey could not be checked. Try again.', 'draco-insomnis')],
@@ -444,34 +455,44 @@ final class StepUp
             'busy' => ['error', __('Too many attempts. Try again later.', 'draco-insomnis')],
             'denied' => ['error', __('That way is not available for your account.', 'draco-insomnis')],
         ];
-        $result = sanitize_key(Input::get('result'));
         if (isset($messages[$result])) {
             Brand::notice($messages[$result][0], $messages[$result][1]);
         }
+    }
+
+    /**
+     * The ways this person can confirm it is them, each in its own form: the passkey first, then the login
+     * app, or a code by e-mail for someone with neither.
+     *
+     * @param callable(string): void $open prints the <form> of one step of act() and its hidden fields
+     * @param bool $auto ask for the passkey as soon as the page opens
+     */
+    public static function ways(\WP_User $user, callable $open, bool $auto): void
+    {
+        $id = (int) $user->ID;
         $passkey = Passkeys::available() && Passkeys::has($id);
         $app = AppFactor::enabled($id) && !PasskeyOnly::on($id);
-        Brand::card('lock', __('Confirm', 'draco-insomnis'));
         if ($passkey) {
             $options = Passkeys::webauthn(true)->requestOptions(Passkeys::newChallenge('stepup_' . $id), Passkeys::ids($id));
-            self::openForm('passkey');
-            echo Passkeys::button('get', $options, __('Confirm with my passkey', 'draco-insomnis'), 'button button-primary', $result === ''); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Passkeys::button escapes
+            $open('passkey');
+            echo Passkeys::button('get', $options, __('Confirm with my passkey', 'draco-insomnis'), 'button button-primary', $auto); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Passkeys::button escapes
             echo '</form>';
             wp_register_script('draco-insomnis-passkeys', '', [], DRACO_INSOMNIS_VERSION, true);
             wp_enqueue_script('draco-insomnis-passkeys');
             wp_add_inline_script('draco-insomnis-passkeys', Passkeys::script());
         }
         if ($app) {
-            self::openForm('app');
+            $open('app');
             echo '<p><label for="draco-stepup-app">' . esc_html__('Or a code from your login app (or a backup code)', 'draco-insomnis') . '</label><br><input id="draco-stepup-app" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" class="regular-text"></p>';
             submit_button(__('Confirm', 'draco-insomnis'), $passkey ? 'secondary' : 'primary', 'submit', false);
             echo '</form>';
         }
         if (self::mayUseEmail($user)) {
             echo '<p>' . esc_html__('You have no passkey yet, so we send a code to your e-mail.', 'draco-insomnis') . '</p>';
-            self::openForm('send');
+            $open('send');
             submit_button(__('Send me a code', 'draco-insomnis'), 'secondary', 'submit', false);
             echo '</form>';
-            self::openForm('email');
+            $open('email');
             echo '<p><label for="draco-stepup-code">' . esc_html__('Code from the e-mail', 'draco-insomnis') . '</label><br><input id="draco-stepup-code" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" class="regular-text"></p>';
             submit_button(__('Confirm', 'draco-insomnis'), 'primary', 'submit', false);
             echo '</form>';
@@ -481,8 +502,6 @@ final class StepUp
         if (!$passkey && Passkeys::available()) {
             echo '<p class="description">' . esc_html__('With a passkey this is one touch: your fingerprint, face or PIN.', 'draco-insomnis') . ' <a href="' . esc_url(admin_url('users.php?page=' . PasskeyScreen::SLUG)) . '">' . esc_html__('Add a passkey', 'draco-insomnis') . '</a></p>';
         }
-        Brand::cardEnd();
-        Brand::close();
     }
 
     private static function openForm(string $do): void

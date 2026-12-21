@@ -1,6 +1,6 @@
 # ADR 0024 — Vigía says whether each change was confirmed, automatic or unconfirmed
 
-- **Status:** ACCEPTED by the owner, 2026-12-21, with the three proposals of point 9 («sí a las tres»). Step 1 is built (`Guardia/Changes`, 2026-12-21); steps 2 to 4 are not, and each one needs the owner's go.
+- **Status:** ACCEPTED by the owner, 2026-12-21, with the three proposals of point 9 («sí a las tres»). Steps 1 (`Guardia/Changes`) and 2 (`Guardia/Origin`, `Guardia/Origins`) are built, 2026-12-21; steps 3 and 4 are not, and each one needs the owner's go.
 - **Scope:** Draco Insomnis for WordPress, standalone and bundled in OPNV WP (the same Draco). What Vigía says about a change it finds. It adds no new block and no new confirmation.
 - **Follows:**
   - ADR 0001 and 0004: Vigía's scans, its sealed record and the comparison with WordPress.org.
@@ -115,12 +115,26 @@ Without this, the label would be silent exactly where there is no official copy 
 
 ## Build order (each step needs the owner's go)
 
-1. Record each operation with its result (points 2 and 3). Nothing new is shown yet. **Built,** except two parts of point 3 left for step 2: the last seal in Vigía's e-mail, and deleting old rows (nothing is deleted yet).
-2. Origins in the screen and the e-mail, with «It was me» (points 1, 4 and 7).
+1. Record each operation with its result (points 2 and 3). Nothing new is shown yet. **Built.** The two parts of point 3 it left out, the last seal in the e-mail and the old rows, came with step 2.
+2. Origins in the screen and the e-mail, with «It was me» (points 1, 4 and 7). **Built;** see «How step 2 reads the points above».
 3. Plugins not on WordPress.org (point 5), after measuring the cost.
 4. The look right after a change (point 6).
 
 Step 2 without step 3 must say on screen which plugins are not checked, as today.
+
+## How step 2 reads the points above
+
+- **A new plugin is never `official`.** Copying an official plugin by FTP and switching it on in the database is what an intruder does with a file manager. `official` is for a new version of something already there.
+- **A plugin that starts running needs its own activation** in the record. Its files being known is not enough.
+- **One file needs the operation that put it there.** A later operation on another file of the same plugin does not cover it: that would hide a file touched by FTP in between. When in doubt, `unconfirmed`.
+- **An automatic update that leaves a file that is not the official one:** the file is `unconfirmed`.
+- **The version of WordPress and of each theme** is watched like a plugin's (new kind `version`).
+- **`person` and `declared` can cause an e-mail** when they bring a plugin, a theme or a version, whatever their level. Dangerous code is always told, also when it was confirmed.
+- **`confirmed` is checked again each time it is shown:** if its row, or the one before it, was edited or deleted, it is `unconfirmed`.
+- **«It was me» always asks,** also inside the 10 minutes: they belong to the session, and a stolen session must not answer for its own work.
+- **The origin is one more sealed entry about the finding.** Neither the finding nor the sealed fields change.
+- **Old rows are emptied, not deleted,** and a sealed row says which: the chain can still be checked.
+- **Not on this list:** texts, scheduled tasks, pages and what the web shows have no origin.
 
 ## Acceptance tests (in a throwaway WordPress)
 

@@ -173,6 +173,9 @@ final class Scanner
         if (!isset($job['page'])) {
             $partial[Diff::PAGE] = 'not_checked';
         }
+        if (!isset($seen[Origin::CORE_ID])) {
+            $partial[Diff::VERSION] = 'not_checked'; // docs/adr/0024
+        }
         $known = Store::known();
         $baseline = $known === [];
         // A list this scan could not complete says nothing about what it did not reach.
@@ -207,6 +210,10 @@ final class Scanner
         if (!$baseline && $pageChecked && get_option(Store::OPTION_PAGE, '') === '') {
             $first[] = Diff::PAGE;
         }
+        $origins = Origins::seen();
+        if (!$baseline && !isset($partial[Diff::VERSION], $origins[Diff::VERSION])) {
+            $first[] = Diff::VERSION;
+        }
         // docs/adr/0011: a theme not on wordpress.org that was updated has all its files changed at once;
         // its new files are its new baseline, not news.
         $versions = [];
@@ -239,13 +246,26 @@ final class Scanner
         $events = self::rebaseUpdated($events, $seen, $updated);
         [$events, $again] = Diff::takenOffAgain($events, $known);
         $restore = !$baseline && Diff::looksLikeRestore($events);
-        Store::apply($events, $seen, $labels, $restore);
+        // docs/adr/0024: the version of each plugin was only noted when it appeared; the first time they are
+        // compared, the updates made since then are not news.
+        if (!isset($origins[Diff::PLUGIN])) {
+            foreach ($events as $i => $e) {
+                if ($e['event'] === Diff::CHANGED && Diff::kindOf($e['id']) === Diff::PLUGIN) {
+                    $events[$i]['event'] = Diff::BASELINE;
+                }
+            }
+        }
+        Changes::settle(3.0);
+        $events = Origins::label($events, $known, $seen, $job, $partial);
+        $written = Store::apply($events, $seen, $labels, $restore);
+        $late = Origins::recheck($events, $written);
+        Origins::remember((int) $job['started'], $partial);
         foreach ($again as $hook) {
             wp_unschedule_hook($hook);
         }
         Store::relabel($labels, Diff::CRON);
         $blocked = $baseline || $restore ? [] : AutoBlock::run($events);
-        $mailed = Alerts::send($events, $labels, $restore);
+        $mailed = Alerts::send(array_merge($events, $late), $labels, $restore);
         $summary = [
             'at' => time(),
             'auto' => $auto,
@@ -261,7 +281,8 @@ final class Scanner
             'unchecked' => (array) ($job['plugins']['unchecked'] ?? []),
             'unchecked_themes' => (array) ($job['themes']['unchecked'] ?? []),
         ];
-        if ($baseline || ($coreFirst && in_array(Diff::BASELINE, array_column($events, 'event'), true))) {
+        $review = array_filter($events, static fn (array $e): bool => $e['event'] === Diff::BASELINE && !Origin::raisable(Diff::kindOf($e['id'])));
+        if ($baseline || ($coreFirst && $review !== [])) {
             delete_option(Store::OPTION_REVIEWED);
         }
         if ($coreChecked) {
@@ -289,6 +310,7 @@ final class Scanner
             update_option(Store::OPTION_PAGE, gmdate('Y-m-d H:i'), false);
         }
         update_option(Store::OPTION_LAST, $summary, false);
+        Changes::prune();
         PostureFacts::remember(); // docs/adr/0006: the score after this scan, for the trend
 
         return $summary;

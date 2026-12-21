@@ -106,6 +106,7 @@ Shows what an intruder changed, and what comes back. Nothing changes by itself u
 * **Seen by a visitor**: the home page and newest post, as a Windows computer, a Mac and a phone get them, for code from new sites and ClickFix lures. Optionally, visitors' browsers report new third-party sites.
 * **Also watched**: administrators (an e-mail at once for a new one), plugins, must-use plugins, drop-ins, wp-config.php, .htaccess, PHP in uploads, tasks without code, and code injected into posts, widgets, options and post meta.
 * **Known vulnerabilities** (optional): Wordfence Intelligence (through OPNV), WPVulnerability or both.
+* **Who did it**: each change is confirmed (who, when and how), equal to the official copy, automatic, or «Changed without confirmation», which means «check it», not «attack». «It was me» asks for your passkey and stays in the history.
 * **Baseline first**, reviewed once; then only what is new, changes or comes back, each return raising the level. Scans twice a day; e-mails what is medium or worse (optional).
 * **Clean up**: official copies, injected code removed, an unknown administrator's rights removed, plugins deactivated, tasks unscheduled. All undoable.
 * **Seen from the web**: .env, .git, copies, folder lists, user names and versions, each with an undoable fix.
@@ -159,7 +160,7 @@ For suspicious attempts only: date, address, browser name, username, e-mail, req
 
 Vigía keeps, in two tables of its own, the list of what it watches and what each scan found: names, paths, versions and fingerprints (a hash of each file, and of each administrator's e-mail), never the content of files. Before cleaning a post or widget it keeps the previous text in its quarantine folder, and the roles it removes stay in that account's data. Its tables are removed when the plugin is deleted.
 
-Draco also records each plugin, theme or WordPress version installed, updated, activated, deleted or edited, and each privileged role given: when, by which user, how they confirmed it, the versions and a fingerprint of the code. Never the content of files. It stays on your site, and is removed when the plugin is deleted.
+Draco also records each plugin, theme or WordPress version installed, updated, activated, deleted or edited, and each privileged role given: when, by which user, how they confirmed it, the versions and a fingerprint of the code. Never the content of files. It stays on your site. A year after something is no longer installed, its rows are emptied, user name included; all of it is removed when the plugin is deleted.
 
 With the login app on, the app's secret is kept encrypted with a key from wp-config.php, and the backup codes only as fingerprints. Switching the app off, or deleting the plugin, removes them.
 

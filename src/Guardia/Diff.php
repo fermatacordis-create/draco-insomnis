@@ -32,6 +32,8 @@ final class Diff
     public const THEME_FILE = 'theme_file';
     /** docs/adr/0011: what the home page sends a visitor: where its code comes from, and the marks of ClickFix. */
     public const PAGE = 'page';
+    /** docs/adr/0024: the installed version of WordPress and of each theme, as an active plugin's is in PLUGIN. */
+    public const VERSION = 'version';
 
     /** States. */
     public const PRESENT = 'present';
@@ -83,7 +85,7 @@ final class Diff
                 $out[] = ['id' => $id, 'event' => self::BACK, 'state' => self::REAPPEARED, 'back' => $back, 'severity' => $severity, 'fp' => $fp];
                 continue;
             }
-            if ($fp !== '' && $was['fp'] !== '' && $fp !== $was['fp'] && self::fingerprintMatters(self::kindOf($id))) {
+            if ($fp !== '' && $was['fp'] !== '' && $fp !== $was['fp']) {
                 $out[] = ['id' => $id, 'event' => self::CHANGED, 'state' => $was['state'], 'back' => (int) $was['back'], 'severity' => self::changedSeverity(self::kindOf($id), $danger), 'fp' => $fp];
             }
         }
@@ -163,6 +165,7 @@ final class Diff
         return $back >= 3 ? self::CRITICAL_LEVEL : ($back === 2 ? self::HIGH : self::MEDIUM);
     }
 
+    /** A new version is a note: its origin says whether it is more (docs/adr/0024). So is an administrator's new e-mail. */
     private static function changedSeverity(string $kind, bool $danger): string
     {
         if ($danger || $kind === self::DB) {
@@ -170,12 +173,6 @@ final class Diff
         }
 
         return in_array($kind, [self::CRITICAL, self::MU_PLUGIN, self::DROPIN, self::PLUGIN_FILE, self::THEME_FILE], true) ? self::MEDIUM : self::INFO;
-    }
-
-    /** A plugin's version changes with every update; an administrator's e-mail is worth a note. */
-    private static function fingerprintMatters(string $kind): bool
-    {
-        return $kind !== self::PLUGIN;
     }
 
     /** Dangerous calls in a PHP file found where only images and documents belong. */

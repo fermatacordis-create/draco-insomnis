@@ -39,6 +39,9 @@ final class Store
     public const OPTION_THEMES_ALL = 'draco_guardia_themes_all_checked';
     /** The last seal of the record (docs/adr/0004), kept apart from the table it seals. */
     public const OPTION_SEAL = 'draco_guardia_seal';
+    /** docs/adr/0024: entries about a finding, not findings. */
+    public const ORIGIN = 'origin';
+    public const MINE = 'mine';
     private const SEAL_LOCK = 'draco_guardia_seal_lock';
 
     public static function items(): string
@@ -116,16 +119,18 @@ final class Store
     /**
      * Writes one scan: the items' new state and an observation for every event.
      *
-     * @param list<array{id: string, event: string, state: string, back: int, severity: string, fp: string}> $events
+     * @param list<array{id: string, event: string, state: string, back: int, severity: string, fp: string, origin?: string, change?: int}> $events
      * @param array<string, array{fp: string}> $seen   everything found by the scan
      * @param array<string, string>            $labels
+     * @return array<int, int> index of the event => its observation
      */
-    public static function apply(array $events, array $seen, array $labels, bool $restore): void
+    public static function apply(array $events, array $seen, array $labels, bool $restore): array
     {
+        $written = [];
         global $wpdb;
         $now = current_time('mysql', true);
         // phpcs:disable WordPress.DB.DirectDatabaseQuery -- Guardia's own tables
-        foreach ($events as $e) {
+        foreach ($events as $i => $e) {
             $kind = Diff::kindOf($e['id']);
             $key = Diff::keyOf($e['id']);
             $hash = sha1($e['id']);
@@ -156,11 +161,61 @@ final class Store
             $severity = $restore && $e['event'] === Diff::BACK ? Diff::INFO : $e['severity'];
             // A task Draco took off that WP-Cron put back is taken off again (Scanner::takenOffAgain).
             $details = $e['event'] === Remediation::UNSCHEDULE ? substr($label . ' · ' . __('unscheduled again', 'draco-insomnis'), 0, 255) : $label;
-            self::observe(['item_id' => $itemId, 'event' => $restore && $e['event'] === Diff::BACK ? Diff::RESTORE : $e['event'], 'severity' => $severity, 'back_count' => $e['back'], 'observed_at' => $now, 'details' => $details]);
+            $written[$i] = self::observe(['item_id' => $itemId, 'event' => $restore && $e['event'] === Diff::BACK ? Diff::RESTORE : $e['event'], 'severity' => $severity, 'back_count' => $e['back'], 'observed_at' => $now, 'details' => $details]);
+            if (!in_array($e['origin'] ?? '', ['', Origin::BEFORE], true)) {
+                self::noteOrigin($itemId, $written[$i], $e['origin'], (int) ($e['change'] ?? 0));
+            }
         }
         // After the events every item not missing is one this scan saw: «last seen» moves for all of them.
         $wpdb->query($wpdb->prepare('UPDATE %i SET last_seen = %s WHERE state <> %s', self::items(), $now, Diff::MISSING));
         // phpcs:enable
+
+        return $written;
+    }
+
+    /**
+     * The origin of a finding (docs/adr/0024), as one more sealed entry: «<observation> <origin> <change>».
+     * The finding itself is not touched, so a later answer never hides what it was at first.
+     */
+    public static function noteOrigin(int $itemId, int $observation, string $origin, int $change): void
+    {
+        if ($itemId > 0 && $observation > 0) {
+            self::observe(['item_id' => $itemId, 'event' => self::ORIGIN, 'severity' => Diff::INFO, 'back_count' => 0, 'observed_at' => current_time('mysql', true), 'details' => $observation . ' ' . $origin . ' ' . $change]);
+        }
+    }
+
+    /** «It was me»: «<observation> <how they confirmed it> <user name>». */
+    public static function noteMine(int $itemId, int $observation, string $how, string $login): void
+    {
+        self::observe(['item_id' => $itemId, 'event' => self::MINE, 'severity' => Diff::INFO, 'back_count' => 0, 'observed_at' => current_time('mysql', true), 'details' => $observation . ' ' . $how . ' ' . $login]);
+    }
+
+    /**
+     * What is known about the origin of the findings of some items: the last word on each.
+     *
+     * @param list<int> $items
+     * @return array<int, array{origin: string, change: int, mine: array{who: string, how: string, at: string}|null}> by observation
+     */
+    public static function originNotes(array $items): array
+    {
+        global $wpdb;
+        $out = [];
+        foreach (array_chunk(array_map('intval', $items), 500) as $some) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Guardia's own table; one %d per item
+            foreach ((array) $wpdb->get_results($wpdb->prepare('SELECT event, observed_at, details FROM %i WHERE item_id IN (' . implode(',', array_fill(0, count($some), '%d')) . ") AND event IN ('origin', 'mine') ORDER BY id", self::observations(), ...$some), ARRAY_A) as $r) {
+                $p = explode(' ', (string) $r['details'], 3);
+                $id = (int) $p[0];
+                $out[$id] ??= ['origin' => '', 'change' => 0, 'mine' => null];
+                if ($r['event'] === self::ORIGIN) {
+                    $out[$id]['origin'] = $p[1] ?? '';
+                    $out[$id]['change'] = (int) ($p[2] ?? 0);
+                } else {
+                    $out[$id]['mine'] = ['how' => $p[1] ?? '', 'who' => $p[2] ?? '', 'at' => (string) $r['observed_at']];
+                }
+            }
+        }
+
+        return $out;
     }
 
     /**
@@ -182,15 +237,19 @@ final class Store
         }
     }
 
-    /** @return list<array<string, mixed>> the latest observations that matter (not «gone», not baseline info) */
-    public static function findings(int $limit = 100): array
+    /**
+     * @param list<int> $only these observations; empty: the latest
+     * @return list<array<string, mixed>> the latest observations that matter (not «gone», not baseline info)
+     */
+    public static function findings(int $limit = 100, array $only = []): array
     {
         global $wpdb;
+        $these = $only === [] ? '' : ' AND o.id IN (' . implode(',', array_map('intval', $only)) . ')';
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Guardia's own tables
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Guardia's own tables; $these holds only integers
         return (array) $wpdb->get_results($wpdb->prepare(
             "SELECT o.id, o.event, o.severity, o.observed_at, o.details, o.back_count, i.id item_id, i.kind, i.item_key, i.state, i.fingerprint, i.remediation FROM %i o JOIN %i i ON i.id = o.item_id
-             WHERE o.event NOT IN ('baseline', 'gone', 'block', 'unblock', 'quarantine', 'restore_file', 'replace_core', 'delete', 'replace_file', 'clean_db', 'revoke_admin', 'restore_role', 'deactivate', 'activate', 'unschedule', 'reschedule', 'fix', 'unfix', 'accept', 'unaccept') ORDER BY o.id DESC LIMIT %d",
+             WHERE o.event NOT IN ('baseline', 'gone', 'block', 'unblock', 'quarantine', 'restore_file', 'replace_core', 'delete', 'replace_file', 'clean_db', 'revoke_admin', 'restore_role', 'deactivate', 'activate', 'unschedule', 'reschedule', 'fix', 'unfix', 'accept', 'unaccept', 'origin', 'mine')$these ORDER BY o.id DESC LIMIT %d",
             self::observations(),
             self::items(),
             $limit
@@ -290,8 +349,9 @@ final class Store
      * fork the chain.
      *
      * @param array{item_id: int, event: string, severity: string, back_count: int, observed_at: string, details: string} $row
+     * @return int its id, or 0
      */
-    private static function observe(array $row): void
+    private static function observe(array $row): int
     {
         global $wpdb;
         $row['details'] = function_exists('mb_substr') ? mb_substr($row['details'], 0, 255, 'UTF-8') : substr($row['details'], 0, 255);
@@ -299,7 +359,7 @@ final class Store
         try {
             // phpcs:disable WordPress.DB.DirectDatabaseQuery -- Guardia's own table
             if ($wpdb->insert(self::observations(), $row) === false) {
-                return;
+                return 0;
             }
             $id = (int) $wpdb->insert_id;
             $stored = $wpdb->get_row($wpdb->prepare('SELECT item_id, event, severity, back_count, observed_at, details FROM %i WHERE id = %d', self::observations(), $id), ARRAY_A);
@@ -312,6 +372,8 @@ final class Store
                 delete_option(self::SEAL_LOCK);
             }
         }
+
+        return $id;
     }
 
     /** The last seal, read past the object cache (another request may have sealed since). */
@@ -475,5 +537,7 @@ final class Store
         delete_option(self::OPTION_DB_WIDE);
         delete_option(self::OPTION_THEMES_ALL);
         delete_option(self::OPTION_REVIEWED);
+        delete_option(Origins::OPTION_SEEN);
+        delete_option(Origins::OPTION_CHECKING);
     }
 }

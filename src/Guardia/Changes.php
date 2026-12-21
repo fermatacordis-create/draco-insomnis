@@ -14,8 +14,8 @@ defined('ABSPATH') || exit;
  *
  * One row for each plugin or theme installed, updated, activated, deleted or edited, each WordPress update
  * and each privileged role given: who, how it ran, the confirmation it belongs to (Login\StepUp) and what
- * it left, as a version and a digest of the code. It asks nothing, stops nothing and shows nothing yet:
- * it is what will let Vigía say whether a change was confirmed, automatic or neither.
+ * it left, as a version and a digest of the code. It asks nothing and stops nothing: Guardia\Origins reads
+ * it to say whether a change Vigía finds was confirmed, automatic or neither.
  *
  * A row is written as soon as the operation succeeds («pending») and completed at the end of the request,
  * when nothing is changing the files any more. What does not fit in the time is left to a scheduled task.
@@ -27,14 +27,19 @@ final class Changes
     public const OPTION_SCHEMA = 'draco_changes_schema';
     public const OPTION_SEAL = 'draco_changes_seal';
     private const LOCK = 'draco_changes_lock';
-    private const SCHEMA = 1;
+    public const OPTION_PRUNED = 'draco_changes_pruned';
+    private const SCHEMA = 2;
 
-    public const PENDING = 'pending';
-    public const DONE = 'done';
+    public const PENDING = Origin::PENDING;
+    public const DONE = Origin::DONE;
     /** The files could not be read, or not in time: there is no digest to compare with. */
     public const PARTIAL = 'partial';
     /** What was changed was no longer there when the row was completed. */
     public const GONE = 'gone';
+    /** A year after, for what is no longer on the site: only its place in the chain is left. */
+    public const EMPTIED = 'emptied';
+    private const KEEP = 366 * DAY_IN_SECONDS;
+    private const PRUNE_AT_ONCE = 200;
 
     /** Seconds for the digests at the end of the request, and in the scheduled task. */
     private const BUDGET = 3.0;
@@ -94,6 +99,7 @@ final class Changes
   version_before varchar(100) NOT NULL DEFAULT '',
   version_after varchar(100) NOT NULL DEFAULT '',
   digest varchar(64) NOT NULL DEFAULT '',
+  file_sha varchar(64) NOT NULL DEFAULT '',
   files int(10) unsigned NOT NULL DEFAULT 0,
   user_id bigint(20) unsigned NOT NULL DEFAULT 0,
   user_login varchar(60) NOT NULL DEFAULT '',
@@ -127,6 +133,7 @@ final class Changes
     {
         // Loaded now: if the package is a new Draco, its files are about to change under this request.
         class_exists(Digest::class);
+        class_exists(Origin::class);
         class_exists(ThemeFiles::class);
         class_exists(Seal::class);
         class_exists(StepUp::class);
@@ -316,7 +323,7 @@ final class Changes
     // ---- The record ----
 
     /** Opens a row; its id, or 0 when there is none. */
-    private static function add(string $kind, string $op, string $target, string $before = '', string $detail = '', string $after = ''): int
+    private static function add(string $kind, string $op, string $target, string $before = '', string $detail = '', string $after = '', string $fileSha = ''): int
     {
         if ($target === '') {
             return 0;
@@ -334,6 +341,7 @@ final class Changes
             'detail' => self::cut($detail, 255),
             'version_before' => self::cut($before, 100),
             'version_after' => self::cut($after, 100),
+            'file_sha' => $fileSha,
             'user_id' => (int) $user->ID,
             'user_login' => self::cut((string) $user->user_login, 60),
             'via' => self::via(),
@@ -380,8 +388,9 @@ final class Changes
         self::$editing = null;
         if ($e !== null) {
             clearstatcache();
-            if (is_file($e['path']) && !hash_equals($e['sha'], (string) hash_file('sha256', $e['path']))) {
-                self::add($e['kind'], 'edit', $e['target'], $e['version'], $e['file']);
+            $sha = is_file($e['path']) ? (string) hash_file('sha256', $e['path']) : '';
+            if ($sha !== '' && !hash_equals($e['sha'], $sha)) {
+                self::add($e['kind'], 'edit', $e['target'], $e['version'], $e['file'], '', $sha);
             }
         }
         $ids = self::$mine;
@@ -402,9 +411,15 @@ final class Changes
     /** The scheduled task: rows whose request ended without completing them. */
     public static function later(): void
     {
+        self::settle(self::BUDGET_CRON);
+    }
+
+    /** Completes what older requests left, for at most this many seconds. */
+    public static function settle(float $seconds): void
+    {
         global $wpdb;
         self::ensure();
-        $deadline = microtime(true) + self::BUDGET_CRON;
+        $deadline = microtime(true) + $seconds;
         // A minute of margin: a younger row may belong to a request that is still working.
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Draco's own table
         $ids = $wpdb->get_col($wpdb->prepare('SELECT id FROM %i WHERE state = %s AND ran_at < %s ORDER BY id LIMIT 200', self::table(), self::PENDING, gmdate('Y-m-d H:i:s', time() - MINUTE_IN_SECONDS)));
@@ -485,21 +500,13 @@ final class Changes
     {
         $kind = (string) $row['kind'];
         $target = (string) $row['target'];
-        if ($kind === 'core' || $row['op'] === 'delete') {
+        if ($kind === 'core' || $kind === 'record' || $row['op'] === 'delete') {
             return ['state' => self::DONE];
         }
         if ($kind === 'user') {
-            $user = get_user_by('login', $target);
-            if (!$user instanceof \WP_User) {
-                return ['state' => self::GONE];
-            }
-            $roles = array_map('strval', array_values($user->roles));
-            if (is_multisite() && is_super_admin($user->ID)) {
-                $roles[] = 'super_admin';
-            }
-            sort($roles);
+            $roles = self::roles($target);
 
-            return ['state' => self::DONE, 'version_after' => self::cut(implode(',', $roles), 100), 'digest' => hash('sha256', implode(',', $roles))];
+            return $roles === null ? ['state' => self::GONE] : ['state' => self::DONE, 'version_after' => self::cut($roles, 100), 'digest' => hash('sha256', $roles)];
         }
         $path = self::path($kind, $target);
         clearstatcache();
@@ -517,6 +524,51 @@ final class Changes
             'digest' => $d['complete'] ? $d['digest'] : '',
             'files' => $d['files'],
         ];
+    }
+
+    /** An account's roles, or null when there is no such account. */
+    private static function roles(string $login): ?string
+    {
+        $user = get_user_by('login', $login);
+        if (!$user instanceof \WP_User) {
+            return null;
+        }
+        $roles = array_map('strval', array_values($user->roles));
+        if (is_multisite() && is_super_admin($user->ID)) {
+            $roles[] = 'super_admin';
+        }
+        sort($roles);
+
+        return implode(',', $roles);
+    }
+
+    /** The digest of what is there now, to compare with a row's: '' when it proves nothing, null when there was no time. */
+    public static function now(string $kind, string $target, float $deadline): ?string
+    {
+        if ($kind === 'user') {
+            $roles = self::roles($target);
+
+            return $roles === null ? '' : hash('sha256', $roles);
+        }
+        $path = in_array($kind, ['plugin', 'theme'], true) ? self::path($kind, $target) : '';
+        clearstatcache();
+        if ($path === '' || !file_exists($path)) {
+            return '';
+        }
+        $d = Digest::of($path, $deadline);
+
+        return $d === null ? null : ($d['complete'] ? $d['digest'] : '');
+    }
+
+    /** The SHA-256 of one file of a plugin or theme now, or ''. */
+    public static function fileNow(string $kind, string $target, string $file): string
+    {
+        $home = self::path($kind, $target);
+        if ($home === '' || $file === '' || validate_file($file) !== 0 || !is_file($home . '/' . $file)) {
+            return '';
+        }
+
+        return (string) hash_file('sha256', $home . '/' . $file);
     }
 
     /** The last seal, read past the object cache (another request may have sealed since). */
@@ -561,15 +613,105 @@ final class Changes
     private static function sealed(): \Generator
     {
         global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Draco's own table
+        $emptied = array_flip(explode(' ', implode(' ', (array) $wpdb->get_col($wpdb->prepare("SELECT detail FROM %i WHERE kind = 'record' AND op = 'prune' AND seq > 0", self::table())))));
         $after = 0;
         do {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Draco's own table
             $rows = (array) $wpdb->get_results($wpdb->prepare('SELECT * FROM %i WHERE seq > %d ORDER BY seq LIMIT 1000', self::table(), $after), ARRAY_A);
             foreach ($rows as $r) {
                 $after = (int) $r['seq'];
+                $r['emptied'] = $r['state'] === self::EMPTIED && isset($emptied[$r['id']]);
                 yield $r;
             }
         } while (count($rows) === 1000);
+    }
+
+    /**
+     * Whether one completed row is as it was sealed and the row before it is still there.
+     *
+     * @param array<string, mixed> $row
+     */
+    public static function trusted(array $row): bool
+    {
+        global $wpdb;
+        if ((string) $row['seal'] === '' || $row['state'] === self::EMPTIED) {
+            return false;
+        }
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Draco's own table
+        $before = (string) $wpdb->get_var($wpdb->prepare('SELECT seal FROM %i WHERE seq > 0 AND seq < %d ORDER BY seq DESC LIMIT 1', self::table(), (int) $row['seq']));
+
+        return hash_equals(Seal::next($before, $row, Seal::CHANGE_FIELDS), (string) $row['seal']);
+    }
+
+    /** @return list<array<string, mixed>> the operations since a moment, newest first */
+    public static function since(int $time): array
+    {
+        global $wpdb;
+        self::ensure();
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Draco's own table
+        return array_values((array) $wpdb->get_results($wpdb->prepare("SELECT * FROM %i WHERE ran_at >= %s AND kind <> 'record' ORDER BY id DESC LIMIT 5000", self::table(), gmdate('Y-m-d H:i:s', $time)), ARRAY_A));
+    }
+
+    /**
+     * @param list<int> $ids
+     * @return array<int, array<string, mixed>> by id
+     */
+    public static function rows(array $ids): array
+    {
+        global $wpdb;
+        self::ensure();
+        $out = [];
+        foreach (array_chunk(array_map('intval', $ids), 500) as $some) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Draco's own table; one %d per id
+            foreach ((array) $wpdb->get_results($wpdb->prepare('SELECT * FROM %i WHERE id IN (' . implode(',', array_fill(0, count($some), '%d')) . ')', self::table(), ...$some), ARRAY_A) as $r) {
+                $out[(int) $r['id']] = $r;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * Once a week: rows are kept while their target is on the site and for a year after its last one. Then
+     * they are emptied, names and all, and a sealed row says which: only their place in the chain is left,
+     * so the rest can still be checked.
+     *
+     * @return int how many were emptied
+     */
+    public static function prune(): int
+    {
+        global $wpdb;
+        if ((int) get_option(self::OPTION_PRUNED, 0) > time() - WEEK_IN_SECONDS) {
+            return 0;
+        }
+        update_option(self::OPTION_PRUNED, time(), false);
+        self::ensure();
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery -- Draco's own table
+        $old = (array) $wpdb->get_results($wpdb->prepare("SELECT kind, target FROM %i WHERE kind NOT IN ('record', 'core') AND state <> %s GROUP BY kind, target HAVING MAX(ran_at) < %s LIMIT %d", self::table(), self::EMPTIED, gmdate('Y-m-d H:i:s', time() - self::KEEP), self::PRUNE_AT_ONCE), ARRAY_A);
+        $ids = [];
+        foreach ($old as $o) {
+            $kind = (string) $o['kind'];
+            $target = (string) $o['target'];
+            if ($kind === 'user' ? self::roles($target) !== null : file_exists(self::path($kind, $target))) {
+                continue;
+            }
+            $ids = array_merge($ids, array_map('intval', $wpdb->get_col($wpdb->prepare('SELECT id FROM %i WHERE kind = %s AND target = %s AND seq > 0 AND state <> %s', self::table(), $kind, $target, self::EMPTIED))));
+        }
+        $done = 0;
+        foreach (array_chunk($ids, 15) as $some) {
+            $note = self::add('record', 'prune', 'emptied', '', implode(' ', $some));
+            if ($note === 0 || !self::finish($note, microtime(true) + self::BUDGET)) {
+                break;
+            }
+            foreach ($some as $id) {
+                $done += (int) $wpdb->update(self::table(), ['target' => '', 'detail' => '', 'version_before' => '', 'version_after' => '', 'digest' => '', 'file_sha' => '', 'files' => 0, 'user_id' => 0, 'user_login' => '', 'confirmation' => '', 'state' => self::EMPTIED], ['id' => $id]);
+            }
+        }
+        // phpcs:enable
+
+        return $done;
     }
 
     /** @return list<array<string, mixed>> the last operations, newest first */

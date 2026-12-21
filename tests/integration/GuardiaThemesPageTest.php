@@ -209,13 +209,15 @@ final class GuardiaThemesPageTest extends TestCase
         $last = Scanner::run();
         $this->assertSame(1, (int) ($last['events'][Diff::CHANGED] ?? 0), 'a change after the baseline is a finding');
         $this->assertContains(self::SLUG, (array) $last['unchecked_themes']);
-        // An update: every file changes, the version too. Nothing is alerted.
+        // An update: every file changes, the version too. Its files are not news; its version is one finding,
+        // because nobody confirmed it: the files came by FTP (docs/adr/0024).
         file_put_contents($dir . '/style.css', str_replace('1.0', '1.1', self::STYLE));
         file_put_contents($dir . '/header.php', self::HEADER . "// version 1.1\n");
         file_put_contents($dir . '/footer.php', "<?php\n");
         wp_clean_themes_cache();
         $last = Scanner::run();
-        $this->assertSame(0, (int) ($last['events'][Diff::CHANGED] ?? 0) + (int) ($last['events'][Diff::NEW] ?? 0), 'the updated theme is its own new baseline');
+        $this->assertSame([1, 0], [(int) ($last['events'][Diff::CHANGED] ?? 0), (int) ($last['events'][Diff::NEW] ?? 0)], 'the updated theme is its own new baseline');
+        $this->assertSame('1.1', (string) $this->item(Diff::VERSION, 'theme/' . self::SLUG)['fingerprint']);
     }
 
     public function test_the_home_page_new_script_sites_and_clickfix_are_findings(): void

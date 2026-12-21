@@ -16,7 +16,7 @@ final class Seal
     /** The fields of an observation that are sealed, in this order. */
     public const FIELDS = ['item_id', 'event', 'severity', 'back_count', 'observed_at', 'details'];
     /** The fields of a row of the record of changes that are sealed (docs/adr/0024), in this order. */
-    public const CHANGE_FIELDS = ['id', 'ran_at', 'finished_at', 'kind', 'op', 'target', 'detail', 'version_before', 'version_after', 'digest', 'files', 'user_id', 'user_login', 'via', 'confirmed_with', 'confirmation', 'state'];
+    public const CHANGE_FIELDS = ['id', 'ran_at', 'finished_at', 'kind', 'op', 'target', 'detail', 'version_before', 'version_after', 'digest', 'files', 'user_id', 'user_login', 'via', 'confirmed_with', 'confirmation', 'state', 'file_sha'];
 
     /**
      * @param array<string, scalar|null> $row
@@ -35,7 +35,8 @@ final class Seal
     /**
      * Walks the record in order.
      *
-     * @param iterable<array<string, scalar|null>> $rows observations by id, each with «id» and «seal»
+     * @param iterable<array<string, scalar|null>> $rows observations by id, each with «id» and «seal»; one with
+     *     «emptied» lost its contents with a sealed note of it: its seal is only a link (docs/adr/0024)
      * @param string $head the last seal as stored apart; '' when nothing was sealed yet
      * @param list<string> $fields as in next()
      * @return array{sealed: int, unsealed: int, broken: int, last: string, head_ok: bool}
@@ -57,7 +58,7 @@ final class Seal
                 $unsealed++;
                 continue;
             }
-            if ($broken === 0 && !hash_equals(self::next($prev, $r, $fields), $seal)) {
+            if ($broken === 0 && empty($r['emptied']) && !hash_equals(self::next($prev, $r, $fields), $seal)) {
                 $broken = (int) $r['id'];
             }
             $prev = $seal;
