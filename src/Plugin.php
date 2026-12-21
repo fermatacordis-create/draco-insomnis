@@ -57,6 +57,7 @@ final class Plugin
         \DracoInsomnis\Login\AccountLock::boot();
         \DracoInsomnis\Login\RecoveryFile::register();
         \DracoInsomnis\Login\StepUp::register();
+        \DracoInsomnis\Guardia\Changes::register();
         \DracoInsomnis\Admin\StrictMode::register();
         add_action(self::HOOK_CLEANUP, [Store::class, 'cleanup']);
         add_action('admin_init', [self::class, 'rememberAdminIp']);
@@ -104,6 +105,7 @@ final class Plugin
         wp_clear_scheduled_hook(\DracoInsomnis\Guardia\UploadsGuard::HOOK);
         wp_clear_scheduled_hook(\DracoInsomnis\Guardia\UploadsWatch::HOOK);
         wp_clear_scheduled_hook(\DracoInsomnis\Guardia\PqcCheck::HOOK);
+        wp_clear_scheduled_hook(\DracoInsomnis\Guardia\Changes::HOOK);
         // Early protection leaves the server's files with Draco (the stub stays: see Firewall\Early).
         wp_clear_scheduled_hook(\DracoInsomnis\Firewall\Early::HOOK_VERIFY);
         if (\DracoInsomnis\Firewall\Early::enabled()) {

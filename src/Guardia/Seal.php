@@ -15,12 +15,17 @@ final class Seal
 {
     /** The fields of an observation that are sealed, in this order. */
     public const FIELDS = ['item_id', 'event', 'severity', 'back_count', 'observed_at', 'details'];
+    /** The fields of a row of the record of changes that are sealed (docs/adr/0024), in this order. */
+    public const CHANGE_FIELDS = ['id', 'ran_at', 'finished_at', 'kind', 'op', 'target', 'detail', 'version_before', 'version_after', 'digest', 'files', 'user_id', 'user_login', 'via', 'confirmed_with', 'confirmation', 'state'];
 
-    /** @param array<string, scalar|null> $row */
-    public static function next(string $previous, array $row): string
+    /**
+     * @param array<string, scalar|null> $row
+     * @param list<string> $fields the sealed fields: an observation's, or those of another record (docs/adr/0024)
+     */
+    public static function next(string $previous, array $row, array $fields = self::FIELDS): string
     {
         $parts = [];
-        foreach (self::FIELDS as $f) {
+        foreach ($fields as $f) {
             $parts[] = (string) ($row[$f] ?? '');
         }
 
@@ -32,10 +37,11 @@ final class Seal
      *
      * @param iterable<array<string, scalar|null>> $rows observations by id, each with «id» and «seal»
      * @param string $head the last seal as stored apart; '' when nothing was sealed yet
+     * @param list<string> $fields as in next()
      * @return array{sealed: int, unsealed: int, broken: int, last: string, head_ok: bool}
      *     broken: the id of the first row that does not match (0: none); unsealed: rows from before sealing
      */
-    public static function verify(iterable $rows, string $head): array
+    public static function verify(iterable $rows, string $head, array $fields = self::FIELDS): array
     {
         $prev = '';
         $sealed = 0;
@@ -51,7 +57,7 @@ final class Seal
                 $unsealed++;
                 continue;
             }
-            if ($broken === 0 && !hash_equals(self::next($prev, $r), $seal)) {
+            if ($broken === 0 && !hash_equals(self::next($prev, $r, $fields), $seal)) {
                 $broken = (int) $r['id'];
             }
             $prev = $seal;

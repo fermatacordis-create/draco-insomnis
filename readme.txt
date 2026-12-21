@@ -159,6 +159,8 @@ For suspicious attempts only: date, address, browser name, username, e-mail, req
 
 Vigía keeps, in two tables of its own, the list of what it watches and what each scan found: names, paths, versions and fingerprints (a hash of each file, and of each administrator's e-mail), never the content of files. Before cleaning a post or widget it keeps the previous text in its quarantine folder, and the roles it removes stay in that account's data. Its tables are removed when the plugin is deleted.
 
+Draco also records each plugin, theme or WordPress version installed, updated, activated, deleted or edited, and each privileged role given: when, by which user, how they confirmed it, the versions and a fingerprint of the code. Never the content of files. It stays on your site, and is removed when the plugin is deleted.
+
 With the login app on, the app's secret is kept encrypted with a key from wp-config.php, and the backup codes only as fingerprints. Switching the app off, or deleting the plugin, removes them.
 
 = Why is a form message «held, no e-mail sent»? =

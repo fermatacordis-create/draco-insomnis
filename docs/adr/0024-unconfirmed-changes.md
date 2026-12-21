@@ -1,6 +1,6 @@
 # ADR 0024 — Vigía says whether each change was confirmed, automatic or unconfirmed
 
-- **Status:** ACCEPTED by the owner, 2026-12-21, with the three proposals of point 9 («sí a las tres»). Nothing here is built; each build step needs the owner's go.
+- **Status:** ACCEPTED by the owner, 2026-12-21, with the three proposals of point 9 («sí a las tres»). Step 1 is built (`Guardia/Changes`, 2026-12-21); steps 2 to 4 are not, and each one needs the owner's go.
 - **Scope:** Draco Insomnis for WordPress, standalone and bundled in OPNV WP (the same Draco). What Vigía says about a change it finds. It adds no new block and no new confirmation.
 - **Follows:**
   - ADR 0001 and 0004: Vigía's scans, its sealed record and the comparison with WordPress.org.
@@ -115,7 +115,7 @@ Without this, the label would be silent exactly where there is no official copy 
 
 ## Build order (each step needs the owner's go)
 
-1. Record each operation with its result (points 2 and 3). Nothing new is shown yet.
+1. Record each operation with its result (points 2 and 3). Nothing new is shown yet. **Built,** except two parts of point 3 left for step 2: the last seal in Vigía's e-mail, and deleting old rows (nothing is deleted yet).
 2. Origins in the screen and the e-mail, with «It was me» (points 1, 4 and 7).
 3. Plugins not on WordPress.org (point 5), after measuring the cost.
 4. The look right after a change (point 6).
