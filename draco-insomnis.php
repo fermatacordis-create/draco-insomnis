@@ -62,7 +62,9 @@ if (!function_exists('draco_insomnis_form_check')) {
 register_activation_hook(__FILE__, [\DracoInsomnis\Plugin::class, 'activate']);
 register_deactivation_hook(__FILE__, [\DracoInsomnis\Plugin::class, 'deactivate']);
 add_action('plugins_loaded', static function (): void {
-    // The plugin ships its own translations; WordPress.org language packs, when they exist, take precedence.
+    // The plugin ships its own translations; WordPress.org language packs, when they exist, take precedence,
+    // and the plugin's own fill the texts they lack.
+    \DracoInsomnis\Languages::register();
     load_plugin_textdomain('draco-insomnis', false, dirname(plugin_basename(DRACO_INSOMNIS_FILE)) . '/languages'); // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound
 }, 0);
 add_action('plugins_loaded', [\DracoInsomnis\Firewall\Waf::class, 'boot'], 1);
