@@ -8,6 +8,7 @@ import json
 import os
 import shutil
 import socket
+import sqlite3
 import stat
 import tempfile
 import time
@@ -135,6 +136,27 @@ class Gate(AgentCase):
         ev = self.agent.store.all("SELECT kind, data FROM draco_events WHERE kind = 'detection'")
         self.assertEqual(1, len(ev))
         self.assertEqual(1, self.agent.summary()["threatsDetected"])
+
+    def test_an_infected_file_and_its_detection_are_saved_together(self):
+        """Read from another connection at each step: never one without the other (a stop, or a reader, in between)."""
+        bad = self.write("uploads/x.php", eicar())
+        self.agent.inventory.sync([bad], queue=self.agent.queue)
+        real = self.agent.store.event
+        seen = []
+
+        def event(kind, data, at=None):
+            other = sqlite3.connect(self.cfg["db"], timeout=5)
+            try:
+                seen.append((kind, other.execute("SELECT scan_result FROM draco_files WHERE path = ?", (bad,)).fetchone()[0]))
+            finally:
+                other.close()
+            return real(kind, data, at)
+
+        self.agent.store.event = event
+        self.agent.queue.run(self.agent.provider)
+        self.assertEqual([("detection", None)], seen, "the result is not visible before its detection is written")
+        self.assertEqual("infected", self.agent.store.one("SELECT scan_result FROM draco_files WHERE path = ?", (bad,))["scan_result"])
+        self.assertEqual(0, self.agent.store.verify_events()["broken"])
 
     def test_dra_quar_001_and_002_quarantine_and_restore(self):
         bad = self.write("uploads/x.php", eicar(), 0o640)
