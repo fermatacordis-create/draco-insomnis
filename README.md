@@ -537,6 +537,9 @@ Chinese, Korean, Arabic, Hindi, Indonesian, Vietnamese, Bengali, Urdu, Persian, 
 Ukrainian, Swahili, Malay and Tamil (39 locales). Native-speaker corrections are welcome, especially for
 the Asian, African and Middle Eastern languages.
 
+A language pack from WordPress.org, where there is one, comes first; the plugin's own file fills the texts
+that the pack does not have yet (`src/Languages.php`).
+
 ## Principles
 
 - Defence only: nothing is ever sent to the attacker's machine.
