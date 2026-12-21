@@ -4,7 +4,7 @@ Tags: security, firewall, anti-spam, login, smtp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.4.17
+Stable tag: 0.4.18
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -318,6 +318,12 @@ The list of common providers on that screen only fills in the form: nothing is d
 Service: the mail provider the administrator has an account with, under the terms and privacy policy the administrator accepted with that provider. Draco has no agreement with any of them.
 
 == Changelog ==
+
+= 0.4.18 =
+* Vigía now says who did it. Each plugin, theme or WordPress version installed, updated or edited, and each new administrator, is shown as confirmed (who, when and how), equal to the official copy, automatic, or «Changed without confirmation». The last one means «check it», not «attack», and its e-mail lists it first.
+* «It was me»: if a change without confirmation was yours, say so with your passkey, login app or e-mail code. The history keeps both things.
+* On hosts that serve wordpress.org downloads from their own copy, such as Hostinger, Vigía's check of plugins and themes no longer stays incomplete because one of them is not on wordpress.org, and those themes are now watched.
+* Texts that WordPress.org has not translated yet appear in your language, with Draco's own translation, instead of in English.
 
 = 0.4.17 =
 * Administrator co-sign (optional, off by default), reviewed by three independent audits. «Send the approval link» now reaches the other administrators. Only another administrator approves, never the account logging in nor its recovery e-mails, and they confirm it is them with their passkey, or with their password and login app code. A password alone never approves.
