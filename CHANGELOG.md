@@ -2,6 +2,15 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## 0.4.18
+
+* Vigía — confirmed, automatic and unconfirmed changes (ADR 0024, steps 1 and 2). Draco records each plugin, theme or WordPress version installed, updated, activated, deleted or edited, and each privileged role given: who, how it ran, which confirmation was behind it and a fingerprint of the code it left. Findings and e-mails then say where each change came from: confirmed, equal to the official copy, automatic, made by a person who was not asked, or «Changed without confirmation». The files decide, not only the clock: an operation counts when what is on the site is still what it left. An edited or deleted row of the record confirms nothing.
+* Vigía — new versions of plugins, themes and WordPress are now findings. One that nobody confirmed, a new plugin and a return to an older version are at least medium. The e-mail lists the unconfirmed ones first and carries the seal of the record.
+* Vigía — «It was me» asks for the passkey, the login app or an e-mail code every time, alone or for several changes at once, and adds one more sealed entry: the history keeps what the change was at first. The answer appears next to its form.
+* Vigía — on hosts whose own plugin serves the downloads of wordpress.org and makes an error of any other answer (Hostinger's «Smart Auto Updates»), «not on wordpress.org» looked like a failed download. The check of plugin and theme files stayed incomplete in every scan, themes that are not on wordpress.org were not watched, and everything was asked again each time. Draco now listens to wordpress.org's own answer.
+* Languages — the WordPress.org translation still comes first, and Draco's own fills the texts it lacks. Before, those appeared in English. The new texts are translated into 26 languages.
+* Python agent — an infected file and its entry in the record are saved together, so an agent stopped in between no longer leaves an infected file that the record never mentions.
+
 ## 0.4.17
 
 * Login — with administrator co-sign on, «Send the approval link» now also goes to the other administrators, not only to recovery e-mails 2 and 3 of the account logging in. Before, an administrator without those two e-mails got no link at all. No address of the account logging in ever receives it, and that account cannot approve itself. If nothing could be sent, the page says why (nobody to send it to, too many requests this hour, or the site could not send e-mail) instead of waiting. The log keeps who asked, who approved or rejected, and the result (ADR 0022, step 0). Co-sign stays optional and off by default.
