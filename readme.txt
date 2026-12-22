@@ -4,7 +4,7 @@ Tags: security, firewall, anti-spam, login, smtp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.4.18
+Stable tag: 0.4.19
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -318,6 +318,9 @@ The list of common providers on that screen only fills in the form: nothing is d
 Service: the mail provider the administrator has an account with, under the terms and privacy policy the administrator accepted with that provider. Draco has no agreement with any of them.
 
 == Changelog ==
+
+= 0.4.19 =
+* Fixed: when two requests ran at once during an update, the one that was not updating could end with a PHP error, and the record of that change was completed a few minutes later. It is now completed at once, with no error.
 
 = 0.4.18 =
 * Vigía now says who did it. Each plugin, theme or WordPress version installed, updated or edited, and each new administrator, is shown as confirmed (who, when and how), equal to the official copy, automatic, or «Changed without confirmation». The last one means «check it», not «attack», and its e-mail lists it first.
