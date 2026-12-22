@@ -22,7 +22,21 @@ final class Languages
 
     public static function register(): void
     {
+        self::path();
         add_filter('override_load_textdomain', [self::class, 'load'], 20, 4);
+    }
+
+    /**
+     * Tells WordPress where the plugin's own files are: it looks there after the language packs, when a text
+     * is first needed. It is what load_plugin_textdomain() does, which WordPress.org discourages for the
+     * plugins it hosts; so the package from WordPress.org carries the plugin's languages too.
+     */
+    public static function path(): void
+    {
+        global $wp_textdomain_registry;
+        if ($wp_textdomain_registry instanceof \WP_Textdomain_Registry) {
+            $wp_textdomain_registry->set_custom_path(self::DOMAIN, DRACO_INSOMNIS_DIR . 'languages');
+        }
     }
 
     /**

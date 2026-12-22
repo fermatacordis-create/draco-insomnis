@@ -48,7 +48,7 @@ final class LanguagesTest extends TestCase
         self::unload();
         $GLOBALS['wp_textdomain_registry'] = new \WP_Textdomain_Registry();
         $GLOBALS['wp_textdomain_registry']->init();
-        $GLOBALS['wp_textdomain_registry']->set_custom_path(self::DOMAIN, DRACO_INSOMNIS_DIR . 'languages');
+        \DracoInsomnis\Languages::path();
     }
 
     /** @param array<string, string>|null $messages what the pack has; null: there is no pack */
@@ -93,6 +93,13 @@ final class LanguagesTest extends TestCase
         $this->pack(null);
         $this->assertSame('Herkomst', self::t('Origin'));
         $this->assertSame('Ik was het', self::t('It was me'));
+    }
+
+    public function test_the_plugin_never_asks_for_load_plugin_textdomain(): void
+    {
+        $main = (string) file_get_contents(DRACO_INSOMNIS_FILE);
+        $this->assertStringNotContainsString('load_plugin_textdomain(', $main, 'discouraged on WordPress.org: Languages::path() does its part');
+        $this->assertSame(0, has_action('plugins_loaded', [\DracoInsomnis\Languages::class, 'register']));
     }
 
     public function test_another_plugin_is_left_alone(): void
