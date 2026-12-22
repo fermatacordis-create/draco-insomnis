@@ -2,7 +2,7 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
-## Unreleased
+## 0.4.20
 
 * Languages — the package from WordPress.org now carries Draco's own translations too, as the one from GitHub does. The WordPress.org translation still comes first, and Draco's own fills the texts it lacks; before, those appeared in English there. Nothing calls load_plugin_textdomain() any more, which WordPress.org discourages: the plugin tells WordPress where its files are, and WordPress loads them when a text is first needed.
 
