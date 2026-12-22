@@ -2,6 +2,10 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## Unreleased
+
+* Languages — the package from WordPress.org now carries Draco's own translations too, as the one from GitHub does. The WordPress.org translation still comes first, and Draco's own fills the texts it lacks; before, those appeared in English there. Nothing calls load_plugin_textdomain() any more, which WordPress.org discourages: the plugin tells WordPress where its files are, and WordPress loads them when a text is first needed.
+
 ## 0.4.19
 
 * Vigía — with two requests at once, one updating plugins, the other could reach its end after Draco's own files were replaced, and fail with «Class Origin not found» while completing its rows of the record of operations. Nothing was lost: the scheduled task completed them a few minutes later, and the first scan marked the change «checking». What completing a row needs is now loaded when the row is opened, and anything else that fails there leaves the rows to the scheduled task instead of a PHP error. Found while testing updates of OPNV.
