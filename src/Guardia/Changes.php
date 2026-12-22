@@ -30,8 +30,9 @@ final class Changes
     public const OPTION_PRUNED = 'draco_changes_pruned';
     private const SCHEMA = 2;
 
-    public const PENDING = Origin::PENDING;
-    public const DONE = Origin::DONE;
+    // Written out, not Origin::PENDING: an update can replace Origin.php before this request ends.
+    public const PENDING = 'pending';
+    public const DONE = 'done';
     /** The files could not be read, or not in time: there is no digest to compare with. */
     public const PARTIAL = 'partial';
     /** What was changed was no longer there when the row was completed. */
@@ -132,10 +133,7 @@ final class Changes
     public static function unpacked($source, $remote = '', $upgrader = null, $extra = [])
     {
         // Loaded now: if the package is a new Draco, its files are about to change under this request.
-        class_exists(Digest::class);
-        class_exists(Origin::class);
-        class_exists(ThemeFiles::class);
-        class_exists(Seal::class);
+        self::preload();
         class_exists(StepUp::class);
         if (is_string($source)) {
             $folder = basename(untrailingslashit($source));
@@ -328,6 +326,7 @@ final class Changes
         if ($target === '') {
             return 0;
         }
+        self::preload();
         global $wpdb;
         self::ensure();
         $user = wp_get_current_user();
@@ -383,6 +382,31 @@ final class Changes
 
     /** The end of the request: the edited file, and the rows this request opened. */
     public static function close(): void
+    {
+        try {
+            self::closeNow();
+        } catch (\Throwable) {
+            // Draco's own files changed under this request (an update in another one): the rows stay
+            // «pending» and the scheduled task completes them.
+            if (!wp_next_scheduled(self::HOOK)) {
+                wp_schedule_single_event(time() + 2 * MINUTE_IN_SECONDS, self::HOOK);
+            }
+        }
+    }
+
+    /**
+     * What completing a row needs, loaded while this request opens it: another request may update Draco,
+     * and replace these files, before this one ends.
+     */
+    private static function preload(): void
+    {
+        class_exists(Digest::class);
+        class_exists(Origin::class);
+        class_exists(ThemeFiles::class);
+        class_exists(Seal::class);
+    }
+
+    private static function closeNow(): void
     {
         $e = self::$editing;
         self::$editing = null;
