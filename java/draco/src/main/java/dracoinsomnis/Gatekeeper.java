@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
 
 /** Decides, in the same order as every edition: block list, country, signatures, pace. */
 public final class Gatekeeper {
-    public static final String VERSION = "0.4.19";
+    public static final String VERSION = "0.4.20";
 
     /** Sensitive path endings, besides any POST. */
     public static final List<String> SENSITIVE_PATHS = List.of(
