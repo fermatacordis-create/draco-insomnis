@@ -2,6 +2,10 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## 0.4.19
+
+* Vigía — with two requests at once, one updating plugins, the other could reach its end after Draco's own files were replaced, and fail with «Class Origin not found» while completing its rows of the record of operations. Nothing was lost: the scheduled task completed them a few minutes later, and the first scan marked the change «checking». What completing a row needs is now loaded when the row is opened, and anything else that fails there leaves the rows to the scheduled task instead of a PHP error. Found while testing updates of OPNV.
+
 ## 0.4.18
 
 * Vigía — confirmed, automatic and unconfirmed changes (ADR 0024, steps 1 and 2). Draco records each plugin, theme or WordPress version installed, updated, activated, deleted or edited, and each privileged role given: who, how it ran, which confirmation was behind it and a fingerprint of the code it left. Findings and e-mails then say where each change came from: confirmed, equal to the official copy, automatic, made by a person who was not asked, or «Changed without confirmation». The files decide, not only the clock: an operation counts when what is on the site is still what it left. An edited or deleted row of the record confirms nothing.
