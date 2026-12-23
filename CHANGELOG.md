@@ -2,6 +2,10 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## Unreleased
+
+* Recovery e-mail — other plugins can now offer it on their own pages, such as a shop's account page, so customers do not have to go to the WordPress dashboard. Two new functions, `Recovery::act()` and `Recovery::pending()`, do what the «Recovery e-mail» screen does, with the same rules: a code to the new address and another to the one it replaces, 15 minutes and 5 tries, a few new codes an hour, the last address kept while the login code is required, and the same notices afterwards. `pending()` shows the change waiting for its codes, never the codes. The screen itself has not changed.
+
 ## 0.4.20
 
 * Languages — the package from WordPress.org now carries Draco's own translations too, as the one from GitHub does. The WordPress.org translation still comes first, and Draco's own fills the texts it lacks; before, those appeared in English there. Nothing calls load_plugin_textdomain() any more, which WordPress.org discourages: the plugin tells WordPress where its files are, and WordPress loads them when a text is first needed.
