@@ -191,24 +191,87 @@ final class Recovery
         }
         check_admin_referer(self::ACTION);
         $do = sanitize_key((string) ($_POST['do'] ?? ''));
-        if ($do === 'request') {
-            $slotRaw = Input::post('slot');
-            $slot = $slotRaw === '-1' || $slotRaw === '' ? -1 : Input::postInt('slot', -1);
-            $result = self::request($user, sanitize_email(wp_unslash((string) ($_POST['email'] ?? ''))), $slot);
-        } elseif ($do === 'confirm') {
-            $result = self::confirm($user, Input::postDigits('code_new'), Input::postDigits('code_old'));
-        } elseif ($do === 'remove') {
-            $result = self::requestRemove($user, Input::postInt('slot'));
-        } elseif ($do === 'remove_confirm') {
-            $result = self::confirmRemove($user, Input::postDigits('code'));
-        } elseif ($do === 'resend') {
-            $result = self::resend($user);
-        } else {
-            delete_user_meta((int) $user->ID, self::META_PENDING);
-            $result = 'cancelled';
-        }
+        $slotRaw = Input::post('slot');
+        $result = self::act($user, $do, [
+            'email' => sanitize_email(wp_unslash((string) ($_POST['email'] ?? ''))),
+            'slot' => $do === 'request' && ($slotRaw === '-1' || $slotRaw === '') ? -1 : Input::postInt('slot', $do === 'request' ? -1 : 0),
+            'code_new' => Input::postDigits('code_new'),
+            'code_old' => Input::postDigits('code_old'),
+            'code' => Input::postDigits('code'),
+        ]);
         wp_safe_redirect(admin_url('users.php?page=' . self::SLUG . '&result=' . $result));
         exit;
+    }
+
+    /**
+     * The changes of the screen, for a page of the site that is not Draco's own, such as a shop's
+     * account page. Nothing is relaxed: a code to the new address, another to the one it replaces,
+     * 15 minutes and 5 tries, a few new codes an hour, the last address kept while the login code
+     * is required, and the same e-mails afterwards. The caller checks its own form (nonce) and, if it
+     * wants to, that the person proved who they are first.
+     *
+     * $do: request (email, slot -1 = add, 0..2 = replace), confirm (code_new, code_old), resend,
+     * remove (slot), remove_confirm (code), cancel. Returns the same words as the screen: sent,
+     * resent, saved, sent_remove, removed, bad, expired, invalid, same, dup, full, last, unsent,
+     * resend_wait, resend_limit, cancelled.
+     *
+     * @param array{email?: string, slot?: int, code_new?: string, code_old?: string, code?: string} $in
+     */
+    public static function act(\WP_User $user, string $do, array $in = []): string
+    {
+        if ((int) $user->ID === 0) {
+            return 'invalid';
+        }
+        $digits = static fn (string $key): string => (string) preg_replace('/\D+/', '', (string) ($in[$key] ?? ''));
+        $slot = (int) ($in['slot'] ?? ($do === 'request' ? -1 : 0));
+        switch ($do) {
+            case 'request':
+                return self::request($user, sanitize_email((string) ($in['email'] ?? '')), $slot);
+            case 'confirm':
+                return self::confirm($user, $digits('code_new'), $digits('code_old'));
+            case 'remove':
+                return self::requestRemove($user, $slot);
+            case 'remove_confirm':
+                return self::confirmRemove($user, $digits('code'));
+            case 'resend':
+                return self::resend($user);
+            default:
+                delete_user_meta((int) $user->ID, self::META_PENDING);
+
+                return 'cancelled';
+        }
+    }
+
+    /**
+     * The change waiting for its codes, to show it on a page that is not Draco's own, or null.
+     * Never the codes nor their hashes.
+     *
+     * @return array{op: string, email: string, current: string, slot: int, left: int}|null
+     *   op 'set' (add or replace) or 'remove'; email the new address, or the one leaving; current
+     *   the address that also gets a code ('' when none); slot -1 when adding; left seconds.
+     */
+    public static function pending(int $userId): ?array
+    {
+        $pending = get_user_meta($userId, self::META_PENDING, true);
+        if (!is_array($pending)) {
+            return null;
+        }
+        $left = self::PENDING_TTL - (time() - (int) ($pending['at'] ?? 0));
+        if ($left <= 0 || (int) ($pending['tries'] ?? 0) >= self::MAX_TRIES) {
+            return null;
+        }
+        $op = ($pending['op'] ?? 'set') === 'remove' ? 'remove' : 'set';
+        $emails = self::emails($userId);
+        if ($op === 'remove') {
+            $slot = (int) ($pending['slot'] ?? 0);
+            $current = '';
+        } else {
+            $replaces = $pending['replaces'] ?? null;
+            $slot = $replaces === null || $replaces === '' ? -1 : (int) $replaces;
+            $current = (string) ($pending['old'] ?? '') !== '' ? ($emails[$slot] ?? '') : '';
+        }
+
+        return ['op' => $op, 'email' => (string) ($pending['email'] ?? ''), 'current' => $current, 'slot' => $slot, 'left' => $left];
     }
 
     /** $slot -1 = append; 0..2 = replace that slot. */
