@@ -133,7 +133,8 @@ jobs:
       - name: Install Drupal with the module ZIP
         run: |
           composer create-project "drupal/recommended-project:${{ matrix.drupal }}" "$DR_DIR" --no-interaction --no-progress
-          composer -d "$DR_DIR" require drush/drush --no-interaction --no-progress
+          # Below 15: from there on «drush» only says to call «dr», and these steps call drush.
+          composer -d "$DR_DIR" require "drush/drush:<15" --no-interaction --no-progress
           zip=$(bin/build-drupal.sh /tmp/dist)
           mkdir -p "$DR_DIR/web/modules/contrib" && unzip -q "$zip" -d "$DR_DIR/web/modules/contrib"
           cd "$DR_DIR"
