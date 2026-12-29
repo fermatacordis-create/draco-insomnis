@@ -11,7 +11,7 @@ from typing import Callable, Optional
 from . import HIGH, LOW, NORMAL
 from .inventory import EXECUTABLE, SCRIPT
 from .providers import CLEAN, ERROR, INFECTED, SKIPPED, Provider
-from .store import Store, new_id
+from .store import Store, at_or_under, new_id
 
 MAX_ATTEMPTS = 3
 #: A file first seen this recently counts as recent for the rescan after new signatures.
@@ -44,7 +44,8 @@ class Queue:
         only one at least that urgent (the real-time worker takes CRITICAL only)."""
         where, args = "", ()
         if prefix:
-            where, args = " AND (f.path = ? OR f.path LIKE ?)", (prefix, prefix.rstrip("/") + "/%")
+            inside, args = at_or_under("f.path", prefix)
+            where = " AND " + inside
         if max_priority is not None:
             where += " AND q.priority <= ?"
             args += (max_priority,)

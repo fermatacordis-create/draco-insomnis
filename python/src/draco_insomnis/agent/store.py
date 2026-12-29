@@ -8,7 +8,7 @@ import os
 import sqlite3
 import threading
 import time
-from typing import Iterator, Optional
+from typing import Iterator, Optional, Tuple
 
 MIGRATIONS = (
     ("0001_files", """
@@ -179,6 +179,16 @@ def new_id(prefix: str = "") -> str:
 
 def seal_of(prev: str, at: int, kind: str, data: str) -> str:
     return hashlib.sha256((prev + "|" + str(at) + "|" + kind + "|" + data).encode("utf-8")).hexdigest()
+
+
+def at_or_under(column: str, path: str) -> Tuple[str, tuple]:
+    """The SQL condition, and its values, for that path and everything inside it.
+
+    A range, not LIKE: LIKE cannot use the index on the path (it reads the whole table for
+    every file that changed), takes «_» and «%» in a folder's name as wildcards and ignores case. «0» is the
+    character right after «/»."""
+    base = path.rstrip("/")
+    return "(%s = ? OR (%s >= ? AND %s < ?))" % (column, column, column), (path, base + "/", base + "0")
 
 
 class Store:
