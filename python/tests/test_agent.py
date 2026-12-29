@@ -287,6 +287,22 @@ class Gate(AgentCase):
             plan = [r[3] for r in self.agent.store.db.execute("EXPLAIN QUERY PLAN " + q)]
             self.assertFalse([p for p in plan if p.startswith("SCAN")], q)
 
+    def test_dra_perf_003_finished_scans_are_tidied_now_and_then_not_after_each_file(self):
+        self.agent.cycle()
+        old = int(time.time()) - 31 * 86400
+        self.write("docs/a.txt")
+        ran = []
+        self.agent.store.db.set_trace_callback(ran.append)
+        for i in range(3):
+            self.write("docs/a.txt", b"%d" % i)
+            self.agent.cycle()
+        self.agent.store.db.set_trace_callback(None)
+        self.assertFalse([q for q in ran if q.startswith("DELETE FROM draco_scan_queue WHERE status IN")])
+        self.agent.store.run("UPDATE draco_scan_queue SET completed_at = ?", (old,))
+        self.agent.queue._tidied -= 3600
+        self.agent.queue.run(self.agent.provider)
+        self.assertEqual(0, self.agent.store.one("SELECT COUNT(*) n FROM draco_scan_queue")["n"], "an hour later, they go")
+
     def test_dra_perf_001_second_pass_is_a_fraction_of_the_first(self):
         n = int(os.environ.get("DRACO_PERF_FILES", "2000"))
         for i in range(n):
