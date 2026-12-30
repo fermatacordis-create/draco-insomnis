@@ -292,17 +292,25 @@ class Agent:
     def alerts(self, status: str = "open", limit: int = 100) -> list:
         where = "" if status == "all" else "WHERE status = ?"
         args = () if status == "all" else (status,)
-        return [{"id": r["id"], "rule": r["rule"], "severity": r["severity"], "title": r["title"], "details": json.loads(r["details"]),
-                 "count": r["count"], "firstAt": iso(r["first_at"]), "lastAt": iso(r["last_at"]), "status": r["status"],
-                 "actedBy": r["acted_by"], "actedAt": iso(r["acted_at"])}
-                for r in self.store.all("SELECT * FROM draco_alerts " + where + " ORDER BY last_at DESC LIMIT ?", args + (limit,))]
+        return [self._alert(r) for r in self.store.all("SELECT * FROM draco_alerts " + where + " ORDER BY last_at DESC LIMIT ?", args + (limit,))]
+
+    @staticmethod
+    def _alert(r) -> dict:
+        return {"id": r["id"], "rule": r["rule"], "severity": r["severity"], "title": r["title"], "details": json.loads(r["details"]),
+                "count": r["count"], "firstAt": iso(r["first_at"]), "lastAt": iso(r["last_at"]), "status": r["status"],
+                "actedBy": r["acted_by"], "actedAt": iso(r["acted_at"])}
+
+    def alert(self, aid: str) -> Optional[dict]:
+        """One alert by its id, however old: a list has a limit and leaves the oldest out."""
+        r = self.store.one("SELECT * FROM draco_alerts WHERE id = ?", (aid,))
+        return self._alert(r) if r is not None else None
 
     def ack_alert(self, aid: str, by: str) -> Optional[dict]:
         if self.store.run("UPDATE draco_alerts SET status = 'acknowledged', acted_by = ?, acted_at = ? WHERE id = ? AND status = 'open'",
                           (by[:100], int(time.time()), aid)) != 1:
             return None
         self.store.event("alert_ack", {"id": aid, "by": by})
-        return next((a for a in self.alerts("all", 1000) if a["id"] == aid), None)
+        return self.alert(aid)
 
     def stop_alert_process(self, aid: str, by: str, confirm: str) -> Tuple[str, Optional[dict]]:
         """Stops (SIGTERM) the process of an exec alert, only if it is still the same process. Needs the id again."""
@@ -319,7 +327,7 @@ class Agent:
         os.kill(int(r["pid"]), signal.SIGTERM)
         self.store.run("UPDATE draco_alerts SET status = 'stopped', acted_by = ?, acted_at = ? WHERE id = ?", (by[:100], int(time.time()), aid))
         self.store.event("alert_stop", {"id": aid, "pid": r["pid"], "exe": p["exe"], "by": by})
-        return "ok", next((a for a in self.alerts("all", 1000) if a["id"] == aid), None)
+        return "ok", self.alert(aid)
 
     # ---- risk (D4)
 
