@@ -13,6 +13,8 @@ SHELLS = {"sh", "bash", "dash", "zsh", "ash", "ksh", "busybox"}
 INTERPRETERS = SHELLS | {"python", "python3", "perl", "ruby", "nc", "ncat", "netcat", "socat", "php"}
 WEB_PARENTS = ("php-fpm", "php", "php-cgi", "lsphp", "apache2", "httpd", "nginx", "frankenphp", "caddy", "uwsgi", "gunicorn")
 DOWNLOADERS = {"curl", "wget", "fetch", "busybox"}
+#: BusyBox is one file with hundreds of commands: these are the ones that bring something from outside.
+BUSYBOX_DOWNLOADERS = {"wget", "ftpget", "tftp", "nc"}
 #: Parents whose children are unrelated to each other: every «docker exec» and every container
 #: healthcheck is a child of the container's shim (2-dic, MiniPC: a healthcheck's curl beside a docker exec).
 UNRELATED_PARENTS = ("containerd-shim", "runc", "dockerd", "containerd", "systemd", "init", "cron", "crond")
@@ -49,6 +51,27 @@ def name_of(exe: str) -> str:
     base = os.path.basename(exe or "")
     base = re.sub(r"[\d.]+$", "", base) or base  # python3.12 -> python, php8.3 -> php
     return base
+
+
+def busybox_applet(exe: str, cmdline: str) -> str:
+    """The command BusyBox runs, chosen as BusyBox itself does: by the name it is called with, or by the next
+    word when that name is «busybox». «busybox» when it cannot be told; "" for any other program."""
+    if not name_of(exe).startswith("busybox"):
+        return ""
+    for word in (cmdline or "").replace("\x00", " ").split():
+        base = os.path.basename(word).lstrip("-")  # «-sh» is a login shell
+        if not base.startswith("busybox"):
+            return base
+    return "busybox"
+
+
+def runs_shell(exe: str, cmdline: str) -> bool:
+    return (busybox_applet(exe, cmdline) or name_of(exe)) in SHELLS
+
+
+def runs_download(exe: str, cmdline: str) -> bool:
+    applet = busybox_applet(exe, cmdline)
+    return applet in BUSYBOX_DOWNLOADERS or (applet or name_of(exe)) in DOWNLOADERS
 
 
 def is_web(exe: str, user: str, web_users: Iterable[str]) -> bool:
@@ -88,9 +111,9 @@ def on_exec(ev: Dict, recent: List[Dict], web_users: Iterable[str] = ("www-data"
     # 2. A download piped into a shell: «curl … | sh», in one command line or as two siblings.
     if n in SHELLS and PIPE_TO_SHELL.search(cmd):
         alert("download_pipe_shell", "A download run straight through a shell")
-    elif n in SHELLS and not any(name_of(parent).startswith(u) for u in UNRELATED_PARENTS):
+    elif runs_shell(ev.get("exe", ""), cmd) and not any(name_of(parent).startswith(u) for u in UNRELATED_PARENTS):
         for r in recent:
-            if r.get("ppid") == ev.get("ppid") and name_of(r.get("exe", "")) in DOWNLOADERS and 0 <= ev.get("at", 0) - r.get("at", 0) <= 3:
+            if r.get("ppid") == ev.get("ppid") and runs_download(r.get("exe", ""), r.get("cmdline", "")) and 0 <= ev.get("at", 0) - r.get("at", 0) <= 3:
                 alert("download_pipe_shell", "%s started right after %s, from the same parent" % (n, name_of(r["exe"])),
                       sibling=mask(r.get("cmdline", "")))
                 break
