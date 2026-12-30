@@ -256,6 +256,53 @@ class Gate(AgentCase):
         self.assertEqual(1, inv["seen"])
         self.assertEqual(1, len(self.agent.store.all("SELECT 1 FROM draco_files WHERE path LIKE ?", ("%app_files/a.txt",))))
 
+    def test_a_folder_never_takes_in_its_neighbours(self):
+        # «_» was a wildcard and case did not count: a pass over one folder gave the other's files up as deleted.
+        names = ("a_b/f.php", "aXb/f.php", "A_B/f.php", "a_b.old/f.php", "a_b0/f.php", "100%/f.php", "100x/f.php")
+        for n in names:
+            self.write(n)
+        self.agent.cycle()
+        for folder in ("a_b", "100%"):
+            out = self.agent.inventory.sync([os.path.join(self.root, folder)], queue=self.agent.queue)
+            self.assertEqual((1, 0), (out["seen"], out["gone"]), folder)
+        self.assertEqual(len(names), len(self.agent.store.all("SELECT 1 FROM draco_files WHERE deleted = 0")))
+        os.unlink(os.path.join(self.root, "a_b", "f.php"))
+        self.assertEqual(1, self.agent.inventory.sync([os.path.join(self.root, "a_b")])["gone"], "its own files are still missed")
+        self.assertEqual(len(names) - 1, self.agent.inventory.sync([self.root])["seen"])
+
+    def test_dra_perf_002_one_changed_file_never_reads_the_whole_inventory(self):
+        path = self.write("uploads/x.php")
+        self.agent.cycle()
+        ran = []
+        self.agent.store.db.set_trace_callback(ran.append)
+        with open(path, "ab") as f:
+            f.write(b"more")
+        self.agent._realtime_path(path)
+        self.assertEqual(1, self.agent.flush_realtime())
+        self.agent.queue.next(prefix=self.root, max_priority=0)
+        self.agent.store.db.set_trace_callback(None)
+        ran = [q for q in dict.fromkeys(ran) if "draco_files" in q and q.split()[0] in ("SELECT", "UPDATE", "DELETE")]
+        self.assertGreaterEqual(len(ran), 4)
+        for q in ran:
+            plan = [r[3] for r in self.agent.store.db.execute("EXPLAIN QUERY PLAN " + q)]
+            self.assertFalse([p for p in plan if p.startswith("SCAN")], q)
+
+    def test_dra_perf_003_finished_scans_are_tidied_now_and_then_not_after_each_file(self):
+        self.agent.cycle()
+        old = int(time.time()) - 31 * 86400
+        self.write("docs/a.txt")
+        ran = []
+        self.agent.store.db.set_trace_callback(ran.append)
+        for i in range(3):
+            self.write("docs/a.txt", b"%d" % i)
+            self.agent.cycle()
+        self.agent.store.db.set_trace_callback(None)
+        self.assertFalse([q for q in ran if q.startswith("DELETE FROM draco_scan_queue WHERE status IN")])
+        self.agent.store.run("UPDATE draco_scan_queue SET completed_at = ?", (old,))
+        self.agent.queue._tidied -= 3600
+        self.agent.queue.run(self.agent.provider)
+        self.assertEqual(0, self.agent.store.one("SELECT COUNT(*) n FROM draco_scan_queue")["n"], "an hour later, they go")
+
     def test_dra_perf_001_second_pass_is_a_fraction_of_the_first(self):
         n = int(os.environ.get("DRACO_PERF_FILES", "2000"))
         for i in range(n):

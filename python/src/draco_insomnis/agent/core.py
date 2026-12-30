@@ -20,7 +20,7 @@ from .queue import Queue, check_signatures
 from .behaviour import PERSISTENCE, ExecWatcher, Recent, diff, listeners, persistence_snapshot, read_proc
 from .risk import HIGH_AT, MEDIUM_AT, PackageIndex, assess, kind_of, level, sample_stats
 from .rules import dedupe_key, on_exec, on_listener, on_persistence
-from .store import Store, new_id
+from .store import Store, at_or_under, new_id
 from .hub import HubReporter
 
 DEFAULTS = {
@@ -425,8 +425,8 @@ class Agent:
             if run.get("error"):
                 self.store.run("UPDATE draco_scans SET status = 'failed', finished_at = ?, error = ? WHERE id = ?", (int(time.time()), run["error"], s["id"]))
                 continue
-            like = s["target"].rstrip("/") + "/%"
-            hit = self.store.one("SELECT signature FROM draco_files WHERE (path = ? OR path LIKE ?) AND deleted = 0 AND scan_result = 'infected' LIMIT 1", (s["target"], like))
+            here, here_args = at_or_under("path", s["target"])
+            hit = self.store.one("SELECT signature FROM draco_files WHERE " + here + " AND deleted = 0 AND scan_result = 'infected' LIMIT 1", here_args)
             self.store.run("UPDATE draco_scans SET status = 'completed', finished_at = ?, result = ?, signature = ?, counts = ? WHERE id = ?",
                            (int(time.time()), "infected" if hit else "clean", hit["signature"] if hit else None, json.dumps({"inventory": inv, "scan": run}), s["id"]))
             n += 1

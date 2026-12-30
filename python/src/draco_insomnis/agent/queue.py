@@ -11,9 +11,11 @@ from typing import Callable, Optional
 from . import HIGH, LOW, NORMAL
 from .inventory import EXECUTABLE, SCRIPT
 from .providers import CLEAN, ERROR, INFECTED, SKIPPED, Provider
-from .store import Store, new_id
+from .store import Store, at_or_under, new_id
 
 MAX_ATTEMPTS = 3
+#: Finished rows are kept this long, and looked for at most this often (seconds).
+KEEP, TIDY = 30 * 86400, 3600
 #: A file first seen this recently counts as recent for the rescan after new signatures.
 RECENT = 7 * 86400
 
@@ -21,6 +23,7 @@ RECENT = 7 * 86400
 class Queue:
     def __init__(self, store: Store):
         self.store = store
+        self._tidied: Optional[float] = None
 
     def enqueue(self, file_id: str, priority: int, now: Optional[int] = None, in_tx: bool = False) -> None:
         """Queues a file once: when it is already waiting, it keeps the more urgent of the two priorities."""
@@ -44,7 +47,8 @@ class Queue:
         only one at least that urgent (the real-time worker takes CRITICAL only)."""
         where, args = "", ()
         if prefix:
-            where, args = " AND (f.path = ? OR f.path LIKE ?)", (prefix, prefix.rstrip("/") + "/%")
+            inside, args = at_or_under("f.path", prefix)
+            where = " AND " + inside
         if max_priority is not None:
             where += " AND q.priority <= ?"
             args += (max_priority,)
@@ -111,8 +115,16 @@ class Queue:
                 on_scanned(item["fid"])  # D4: the risk score, after the detection is on record
             if pause:
                 time.sleep(pause)
-        self.store.run("DELETE FROM draco_scan_queue WHERE status IN ('done', 'failed') AND completed_at < ?", (int(time.time()) - 30 * 86400,))
+        self.tidy()
         return counts
+
+    def tidy(self) -> None:
+        """Removes the finished rows older than KEEP, once per TIDY. It reads every finished row, millions on a busy
+        host, and the real-time worker comes through here for every file that changes."""
+        now = time.monotonic()
+        if self._tidied is None or now - self._tidied >= TIDY:
+            self._tidied = now
+            self.store.run("DELETE FROM draco_scan_queue WHERE status IN ('done', 'failed') AND completed_at < ?", (int(time.time()) - KEEP,))
 
 
 def check_signatures(store: Store, queue: Queue, provider: Provider, now: Optional[int] = None) -> dict:

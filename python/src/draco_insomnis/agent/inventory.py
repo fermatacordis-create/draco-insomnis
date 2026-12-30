@@ -14,7 +14,7 @@ import time
 from typing import Iterable, Optional
 
 from . import CRITICAL, HIGH, LOW, NORMAL
-from .store import Store, new_id
+from .store import Store, at_or_under, new_id
 
 DEFAULT_EXCLUDES = ("node_modules", "vendor", ".git", "__pycache__", ".cache", "cache", ".snapshots", "snapshots", "lost+found")
 EXECUTABLE = {".exe", ".dll", ".so", ".bin", ".elf", ".msi", ".scr", ".com", ".apk", ".jar", ".dylib"}
@@ -86,9 +86,9 @@ class Inventory:
                 yield os.path.join(folder, name)
 
     def _one_root(self, root: str, paths, now: int, counts: dict, queue) -> None:
-        like = root.rstrip("/") + "/%"
+        here, here_args = at_or_under("path", root)
         known = {r["path"]: r for r in self.store.all(
-            "SELECT id, path, sha256, size, mtime, inode, deleted FROM draco_files WHERE path = ? OR path LIKE ?", (root, like))}
+            "SELECT id, path, sha256, size, mtime, inode, deleted FROM draco_files WHERE " + here, here_args)}
         seen = set()
         pending = 0
         # One transaction per batch, holding the store's lock only while it is open, so the API can answer
@@ -142,7 +142,7 @@ class Inventory:
                     lock.acquire()
                     self.store.db.execute("BEGIN IMMEDIATE")
                     pending = 0
-            self.store.db.execute("UPDATE draco_files SET last_seen = ? WHERE (path = ? OR path LIKE ?) AND deleted = 0", (now, root, like))
+            self.store.db.execute("UPDATE draco_files SET last_seen = ? WHERE " + here + " AND deleted = 0", (now,) + here_args)
             gone = [r["id"] for p, r in known.items() if p not in seen and not r["deleted"]]
             for fid in gone:
                 self.store.db.execute("UPDATE draco_files SET deleted = 1 WHERE id = ?", (fid,))
