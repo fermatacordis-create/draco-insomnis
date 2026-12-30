@@ -180,6 +180,27 @@ class Baseline(unittest.TestCase):
         self.assertEqual("acknowledged", self.agent.ack_alert(a["id"], "ana")["status"])
         self.assertEqual(0, self.agent.store.verify_events()["broken"])
 
+    def test_an_old_alert_is_answered_with_a_thousand_newer_ones(self):
+        """30-dic, MiniPC: 376 old alerts were acknowledged, and the answer was «No open alert with that id»."""
+        p = subprocess.Popen(["sleep", "30"])
+        try:
+            rows = [("al_old", 1, None), ("al_proc", 2, p.pid)] + [("al_new%d" % i, 100 + i, None) for i in range(1000)]
+            with self.agent.store.tx() as db:
+                db.executemany("INSERT INTO draco_alerts (id, rule, severity, title, details, akey, first_at, last_at, count, pid, status)"
+                               " VALUES (?, 'tmp_exec', 'high', 't', '{}', ?, ?, ?, 1, ?, 'open')", [(i, i, at, at, pid) for i, at, pid in rows])
+            after = self.agent.ack_alert("al_old", "ana")
+            self.assertEqual(("al_old", "acknowledged", "ana"), (after["id"], after["status"], after["actedBy"]))
+            self.assertIsNone(self.agent.ack_alert("al_old", "ana"), "it is no longer open")
+            self.assertIsNone(self.agent.ack_alert("al_missing", "ana"))
+            self.agent.proc_root = "/proc"
+            code, after = self.agent.stop_alert_process("al_proc", "ana", "al_proc")
+            self.assertEqual(("ok", "stopped"), (code, after["status"]))
+            self.assertEqual(-15, p.wait(5))
+        finally:
+            if p.poll() is None:
+                p.kill()
+                p.wait()
+
 
 class Execs(unittest.TestCase):
     def test_programs_that_start_are_seen_by_polling(self):
