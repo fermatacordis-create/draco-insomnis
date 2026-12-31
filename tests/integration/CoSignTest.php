@@ -632,6 +632,28 @@ final class CoSignTest extends TestCase
         $this->assertStringContainsString('button-secondary" href="' . esc_url(wp_login_url()) . '"', CoSign::exitLinks(false));
     }
 
+    public function test_the_approval_page_is_one_panel_that_names_the_passkey_account(): void
+    {
+        update_user_meta($this->adminB->ID, \DracoInsomnis\Login\Passkeys::META, [['id' => 'YWJj', 'key' => 'YWJj', 'alg' => -7, 'count' => 0, 'name' => 'x', 'created' => time() - 2 * DAY_IN_SECONDS, 'used' => 0, 'uv' => true, 'be' => false, 'bs' => false, 'aaguid' => '']]);
+        $form = new \ReflectionMethod(CoSign::class, 'approveForm');
+        $panel = new \ReflectionMethod(CoSign::class, 'panel');
+        ob_start();
+        $form->invoke(null, str_repeat('a', 32), ['key' => 'k', 'primary' => $this->adminA, 'mail' => ['ip' => '192.0.2.1', 'ua' => 'UA', 'sent_at' => time()]], $this->adminB);
+        $html = $panel->invoke(null, (string) ob_get_clean());
+        // The id login skins style as the panel appears once, and holds everything.
+        $this->assertSame(1, substr_count($html, 'id="loginform"'));
+        $this->assertStringEndsWith('</div>', $html);
+        $this->assertStringContainsString('<strong>' . esc_html($this->adminB->user_login) . '</strong>', $html);
+        $this->assertLessThan(strpos($html, 'data-draco-passkey="get"'), strpos($html, 'class="draco-login-account"'));
+    }
+
+    public function test_a_finished_approval_can_close_its_window(): void
+    {
+        $html = (new \ReflectionMethod(CoSign::class, 'closeButton'))->invoke(null);
+        $this->assertStringContainsString('window.close()', $html);
+        $this->assertMatchesRegularExpression('/id="draco-close-msg"[^>]* hidden>/', $html);
+    }
+
     public function test_wrong_password_does_not_satisfy(): void
     {
         $c = $this->challenge();

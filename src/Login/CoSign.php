@@ -502,6 +502,29 @@ final class CoSign
     }
 
     /** @param bool $passkey the account was proved with a passkey, which counts as both steps */
+    /**
+     * One closed panel for a login step whose text is not inside a form. Loose text is unreadable on
+     * a login skin with a picture behind, and leaves the skin's own header open at the bottom. The id is
+     * the one login skins style as the panel; the rules here are weaker than theirs on purpose.
+     */
+    private static function panel(string $html): string
+    {
+        return '<style>.draco-login-panel{margin-top:20px;padding:26px 24px;background:#fff;border:1px solid #c3c4c7;box-shadow:0 1px 3px rgba(0,0,0,.04);box-sizing:border-box;overflow-wrap:anywhere}'
+            . '.login .draco-login-panel form{margin:0;padding:0;border:0;background:none;box-shadow:none;overflow:visible}'
+            . '.draco-login-panel .draco-login-exit:first-child{margin-top:0!important}'
+            . '.draco-login-account{margin:14px 0;padding:12px 14px;border:2px solid #2271b1;border-radius:8px;background:#f0f6fc;color:#1d2327}'
+            . '.draco-login-account strong{display:block;margin-top:2px;font-size:18px;line-height:1.35}</style>'
+            . '<div id="loginform" class="draco-login-panel">' . $html . '</div>';
+    }
+
+    /** «Close this window», for a page that has nothing left to do; browsers may refuse, and then it says so. */
+    private static function closeButton(): string
+    {
+        return '<p style="margin:16px 0 0"><button type="button" class="button button-primary button-large" id="draco-close">' . esc_html__('Close this window', 'draco-insomnis') . '</button></p>'
+            . '<p id="draco-close-msg" role="status" style="clear:both;margin:12px 0 0" hidden>' . esc_html__('Your browser does not let this page close itself: close this window or tab yourself.', 'draco-insomnis') . '</p>'
+            . '<script>document.getElementById("draco-close").addEventListener("click",function(){window.close();setTimeout(function(){document.getElementById("draco-close-msg").hidden=false;},300);});</script>';
+    }
+
     public static function createChallenge(\WP_User $primary, bool $passkey = false): string
     {
         $token = bin2hex(random_bytes(16));
@@ -663,7 +686,9 @@ final class CoSign
                 echo '<div id="login_error" class="notice notice-error">' . esc_html__('Nobody can co-sign this account: no other administrator can approve it. Add define(\'DRACO_COSIGN_OFF\', true); to wp-config.php, log in, and remove the line afterwards.', 'draco-insomnis') . '</div>';
             }
         }
-        echo self::exitLinks($row === null); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside
+        $exit = self::exitLinks($row === null);
+        // Without a form above, the buttons close the panel themselves.
+        echo $row === null || $info !== '' ? self::panel($exit) : $exit; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside
         login_footer();
         exit;
     }
@@ -1201,13 +1226,20 @@ final class CoSign
             $errors->add('gone', __('This link has expired or was already used.', 'draco-insomnis'));
         }
         login_header(__('Approve a sign-in', 'draco-insomnis'), '', $errors);
+        // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where each piece is built
         if ($done === 'approve') {
-            echo '<p class="message">' . esc_html__('Approved. The sign-in continues on the device that asked for it.', 'draco-insomnis') . '</p>';
+            echo self::panel('<p><strong>' . esc_html__('Approved. The sign-in continues on the device that asked for it.', 'draco-insomnis') . '</strong></p>'
+                . '<p style="margin:12px 0 0">' . esc_html__('Nothing else to do here: the session goes on in the other window or tab.', 'draco-insomnis') . '</p>' . self::closeButton());
         } elseif ($done === 'deny') {
-            echo '<p class="message">' . esc_html__('Rejected. Nobody was logged in. If you did not expect this, change the password of the account.', 'draco-insomnis') . '</p>';
+            echo self::panel('<p><strong>' . esc_html__('Rejected. Nobody was logged in. If you did not expect this, change the password of the account.', 'draco-insomnis') . '</strong></p>' . self::closeButton());
         } elseif (!$gone && !$self && $found !== null && $approver instanceof \WP_User) {
+            ob_start();
             self::approveForm($secret, $found, $approver);
+            echo self::panel((string) ob_get_clean());
+        } else {
+            echo self::panel(self::closeButton());
         }
+        // phpcs:enable
         login_footer();
         exit;
     }
@@ -1289,17 +1321,18 @@ final class CoSign
         $hidden = '<input type="hidden" name="t" value="' . esc_attr($secret) . '">'
             . '<input type="hidden" name="ap" value="' . esc_attr(self::pageProof($found['key'], self::browserMark())) . '">';
         /* translators: %s: account login */
-        echo '<p>' . esc_html(sprintf(__('%s is trying to sign in.', 'draco-insomnis'), $found['primary']->user_login)) . '</p>';
+        echo '<p><strong>' . esc_html(sprintf(__('%s is trying to sign in.', 'draco-insomnis'), $found['primary']->user_login)) . '</strong></p>';
         echo '<p style="margin:12px 0;color:#50575e">IP ' . esc_html((string) $mail['ip']) . '<br>' . esc_html((string) $mail['ua']) . '<br>' . esc_html(gmdate('Y-m-d H:i', (int) $mail['sent_at'])) . ' UTC</p>';
         if (self::memoryLine() !== '') {
             echo '<p style="margin:12px 0">' . esc_html(self::memoryLine()) . '</p>';
         }
         $passkey = Passkeys::available() && Passkeys::has((int) $approver->ID);
         $app = AppFactor::available() && AppFactor::enabled((int) $approver->ID);
-        echo '<form id="loginform" name="dracoapprove" action="' . $action . '" method="post">' . $hidden . '<input type="hidden" name="choice" value="approve">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above
+        echo '<form name="dracoapprove" action="' . $action . '" method="post">' . $hidden . '<input type="hidden" name="choice" value="approve">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above
         /* translators: 1: the approving administrator's name, 2: their username */
         echo '<p>' . esc_html(sprintf(__('To approve, confirm that you are %1$s (%2$s):', 'draco-insomnis'), $approver->display_name, $approver->user_login)) . '</p>';
         if ($passkey) {
+            echo '<p class="draco-login-account">' . esc_html__('Use the passkey of this account:', 'draco-insomnis') . '<strong>' . esc_html($approver->user_login) . '</strong></p>';
             $options = Passkeys::webauthn(true)->requestOptions(Passkeys::newChallenge('cosign_ap_' . $found['key']), []);
             echo '<p style="margin:12px 0">' . Passkeys::button('get', $options, __('Approve with my passkey', 'draco-insomnis'), 'button button-primary button-large') . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Passkeys::button escapes
             echo '<script>' . Passkeys::script() . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed script
