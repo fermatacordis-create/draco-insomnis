@@ -2,6 +2,11 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## 0.4.21
+
+* Login — the page that approves another administrator's login is one closed panel in every state (question, approved, rejected, expired, own login). With some login skins its lower part looked cut off and the message was easy to miss. It names the account whose passkey is needed, and when it ends it says that the login continues in the other window and offers «Close this window» (if the browser refuses, it says to close it by hand). The new texts are translated into 26 languages.
+* Python agent — one changed file no longer makes it read its whole database (#264), BusyBox is judged by the command it runs (#265), and an old alert is answered after acting on it (#266).
+
 ## 0.4.20
 
 * Languages — the package from WordPress.org now carries Draco's own translations too, as the one from GitHub does. The WordPress.org translation still comes first, and Draco's own fills the texts it lacks; before, those appeared in English there. Nothing calls load_plugin_textdomain() any more, which WordPress.org discourages: the plugin tells WordPress where its files are, and WordPress loads them when a text is first needed.
