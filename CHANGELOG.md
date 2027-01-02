@@ -2,6 +2,11 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## 0.4.23
+
+* Readme — «External services» names the official list of OPNV (downloads.notoriusvision.com), which Vigía reads since 0.4.22.
+* Four files of 0.4.22 (Guardia: Admin, PluginCheck, PluginFiles, PluginReplace) had Windows line endings; they have Unix ones again. Nothing else changes.
+
 ## 0.4.22
 
 * Integrity — OPNV, which is not on WordPress.org, is compared with the official list of its release, published next to its download (ADR 0025). An automatic update of OPNV whose files match now says «Automatic update, matches the official copy» instead of «there is no official copy to compare it with». A modified file, or a PHP file the release does not have, is reported as for a WordPress.org plugin. «Replace with the official copy» says that this plugin must be installed again from its download. The new texts are translated into 26 languages.
