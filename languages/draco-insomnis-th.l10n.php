@@ -1681,5 +1681,8 @@ return array (
     'Read the list. If you made all these changes, confirm it is you. If there is one you do not recognise, go back and leave it out: your confirmation says you made it.' => 'อ่านรายการ หากคุณทำการเปลี่ยนแปลงทั้งหมดนี้ ให้ยืนยันว่าเป็นคุณ หากมีรายการที่คุณไม่รู้จัก ให้กลับไปและเอาออก การยืนยันของคุณหมายความว่าคุณเป็นคนทำ',
     'Go back without answering' => 'กลับโดยไม่ตอบ',
     'Installed WordPress or theme' => 'WordPress หรือธีมที่ติดตั้งแล้ว',
+    '%1$s answered HTTP %2$d.' => '%1$s ตอบกลับด้วย HTTP %2$d',
+    '%s sent checksums Draco could not read.' => '%s ส่งลายนิ้วมือที่ Draco อ่านไม่ได้',
+    'This plugin publishes the fingerprints of its files, not the files one by one, so Draco cannot put this one back. Install the plugin again from its official download. Nothing changed.' => 'ปลั๊กอินนี้เผยแพร่ลายนิ้วมือของไฟล์ ไม่ได้เผยแพร่ไฟล์ทีละไฟล์ Draco จึงคืนไฟล์นี้ไม่ได้ ติดตั้งปลั๊กอินใหม่จากไฟล์ดาวน์โหลดอย่างเป็นทางการ ไม่มีอะไรเปลี่ยนแปลง',
   ),
 );

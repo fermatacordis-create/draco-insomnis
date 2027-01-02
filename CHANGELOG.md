@@ -2,6 +2,10 @@
 
 Every version of Draco Insomnis. The WordPress.org page shows only the latest ones.
 
+## Next version
+
+* Integrity — OPNV, which is not on WordPress.org, is compared with the official list of its release, published next to its download (ADR 0025). An automatic update of OPNV whose files match now says «Automatic update, matches the official copy» instead of «there is no official copy to compare it with». A modified file, or a PHP file the release does not have, is reported as for a WordPress.org plugin. «Replace with the official copy» says that this plugin must be installed again from its download. The new texts are translated into 26 languages.
+
 ## 0.4.21
 
 * Login — the page that approves another administrator's login is one closed panel in every state (question, approved, rejected, expired, own login). With some login skins its lower part looked cut off and the message was easy to miss. It names the account whose passkey is needed, and when it ends it says that the login continues in the other window and offers «Close this window» (if the browser refuses, it says to close it by hand). The new texts are translated into 26 languages.

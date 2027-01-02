@@ -1681,5 +1681,8 @@ return array (
     'Read the list. If you made all these changes, confirm it is you. If there is one you do not recognise, go back and leave it out: your confirmation says you made it.' => 'فهرست را بخوانید. اگر همهٔ این تغییرها را شما داده‌اید، تأیید کنید که خودتان هستید. اگر موردی هست که نمی‌شناسید، برگردید و آن را کنار بگذارید: تأیید شما می‌گوید که آن را شما انجام داده‌اید.',
     'Go back without answering' => 'بدون پاسخ برگشتن',
     'Installed WordPress or theme' => 'وردپرس یا پوستهٔ نصب‌شده',
+    '%1$s answered HTTP %2$d.' => '%1$s با HTTP %2$d پاسخ داد.',
+    '%s sent checksums Draco could not read.' => '%s اثرانگشت‌هایی فرستاد که Draco نتوانست بخواند.',
+    'This plugin publishes the fingerprints of its files, not the files one by one, so Draco cannot put this one back. Install the plugin again from its official download. Nothing changed.' => 'این افزونه اثرانگشت پرونده‌هایش را منتشر می‌کند، نه خود پرونده‌ها را یکی‌یکی؛ بنابراین Draco نمی‌تواند این پرونده را برگرداند. افزونه را دوباره از بارگیری رسمی آن نصب کنید. چیزی تغییر نکرد.',
   ),
 );

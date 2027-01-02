@@ -1681,5 +1681,8 @@ return array (
     'Read the list. If you made all these changes, confirm it is you. If there is one you do not recognise, go back and leave it out: your confirmation says you made it.' => 'Soma orodha. Ikiwa ulifanya mabadiliko haya yote, thibitisha kuwa ni wewe. Ikiwa kuna moja usilotambua, rudi na uliache nje: uthibitisho wako unasema ulilifanya.',
     'Go back without answering' => 'Rudi bila kujibu',
     'Installed WordPress or theme' => 'WordPress au mandhari iliyosakinishwa',
+    '%1$s answered HTTP %2$d.' => '%1$s ilijibu HTTP %2$d.',
+    '%s sent checksums Draco could not read.' => '%s ilituma alama za vidole ambazo Draco haikuweza kusoma.',
+    'This plugin publishes the fingerprints of its files, not the files one by one, so Draco cannot put this one back. Install the plugin again from its official download. Nothing changed.' => 'Programu-jalizi hii huchapisha alama za vidole za faili zake, si faili moja moja, kwa hivyo Draco haiwezi kurudisha faili hii. Sakinisha programu-jalizi tena kutoka kwa upakuaji wake rasmi. Hakuna kilichobadilika.',
   ),
 );

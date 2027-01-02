@@ -1681,5 +1681,8 @@ return array (
     'Read the list. If you made all these changes, confirm it is you. If there is one you do not recognise, go back and leave it out: your confirmation says you made it.' => '一覧を読んでください。これらの変更をすべて自分で行ったなら、自分であることを確認してください。見覚えのないものがあれば、戻って外してください。確認は、それを自分が行ったという意味になります。',
     'Go back without answering' => '答えずに戻る',
     'Installed WordPress or theme' => 'インストール済みの WordPress またはテーマ',
+    '%1$s answered HTTP %2$d.' => '%1$s は HTTP %2$d を返しました。',
+    '%s sent checksums Draco could not read.' => '%s が送ったチェックサムを Draco は読み取れませんでした。',
+    'This plugin publishes the fingerprints of its files, not the files one by one, so Draco cannot put this one back. Install the plugin again from its official download. Nothing changed.' => 'このプラグインはファイルの指紋を公開していますが、ファイルを1つずつ公開してはいないため、Draco はこのファイルを元に戻せません。公式のダウンロードからプラグインを再インストールしてください。何も変更されていません。',
   ),
 );

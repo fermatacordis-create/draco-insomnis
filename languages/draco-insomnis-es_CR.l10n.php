@@ -1714,5 +1714,8 @@ return array (
     'Read the list. If you made all these changes, confirm it is you. If there is one you do not recognise, go back and leave it out: your confirmation says you made it.' => 'Lee la lista. Si hiciste todos estos cambios, confirma que eres tú. Si hay alguno que no reconoces, vuelve y déjalo fuera: tu confirmación dice que lo hiciste tú.',
     'Go back without answering' => 'Volver sin responder',
     'Installed WordPress or theme' => 'WordPress o tema instalado',
+    '%1$s answered HTTP %2$d.' => '%1$s respondió con HTTP %2$d.',
+    '%s sent checksums Draco could not read.' => '%s envió unas huellas que Draco no pudo leer.',
+    'This plugin publishes the fingerprints of its files, not the files one by one, so Draco cannot put this one back. Install the plugin again from its official download. Nothing changed.' => 'Este plugin publica las huellas de sus archivos, no los archivos uno a uno, así que Draco no puede devolver este. Vuelve a instalar el plugin desde su descarga oficial. No ha cambiado nada.',
   ),
 );

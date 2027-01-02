@@ -1681,5 +1681,8 @@ return array (
     'Read the list. If you made all these changes, confirm it is you. If there is one you do not recognise, go back and leave it out: your confirmation says you made it.' => '请阅读列表。如果这些更改都是你做的，请确认是你本人。如果有你认不出的一项，请返回并把它排除：你的确认表示那一项是你做的。',
     'Go back without answering' => '不回答并返回',
     'Installed WordPress or theme' => '已安装的 WordPress 或主题',
+    '%1$s answered HTTP %2$d.' => '%1$s 返回了 HTTP %2$d。',
+    '%s sent checksums Draco could not read.' => '%s 发送的校验和 Draco 无法读取。',
+    'This plugin publishes the fingerprints of its files, not the files one by one, so Draco cannot put this one back. Install the plugin again from its official download. Nothing changed.' => '此插件只公布其文件的指纹，不逐个公布文件，因此 Draco 无法恢复此文件。请从官方下载重新安装该插件。没有任何更改。',
   ),
 );

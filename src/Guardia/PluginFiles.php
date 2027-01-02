@@ -15,6 +15,14 @@ namespace DracoInsomnis\Guardia;
 final class PluginFiles
 {
     public const API = 'https://downloads.wordpress.org/plugin-checksums/';
+    /**
+     * Plugins that are not on wordpress.org and publish the same list themselves (docs/adr/0025): slug =>
+     * where the list of each version is. Fixed here, never a setting of the site, so whoever gets into
+     * a site cannot point Draco at a list of their own. The answer has the shape of wordpress.org's.
+     */
+    public const OWN = [
+        'optimizador-pro-notoriusvision' => 'https://downloads.notoriusvision.com/opnv/wp-swnv/checksums/',
+    ];
     private const SVN = 'https://plugins.svn.wordpress.org/';
     /** Files whose changes matter: what a server or a browser runs. */
     private const CODE = '/(\.(php\d?|phtml|phar|pht|js)|(^|\/)\.htaccess)$/i';
@@ -35,7 +43,13 @@ final class PluginFiles
             return '';
         }
 
-        return self::API . $slug . '/' . $version . '.json';
+        return isset(self::OWN[$slug]) ? self::OWN[$slug] . $version . '.json' : self::API . $slug . '/' . $version . '.json';
+    }
+
+    /** A plugin that publishes its own official list (docs/adr/0025). */
+    public static function isOwn(string $slug): bool
+    {
+        return isset(self::OWN[$slug]);
     }
 
     /**
@@ -69,8 +83,12 @@ final class PluginFiles
                 $sources[] = rtrim($src, '/') . '/';
             }
         }
-        if ($files === [] || $sources === []) {
+        // A plugin with its own list publishes no files one by one: Draco can compare it, not put a file back.
+        if ($files === [] || ($sources === [] && !self::isOwn($slug))) {
             return null;
+        }
+        if ($sources === []) {
+            return ['source' => '', 'sources' => [], 'files' => $files];
         }
         $own = self::SVN . $slug . '/tags/' . (string) ($d['version'] ?? '') . '/';
         usort($sources, static fn (string $a, string $b): int => ($b === $own) <=> ($a === $own));

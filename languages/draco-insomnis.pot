@@ -6052,3 +6052,19 @@ msgstr ""
 #: src/Login/AccountCard.php
 msgid "Manage the login app"
 msgstr ""
+
+#. translators: 1: a web address such as downloads.notoriusvision.com, 2: HTTP status code
+#: src/Guardia/PluginCheck.php
+#, php-format
+msgid "%1$s answered HTTP %2$d."
+msgstr ""
+
+#. translators: %s: a web address such as downloads.notoriusvision.com
+#: src/Guardia/PluginCheck.php
+#, php-format
+msgid "%s sent checksums Draco could not read."
+msgstr ""
+
+#: src/Guardia/Admin.php
+msgid "This plugin publishes the fingerprints of its files, not the files one by one, so Draco cannot put this one back. Install the plugin again from its official download. Nothing changed."
+msgstr ""

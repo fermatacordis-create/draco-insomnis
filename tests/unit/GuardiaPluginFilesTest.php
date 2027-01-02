@@ -76,6 +76,29 @@ final class GuardiaPluginFilesTest extends TestCase
         }
     }
 
+    public function test_a_plugin_that_publishes_its_own_list(): void
+    {
+        // docs/adr/0025: OPNV is not on wordpress.org; its list has the same shape and no files one by one.
+        $slug = 'optimizador-pro-notoriusvision';
+        $this->assertTrue(P::isOwn($slug));
+        $this->assertFalse(P::isOwn('akismet'));
+        $this->assertSame('https://downloads.notoriusvision.com/opnv/wp-swnv/checksums/1.0.517.json', P::sumsUrl($slug, '1.0.517'));
+        $this->assertSame('', P::sumsUrl($slug, '1.0.517/../../x'), 'the version is checked as for wordpress.org');
+        $json = (string) json_encode(['plugin' => $slug, 'version' => '1.0.517', 'source' => [], 'files' => [
+            'optimizador-pro-notoriusvision.php' => ['md5' => 'x', 'sha256' => self::A],
+            'assets/js/a.js' => ['md5' => 'x', 'sha256' => self::B],
+        ]]);
+        $sums = P::parse($json, $slug);
+        $this->assertNotNull($sums);
+        $this->assertSame('', $sums['source'], 'nothing to put a file back from');
+        $this->assertSame([], $sums['sources']);
+        $this->assertSame([self::A], $sums['files']['optimizador-pro-notoriusvision.php']);
+        $evil = (string) json_encode(['plugin' => $slug, 'source' => 'https://evil.example/x/', 'files' => ['a.php' => ['sha256' => self::A]]]);
+        $this->assertSame('', P::parse($evil, $slug)['source'] ?? 'missing', 'a source elsewhere is never used');
+        $this->assertNull(P::parse((string) json_encode(['plugin' => 'akismet', 'source' => [], 'files' => ['a.php' => ['sha256' => self::A]]]), 'akismet'), 'a wordpress.org plugin still needs its repository');
+        $this->assertSame([], P::deviations($slug, $sums['files'], ['optimizador-pro-notoriusvision.php' => self::A, 'assets/js/a.js' => self::B], ['optimizador-pro-notoriusvision.php']), 'equal to the list: nothing to report');
+    }
+
     public function test_slugs_and_addresses(): void
     {
         $this->assertSame('akismet', P::slugOf('akismet/akismet.php'));

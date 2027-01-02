@@ -1681,5 +1681,8 @@ return array (
     'Read the list. If you made all these changes, confirm it is you. If there is one you do not recognise, go back and leave it out: your confirmation says you made it.' => 'Basahin ang listahan. Kung ikaw ang gumawa ng lahat ng pagbabagong ito, kumpirmahing ikaw iyon. Kung may isa kang hindi nakikilala, bumalik at iwan ito: ang kumpirmasyon mo ay nagsasabing ikaw ang gumawa.',
     'Go back without answering' => 'Bumalik nang hindi sumasagot',
     'Installed WordPress or theme' => 'Naka-install na WordPress o theme',
+    '%1$s answered HTTP %2$d.' => 'Sumagot ang %1$s ng HTTP %2$d.',
+    '%s sent checksums Draco could not read.' => 'Nagpadala ang %s ng mga fingerprint na hindi mabasa ng Draco.',
+    'This plugin publishes the fingerprints of its files, not the files one by one, so Draco cannot put this one back. Install the plugin again from its official download. Nothing changed.' => 'Inilalathala ng plugin na ito ang mga fingerprint ng mga file nito, hindi ang mga file nang isa-isa, kaya hindi maibabalik ng Draco ang file na ito. I-install muli ang plugin mula sa opisyal nitong download. Walang nagbago.',
   ),
 );

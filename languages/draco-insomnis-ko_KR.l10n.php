@@ -1681,5 +1681,8 @@ return array (
     'Read the list. If you made all these changes, confirm it is you. If there is one you do not recognise, go back and leave it out: your confirmation says you made it.' => '목록을 읽으세요. 이 변경을 모두 당신이 했다면, 본인임을 확인하세요. 알아보지 못하는 것이 있으면 돌아가서 빼 두세요. 확인은 당신이 그것을 했다는 뜻이 됩니다.',
     'Go back without answering' => '답하지 않고 돌아가기',
     'Installed WordPress or theme' => '설치된 WordPress 또는 테마',
+    '%1$s answered HTTP %2$d.' => '%1$s이(가) HTTP %2$d(으)로 응답했습니다.',
+    '%s sent checksums Draco could not read.' => '%s이(가) Draco가 읽을 수 없는 체크섬을 보냈습니다.',
+    'This plugin publishes the fingerprints of its files, not the files one by one, so Draco cannot put this one back. Install the plugin again from its official download. Nothing changed.' => '이 플러그인은 파일의 지문을 공개하지만 파일을 하나씩 공개하지는 않으므로 Draco가 이 파일을 되돌릴 수 없습니다. 공식 다운로드에서 플러그인을 다시 설치하세요. 아무것도 바뀌지 않았습니다.',
   ),
 );

@@ -1681,5 +1681,8 @@ return array (
     'Read the list. If you made all these changes, confirm it is you. If there is one you do not recognise, go back and leave it out: your confirmation says you made it.' => 'তালিকা পড়ুন। এই সব পরিবর্তন যদি আপনি করে থাকেন, নিশ্চিত করুন যে এটি আপনি। যদি এমন একটি থাকে যা আপনি চেনেন না, ফিরে যান এবং সেটি বাদ দিন: আপনার নিশ্চিতকরণ বলে যে আপনি এটি করেছেন।',
     'Go back without answering' => 'উত্তর না দিয়ে ফিরে যান',
     'Installed WordPress or theme' => 'ইনস্টল করা WordPress বা থিম',
+    '%1$s answered HTTP %2$d.' => '%1$s HTTP %2$d দিয়ে উত্তর দিয়েছে।',
+    '%s sent checksums Draco could not read.' => '%s এমন ফিঙ্গারপ্রিন্ট পাঠিয়েছে যা Draco পড়তে পারেনি।',
+    'This plugin publishes the fingerprints of its files, not the files one by one, so Draco cannot put this one back. Install the plugin again from its official download. Nothing changed.' => 'এই প্লাগইন তার ফাইলগুলোর ফিঙ্গারপ্রিন্ট প্রকাশ করে, ফাইলগুলো একে একে নয়, তাই Draco এই ফাইলটি ফিরিয়ে দিতে পারে না। প্লাগইনটি তার অফিসিয়াল ডাউনলোড থেকে আবার ইনস্টল করুন। কিছুই বদলায়নি।',
   ),
 );

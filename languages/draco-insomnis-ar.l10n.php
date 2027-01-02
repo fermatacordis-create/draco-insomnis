@@ -1681,5 +1681,8 @@ return array (
     'Read the list. If you made all these changes, confirm it is you. If there is one you do not recognise, go back and leave it out: your confirmation says you made it.' => 'اقرأ القائمة. إن كنت قد أجريت كل هذه التغييرات، فأكّد أنك أنت. إن كان بينها ما لا تعرفه، فارجع واتركه خارجها: تأكيدك يقول إنك أنت من فعله.',
     'Go back without answering' => 'العودة دون إجابة',
     'Installed WordPress or theme' => 'WordPress أو قالب مثبَّت',
+    '%1$s answered HTTP %2$d.' => 'أجاب %1$s بالرمز HTTP %2$d.',
+    '%s sent checksums Draco could not read.' => 'أرسل %s بصمات لم يتمكن Draco من قراءتها.',
+    'This plugin publishes the fingerprints of its files, not the files one by one, so Draco cannot put this one back. Install the plugin again from its official download. Nothing changed.' => 'تنشر هذه الإضافة بصمات ملفاتها، لا الملفات واحدًا تلو الآخر، لذلك لا يستطيع Draco إعادة هذا الملف. أعد تثبيت الإضافة من تنزيلها الرسمي. لم يتغير شيء.',
   ),
 );

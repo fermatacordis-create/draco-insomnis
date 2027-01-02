@@ -20,6 +20,8 @@ final class PluginReplace
     public const NOT_OFFICIAL = 'not_official';
     public const DOWNLOAD_FAILED = 'download_failed';
     public const WRITE_FAILED = 'write_failed';
+    /** The plugin publishes the fingerprints of its files, not the files one by one (docs/adr/0025). */
+    public const NO_COPY = 'no_copy';
 
     public static function run(int $itemId, int $userId): string
     {
@@ -31,6 +33,9 @@ final class PluginReplace
         $sums = $slug !== '' ? self::sumsFor($slug) : null;
         if ($sums === null || !isset($sums['files'][$path])) {
             return self::NO_SUMS;
+        }
+        if ((string) $sums['source'] === '') {
+            return self::NO_COPY;
         }
         $official = null;
         foreach ($sums['sources'] ?? [$sums['source']] as $source) {
