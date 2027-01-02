@@ -4,7 +4,7 @@ Tags: security, firewall, anti-spam, login, smtp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.4.21
+Stable tag: 0.4.22
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -318,6 +318,9 @@ The list of common providers on that screen only fills in the form: nothing is d
 Service: the mail provider the administrator has an account with, under the terms and privacy policy the administrator accepted with that provider. Draco has no agreement with any of them.
 
 == Changelog ==
+
+= 0.4.22 =
+* Draco compares OPNV with the official list of its release, as it does with plugins from WordPress.org. An automatic update of OPNV whose files match now says «Automatic update, matches the official copy», instead of listing it as a change nobody can check.
 
 = 0.4.21 =
 * The page that approves another administrator's login is clearer. It is one closed panel again (its lower part could look cut off), it names the account whose passkey you need, and when you finish it says that the login continues in the other window, with a button to close this one.
