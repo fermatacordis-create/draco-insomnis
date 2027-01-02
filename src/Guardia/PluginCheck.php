@@ -12,6 +12,8 @@ defined('ABSPATH') || exit;
  * Only the plugin's slug and version are sent, in the address. The answer is kept on disk per plugin
  * and version (and «not on wordpress.org» for a week), so a plugin is asked about once per release. A
  * plugin wordpress.org does not know (premium, custom, a fork) is «not checked», never suspicious.
+ * The few that publish the same list themselves are asked there instead (PluginFiles::OWN, docs/adr/0025);
+ * a version whose list is not published (404) is «not checked» too.
  */
 final class PluginCheck
 {
@@ -95,13 +97,18 @@ final class PluginCheck
         $code = (int) wp_remote_retrieve_response_code($res);
         $body = (string) wp_remote_retrieve_body($res);
         $parsed = $code === 200 ? PluginFiles::parse($body, $slug) : null;
+        $own = PluginFiles::isOwn($slug);
         if ($code !== 200 && $code !== 404) {
-            /* translators: %d: HTTP status code */
-            return sprintf(__('wordpress.org answered HTTP %d.', 'draco-insomnis'), $code);
+            /* translators: 1: a web address such as downloads.notoriusvision.com, 2: HTTP status code */
+            return $own ? sprintf(__('%1$s answered HTTP %2$d.', 'draco-insomnis'), (string) wp_parse_url($url, PHP_URL_HOST), $code)
+                /* translators: %d: HTTP status code */
+                : sprintf(__('wordpress.org answered HTTP %d.', 'draco-insomnis'), $code);
         }
         if ($code === 200 && $parsed === null) {
             // An answer Draco cannot read is not «not on wordpress.org»: nothing is kept, the next scan asks again.
-            return __('wordpress.org sent checksums Draco could not read.', 'draco-insomnis');
+            /* translators: %s: a web address such as downloads.notoriusvision.com */
+            return $own ? sprintf(__('%s sent checksums Draco could not read.', 'draco-insomnis'), (string) wp_parse_url($url, PHP_URL_HOST))
+                : __('wordpress.org sent checksums Draco could not read.', 'draco-insomnis');
         }
         self::keep($slug, $file, $parsed !== null ? $body : self::UNKNOWN);
 

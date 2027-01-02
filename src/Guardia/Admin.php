@@ -1575,6 +1575,7 @@ final class Admin
         ];
         if (str_starts_with($result, 'p_')) {
             $texts[PluginReplace::NO_SUMS] = __('wordpress.org has nothing to compare for the installed version of this plugin or theme, or it is no longer installed, so Draco cannot tell which copy is the right one. Nothing changed.', 'draco-insomnis');
+            $texts[PluginReplace::NO_COPY] = __('This plugin publishes the fingerprints of its files, not the files one by one, so Draco cannot put this one back. Install the plugin again from its official download. Nothing changed.', 'draco-insomnis');
         }
         $texts += [
             Quarantine::BUSY => __('Another administrator is acting on this file right now. Look at the list again.', 'draco-insomnis'),

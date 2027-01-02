@@ -1681,5 +1681,8 @@ return array (
     'Read the list. If you made all these changes, confirm it is you. If there is one you do not recognise, go back and leave it out: your confirmation says you made it.' => 'Baca daftarnya. Jika Anda yang melakukan semua perubahan ini, konfirmasikan bahwa itu Anda. Jika ada yang tidak Anda kenali, kembali dan keluarkan: konfirmasi Anda mengatakan bahwa Anda yang melakukannya.',
     'Go back without answering' => 'Kembali tanpa menjawab',
     'Installed WordPress or theme' => 'WordPress atau tema yang terpasang',
+    '%1$s answered HTTP %2$d.' => '%1$s menjawab HTTP %2$d.',
+    '%s sent checksums Draco could not read.' => '%s mengirim sidik jari yang tidak dapat dibaca Draco.',
+    'This plugin publishes the fingerprints of its files, not the files one by one, so Draco cannot put this one back. Install the plugin again from its official download. Nothing changed.' => 'Plugin ini menerbitkan sidik jari berkasnya, bukan berkasnya satu per satu, jadi Draco tidak dapat mengembalikan berkas ini. Pasang ulang plugin dari unduhan resminya. Tidak ada yang berubah.',
   ),
 );

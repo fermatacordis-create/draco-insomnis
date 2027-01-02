@@ -1681,5 +1681,8 @@ return array (
     'Read the list. If you made all these changes, confirm it is you. If there is one you do not recognise, go back and leave it out: your confirmation says you made it.' => 'فہرست پڑھیں۔ اگر یہ ساری تبدیلیاں آپ نے کی ہیں تو تصدیق کریں کہ یہ آپ ہیں۔ اگر کوئی ایسی ہو جسے آپ نہیں پہچانتے تو واپس جائیں اور اسے باہر رکھیں: آپ کی تصدیق کہتی ہے کہ وہ آپ نے کی۔',
     'Go back without answering' => 'بغیر جواب دیے واپس جائیں',
     'Installed WordPress or theme' => 'انسٹال شدہ WordPress یا تھیم',
+    '%1$s answered HTTP %2$d.' => '%1$s نے HTTP %2$d سے جواب دیا۔',
+    '%s sent checksums Draco could not read.' => '%s نے ایسے فنگر پرنٹس بھیجے جنہیں Draco پڑھ نہیں سکا۔',
+    'This plugin publishes the fingerprints of its files, not the files one by one, so Draco cannot put this one back. Install the plugin again from its official download. Nothing changed.' => 'یہ پلگ ان اپنی فائلوں کے فنگر پرنٹس شائع کرتا ہے، فائلیں ایک ایک کر کے نہیں، اس لیے Draco اس فائل کو واپس نہیں رکھ سکتا۔ پلگ ان کو اس کے سرکاری ڈاؤن لوڈ سے دوبارہ انسٹال کریں۔ کچھ نہیں بدلا۔',
   ),
 );

@@ -1681,5 +1681,8 @@ return array (
     'Read the list. If you made all these changes, confirm it is you. If there is one you do not recognise, go back and leave it out: your confirmation says you made it.' => 'Listeyi okuyun. Bu değişikliklerin hepsini siz yaptıysanız, sizin olduğunuzu onaylayın. Tanımadığınız bir değişiklik varsa geri dönün ve onu dışarıda bırakın: onayınız, onu sizin yaptığınızı söyler.',
     'Go back without answering' => 'Yanıtlamadan geri dön',
     'Installed WordPress or theme' => 'Kurulu WordPress veya tema',
+    '%1$s answered HTTP %2$d.' => '%1$s HTTP %2$d ile yanıt verdi.',
+    '%s sent checksums Draco could not read.' => '%s, Draco’nun okuyamadığı sağlama toplamları gönderdi.',
+    'This plugin publishes the fingerprints of its files, not the files one by one, so Draco cannot put this one back. Install the plugin again from its official download. Nothing changed.' => 'Bu eklenti dosyalarının parmak izlerini yayımlar, dosyaları tek tek yayımlamaz; bu yüzden Draco bu dosyayı geri koyamaz. Eklentiyi resmî indirmesinden yeniden kurun. Hiçbir şey değişmedi.',
   ),
 );

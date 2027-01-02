@@ -1681,5 +1681,8 @@ return array (
     'Read the list. If you made all these changes, confirm it is you. If there is one you do not recognise, go back and leave it out: your confirmation says you made it.' => 'Hãy đọc danh sách. Nếu bạn đã làm tất cả những thay đổi này, hãy xác nhận đó là bạn. Nếu có mục bạn không nhận ra, hãy quay lại và để nó ra ngoài: xác nhận của bạn nói rằng bạn đã làm mục đó.',
     'Go back without answering' => 'Quay lại mà không trả lời',
     'Installed WordPress or theme' => 'WordPress hoặc giao diện đã cài',
+    '%1$s answered HTTP %2$d.' => '%1$s đã trả lời HTTP %2$d.',
+    '%s sent checksums Draco could not read.' => '%s đã gửi dấu vân tay mà Draco không đọc được.',
+    'This plugin publishes the fingerprints of its files, not the files one by one, so Draco cannot put this one back. Install the plugin again from its official download. Nothing changed.' => 'Plugin này công bố dấu vân tay của các tệp, không công bố từng tệp một, nên Draco không thể khôi phục tệp này. Hãy cài lại plugin từ bản tải xuống chính thức. Không có gì thay đổi.',
   ),
 );

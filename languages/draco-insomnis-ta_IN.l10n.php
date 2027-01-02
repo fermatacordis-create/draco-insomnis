@@ -1681,5 +1681,8 @@ return array (
     'Read the list. If you made all these changes, confirm it is you. If there is one you do not recognise, go back and leave it out: your confirmation says you made it.' => 'பட்டியலைப் படியுங்கள். இந்த மாற்றங்கள் அனைத்தையும் நீங்கள் செய்திருந்தால், நீங்கள்தான் என்று உறுதிப்படுத்துங்கள். நீங்கள் அடையாளம் காணாத ஒன்று இருந்தால், திரும்பிச் சென்று அதை விட்டுவிடுங்கள்: உங்கள் உறுதிப்படுத்தல் நீங்கள் அதைச் செய்தீர்கள் என்று சொல்கிறது.',
     'Go back without answering' => 'பதிலளிக்காமல் திரும்பு',
     'Installed WordPress or theme' => 'நிறுவப்பட்ட WordPress அல்லது தீம்',
+    '%1$s answered HTTP %2$d.' => '%1$s HTTP %2$d என்று பதிலளித்தது.',
+    '%s sent checksums Draco could not read.' => 'Draco படிக்க முடியாத கைரேகைகளை %s அனுப்பியது.',
+    'This plugin publishes the fingerprints of its files, not the files one by one, so Draco cannot put this one back. Install the plugin again from its official download. Nothing changed.' => 'இந்த செருகுநிரல் தன் கோப்புகளின் கைரேகைகளை வெளியிடுகிறது, கோப்புகளை ஒவ்வொன்றாக அல்ல, எனவே Draco இந்தக் கோப்பை மீட்டமைக்க முடியாது. செருகுநிரலை அதன் அதிகாரப்பூர்வ பதிவிறக்கத்திலிருந்து மீண்டும் நிறுவவும். எதுவும் மாறவில்லை.',
   ),
 );
