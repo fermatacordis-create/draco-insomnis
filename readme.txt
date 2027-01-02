@@ -4,7 +4,7 @@ Tags: security, firewall, anti-spam, login, smtp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.4.22
+Stable tag: 0.4.23
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -271,13 +271,13 @@ Data sent: a download request, with the administrator's optional key (DRACO_PHIS
 
 Service: PhishTank, by Cisco Talos. FAQ: https://phishtank.org/faq.php · Terms: https://www.cisco.com/c/en/us/about/legal/cloud-and-software/end_user_license_agreement.html · Privacy: https://www.cisco.com/c/en/us/about/legal/privacy-full.html
 
-= WordPress core, plugin and theme checksums (WordPress.org) =
+= WordPress core, plugin and theme checksums (WordPress.org, OPNV) =
 
 What and why: Vigía compares core files, the files of plugins from WordPress.org and every installed theme with the official copies of the installed versions, and «Replace with the official copy» downloads one file.
 
 When: at the first scan after each WordPress update, once per version and language (then kept in uploads).
 
-Data sent: the WordPress version and language, to https://api.wordpress.org/core/checksums/1.0/; for a replacement, the version and that file's path, to https://core.svn.wordpress.org/. For plugins, each installed plugin's slug and version, to https://downloads.wordpress.org/plugin-checksums/; for a replacement, the plugin's slug, version and that file's path, to https://plugins.svn.wordpress.org/. For each installed theme, slug and version, to download that release's ZIP from https://downloads.wordpress.org/theme/. Nothing about the site's files or users.
+Data sent: the WordPress version and language, to https://api.wordpress.org/core/checksums/1.0/; for a replacement, the version and that file's path, to https://core.svn.wordpress.org/. For plugins, each installed plugin's slug and version, to https://downloads.wordpress.org/plugin-checksums/; for a replacement, the plugin's slug, version and that file's path, to https://plugins.svn.wordpress.org/. OPNV's version, if installed, to https://downloads.notoriusvision.com/opnv/wp-swnv/checksums/ (privacy: https://opnv.systems/politica-de-privacidad-draco-insomnis/). For each installed theme, slug and version, to download that release's ZIP from https://downloads.wordpress.org/theme/. Nothing about the site's files or users.
 
 Service: WordPress.org. Privacy policy: https://wordpress.org/about/privacy/
 
@@ -318,6 +318,9 @@ The list of common providers on that screen only fills in the form: nothing is d
 Service: the mail provider the administrator has an account with, under the terms and privacy policy the administrator accepted with that provider. Draco has no agreement with any of them.
 
 == Changelog ==
+
+= 0.4.23 =
+* «External services» names the official list of OPNV that Vigía reads since 0.4.22. Nothing else changes for the site.
 
 = 0.4.22 =
 * Draco compares OPNV with the official list of its release, as it does with plugins from WordPress.org. An automatic update of OPNV whose files match now says «Automatic update, matches the official copy», instead of listing it as a change nobody can check.
